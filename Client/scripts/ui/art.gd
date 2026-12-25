@@ -6,10 +6,39 @@ const SKIN: String = "res://assets/skins/dravio_v2/"
 ## Sinh bằng tools/generate-icons.mjs.
 const ICONS: String = "res://assets/icons/"
 
+## Ảnh đã nạp thì giữ lại, kể cả câu trả lời "không có". Không giữ thì đóng màn là ảnh bị bỏ và lần mở sau phải đọc lại
+## từng ảnh, làm khựng các màn nhiều chân dung. Đủ mọi ảnh giao diện là khoảng 30 MB.
+static var _kept: Dictionary[String, Texture2D] = {}
+
 
 static func texture(slot: String) -> Texture2D:
-	var path: String = SKIN + slot + ".png"
-	return load(path) if ResourceLoader.exists(path) else null
+	return _keep(SKIN + slot + ".png")
+
+
+static func _keep(path: String) -> Texture2D:
+	if not _kept.has(path):
+		_kept[path] = load(path) if ResourceLoader.exists(path) else null
+	return _kept[path]
+
+
+## Nạp trước chân dung, trứng và ảnh công trình ở luồng phụ, từng ảnh một, để lần đầu mở các màn đông ảnh cũng không khựng.
+static func warm(tree: SceneTree) -> void:
+	for path: String in _early():
+		if _kept.has(path) or not ResourceLoader.exists(path) or ResourceLoader.load_threaded_request(path) != OK:
+			continue
+		while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await tree.process_frame
+		_kept[path] = ResourceLoader.load_threaded_get(path) as Texture2D
+
+
+static func _early() -> PackedStringArray:
+	var out: PackedStringArray = []
+	for kind: Catalog.Species in Catalog.p1().species_list:
+		out.append(SKIN + "portrait.species." + kind.id + ".png")
+		out.append(ICONS + "egg." + kind.id + ".svg")
+	for def: Catalog.Building in Catalog.p1().buildings:
+		out.append(SKIN + "portrait.building." + def.id + ".png")
+	return out
 
 
 static func resource_icon(id: String) -> Texture2D:
@@ -18,6 +47,11 @@ static func resource_icon(id: String) -> Texture2D:
 
 static func hud(id: String) -> Texture2D:
 	return texture("icon.hud." + id)
+
+
+## Dấu trên đầu rồng và trên nóc công trình.
+static func sign_of(id: String) -> Texture2D:
+	return _keep(ICONS + "sign.%s.svg" % id)
 
 
 static func element(id: String) -> Texture2D:
@@ -31,7 +65,7 @@ static func rarity_frame(id: String) -> Texture2D:
 
 
 static func npc(chapter_id: String) -> Texture2D:
-	return load("res://assets/npc/%s.svg" % chapter_id)
+	return _keep("res://assets/npc/%s.svg" % chapter_id)
 
 
 static func building(type_id: String) -> Texture2D:
@@ -84,5 +118,4 @@ static func season(number: int) -> Texture2D:
 
 
 static func _icon(id: String) -> Texture2D:
-	var path: String = ICONS + id + ".svg"
-	return load(path) if ResourceLoader.exists(path) else null
+	return _keep(ICONS + id + ".svg")

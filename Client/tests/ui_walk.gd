@@ -31,10 +31,17 @@ func _ready() -> void:
 					_fail("The settings have no text size " + arg.get_slice("=", 1))
 			"shots":
 				_shots = arg.get_slice("=", 1)
+	# Lời giải thích khái niệm chỉ hiện trong đoạn thử của nó, để không che thứ đang đo ở các màn khác.
+	ConceptTip.left = 0
+	# Ảnh chụp luôn dưới trời sáng, chạy lúc nào cũng như nhau.
+	DayLight.fixed = 0
 	get_tree().create_timer(LIMIT_SECONDS).timeout.connect(_fail.bind("Timed out"))
 	Session.command_rejected.connect(func(code: String) -> void: _fail("Rejected: " + code))
 	_main = (load("res://scenes/Main.tscn") as PackedScene).instantiate()
 	add_child(_main)
+	# Khung chứa chỉ xếp chỗ xong ở cuối khung hình đầu.
+	await get_tree().process_frame
+	await get_tree().process_frame
 	await _shot("boot")
 	while Session.state == null and not _failed:
 		await get_tree().process_frame
@@ -107,7 +114,11 @@ func _ready() -> void:
 	else:
 		await _tutorial()
 		await _screens()
+		await _concepts()
 		await _shortage()
+		await _last_seconds()
+		await _weary_dragon()
+		await _gains()
 		await _offline()
 		await _build()
 	Session.stop()
@@ -130,6 +141,16 @@ func _tutorial() -> void:
 				var field: LineEdit = _find(func(node: Node) -> bool: return node is LineEdit and (node as LineEdit).is_visible_in_tree())
 				field.text = "Mộc Lan"
 				field.text_changed.emit(field.text)
+				# Đổi qua lại thứ tiếng thì mẫu và tên đang nhập vẫn còn.
+				var spoken: String = I18n.locale
+				for next: String in ["en" if spoken == "vi" else "vi", spoken]:
+					await _press(I18n.t("ui.set.lang." + next))
+					await _wait(0.2)
+					if I18n.locale != next:
+						_fail("The language did not change to " + next)
+				field = _find(func(node: Node) -> bool: return node is LineEdit and (node as LineEdit).is_visible_in_tree())
+				if field.text != "Mộc Lan":
+					_fail("Changing the language lost the name")
 				await _shot("TUT_003_ready")
 				await _keyboard(field)
 				await _press(I18n.t("ui.godot.start"))
@@ -145,6 +166,12 @@ func _tutorial() -> void:
 			await get_tree().process_frame
 			if Time.get_ticks_msec() > patience:
 				_fail("Tapping did not finish " + step.id)
+		if step.id == "TUT_006":
+			# Rồng Mộc hiện ra rồi tự trả lại đảo.
+			await _until(func() -> bool: return Router.current() == "reveal", "The first dragon hatched without its moment")
+			await _wait(2.8)
+			await _shot("TUT_006_reveal")
+			await _until(func() -> bool: return Router.depth() == 0, "The first hatch did not give the island back")
 
 
 ## Bàn phím ảo che nửa dưới màn hình: ô tên phải trượt lên trên nó, rồi về chỗ cũ khi bàn phím đóng.
@@ -230,6 +257,10 @@ func _shortage() -> void:
 
 ## Nút chính của thẻ công trình chỉ chỗ kiếm khi đảo hết sạch tài nguyên.
 func _broke() -> void:
+	# Các bước trước có thể để camera lệch, Nhà chính nằm dưới nút của HUD.
+	var hall: BuildingView = _find(func(node: Node) -> bool: return node is BuildingView and (node as BuildingView).type_id == IslandState.HQ)
+	(_find(func(node: Node) -> bool: return node is IslandCamera) as IslandCamera).focus_on(hall.position, IslandCamera.START_DISTANCE)
+	await _wait(0.8)
 	var purse: Dictionary[String, int] = _empty_purse()
 	await _tap_view(IslandState.HQ)
 	await _wait(0.3)
@@ -240,7 +271,135 @@ func _broke() -> void:
 	if Router.current() != "shortage":
 		_fail("The building card did not open the shortage card")
 	Router.clear()
+	Router.open("build")
+	await _wait(0.3)
+	await _shot("broke_build")
+	await _press(I18n.t("ui.short.open"))
+	await _wait(0.3)
+	await _shot("broke_build_short")
+	if Router.current() != "shortage" or Router.depth() != 2:
+		_fail("The Build screen did not open the shortage card")
+	Router.clear()
 	Session.state.balances = purse
+	await _wait(0.2)
+
+
+## Trứng rung trong mấy giây cuối rồi sáng lên chờ nhận.
+func _last_seconds() -> void:
+	var job: JobState = JobState.new()
+	job.id = "walk"
+	job.kind = JobState.Kind.INCUBATE
+	job.species_id = Session.state.dragons[0].species_id
+	job.start_at = Session.server_now() - 60
+	job.end_at = Session.server_now() + 3
+	Session.state.jobs.append(job)
+	Router.open("hatch")
+	await _wait(1.2)
+	await _shot("hatch_last_seconds")
+	await _wait(3.0)
+	await _shot("hatch_ready")
+	Session.state.jobs.erase(job)
+	Router.clear()
+	await _new_species()
+
+
+## Quà bật thành thẻ rồi tự tắt; trứng Sử thi thì mở bảng mừng. Biên nhận giả, máy chủ không đổi.
+func _gains() -> void:
+	var receipt: CommandReceipt = CommandReceipt.new()
+	receipt.balance_delta = {"gold": 1200, "food": 300, "wood": -50}
+	receipt.item_delta = {"ITM_003": 2}
+	var plain: EggState = EggState.new()
+	plain.species_id = "DRG_002"
+	receipt.new_eggs = [plain]
+	Session.receipt_received.emit(receipt)
+	await _wait(0.8)
+	await _shot("gain_cards")
+	var cards: GainCards = _find(func(node: Node) -> bool: return node is GainCards)
+	if not cards.visible or cards.get_child_count() != 4:
+		_fail("The gains did not pop up as cards")
+	await _wait(1.8)
+	if cards.visible:
+		_fail("The gain cards stay on screen")
+	var rare: EggState = EggState.new()
+	rare.species_id = "DRG_008"
+	rare.rarity = "Legendary"
+	receipt.new_eggs = [plain, rare]
+	Session.receipt_received.emit(receipt)
+	await _wait(0.6)
+	await _shot("rare_egg")
+	if Router.current() != "reward":
+		_fail("A rare egg did not get its window")
+	await _press(I18n.t("ui.btn.claim"))
+	await _wait(0.3)
+	if Router.depth() != 0:
+		_fail("The reward window did not close")
+
+
+## Rồng đói có dấu trên đầu, chạm dấu thì mở thẻ rồng; no rồi thì dấu mất. Chỉ sửa ảnh chụp của client.
+func _weary_dragon() -> void:
+	var dragon: DragonState = Session.state.dragons[0]
+	var was: int = dragon.satiety
+	var id: String = dragon.id
+	var view: DragonView = _find(func(node: Node) -> bool: return node is DragonView)
+	var camera: IslandCamera = _find(func(node: Node) -> bool: return node is IslandCamera)
+	camera.focus_on(view.position, IslandCamera.START_DISTANCE)
+	await _wait(0.8)
+	var mark: Sprite3D = null
+	for attempt: int in 4:
+		# Bản đảo mới của máy chủ có thể tới giữa chừng và xóa con số vừa sửa, nên thử lại trên bản đó.
+		dragon = Session.state.dragon(id)
+		dragon.satiety = 5
+		Session.state_changed.emit(Session.state)
+		await _wait(0.2)
+		mark = _find(func(node: Node) -> bool: return node is Sprite3D and not node.is_queued_for_deletion(), view)
+		if mark != null:
+			break
+	await _shot("dragon_hungry")
+	if mark == null or not mark.visible:
+		_fail("A starving dragon shows no sign")
+		return
+	await _tap(camera.unproject_position(mark.global_position))
+	await _wait(0.4)
+	await _shot("dragon_hungry_card")
+	var card: BottomCard = _find(func(node: Node) -> bool: return node is BottomCard)
+	if not card.visible:
+		_fail("Tapping the sign did not open the dragon card")
+	card.close()
+	dragon.satiety = was
+	Session.state_changed.emit(Session.state)
+	await _wait(0.2)
+	if _find(func(node: Node) -> bool: return node is Sprite3D and not node.is_queued_for_deletion(), view) != null:
+		_fail("A fed dragon still shows the sign")
+
+
+## Loài gặp lần đầu nở ra: bóng đen, lên màu, rồi thẻ thông tin. Biên nhận giả, máy chủ không đổi.
+func _new_species() -> void:
+	var receipt: CommandReceipt = CommandReceipt.new()
+	receipt.new_dragon = IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state.dragons[0]
+	receipt.new_dragon.species_id = "DRG_008"
+	receipt.new_dragon.age = DragonState.Age.BABY
+	receipt.new_dragon.rarity = "Mythic"
+	receipt.codex_first = true
+	Session.receipt_received.emit(receipt)
+	await _wait(1.05)
+	await _shot("reveal_crack")
+	await _wait(0.8)
+	await _shot("reveal_shadow")
+	await _wait(2.0)
+	await _shot("reveal_end")
+	if Router.current() != "reveal":
+		_fail("A hatchling did not get its moment")
+	Router.clear()
+	await _wait(0.2)
+	# Sách rồng ngắm được loài đã nuôi ở cả ba tuổi.
+	Router.open("codex")
+	await _wait(0.4)
+	await _press(I18n.t("ui.codex.age", {"a": I18n.t("age.adult")}))
+	await _wait(0.5)
+	await _shot("codex_hatchling")
+	if (_find(func(node: Node) -> bool: return node is DragonStage) as DragonStage)._age != DragonState.Age.BABY:
+		_fail("The Dragon Book does not show the hatchling")
+	Router.clear()
 	await _wait(0.2)
 
 
@@ -253,6 +412,30 @@ func _empty_purse() -> Dictionary[String, int]:
 
 ## Mất mạng quá lâu: hộp báo đóng được, dải ở mép trên mở lại nó, và Thử lại đưa người chơi về đảo.
 func _offline() -> void:
+	# Lệnh gửi hơn một giây chưa có trả lời thì phải nói là đang gửi.
+	var sending: Callable = func(node: Node) -> bool: return node is Label and (node as Label).text == I18n.t("ui.sys.sending") and (node as Label).is_visible_in_tree()
+	Session.busy_changed.emit(true)
+	await _until(func() -> bool: return _find(sending) != null, "A slow command said nothing", 3)
+	await _shot("sending")
+	Session.busy_changed.emit(false)
+	await _wait(0.1)
+	if _find(sending) != null:
+		_fail("The sending strip stayed after the answer")
+	# Vừa rớt thì im, quá hai giây rưỡi mới báo; nối lại được thì nói.
+	var strip: Control = _main._link_strip
+	Session._set_link(Session.Link.RECONNECTING, "DISCONNECTED")
+	await _wait(1.0)
+	if strip.visible:
+		_fail("A short drop was announced")
+	Session.retry_now()
+	await _until(func() -> bool: return Session.link == Session.Link.ONLINE, "The short drop did not reconnect")
+	if strip.visible:
+		_fail("A short drop was announced once it was over")
+	Session._set_link(Session.Link.RECONNECTING, "DISCONNECTED")
+	await _until(func() -> bool: return strip.visible, "A long drop said nothing", 4)
+	await _shot("reconnecting")
+	Session.retry_now()
+	await _until(func() -> bool: return Session.link == Session.Link.ONLINE, "The long drop did not reconnect")
 	Session._set_link(Session.Link.BLOCKED, "DISCONNECTED")
 	await _wait(0.2)
 	await _shot("offline")
@@ -359,18 +542,141 @@ func _profile() -> void:
 	Router.back()
 
 
+## Trận đầu đã thành kỷ niệm; thêm vài mốc ở phía máy khách chỉ để xem hộp lúc đầy.
+func _memories(dragon: DragonState) -> void:
+	var state: IslandState = Session.state
+	if state.battles_won.get(dragon.id, 0) < 1 or not state.memories.any(func(moment: DragonMoment) -> bool: return moment.dragon_id == dragon.id and moment.kind == "wins"):
+		_fail("The first win was not remembered")
+	await _press(I18n.t("ui.dprof.more"))
+	await _wait(0.2)
+	await _press_dialog(I18n.t("ui.memory.open"))
+	await _wait(0.3)
+	await _shot("memories")
+	var kept: Array[DragonMoment] = state.memories.duplicate()
+	var form: String = Catalog.p1().evolutions[0].id
+	for fact: Array in [["grown", "", 0], ["evolved", form, 0], ["level", "", 20], ["wins", "", 100], ["child", "DRG_002", 0]]:
+		var moment: DragonMoment = DragonMoment.new()
+		moment.at = Session.server_now()
+		moment.dragon_id = dragon.id
+		moment.kind = fact[0]
+		moment.subject = fact[1]
+		moment.count = fact[2]
+		state.memories.append(moment)
+	var won: int = state.battles_won[dragon.id]
+	state.battles_won[dragon.id] = 120
+	(_find(func(node: Node) -> bool: return node is DragonScreen) as DragonScreen).render()
+	await _wait(0.2)
+	await _shot("memories_full")
+	state.memories = kept
+	state.battles_won[dragon.id] = won
+
+
+## Mở hồ sơ rồng lần đầu thì nghe về cấp, một lần duy nhất, và chạm ra ngoài là đóng.
+func _concepts() -> void:
+	ConceptTip.left = ConceptTip.PER_SESSION
+	var tip: ConceptTip = _find(func(node: Node) -> bool: return node is ConceptTip)
+	var id: String = Session.state.dragons[0].id
+	Router.open("dragon", {"id": id})
+	await _until(func() -> bool: return tip.visible, "Nobody explains the level", 5)
+	await _wait(0.4)
+	await _shot("concept_level")
+	# Khoảng trống dưới chân dung: không có nút nào ở đó.
+	await _tap(Vector2(130, tip.get_viewport_rect().size.y - 60))
+	if tip.visible or Router.current() != "dragon":
+		_fail("Tapping elsewhere did not just close the explanation")
+	await _press(I18n.t("ui.dprof.tab.skills"))
+	await _until(func() -> bool: return tip.visible and tip._context.ends_with("skills"), "Nobody explains skills", 5)
+	await _wait(0.4)
+	await _shot("concept_skill")
+	await _press(I18n.t("ui.concept.close"))
+	if tip.visible:
+		_fail("The explanation stayed after closing it")
+	Router.clear()
+	Router.open("pve_prep")
+	await _wait(1.2)
+	if tip.visible or ConceptTip.left != 0:
+		_fail("Two explanations are enough for one session")
+	ConceptTip.left = 1
+	Router.clear()
+	Router.open("dragon", {"id": id, "tab": "skills"})
+	await _wait(1.2)
+	if tip.visible:
+		_fail("The same thing was explained twice")
+	ConceptTip.left = 0
+	Router.clear()
+	await _wait(0.3)
+	var sky: DayLight = _find(func(node: Node) -> bool: return node is DayLight)
+	# Con rồng phải thức và ở trong khung hình thì mới diễn.
+	var view: DragonView = _find(func(node: Node) -> bool: return node is DragonView)
+	var eye: IslandCamera = _find(func(node: Node) -> bool: return node is IslandCamera)
+	eye.focus_on(view.position)
+	await _wait(0.6)
+	view._model.rest = &"idle"
+	HerdHours.spread = 0.1
+	DayLight.fixed = 80 * 60
+	sky.refresh()
+	await _wait(0.6)
+	if view._model._player.current_animation != "yawn":
+		_fail("Nobody yawns at dusk")
+	HerdHours.spread = HerdHours.SPREAD
+	DayLight.fixed = 95 * 60
+	sky.refresh()
+	await _wait(0.3)
+	await _shot("night")
+	if not sky._pools.visible or sky._sun.light_color.get_luminance() > 0.7:
+		_fail("The island stays bright at night")
+	DayLight.fixed = 0
+	sky.refresh()
+	await _show_needs(view)
+
+
+## Rồng đói thì xin ăn, vừa ăn xong thì vui một lúc.
+func _show_needs(view: DragonView) -> void:
+	var needs: HerdNeeds = _find(func(node: Node) -> bool: return node is HerdNeeds)
+	var dragon: DragonState = Session.state.dragon(view.dragon_id)
+	var satiety: int = dragon.satiety
+	var eye: IslandCamera = _find(func(node: Node) -> bool: return node is IslandCamera)
+	for other: DragonState in Session.state.dragons:
+		needs._shown_at[other.id] = Time.get_ticks_msec()
+	for step: Array in [["beg_food", 15], ["happy", 90]]:
+		dragon.satiety = step[1]
+		needs._fed_at[dragon.id] = Time.get_ticks_msec()
+		var shown: bool = false
+		# Con rồng có thể đang dạo ra khỏi khung hình: đi theo nó tới lúc nó đứng lại.
+		for i: int in 40:
+			eye.focus_on(view.position)
+			await _wait(0.6)
+			needs._shown_at.erase(dragon.id)
+			needs.tell()
+			shown = needs._shown_at.has(dragon.id) and view._model._player.current_animation == step[0]
+			if shown:
+				break
+		if not shown:
+			_fail("A dragon in that mood should show %s" % step[0])
+	dragon.satiety = satiety
+
+
 func _build() -> void:
 	Router.open("build")
 	await _wait(0.2)
 	await _press(I18n.t("ui.catalog.build"))
 	await _wait(0.8)
 	await _shot("placing")
-	var before: int = Session.state.jobs.size() + Session.state.buildings.size()
+	var before: int = Session.state.buildings.size()
 	await _press(I18n.t("ui.catalog.build"))
-	await _wait(1.0)
+	await _until(func() -> bool: return Session.state.buildings.size() > before, "Nothing was built")
+	if _failed:
+		return
+	var id: String = Session.state.buildings[-1].id
+	var view: BuildingView = _find(func(node: Node) -> bool: return node is BuildingView and (node as BuildingView).building_id == id)
+	await _wait(IslandFx.LAND_TIME / 3)
+	if is_equal_approx((view.get_child(0) as Node3D).scale.y, 1.0):
+		_fail("The new building did not land")
+	await _shot("landing")
+	await _wait(0.8)
+	if not is_equal_approx((view.get_child(0) as Node3D).scale.y, 1.0):
+		_fail("The new building stayed squashed")
 	await _shot("built")
-	if Session.state.jobs.size() + Session.state.buildings.size() <= before:
-		_fail("Nothing was built")
 
 
 ## Đảo đã qua hướng dẫn và rồng đã lớn: thắng ải 1 qua giao diện, rồi đánh nhanh và xem lại từ lịch sử.
@@ -389,6 +695,12 @@ func _pve() -> void:
 	var gold: int = Session.state.balance("gold")
 	await _press(I18n.t("ui.prep.fight"))
 	await _until(func() -> bool: return Router.current() == "battle", "The battle did not open")
+	DayLight.fixed = 95 * 60
+	var sky: DayLight = _find(func(node: Node) -> bool: return node is DayLight)
+	sky.refresh()
+	if sky._pools.visible or sky._sun.light_color.get_luminance() < 0.8:
+		_fail("Battles should be fought by daylight")
+	DayLight.fixed = 0
 	await _wait(1.6)
 	await _shot("pve_battle")
 	await _press(I18n.t("ui.replay.skip"))
@@ -427,6 +739,7 @@ func _pve() -> void:
 	Router.open("dragon", {"id": fighter.id})
 	await _wait(0.4)
 	await _shot("pve_profile")
+	await _memories(fighter)
 	Router.clear()
 	await _wait(0.2)
 	if Router.depth() != 0 or not get_viewport().get_camera_3d() is IslandCamera:
@@ -444,6 +757,28 @@ func _pve() -> void:
 	await _press(I18n.t("ui.btn.close"))
 	if Router.current() != "pve_history" or Session._sequence != sequence:
 		_fail("Watching a saved battle must change nothing")
+	Router.clear()
+	await _wait(0.3)
+	var watched: int = BattleWatch._seen
+	if watched == 0 or BattleWatch.pending(Session.state, Session.server_now()) != null:
+		_fail("A battle that was watched is offered again")
+	# Như thể ứng dụng bị tắt giữa trận gần nhất.
+	BattleWatch._seen = watched - 1
+	Router.open("quests")
+	await _wait(0.4)
+	await _shot("battle_left")
+	await _press(I18n.t("ui.todo.watch"))
+	await _wait(0.3)
+	if Router.current() != "battle":
+		_fail("The to-do list did not open the battle")
+	Router.back()
+	await _wait(0.4)
+	await _shot("battle_left_result")
+	await _press(I18n.t("ui.btn.close"))
+	await _wait(0.3)
+	if BattleWatch._seen != watched:
+		_fail("The battle still counts as not watched")
+	Router.clear()
 
 
 ## Chạm ảnh thủ lĩnh trên đảo phải mở hồ sơ và tiến độ thành tựu.
@@ -524,6 +859,7 @@ func _todo() -> void:
 
 ## Thu hoạch lúc nãy đã đủ nhiệm vụ cốt truyện đầu: nhận, nghe hết lời kết rồi sang nhiệm vụ sau.
 func _story() -> void:
+	await _meet_guest()
 	Router.open("quests")
 	await _wait(0.3)
 	await _press("%s (1)" % I18n.t("ui.quest.tab.story"))
@@ -545,6 +881,29 @@ func _story() -> void:
 	await _shot("story_last")
 	Router.clear()
 	await _wait(0.2)
+
+
+## Bà Mây đứng trước Nhà chính với dấu chấm than vì có thưởng chờ; chạm vào thì mở Hành trình đảo.
+func _meet_guest() -> void:
+	Router.clear()
+	await _wait(0.3)
+	var guest: StoryGuest = _find(func(node: Node) -> bool: return node is StoryGuest)
+	if guest.person == null or guest._mark == null:
+		_fail("Nobody waits by the Main Hall with the story reward")
+		return
+	var camera: IslandCamera = _find(func(node: Node) -> bool: return node is IslandCamera)
+	camera.focus_on(guest.person.position, IslandCamera.NEAR_DISTANCE)
+	await _wait(0.9)
+	guest._speak()
+	await _wait(1.2)
+	await _shot("guest_talks")
+	await _tap(camera.unproject_position(guest.person.position + Vector3(0, 1.0, 0)))
+	await _until(func() -> bool: return Router.is_open("story"), "Tapping the story character did not open the story")
+	await _wait(0.3)
+	Router.clear()
+	camera.focus_on(IslandCamera.CENTER, IslandCamera.START_DISTANCE)
+	await _wait(0.5)
+	await _shot("guest_island")
 
 
 ## Hành trình đầu tiên: thu hoạch đã xong bước một; lát đường rồi dọn cây đổ, thưởng về sau 30 giây.
@@ -656,9 +1015,14 @@ func _decorate() -> void:
 			break
 	await _tap(camera.unproject_position(DecorView.middle(goal, 2) + Vector3(0.1, 0, -0.1)))
 	await _wait(0.3)
+	await _press(I18n.t("ui.place.turn"))
+	await _press(I18n.t("ui.place.turn"))
+	await _wait(0.2)
 	await _shot("decor_move")
 	await _press(I18n.t("ui.place.confirm"))
 	await _until(func() -> bool: return Session.state.decor[item.id].cell != old, "The statue did not move")
+	if Session.state.decor[item.id].turn != 180:
+		_fail("The statue did not turn")
 	await _wait(0.4)
 	camera.focus_on(DecorView.middle(Session.state.decor[item.id].cell, 2), 34.0)
 	await _wait(0.8)
@@ -956,6 +1320,8 @@ func _specialize() -> void:
 	await _move_farm(farm)
 	await _help_farm(farm)
 	await _help_builders()
+	await _level_up()
+	await _meet_leader()
 	await _say_goodbye()
 	await _teach()
 	await _auto_feed()
@@ -987,6 +1353,17 @@ func _research() -> void:
 	Router.clear()
 	await _wait(0.3)
 	await _shot("academy_island")
+	var island: IslandScene = _find(func(node: Node) -> bool: return node is IslandScene)
+	var roof: BuildingView = island._buildings[Session.state.building_of_type(ResearchCatalog.ACADEMY).id]
+	island._camera.focus_on(roof.position)
+	await _wait(0.6)
+	if roof.sign_anchor() == Vector3.INF:
+		_fail("An idle Academy should show its sign")
+	await _shot("academy_sign")
+	await _tap(island._camera.unproject_position(roof.sign_anchor()))
+	await _until(func() -> bool: return island._card.visible, "Tapping the sign did not open the Academy")
+	Router.clear()
+	island._card.close()
 	if _todo_item(TodoRules.Kind.RESEARCH) == null:
 		_fail("An idle Academy should be on the to-do list")
 	await _tap_view(ResearchCatalog.ACADEMY)
@@ -1038,6 +1415,21 @@ func _research() -> void:
 		_fail("Reserving must not take resources")
 	await _wait(0.2)
 	await _shot("research_running")
+	# Việc đặt trước bị chặn vì thiếu thì chỉ ngay chỗ kiếm (S70 §7).
+	var school: ResearchScreen = _find(func(node: Node) -> bool: return node is ResearchScreen)
+	var held: ResearchState.Slot = Session.state.research.used_slots[0]
+	held.tech_id = ""
+	purse = _empty_purse()
+	school.render()
+	await _wait(0.2)
+	await _shot("research_blocked")
+	await _press(I18n.t("ui.short.open"))
+	await _wait(0.2)
+	await _press_dialog(I18n.t("ui.btn.close"))
+	held.tech_id = gold_mining.id
+	Session.state.balances = purse
+	school.render()
+	await _wait(0.2)
 	await _press(I18n.t("ui.research.unqueue"))
 	await _until(func() -> bool: return ResearchRules.slots(Session.state)[0].queued_id.is_empty(), "The reservation stayed")
 	for tab: String in ["dragon", "combat", "exploration"]:
@@ -1064,7 +1456,10 @@ func _research() -> void:
 	await _wait(0.3)
 	await _shot("research_free")
 	Router.clear()
-	await _wait(0.3)
+	await _wait(0.8)
+	if roof._done == null:
+		_fail("A finished research should leave its mark on the Academy")
+	await _shot("academy_done")
 	await _build_queue()
 
 
@@ -1139,6 +1534,8 @@ func _move_farm(farm: BuildingState) -> void:
 			await _wait(0.6)
 		await _tap(get_viewport().get_camera_3d().unproject_position(middle))
 		await _wait(0.3)
+		await _press(I18n.t("ui.place.turn"))
+		await _wait(0.2)
 		await _shot("move_farm")
 		await _press(I18n.t("ui.place.confirm" if keep else "ui.btn.cancel"))
 		await _wait(0.6)
@@ -1146,6 +1543,8 @@ func _move_farm(farm: BuildingState) -> void:
 		var now: BuildingState = Session.state.building(farm.id)
 		if Vector2i(now.x, now.y) == old if keep else Vector2i(now.x, now.y) != old:
 			_fail("The farm is at %d, %d" % [now.x, now.y])
+		if now.rotation != (90 if keep else 0) or not is_equal_approx(view.facing(), now.rotation):
+			_fail("The farm faces %d, drawn %.0f" % [now.rotation, view.facing()])
 		if view.position.distance_to(Vector3(now.x + def.footprint / 2.0, 0, -(now.y + def.footprint / 2.0))) > 0.01:
 			_fail("The farm is drawn where it does not stand")
 	await _shot("moved_farm")
@@ -1183,8 +1582,13 @@ func _carry_farm(farm: BuildingState, goal: Vector3) -> void:
 func _help_farm(farm: BuildingState) -> void:
 	var dragon: DragonState = Session.state.dragons[0]
 	if dragon.satiety < 100:
+		Router.clear()
+		await _wait(0.3)
 		Session.send("UI_dragon_profile_feed", dragon.id, "")
 		await _until(func() -> bool: return Session.state.dragon(dragon.id).satiety == 100, "The dragon was not fed")
+		await _until(func() -> bool: return _find(func(node: Node) -> bool: return node.name == "Heart") != null, "The fed dragon showed no heart", 2)
+		await _wait(0.35)
+		await _shot("fed_heart")
 	var plain: int = Session.state.building(farm.id).rate_per_hour_milli
 	Session.send(BuildRules.COLLECT, farm.id, "")
 	await _wait(0.5)
@@ -1237,6 +1641,40 @@ func _help_farm(farm: BuildingState) -> void:
 		_fail("The farm should be back at its own rate")
 	await _wait(0.3)
 	await _shot("work_home")
+	await _press(I18n.t("ui.work.assign_job"))
+	await _wait(0.4)
+	await _shot("job_sites")
+	var name: String = I18n.name_of(Catalog.p1().building(farm.type_id).name)
+	await _press_far(I18n.t("ui.bld.title", {"name": name, "n": str(farm.level)}))
+	await _press(I18n.t("ui.work.start"))
+	await _until(func() -> bool: return Session.state.work_posts.has(farm.id) and Session.state.work_posts[farm.id].dragon_id == dragon.id, "The dragon was not sent to the farm")
+	await _wait(0.4)
+	if Router.is_open("job_sites"):
+		_fail("The list of places stayed after the dragon took one")
+	Router.clear()
+	await _wait(0.3)
+	var card: BottomCard = _find(func(node: Node) -> bool: return node is BottomCard)
+	card.show_dragon(dragon.id)
+	await _wait(0.4)
+	await _shot("dragon_card_busy")
+	await _press(I18n.t("ui.work.recall"))
+	await _until(func() -> bool: return _find(_is_button.bind(I18n.t("ui.work.assign_job"))) != null, "The card did not offer a new job")
+	# Chọn thẳng trên đảo: công trình nhận được rồng thì sáng lên, chạm là giao.
+	await _press(I18n.t("ui.work.assign_job"))
+	await _wait(0.8)
+	await _shot("send_on_island")
+	await _tap_view("BLD_004")
+	await _until(func() -> bool: return Session.state.work_posts.has(farm.id) and Session.state.work_posts[farm.id].dragon_id == dragon.id, "Tapping the lit farm did not send the dragon")
+	await _wait(0.4)
+	if not card.sending.is_empty() or not card.visible:
+		_fail("The card should show the dragon at work again")
+	await _shot("sent_on_island")
+	await _press(I18n.t("ui.work.recall"))
+	await _until(func() -> bool: return Session.state.work_posts.is_empty(), "The dragon did not come home again")
+	await _wait(0.3)
+	await _shot("dragon_card")
+	card.close()
+	await _until(func() -> bool: return Session.state.dragon(dragon.id).task == null, "The dragon did not come home again")
 	Router.clear()
 	Session.send(WorkRules.RENAME, dragon.id, "name=" + LONG_NAME)
 	await _until(func() -> bool: return Session.state.dragon(dragon.id).nickname.length() == 16, "The long name was not saved")
@@ -1280,10 +1718,19 @@ func _say_goodbye() -> void:
 	_touch(0, at, false)
 	if Session.state.balance("food") < food:
 		_fail("The promised food did not arrive")
-	await _wait(0.5)
+	await _wait(0.6)
+	if Router.current() != "farewell":
+		_fail("A released dragon should get its farewell")
+	if _find(func(node: Node) -> bool: return node is GainCards).visible:
+		_fail("The gifts should wait for the farewell to end")
+	await _shot("farewell_bow")
+	await _wait(1.0)
+	await _shot("farewell_fly")
+	await _wait(0.6)
+	await _shot("farewell_away")
+	await _until(func() -> bool: return Router.depth() == 0, "The farewell did not end by itself")
+	await _wait(0.3)
 	await _shot("released")
-	if Router.current() == "dragon":
-		_fail("The profile of a released dragon stayed open")
 
 	var next: DragonState = Session.state.dragons.back()
 	await _open_more(next.id)
@@ -1303,8 +1750,8 @@ func _say_goodbye() -> void:
 ## Giữ một kỹ năng khác để so sánh, rồi kéo kỹ năng từ ô một sang ô hai và kéo ra ngoài để tháo.
 func _compare_skills(picked: String, pupil: DragonState) -> void:
 	var own: String = pupil.skills[0].id
-	var card: Button = _find(func(node: Node) -> bool: return node is Button and (node as Button).accessibility_name == I18n.name_of(Catalog.p1().skill(own).name))
-	var at: Vector2 = card.get_global_rect().get_center()
+	var test: Callable = func(node: Node) -> bool: return node is Button and (node as Button).accessibility_name == I18n.name_of(Catalog.p1().skill(own).name)
+	var at: Vector2 = await _reach(_find(test), test)
 	_touch(0, at, true)
 	await _wait(DragonSkillsTab.HOLD + 0.3)
 	_touch(0, at, false)
@@ -1322,13 +1769,26 @@ func _compare_skills(picked: String, pupil: DragonState) -> void:
 		await _drag((row.get_child(from - 1) as Control).get_global_rect().get_center(), (row.get_child(to - 1) as Control).get_global_rect().get_center())
 		await _until(func() -> bool: return SkillRules.find(Session.state.dragon(pupil.id), own).slot == to, "Dragging a skill did not move it")
 		await _wait(0.4)
+		await _press(I18n.t("ui.skill_set.save"))
+		await _wait(0.4)
+		await _shot("skill_set_save")
+		var combat: String = I18n.t("ui.skills.ctx.combat")
+		await _press_named(I18n.t("ui.skill_set.save_to", {"name": combat}))
+		await _until(func() -> bool: return SkillSetRules.in_use(Session.state.dragon(pupil.id), "combat", Session.state), "The skill set was not saved")
+		await _wait(0.4)
+		if (_find(func(node: Node) -> bool: return node is DragonScreen) as DragonScreen)._dialog != null:
+			_fail("The dialog stayed after saving the set")
 		row = _find(func(node: Node) -> bool: return node is HBoxContainer and node.get_child_count() == SkillRules.slot_max() and node.get_child(0) is Button)
 		var slot: Rect2 = (row.get_child(to - 1) as Control).get_global_rect()
 		await _drag(slot.get_center(), slot.get_center() + Vector2(0, 230))
 		await _until(func() -> bool: return SkillRules.find(Session.state.dragon(pupil.id), own).slot == 0, "Dragging a skill out did not remove it")
 		await _wait(0.4)
 		await _shot("skill_out")
-	await _press_named(I18n.name_of(Catalog.p1().skill(picked).name))
+		await _press_named("%s, %s" % [combat, I18n.t("ui.skill_set.use")])
+		await _until(func() -> bool: return SkillRules.find(Session.state.dragon(pupil.id), own).slot == to, "The saved set did not come back")
+		await _wait(0.4)
+		await _shot("skill_set_used")
+	await _press_far(I18n.name_of(Catalog.p1().skill(picked).name))
 	await _wait(0.3)
 
 
@@ -1351,7 +1811,7 @@ func _teach() -> void:
 	Router.open("dragon", {"id": pupil.id, "tab": "skills"})
 	await _wait(0.5)
 	await _shot("teach_list")
-	await _press_named(I18n.name_of(Catalog.p1().skill(id).name))
+	await _press_far(I18n.name_of(Catalog.p1().skill(id).name))
 	await _wait(0.3)
 	await _shot("teach_pick")
 	await _compare_skills(id, pupil)
@@ -1568,6 +2028,7 @@ func _herd() -> void:
 	Router.open("dragons")
 	await _wait(0.5)
 	await _shot("herd_list")
+	await _choose_shown()
 	await _press_named(I18n.t("ui.dlist.find"))
 	await _wait(0.3)
 	await _press(I18n.t("ui.dlist.sort.rarity"))
@@ -1749,6 +2210,10 @@ func _reactions(screen: PvePrepScreen) -> void:
 	await _wait(0.3)
 	if StatusRules.reactions(screen._team()).is_empty():
 		_fail("The mixed team sets off no reaction: " + ",".join(elements))
+	if _find(func(node: Node) -> bool: return node is ReactionLinks and not (node as ReactionLinks).links.is_empty()) == null:
+		_fail("No band joins the two dragons that react")
+	await _wait(0.2)
+	await _shot("team_links")
 	await _press(screen._marks.text)
 	await _wait(0.4)
 	await _shot("team_reactions")
@@ -1764,6 +2229,17 @@ func _reactions(screen: PvePrepScreen) -> void:
 	await _press(I18n.t("ui.replay.skip"))
 	await _wait(0.4)
 	await _shot("team_result")
+	# Trận ngắn có thể chưa kịp nổ phản ứng nào: thêm vào bản sao trên máy để thấy thẻ.
+	var result: BattleResult = _find(func(node: Node) -> bool: return node is BattleResult)
+	for id: String in ["REA_001", "REA_002", "REA_001"]:
+		var event: BattleState.Event = BattleState.Event.new()
+		event.skill_id = id
+		event.cast = true
+		event.actor = result._battle.team[-1] if id == "REA_002" else result._battle.team[0]
+		result._battle.events.append(event)
+	result.rebuild()
+	await _wait(0.8)
+	await _shot("team_reacted")
 
 
 func _slot_at(number: int) -> Vector2:
@@ -1890,6 +2366,13 @@ func _festival() -> void:
 	Router.clear()
 	await _wait(0.3)
 	await _shot("festival_dressed")
+	var people: IslandPeople = _find(func(node: Node) -> bool: return node is IslandPeople)
+	if not people._look.ends_with("outfit.holiday.christmas"):
+		_fail("The leader on the island should wear the new outfit")
+	people.greet()
+	(_find(func(node: Node) -> bool: return node is IslandCamera) as IslandCamera).focus_on(people.leader.position, IslandCamera.NEAR_DISTANCE)
+	await _wait(0.6)
+	await _shot("festival_leader")
 
 
 ## Cuộn tới nút rồi mới chạm.
@@ -2091,6 +2574,15 @@ func _evolve() -> void:
 			await _wait_in_line(other, fit[0])
 			break
 	Router.clear()
+	await _wait(0.8)
+	var island: IslandScene = _find(func(node: Node) -> bool: return node is IslandScene)
+	if island._cocoons.over(dragon.id) == null:
+		_fail("An evolving dragon should lie in a cocoon on the island")
+	var home: float = island._camera.distance()
+	island._camera.focus_on(island._dragons[dragon.id].position, 16.0)
+	await _wait(1.0)
+	await _shot("evolve_cocoon_island")
+	island._camera.focus_on(island._dragons[dragon.id].position, home)
 	await _wait(0.3)
 
 
@@ -2139,11 +2631,21 @@ func _claim_form() -> void:
 	var node: Catalog.Evolution = Catalog.p1().evolution(EvolutionRules.running_of(before, Session.state).node)
 	await _press(I18n.t("ui.evo.claim"))
 	await _until(func() -> bool: return Session.state.dragon(id).form == node.id, "The new form was not given")
+	if MemoryRules.is_open(Session.state) and not MemoryRules.of(Session.state.dragon(id), Session.state).any(func(moment: DragonMoment) -> bool: return moment.kind == "evolved" and moment.subject == node.id):
+		_fail("The evolution was not remembered")
 	for stat: String in StatRules.SPLIT:
 		var promised: int = StatRules.evolved(before, node, stat)
 		var given: int = StatRules.total(Session.state.dragon(id).stats, stat)
 		if absi(promised - given) > (0 if StatRules.is_exact(before, stat) else 3):
 			_fail("The screen promised %d %s, the server gave %d" % [promised, stat, given])
+	await _until(func() -> bool: return Router.current() == "evolved", "The new form was not revealed")
+	await _wait(0.5)
+	await _shot("evolve_cocoon")
+	await _wait(1.0)
+	await _shot("evolve_burst")
+	await _until(func() -> bool: return not (Router.top() as EvolveReveal)._tween.is_running(), "The reveal did not end")
+	await _shot("evolve_reveal")
+	await _press(I18n.t("ui.reveal.profile"))
 	await _wait(0.6)
 	await _shot("evolve_done")
 	await _press(I18n.t("ui.dprof.tab.overview"))
@@ -2160,6 +2662,8 @@ func _claim_form() -> void:
 	Router.clear()
 	await _wait(0.5)
 	await _shot("evolve_island")
+	if (_find(func(node: Node) -> bool: return node is IslandScene) as IslandScene)._cocoons.over(id) != null:
+		_fail("The cocoon should be gone once the new form is out")
 
 
 func _study() -> void:
@@ -2193,6 +2697,35 @@ func _study() -> void:
 	await _shot("gene_running")
 	Router.clear()
 	await _wait(0.3)
+
+
+## Ẩn một con rồng rồi cho hiện lại: đảo dựng đúng những con được chọn, mỗi cá thể một con.
+func _choose_shown() -> void:
+	var island: IslandScene = _find(func(node: Node) -> bool: return node is IslandScene)
+	var home: Array[DragonState] = Session.state.dragons.filter(func(dragon: DragonState) -> bool: return not ExpeditionRules.is_away(dragon))
+	if island._dragons.size() != mini(home.size(), HerdShow.most()):
+		_fail("The island shows %d of %d dragons" % [island._dragons.size(), home.size()])
+	var id: String = island._dragons.keys()[0]
+	var title: String = Session.state.dragon(id).display_name(I18n.locale)
+	await _press(I18n.t("ui.show.open"))
+	await _wait(0.4)
+	await _shot("show_all")
+	await _press_named("%s, %s" % [title, I18n.t("ui.show.on")])
+	await _wait(0.3)
+	await _shot("show_hidden")
+	Router.back()
+	await _wait(0.3)
+	if island._dragons.has(id):
+		_fail("A hidden dragon is still on the island")
+	await _press(I18n.t("ui.show.open"))
+	await _wait(0.3)
+	await _press_named("%s, %s" % [title, I18n.t("ui.show.off")])
+	await _wait(0.2)
+	await _press(I18n.t("ui.show.auto"))
+	Router.back()
+	await _wait(0.3)
+	if not island._dragons.has(id):
+		_fail("The dragon did not come back out")
 
 
 ## Đàn rồng tự ăn: chỉnh hai mức rồi lưu, tắt rồi bật lại.
@@ -2276,6 +2809,163 @@ func _expand() -> void:
 	await _until(func() -> bool: return not island._bubbles.has(id), "Tapping a harvest bubble did nothing")
 
 
+## Thủ lĩnh đi dạo trên đảo: ghé vuốt một con rồng rảnh, chạm vào thì mở hồ sơ.
+func _meet_leader() -> void:
+	Router.clear()
+	await _wait(0.3)
+	var people: IslandPeople = _find(func(node: Node) -> bool: return node is IslandPeople)
+	var camera: IslandCamera = _find(func(node: Node) -> bool: return node is IslandCamera)
+	people.leader.stop()
+	people._rest.stop()
+	var idle: Array = people._dragons.values().filter(func(view: DragonView) -> bool: return view.is_idle())
+	if not idle.is_empty():
+		var friend: DragonView = idle[0]
+		friend._rest.start(20.0)
+		var beside: Vector3 = friend.position + Vector3(friend.arm_length(), 0, 0)
+		if people._paths.is_free(IslandPaths.cell_of(beside)):
+			people.leader.position = beside
+			camera.focus_on(friend.position, IslandCamera.NEAR_DISTANCE)
+			await _wait(0.6)
+			people._pet(friend.dragon_id)
+			await _wait(0.8)
+			await _shot("leader_pet")
+			if not people.leader.model.is_acting():
+				_fail("The leader did not pet the dragon")
+	# Ra chỗ trống. Thủ lĩnh nhường cú chạm cho rồng đi ngang sau lưng, nên có ai ở đó thì đổi chỗ khác.
+	var middle: Vector2i = IslandPaths.cell_of(camera._focus)
+	var mark: WorldTarget = people.leader.find_children("*", "WorldTarget", false, false)[0]
+	var at: Vector2 = Vector2.ZERO
+	var clear: bool = false
+	for x: int in range(-8, 9):
+		var cell: Vector2i = middle + Vector2i(x, -5)
+		if clear or not (people._paths.is_free(cell) and people._paths.is_free(cell + Vector2i(0, 1)) and people._paths.is_free(cell + Vector2i(1, 1))):
+			continue
+		people.leader.stop()
+		people._rest.stop()
+		people.leader.position = RoadView.middle(cell)
+		camera.focus_on(people.leader.position, IslandCamera.NEAR_DISTANCE)
+		await _wait(0.6)
+		# Bản đảo mới tới giữa chừng có thể cho thủ lĩnh đi tiếp, nên chạm đúng chỗ đang đứng.
+		at = camera.unproject_position(people.leader.position + Vector3(0, 0.7, 0))
+		clear = camera._target_at(at) == mark
+	if not clear:
+		_fail("Nowhere to tap the leader: %s is in the way" % camera._target_at(at))
+	await _tap(at)
+	await _until(func() -> bool: return Router.is_open("leader"), "Tapping the leader did not open their profile")
+	await _wait(0.3)
+	Router.clear()
+	# Nhìn cả đảo thì chạm trúng rồng không mở thẻ rồng, chạm nền thì phóng vào khu đó (UX10 §2).
+	camera.focus_on(IslandCamera.CENTER, IslandCamera.FAR_DISTANCE)
+	await _wait(0.7)
+	var small: DragonView = people._dragons.values()[0]
+	if not camera.is_overview() or camera._target_at(camera.unproject_position(small.position + Vector3(0, 0.6, 0))) == small._target:
+		_fail("A dragon took the tap while the whole island was in view")
+	var open: Vector2 = camera.unproject_position(IslandCamera.CENTER)
+	for step: int in 40:
+		if camera._target_at(open) == null:
+			break
+		open += Vector2(0, 8)
+	await _wait(1.1)
+	await _tap(open)
+	await _wait(0.7)
+	if camera.is_overview():
+		_fail("Tapping the ground did not zoom into that part of the island")
+	await _shot("zoomed_in")
+	await _nest_scenes(camera)
+	await _island_rests()
+	camera.focus_on(IslandCamera.CENTER, IslandCamera.START_DISTANCE)
+	await _wait(0.6)
+
+
+## Màn lớn che đảo thì đảo thôi vẽ và hiện hình chụp; đóng màn thì đảo sống lại.
+func _island_rests() -> void:
+	var still: StillIsland = _find(func(node: Node) -> bool: return node is StillIsland)
+	Router.open("bag")
+	await _until(func() -> bool: return get_viewport().disable_3d, "The island is still drawn behind the bag", 5)
+	await _wait(0.5)
+	await _shot("island_rests")
+	Router.back()
+	await _wait(0.3)
+	if get_viewport().disable_3d or still.is_still() or not still._objects.can_process():
+		_fail("The island did not wake up after the bag closed")
+	# Mở rồi đóng ngay, trước khi kịp chụp xong.
+	Router.open("bag")
+	Router.back()
+	await _wait(0.5)
+	if get_viewport().disable_3d or not still._objects.can_process():
+		_fail("A window closed at once left the island asleep")
+	await _shot("island_awake")
+
+
+## Bắt đầu lai thì bố mẹ tới cạnh tổ, có trứng thì trứng nằm trong ổ. Việc lai giả vì chờ lai thật quá lâu.
+func _nest_scenes(camera: IslandCamera) -> void:
+	var scenes: NestScenes = _find(func(node: Node) -> bool: return node is NestScenes)
+	var state: IslandState = Session.state
+	var pair: Array[DragonView] = []
+	for dragon: DragonState in state.dragons:
+		var view: DragonView = scenes._dragons.get(dragon.id)
+		if pair.size() < 2 and view != null and view.mood == MoodRules.Mood.FREE and dragon.age == DragonState.Age.ADULT:
+			pair.append(view)
+	if pair.size() < 2:
+		_fail("Nobody is free to become a parent")
+		return
+	var job: JobState = JobState.new()
+	job.id = "walk"
+	job.kind = JobState.Kind.BREED
+	job.parent_ids = [pair[0].dragon_id, pair[1].dragon_id]
+	camera.focus_on(scenes._paths.before(scenes._nest, 0.0), IslandCamera.NEAR_DISTANCE)
+	var near: NearSounds = _find(func(node: Node) -> bool: return node is NearSounds)
+	var heard: PackedStringArray = []
+	near.heard.connect(func(sound: String) -> void: heard.append(sound))
+	state.jobs.append(job)
+	scenes.refresh(state)
+	await _until(func() -> bool: return scenes.has_node("Ring0"), "The parents did not meet at the nest", 25)
+	await _wait(0.5)
+	await _shot("nest_bond")
+	if not (heard.has("paw") or heard.has("stomp") or heard.has("slither")):
+		_fail("Nobody heard the parents walk to the nest: %s" % heard)
+	if pair[0].position.distance_to(pair[1].position) > pair[0].closeness(pair[1]) * 1.6:
+		_fail("The parents are too far apart to touch noses")
+	# Máy chủ có thể vừa gửi bản đảo mới không có việc lai giả này, nên đưa lại vào bản đang dùng.
+	state = Session.state
+	if not state.jobs.has(job):
+		state.jobs.append(job)
+		scenes.refresh(state)
+	state.jobs.erase(job)
+	state.eggs.append(EggState.new())
+	scenes.refresh(state)
+	state.eggs.pop_back()
+	await _wait(4.0)
+	if not scenes.showing_egg:
+		_fail("The new egg is not in the nest")
+	await _shot("nest_egg")
+	scenes.refresh(state)
+
+
+## Nhà chính rồi thủ lĩnh lên cấp trong lúc một màn đang mở: về đảo mới mừng, lần lượt từng cái, vẫn chạm được đảo.
+func _level_up() -> void:
+	var banner: LevelBanner = _find(func(node: Node) -> bool: return node is LevelBanner)
+	var before: IslandState = IslandState.new()
+	before.account.hq_level = Session.state.account.hq_level - 1
+	before.account.leader_level = Session.state.account.leader_level - 1
+	Router.open("bag")
+	banner.follow(before, Session.state)
+	await _wait(0.3)
+	if banner.visible:
+		_fail("The level banner covers an open screen")
+	Router.clear()
+	await _until(func() -> bool: return banner.is_visible_in_tree(), "The Main Hall level was not celebrated")
+	await _wait(0.4)
+	await _shot("level_hall")
+	banner._close()
+	await _wait(0.3)
+	if not banner.is_visible_in_tree():
+		_fail("The leader level was not celebrated after the Main Hall")
+	await _wait(0.6)
+	await _shot("level_leader")
+	await _until(func() -> bool: return not banner.visible, "The level banner did not go away")
+
+
 ## Rồng giúp thợ nâng Nhà chính: giờ xong đúng như màn đã hứa, gọi về thì thợ làm tiếp.
 func _help_builders() -> void:
 	var hall: BuildingState = Session.state.building_of_type(IslandState.HQ)
@@ -2315,6 +3005,9 @@ func _help_builders() -> void:
 		_fail("Two builders should need %d seconds, not %d" % [one * 100 / 165, two])
 	await _wait(0.3)
 	await _shot("crew_two")
+	var people: IslandPeople = _find(func(node: Node) -> bool: return node is IslandPeople)
+	if people._builders.size() != 2:
+		_fail("Two builders should be on the island, not %d" % people._builders.size())
 	await _press_named(I18n.t("ui.crew.less"))
 	await _until(func() -> bool: return Session.state.work_crews.is_empty(), "The second builder did not leave")
 	await _wait(0.2)
@@ -2323,6 +3016,10 @@ func _help_builders() -> void:
 	await _until(func() -> bool: return Session.state.work_pauses.has(hall.id) and Session.state.work_projects.is_empty(), "The step was not paused")
 	await _wait(0.5)
 	await _shot("crew_paused")
+	if not people._builders.is_empty():
+		_fail("The builders stayed on paused work")
+	if not Settings.reduced_motion and people.get_children().filter(func(node: Node) -> bool: return node is PersonView and (node as PersonView).model.rest == &"rest").is_empty():
+		_fail("The builder did not sit down when the work paused")
 	Router.open("queue")
 	await _wait(0.4)
 	await _shot("crew_paused_queue")
@@ -2484,7 +3181,42 @@ func _expedition() -> void:
 	map.look_at_point(WorldMap.place(Vector2(6, 8)))
 	await _wait(0.2)
 	await _shot("world_rings")
+	await _flights()
+
+
+## Về đảo thì đội vừa về hạ cánh; gửi đội khác rồi về đảo thì thấy nó cất cánh.
+func _flights() -> void:
 	Router.clear()
+	await _in_flight("landing", 2.5)
+	await _press_named(I18n.t("ui.hud.main.world"))
+	await _wait(0.4)
+	var map: WorldMap = _find(func(node: Node) -> bool: return node is WorldMap)
+	map.centre_on("POI_001")
+	await _wait(0.2)
+	var marker: WorldMarker = _find(func(node: Node) -> bool: return node is WorldMarker and (node as WorldMarker).poi.id == "POI_001")
+	await _tap(marker.get_global_rect().get_center())
+	await _wait(0.2)
+	await _press(I18n.t("ui.world.choose." + ExpeditionRules.GATHER))
+	await _until(func() -> bool: return _find(_is_button.bind(I18n.t("ui.world.send"))) != null, "The server gave no quote")
+	await _press(I18n.t("ui.world.send"))
+	await _until(func() -> bool: return Session.state.world.missions.size() == 1 and Router.current() == "world", "The team did not leave")
+	if _failed:
+		return
+	Router.clear()
+	await _in_flight("leaving", 0.9)
+
+
+func _in_flight(shot: String, seconds: float) -> void:
+	var flights: TripFlights = _find(func(node: Node) -> bool: return node is TripFlights)
+	await _until(func() -> bool: return flights.get_child_count() > 0, "Nobody is seen " + shot, 3)
+	await _wait(seconds)
+	await _shot("trip_" + shot)
+	await _until(func() -> bool: return flights.get_child_count() == 0, "The flight scene never ends")
+	await _wait(0.2)
+	for dragon: DragonState in Session.state.dragons:
+		var view: DragonView = _find(func(node: Node) -> bool: return node is DragonView and (node as DragonView).dragon_id == dragon.id)
+		if view != null and (not view.visible or ExpeditionRules.is_away(dragon)):
+			_fail("Dragons at home should stand on the island, and only they")
 
 
 ## Gửi một chuyến bằng cú chạm, xem đoàn đang bay rồi gọi về. Tới bến là rồng rảnh lại.
@@ -2525,6 +3257,8 @@ func _trip(id: String, job: String) -> void:
 		_fail("The server sent another flight than the one shown")
 	if PveRules.blocked_key(dragon, Session.server_now()) != "ui.prep.reason.away" or _find(func(node: Node) -> bool: return node is DragonView) != null:
 		_fail("A dragon on an expedition must not be on the island or free to fight")
+	if job == ExpeditionRules.GATHER:
+		await _other_site(id)
 	await _press(I18n.t("ui.world.recall"))
 	await _wait(0.3)
 	await _shot("world_recall_" + job)
@@ -2533,6 +3267,31 @@ func _trip(id: String, job: String) -> void:
 	if ExpeditionRules.is_away(Session.state.dragon(dragon.id)) or Session.state.world.last_return.id != flight.id:
 		_fail("The dragon should be free again")
 	await _wait(0.3)
+
+
+## Mỏ đã có đoàn thì màn chỉ sang mỏ cùng loại. Đảo thử chỉ biết một mỏ nên tạm mở thêm trong ảnh chụp của client.
+func _other_site(id: String) -> void:
+	var state: IslandState = Session.state
+	var level: int = state.account.hq_level
+	var known: Dictionary = state.world.discovered.duplicate()
+	state.account.hq_level = 13
+	for poi: WorldCatalog.Poi in WorldCatalog.p2().pois:
+		state.world.discovered[poi.id] = true
+	var other: WorldCatalog.Poi = ExpeditionRules.site_for(state.world.missions[0].resource, state, Session.server_now(), id)
+	var screen: WorldScreen = _find(func(node: Node) -> bool: return node is WorldScreen)
+	screen._pick(id)
+	await _wait(0.2)
+	await _shot("world_instead")
+	await _press(I18n.t("ui.world.instead", {"place": ExpeditionRules.name_of(other, state)}))
+	await _wait(0.2)
+	await _shot("world_instead_gone")
+	if screen._picked != other.id:
+		_fail("The button did not lead to the other site")
+	state.account.hq_level = level
+	state.world.discovered.assign(known)
+	screen._pick(id)
+	screen._set_tab(WorldScreen.TEAMS)
+	await _wait(0.2)
 
 
 func _until(done: Callable, message: String, seconds: int = 15) -> void:
@@ -2725,7 +3484,12 @@ func _audit(title: String) -> void:
 		# Tên toàn chữ W dài gấp đôi mọi tên thật; ở cỡ lớn nhất nó được phép cụt.
 		if Settings.is_large_text() and label.text == LONG_NAME:
 			continue
-		if not label.is_visible_in_tree() or label.text.is_empty() or label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+		if not label.is_visible_in_tree() or label.text.is_empty():
+			continue
+		if label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			var word: String = _cut_word(label)
+			if not word.is_empty():
+				_flaw("%s: '%s' does not fit on a line of '%s'" % [title, word, label.text])
 			continue
 		var wide: float = label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
 		if label.size.x < wide * MIN_TEXT:
@@ -2734,6 +3498,19 @@ func _audit(title: String) -> void:
 		var panel: PanelContainer = node as PanelContainer
 		if panel.is_visible_in_tree() and _scroll_of(panel) == null and not view.encloses(panel.get_global_rect()):
 			_flaw("%s: a panel leaves the screen at %s" % [title, panel.get_global_rect()])
+
+
+## Từ dài hơn cả dòng: chữ xuống dòng sẽ bẻ nó làm đôi hoặc cắt mất đuôi.
+static func _cut_word(label: Label) -> String:
+	for word: String in label.text.replace("\n", " ").split(" ", false):
+		# Tên toàn chữ W dài gấp đôi mọi tên thật.
+		if Settings.is_large_text() and word == LONG_NAME:
+			continue
+		# Bản giả kéo dài chữ dồn cả phần thêm vào từ cuối; đó không phải một từ thật nên chỉ đo phần gốc.
+		var real: String = word.rstrip("n") if I18n.stretch > 0.0 else word
+		if label.get_theme_font("font").get_string_size(real, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x > label.size.x + 1.0:
+			return word
+	return ""
 
 
 static func _scroll_of(node: Node) -> ScrollContainer:

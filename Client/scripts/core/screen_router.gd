@@ -43,6 +43,10 @@ func current() -> String:
 	return _ids[-1] if not _ids.is_empty() else ""
 
 
+func top() -> Control:
+	return _screens[-1] if not _screens.is_empty() else null
+
+
 ## [param args] đến tay màn qua [member GameWindow.args] trước khi màn dựng lần đầu.
 func open(id: String, args: Dictionary = {}) -> void:
 	if not _factories.has(id) or _host == null:
@@ -54,10 +58,8 @@ func open(id: String, args: Dictionary = {}) -> void:
 	if not _screens.is_empty():
 		_screens[-1].hide()
 	var screen: Control = _factories[id].call()
-	if screen is GameWindow:
-		(screen as GameWindow).args = args
-	elif screen is SmallWindow:
-		(screen as SmallWindow).args = args
+	if "args" in screen:
+		screen.set("args", args)
 	_ids.append(id)
 	_screens.append(screen)
 	_host.add_child(screen)

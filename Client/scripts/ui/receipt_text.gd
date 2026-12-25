@@ -1,6 +1,6 @@
 class_name ReceiptText
 extends RefCounted
-## Một dòng báo kết quả cho biên nhận. Rỗng nếu màn hình đã tự nói lên kết quả.
+## Một dòng báo kết quả cho biên nhận. Rỗng nếu màn hình đã tự nói lên kết quả, hoặc quà sẽ bật thành thẻ ([GainCards]).
 
 
 static func of(receipt: CommandReceipt, state: IslandState) -> String:
@@ -19,18 +19,38 @@ static func of(receipt: CommandReceipt, state: IslandState) -> String:
 		return ""
 	if receipt.started_job != null and receipt.started_job.kind == JobState.Kind.BREED:
 		return I18n.t("ui.toast.breed_started")
-	var gains: PackedStringArray = []
+	return ""
+
+
+## Mọi thứ biên nhận vừa cho, để bật thành thẻ có hình.
+static func gains(receipt: CommandReceipt) -> Array[Reward]:
+	var out: Array[Reward] = []
 	for id: String in receipt.balance_delta:
-		if receipt.balance_delta[id] > 0:
-			gains.append("+%s %s" % [I18n.number(receipt.balance_delta[id]), I18n.t("res." + id)])
+		_add(out, Reward.Kind.RESOURCE, id, receipt.balance_delta[id])
 	for id: String in receipt.item_delta:
-		if receipt.item_delta[id] > 0:
-			gains.append("+%s %s" % [I18n.number(receipt.item_delta[id]), I18n.name_of(Catalog.p1().item_name(id))])
+		_add(out, Reward.Kind.ITEM, id, receipt.item_delta[id])
 	for egg: EggState in receipt.new_eggs:
-		gains.append("+1 " + HatchScreen.egg_name(egg.species_id))
-	if gains.size() > 4:
-		return "%s  +%d" % ["  ".join(gains.slice(0, 3)), gains.size() - 3]
-	return "  ".join(gains)
+		_add(out, Reward.Kind.EGG, egg.species_id, 1)
+	return out
+
+
+static func _add(out: Array[Reward], kind: Reward.Kind, id: String, qty: int) -> void:
+	if qty <= 0:
+		return
+	var reward: Reward = Reward.new()
+	reward.kind = kind
+	reward.id = id
+	reward.qty = qty
+	out.append(reward)
+
+
+## Quả trứng hiếm nhất nếu đáng mở bảng mừng, null nếu không.
+static func rare_egg(receipt: CommandReceipt) -> EggState:
+	var best: EggState = null
+	for egg: EggState in receipt.new_eggs:
+		if Rarity.index(egg.rarity) >= Rarity.index("Epic") and (best == null or Rarity.index(egg.rarity) > Rarity.index(best.rarity)):
+			best = egg
+	return best
 
 
 static func _skill(id: String) -> String:

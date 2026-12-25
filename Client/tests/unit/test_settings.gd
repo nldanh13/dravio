@@ -3,6 +3,21 @@ extends TestCase
 const GB: int = 1073741824
 
 
+func test_the_first_run_follows_the_device() -> void:
+	var language: String = I18n.locale
+	var calm: bool = Settings.reduced_motion
+	var contrast: bool = Settings.high_contrast
+	Settings.follow_device("vi", true, false)
+	equal(I18n.locale, "vi")
+	check(Settings.reduced_motion, "the device asks for less motion")
+	Settings.follow_device("fr", false, false)
+	equal(I18n.locale, "en", "a language the game lacks")
+	check(not Settings.reduced_motion and not Settings.high_contrast, "nothing asked")
+	I18n.set_language(language)
+	Settings.reduced_motion = calm
+	Settings.set_high_contrast(contrast)
+
+
 func test_auto_quality_follows_the_memory() -> void:
 	equal(PaceKeeper.level("auto", int(2.8 * GB)), "low")
 	equal(PaceKeeper.level("auto", int(3.6 * GB)), "medium")

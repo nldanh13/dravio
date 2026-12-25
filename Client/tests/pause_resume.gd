@@ -13,6 +13,9 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	Session.receipt_received.connect(func(receipt: CommandReceipt) -> void: _receipts.append(receipt.request_id))
+	# Chưa tải được đảo thì mã này có thể là một phiên chơi thật ở nơi khác.
+	Session._on_lost("SESSION_IN_USE")
+	_check(Session.link == Session.Link.BLOCKED and Session._retry.is_stopped(), "no retry on a fresh login conflict")
 	Session.start(config)
 	await _exercise(config)
 	Session.stop()
@@ -49,7 +52,24 @@ func _exercise(config: ServerConfig) -> void:
 	_check(Session.state.account.uid == uid, "resumed the same island")
 	_check(Session._sequence == sequence + 1 and _receipts == PackedStringArray([pending.id]), "one matching receipt")
 	_check(not FileAccess.file_exists(PendingStore.PATH), "pending record cleared after receipt")
-	await _late_retry(uid)
+	await _switch_network(uid)
+	if not _failed:
+		await _late_retry(uid)
+
+
+func _switch_network(uid: String) -> void:
+	# Đổi mạng giữa phiên. Đường cũ chưa được máy chủ nhả khi đã thử nối lại.
+	Session._socket.close()
+	Session._retry.stop()
+	Session._on_lost("SESSION_IN_USE")
+	_check(Session.link == Session.Link.RECONNECTING and not Session._retry.is_stopped()
+		and is_equal_approx(Session._retry.wait_time, Session.RETRY_SECONDS[0]), "retry the old connection after two seconds")
+	Session.notification(NOTIFICATION_APPLICATION_PAUSED)
+	Session._on_lost("SESSION_IN_USE")
+	_check(Session.link == Session.Link.RECONNECTING and Session._retry.is_stopped(), "late session conflict cannot retry in background")
+	Session.notification(NOTIFICATION_APPLICATION_RESUMED)
+	if await _online():
+		_check(Session.state.account.uid == uid and _receipts.size() == 1, "network switch keeps the island and receipt count")
 
 
 func _late_retry(uid: String) -> void:

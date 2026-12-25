@@ -31,7 +31,7 @@ function freePort() {
 }
 
 // Tính năng sau P1 đã có màn hình trong client. features: [] cho đúng bản P1.
-export const FEATURES = ['research', 'expeditions', 'survival', 'decorations', 'genetics', 'story', 'evolution', 'achievements', 'events', 'forge', 'scrolls', 'weekly', 'festivals', 'layouts', 'mastery', 'statuses', 'evolution_e2', 'history'];
+export const FEATURES = ['research', 'expeditions', 'survival', 'decorations', 'genetics', 'story', 'evolution', 'achievements', 'events', 'forge', 'scrolls', 'weekly', 'festivals', 'layouts', 'mastery', 'statuses', 'evolution_e2', 'history', 'skill_sets', 'memories'];
 
 export async function startServer(saveDirectory, { executable = islandServer, features = FEATURES } = {}) {
   if (!existsSync(executable)) throw Error('Chưa có máy chủ đảo. Chạy: dotnet build -c Release Backend/IslandServer');
@@ -74,7 +74,11 @@ export function runGodot(args, env) {
     const godot = spawn(process.env.GODOT || 'godot', ['--path', clientRoot, ...args], { env: { ...process.env, ...env }, stdio: watched ? ['inherit', 'pipe', 'pipe'] : 'inherit' });
     let broken = false;
     if (watched) for (const [from, to] of [[godot.stdout, process.stdout], [godot.stderr, process.stderr]])
-      createInterface({ input: from }).on('line', line => { broken ||= line.startsWith('SCRIPT ERROR'); to.write(line + '\n'); });
+      createInterface({ input: from }).on('line', line => {
+        broken ||= line.startsWith('SCRIPT ERROR'); to.write(line + '\n');
+        // Kịch bản kiểm không dịch được thì chẳng ai gọi thoát, Godot sẽ mở mãi.
+        if (line.startsWith('ERROR: Failed to load script "res://tests/')) { broken = true; godot.kill(); }
+      });
     godot.once('error', () => fail(Error('Không mở được Godot. Cài Godot 4 Standard và đặt GODOT=<đường dẫn> nếu lệnh godot không có trong PATH.')));
     godot.once('close', (code, signal) => {
       if (broken) console.error('Có lỗi kịch bản trong lúc kiểm, xem dòng SCRIPT ERROR ở trên.');

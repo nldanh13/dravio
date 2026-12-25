@@ -75,7 +75,7 @@ internal static class FuzzTests
         "UI_gear_view_equip", "UI_gear_view_preset_apply", "UI_gear_view_unequip", "UI_hatch_claim", "UI_hatch_start",
         "UI_mail_claim", "UI_mail_claim_all", "UI_pve_resolve", "UI_quest_claim", "UI_skills_equip", "UI_skills_learn",
         "UI_skills_upgrade", "UI_dragon_profile_feed", "UI_island_feed_all", "UI_island_harvest_all", "leader.create",
-        "battle.resolve", "UI_story_claim", "building.move", "dragon.assign_task", "dragon.rest", "dragon.release", "dragon.autofeed_settings", "dragon.represent", "dragon.favorite", "mail.delete_read", "layout.edit", "building.assign_dragon", "dragon.rename", "building.finish_free", "building.specialize", "build.queue", "build.unqueue", "research.start", "no.such.endpoint", "",
+        "battle.resolve", "UI_story_claim", "building.move", "dragon.assign_task", "dragon.rest", "dragon.release", "dragon.autofeed_settings", "dragon.represent", "dragon.favorite", "skill.template_save", "skill.template_apply", "mail.delete_read", "layout.edit", "building.assign_dragon", "dragon.rename", "building.finish_free", "building.specialize", "build.queue", "build.unqueue", "research.start", "no.such.endpoint", "",
     };
 
     static readonly string[] Keys =
@@ -83,7 +83,7 @@ internal static class FuzzTests
         "item_id", "quantity", "target_id", "preview_id", "job_id", "dragon_id", "egg_id", "nest_id", "parent_a_id",
         "parent_b_id", "gear_id", "gear_ids", "skill_id", "skill_ids", "slot", "slot_id", "preset_index", "recipe_id",
         "stage_id", "lineup", "tactics", "config_version", "mode", "name", "template", "target_level",
-        "expected_revision", "confirm", "swap_dragon_id", "scroll_id", "destination", "x", "y", "index", "spec", "tech", "level",
+        "expected_revision", "confirm", "swap_dragon_id", "scroll_id", "destination", "x", "y", "rot", "index", "spec", "tech", "level",
     };
 
     static string Junk(Random rand) => rand.Next(8) switch

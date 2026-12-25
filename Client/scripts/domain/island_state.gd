@@ -73,6 +73,14 @@ var second_forms_enabled: bool = false
 ## Các khoản hoàn trả trong 30 ngày, cũ trước mới sau.
 var history_enabled: bool = false
 var history: Array[RefundRecord] = []
+var memories_enabled: bool = false
+## Kỷ niệm của cả đàn, cũ nhất trước.
+var memories: Array[DragonMoment] = []
+## Mã rồng → số trận đã thắng.
+var battles_won: Dictionary[String, int] = {}
+var skill_sets_enabled: bool = false
+## "combat/mã rồng" hoặc "work/mã rồng" → kỹ năng ở từng ô, rỗng là ô trống.
+var skill_sets: Dictionary[String, PackedStringArray] = {}
 var mastery: Dictionary[String, int] = {}
 ## Máy chủ có đang cho phân tích gen không.
 var genome_enabled: bool = false

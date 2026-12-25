@@ -240,6 +240,22 @@ static func suggested_place(state: IslandState, now: int) -> String:
 	return ""
 
 
+## Mỏ [param resource] gần bến nhất mà gửi đoàn được ngay, trừ [param except]. Null nếu không có.
+static func site_for(resource: String, state: IslandState, now: int, except: String = "") -> WorldCatalog.Poi:
+	if not is_open(state):
+		return null
+	var best: WorldCatalog.Poi = null
+	var least: int = 0
+	for poi: WorldCatalog.Poi in WorldCatalog.p2().pois:
+		if poi.id == except or poi.resource != resource or job_at(poi, state) != GATHER or not block(poi, state, now).is_empty():
+			continue
+		var seconds: int = travel_seconds(poi, state)
+		if best == null or seconds < least:
+			best = poi
+			least = seconds
+	return best
+
+
 ## Một dòng kể chuyến vừa về.
 static func result_text(flight: WorldState.Flight, state: IslandState) -> String:
 	var poi: WorldCatalog.Poi = WorldCatalog.p2().poi(flight.poi_id)

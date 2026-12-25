@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using Dravio.Domain.Fixtures;
@@ -18,7 +19,7 @@ namespace Dravio.Domain.State
     public sealed class IslandSnapshotCodec
     {
         const int Magic = 0x49565244; // DRVI, little endian
-        const byte HistoryVersion = 38, SecondFormsVersion = 37, StatusesVersion = 36, MasteryVersion = 35, StatsVersion = 34, FavoritesVersion = 33, FormsVersion = 32, LayoutsVersion = 31, RuinsVersion = 30, OutfitVersion = 29, HolidayVersion = 28, FestivalVersion = 27, GrowthVersion = 26, WeeklyVersion = 25, ScrollsVersion = 24, ForgeVersion = 23, EventsVersion = 22, AchievementsVersion = 21, EvolutionQueueVersion = 20, EvolutionVersion = 19, StoryVersion = 18, GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
+        const byte TurnsVersion = 41, MemoriesVersion = 40, SkillSetsVersion = 39, HistoryVersion = 38, SecondFormsVersion = 37, StatusesVersion = 36, MasteryVersion = 35, StatsVersion = 34, FavoritesVersion = 33, FormsVersion = 32, LayoutsVersion = 31, RuinsVersion = 30, OutfitVersion = 29, HolidayVersion = 28, FestivalVersion = 27, GrowthVersion = 26, WeeklyVersion = 25, ScrollsVersion = 24, ForgeVersion = 23, EventsVersion = 22, AchievementsVersion = 21, EvolutionQueueVersion = 20, EvolutionVersion = 19, StoryVersion = 18, GenomeVersion = 17, DecorVersion = 16, PausesVersion = 15, LandVersion = 14, CrewsVersion = 13, RoadsVersion = 12, WildVersion = 11, FeedingVersion = 10, ProjectsVersion = 9, WorkVersion = 8, SpecsVersion = 7, BuildsVersion = 6, ResearchVersion = 5, CoreVersion = 4, WorldVersion = 3, StateVersion = 2, Original = 1, TrialVersion = 2;
         const byte State = 1, Receipt = 2, Projection = 4;
         const int Digest = 32, MaxBytes = 16 * 1024 * 1024, MaxString = 65536;
         const int MaxBattleBytes = 64 * 1024;
@@ -60,7 +61,10 @@ namespace Dravio.Domain.State
             byte version = kind == State ? StateVersion : Original;
             if (item is IslandState island)
             {
-                if (island.History.Items.Count != 0 || view && island.History.Enabled) version = HistoryVersion;
+                if (island.Decor.Turns.Count != 0 || island.Layouts.HasTurns) version = TurnsVersion;
+                else if (!island.Memories.IsEmpty || view && island.Memories.Enabled) version = MemoriesVersion;
+                else if (island.SkillSets.Items.Count != 0 || view && island.SkillSets.Enabled) version = SkillSetsVersion;
+                else if (island.History.Items.Count != 0 || view && island.History.Enabled) version = HistoryVersion;
                 else if (view && island.Evolution.SecondEnabled) version = SecondFormsVersion;
                 else if (view && island.StatusesEnabled) version = StatusesVersion;
                 else if (island.Mastery.Exp.Count != 0 || view && island.Mastery.Enabled) version = MasteryVersion;
@@ -117,7 +121,7 @@ namespace Dravio.Domain.State
             using var reader = new BinaryReader(buffer, Utf8);
             Check(reader.ReadInt32() == Magic);
             byte version = reader.ReadByte();
-            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= HistoryVersion && (view || version is not (SecondFormsVersion or StatusesVersion or StatsVersion or StoryVersion or AchievementsVersion or EventsVersion or ScrollsVersion or WeeklyVersion)));
+            Check(version == Original || kind == Receipt && version == TrialVersion || kind == State && version >= StateVersion && version <= TurnsVersion && (view || version is not (SecondFormsVersion or StatusesVersion or StatsVersion or StoryVersion or AchievementsVersion or EventsVersion or ScrollsVersion or WeeklyVersion)));
             Check(reader.ReadByte() == (view ? kind | Projection : kind));
             try
             {
@@ -466,6 +470,30 @@ namespace Dravio.Domain.State
                     Map(item.Amounts, (ref long amount) => Field(ref amount));
                 });
                 s.History.Check();
+            }
+            if (_version >= SkillSetsVersion)
+            {
+                if (_view) s.SkillSets.Enabled = Flag(s.SkillSets.Enabled);
+                Map(s.SkillSets.Items, Strings);
+                s.SkillSets.Check(s);
+            }
+            if (_version >= MemoriesVersion)
+            {
+                if (_view) s.Memories.Enabled = Flag(s.Memories.Enabled);
+                Items(s.Memories.Items, m =>
+                {
+                    Field(ref m.At); Field(ref m.DragonId); Field(ref m.Kind); Field(ref m.Subject); Field(ref m.Count);
+                });
+                Map(s.Memories.Won, (ref int won) => Field(ref won));
+                s.Memories.Check(s);
+            }
+            if (_version >= TurnsVersion)
+            {
+                Map(s.Decor.Turns, (ref int angle) => Field(ref angle));
+                s.Decor.Check();
+                foreach (var (_, plan) in s.Layouts.Plans.OrderBy(slot => slot.Key, StringComparer.Ordinal))
+                    Map(plan.Turns, (ref int angle) => Field(ref angle));
+                s.Layouts.Check();
             }
         }
 
@@ -973,6 +1001,8 @@ namespace Dravio.Domain.State
             d.Layouts = s.Layouts;
             d.Mastery = s.Mastery;
             d.StatusesEnabled = s.StatusesEnabled;
+            d.SkillSets = s.SkillSets;
+            d.Memories = s.Memories;
             d.Genome = s.Genome;
             d.Evolution = s.Evolution;
             d.Forge = s.Forge;

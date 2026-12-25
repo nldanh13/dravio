@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning, Reacting, Deeper, Studying, Remembering;
+        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning, Reacting, Deeper, Studying, Remembering, Packing, Reminiscing;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: Studying, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning, statuses: Reacting, secondForms: Deeper, history: Remembering);
+            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: Studying, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning, statuses: Reacting, secondForms: Deeper, history: Remembering, skillSets: Packing, memories: Reminiscing);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -101,6 +101,8 @@ internal static class WorkforceTests
         Evolve(Path.Combine(root, "Tiến hóa"));
         EvolveAgain(Path.Combine(root, "Tiến hóa bậc 2"));
         Remembered(Path.Combine(root, "Lịch sử"));
+        Packed(Path.Combine(root, "Bộ kỹ năng"));
+        Reminded(Path.Combine(root, "Kỷ niệm"));
         Herd(Path.Combine(root, "Chia tay"));
         Builders(Path.Combine(root, "Giúp thợ"));
         Crews(Path.Combine(root, "Nhiều thợ"));
@@ -400,11 +402,28 @@ internal static class WorkforceTests
         byte[] save = IslandSnapshotCodec.Encode(p.S);
         Require(save[4] == 16 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v16");
 
+        // Turned a quarter at a time; a move that says nothing about it keeps the way a piece faces.
+        foreach (string bad in new[] { "x=17&y=18&rot=45", "x=17&y=18&rot=360", "x=17&y=18&rot=", "x=17&y=18&rot=90&rot=90" })
+            p.Send(Decorations.MoveEndpoint, "DC1", bad, "TARGET_INVALID");
+        p.Send(Decorations.MoveEndpoint, "DC1", "x=17&y=18&rot=90");
+        Move("DC1", 17, 19);
+        Require(p.S.Decor.Turns["DC1"] == 90, "a move keeps it");
+        save = IslandSnapshotCodec.Encode(p.S);
+        Require(save[4] == 41 && save.SequenceEqual(IslandSnapshotCodec.Encode(IslandSnapshotCodec.Decode(save))), "save v41");
+        p.Send(Decorations.MoveEndpoint, "DC1", "x=17&y=18&rot=0");
+        Require(p.S.Decor.Turns.Count == 0 && IslandSnapshotCodec.Encode(p.S)[4] == 16, "back to the older save");
+        p.Send(Decorations.MoveEndpoint, "DC1", "x=17&y=18&rot=180");
+        p.Send(IslandLayout.MoveEndpoint, farm.Id, $"x={farm.X}&y={farm.Y}&rot=45", "TARGET_INVALID");
+        p.Send(IslandLayout.MoveEndpoint, farm.Id, $"x={farm.X}&y={farm.Y}&rot=270");
+        p.Reopen();
+        Require(p.Of("BLD_004").Rotation == 270 && p.S.Decor.Turns["DC1"] == 180, "both survive a restart");
+
         Store("DC1");
         Store("DC1", "NOT_OWNED");
         p.Decorations = false;
         p.Reopen();
         Require(p.S.Decor.Stored["DEC_004"] == 1 && p.S.Balance("gold") == 850, "put away, not refunded");
+        Require(p.S.Decor.Turns.Count == 0, "a piece in the store has no direction");
         Place("DEC_001", 17, 17, "FEATURE_LOCKED");
         p.S.Balances["gold"] = 0;
         Place("DEC_004", 17, 17);
@@ -557,6 +576,120 @@ internal static class WorkforceTests
         Console.WriteLine("PASS refund history");
     }
 
+    /// <summary>Milestones of each dragon, kept with their own time, and gone with the dragon.</summary>
+    static void Reminded(string directory)
+    {
+        using var p = new Player(directory, Start);
+        p.Reopen();
+        Prepare(p.S, Start);
+        p.Send(DragonHerd.FavoriteEndpoint, "b", "on=1");
+        p.S.Memories.Win(new[] { "a" }, p.Now);
+        Require(p.S.Memories.IsEmpty && Save(p.S)[4] < 40, "nothing is written while switched off");
+
+        p.Reminiscing = true;
+        p.Reopen();
+        Require(IslandSnapshotCodec.EncodeView(p.S)[4] == 40 && Save(p.S)[4] < 40, "only the view tells it is open");
+        var log = p.S.Memories;
+        var a = p.S.Dragon("a");
+        for (int i = 0; i < 12; i++) log.Win(new[] { "a", "b" }, p.Now + i);
+        Require(log.Won["a"] == 12 && string.Join(",", log.Items.FindAll(m => m.DragonId == "a").ConvertAll(m => m.Count)) == "1,10", "first and tenth win");
+        a.Level = 23;
+        log.Rise(a, 9, p.Now + 20);
+        log.Rise(a, 22, p.Now + 21);
+        Require(log.Items.FindAll(m => m.Kind == DragonMemories.Level).Count == 1 && log.Items[^1].Count == 20, "only the highest ten it passed");
+        log.Grow(a, p.Now + 5);
+        Require(log.Items[^1].Kind == DragonMemories.Level && log.Items.Exists(m => m.Kind == DragonMemories.Grown), "a late note goes to its own time");
+        var child = new DragonState { Id = "kid", SpeciesId = "DRG_002", ParentIds = new[] { "a", "gone" } };
+        log.Hatch(p.S, child, p.Now + 30);
+        log.Hatch(p.S, child, p.Now + 31);
+        Require(log.Items.FindAll(m => m.Kind == DragonMemories.Child).Count == 1, "the first child only");
+        for (int i = 0; i < 40; i++) log.Grow(a, p.Now + 40 + i);
+        Require(log.Items.FindAll(m => m.DragonId == "a").Count == DragonMemories.PerDragon, "at most twenty");
+
+        p.Send(DragonHerd.FavoriteEndpoint, "b", "on=0");
+        p.Reopen();
+        byte[] save = Save(p.S);
+        Require(save[4] == 40 && save.SequenceEqual(Save(IslandSnapshotCodec.Decode(save))), "save v40");
+        var seen = IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S)).Memories;
+        Require(seen.Enabled && seen.Won["b"] == 12 && seen.Items.Count == p.S.Memories.Items.Count, "sent to the player");
+
+        // A youngster that grows up while nobody is looking keeps the moment it happened.
+        var young = p.S.Dragon("b");
+        young.Age = AgeStage.Baby;
+        young.Task = null;
+        young.Growth = null;
+        DemoGrowth.Begin(young, p.Now);
+        p.At(p.Now + 3 * 86400);
+        var grown = p.S.Memories.Items.Find(m => m.DragonId == "b" && m.Kind == DragonMemories.Grown);
+        Require(p.S.Dragon("b").Age == AgeStage.Adult && grown != null && grown.At < p.Now - 86400, "grown at its own time");
+
+        p.S.Account.RepresentativeDragonId = "a";
+        p.Send(DragonHerd.ReleaseEndpoint, "b");
+        Require(!p.S.Memories.Won.ContainsKey("b") && !p.S.Memories.Items.Exists(m => m.DragonId == "b"), "a released dragon takes its memories along");
+        Console.WriteLine("PASS dragon memories");
+    }
+
+    /// <summary>Two saved loadouts per dragon: saving changes nothing in use, applying swaps every slot at once.</summary>
+    static void Packed(string directory)
+    {
+        using var p = new Player(directory, Start);
+        p.Reopen();
+        Prepare(p.S, Start);
+        var a = p.S.Dragon("a");
+        a.Level = 10;
+        a.Skills.Clear();
+        foreach (string id in new[] { "SKL_001", "SKL_002", "SKL_003" }) a.Skills.Add(new DragonSkill { Id = id, Level = 1, Slot = a.Skills.Count + 1 });
+        string Slots() => string.Join(",", Enumerable.Range(1, 5).Select(n => p.S.Dragon("a").Skills.Find(k => k.Slot == n)?.Id ?? "-"));
+        void Store(string payload, string error = null) => p.Send(SkillTemplates.SaveEndpoint, "a", payload, error);
+        void Wear(string payload, string error = null) => p.Send(SkillTemplates.ApplyEndpoint, "a", payload, error);
+        Store("template=combat&skill_ids=SKL_001,SKL_002,", "FEATURE_LOCKED");
+        Require(Save(p.S)[4] < 39, "nothing is written while switched off");
+
+        p.Send(DragonHerd.FavoriteEndpoint, "b", "on=1"); // an accepted command writes the island down
+
+        p.Packing = true;
+        p.Reopen();
+        Require(IslandSnapshotCodec.EncodeView(p.S)[4] == 39 && Save(p.S)[4] < 39, "only the view tells it is open");
+        Wear("template=combat", "TARGET_INVALID"); // never saved
+        Store("template=other&skill_ids=SKL_001,,", "TARGET_INVALID");
+        Store("template=combat", "TARGET_INVALID");
+        Store("template=combat&skill_ids=,,", "TARGET_INVALID");
+        Store("template=combat&skill_ids=SKL_001,,,", "SLOT_CAP");
+        Store("template=combat&skill_ids=SKL_009,,", "SKILL_NOT_LEARNED");
+        Store("template=combat&skill_ids=SKL_001,SKL_001,", "DUPLICATE_SKILL");
+        p.Send(SkillTemplates.SaveEndpoint, "nobody", "template=combat&skill_ids=SKL_001", "NOT_OWNED");
+        Store("template=combat&skill_ids=SKL_003,,SKL_001");
+        Store("template=work&skill_ids=SKL_002,,");
+        Require(Slots() == "SKL_001,SKL_002,SKL_003,-,-", "saving leaves the slots in use alone");
+        p.Reopen();
+        byte[] save = Save(p.S);
+        Require(save[4] == 39 && save.SequenceEqual(Save(IslandSnapshotCodec.Decode(save))), "save v39");
+        Require(IslandSnapshotCodec.DecodeView(IslandSnapshotCodec.EncodeView(p.S)).SkillSets.Items.Count == 2, "sent to the player");
+
+        Wear("template=combat&x=1", "TARGET_INVALID");
+        Wear("template=combat");
+        Require(Slots() == "SKL_003,-,SKL_001,-,-", "every slot at once");
+        p.S.Dragon("a").Level = 25; // a slot opened since
+        Wear("template=work");
+        Require(Slots() == "SKL_002,-,-,-,-", "new slots stay empty");
+        p.S.Dragon("a").Task = new DragonTask { Kind = "expedition", EndAt = p.Now + 60 };
+        Wear("template=combat", "DRAGON_BUSY");
+        Require(Slots() == "SKL_002,-,-,-,-", "a refusal changes nothing");
+        p.S.Dragon("a").Task = null;
+
+        p.S.Dragon("c").Skills.Add(new DragonSkill { Id = "SKL_001", Level = 1 });
+        p.Send(SkillTemplates.SaveEndpoint, "c", "template=work&skill_ids=SKL_001");
+        Require(p.S.SkillSets.Items.Count == 3, "each dragon has its own");
+        p.S.Account.RepresentativeDragonId = "a";
+        p.Send(DragonHerd.ReleaseEndpoint, "c");
+        Require(p.S.SkillSets.Items.Count == 2, "a released dragon takes its sets along");
+        p.Packing = false;
+        p.Reopen();
+        Wear("template=combat", "FEATURE_LOCKED");
+        Require(p.S.SkillSets.Items.Count == 2, "kept while switched off");
+        Console.WriteLine("PASS skill sets");
+    }
+
     /// <summary>Elemental statuses and reactions: only when switched on, and each one does what its data says.</summary>
     static void Reacted(string directory)
     {
@@ -656,15 +789,17 @@ internal static class WorkforceTests
                     if (Free(size, x, y)) return (x, y);
             throw new InvalidOperationException("no room");
         }
-        string Look() => string.Join(" ", p.S.Buildings.Select(b => $"{b.Id}@{b.X},{b.Y}").Concat(p.S.Roads.Tiles.Select(t => $"{t.Key}={t.Value}").Order())
-            .Concat(p.S.Decor.Items.Values.Select(d => $"{d.TypeId}@{d.X},{d.Y}").Order()));
+        string Look() => string.Join(" ", p.S.Buildings.Select(b => $"{b.Id}@{b.X},{b.Y}/{b.Rotation}").Concat(p.S.Roads.Tiles.Select(t => $"{t.Key}={t.Value}").Order())
+            .Concat(p.S.Decor.Items.Select(d => $"{d.Value.TypeId}@{d.Value.X},{d.Value.Y}/{p.S.Decor.Turns.GetValueOrDefault(d.Key)}").Order()));
         int Pieces() => p.S.Decor.Items.Count + p.S.Decor.Stored.Values.Sum();
         int Cells() => p.S.Roads.Tiles.Count + p.S.Roads.Stored.Sum();
 
         var at = Spot(1);
         p.Send(Roads.PlaceEndpoint, null, $"{at.X},{at.Y}");
         at = Spot(2);
-        p.Send(Decorations.PlaceEndpoint, "DEC_004", $"x={at.X}&y={at.Y}");
+        p.Send(Decorations.PlaceEndpoint, "DEC_004", $"x={at.X}&y={at.Y}&rot=90");
+        var pit = p.Of("BLD_001");
+        p.Send(IslandLayout.MoveEndpoint, pit.Id, $"x={pit.X}&y={pit.Y}&rot=180");
         long gold = p.S.Balance("gold");
         string first = Look();
         Save("2");
@@ -673,7 +808,8 @@ internal static class WorkforceTests
         // Rearrange the island in use: it is layout 1, the drawing in 2 stays.
         var farm = p.Of("BLD_004");
         at = Spot(3);
-        p.Send(IslandLayout.MoveEndpoint, farm.Id, $"x={at.X}&y={at.Y}");
+        p.Send(IslandLayout.MoveEndpoint, farm.Id, $"x={at.X}&y={at.Y}&rot=90");
+        p.Send(IslandLayout.MoveEndpoint, pit.Id, $"x={pit.X}&y={pit.Y}&rot=0");
         at = Spot(1);
         p.Send(Roads.PlaceEndpoint, null, $"{at.X},{at.Y}");
         gold = p.S.Balance("gold");
@@ -719,6 +855,7 @@ internal static class WorkforceTests
         int roads = Convert.FromBase64String(drawing.Roads).Length / 3;
         Require(roads > 0, "the drawing has a road");
         byte[] tile = Convert.FromBase64String(drawing.Roads);
+        drawing.Turns.Clear();
         foreach (var b in p.S.Buildings.Where(b => b.Id != farm.Id)) // clear the way, only in the drawing
             if (drawing.Buildings.TryGetValue(b.Id, out int c) && Math.Abs(c / 64 - tile[0]) < 8 && Math.Abs(c % 64 - tile[1]) < 8) drawing.Buildings.Remove(b.Id);
         Edit("2", farm.Id, tile[0], tile[1]);

@@ -2,6 +2,8 @@ class_name HatchScreen
 extends GameWindow
 ## Ổ ấp ở trên, kho trứng ở dưới, chi tiết trứng đang chọn bên phải.
 
+## Trứng rung nhẹ trong mấy giây cuối (S36 §3).
+const LAST_SECONDS: int = 5
 const SORTS: Array[String] = ["newest", "rarity", "time"]
 const SIZES: Dictionary[String, String] = {"small": "ui.hatch.size.small", "medium": "ui.hatch.size.medium", "large": "ui.hatch.size.large"}
 
@@ -111,12 +113,14 @@ func _nest(job: JobState, first: bool, icon: float) -> Control:
 			UiKit.trimmed(empty).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(empty)
 	else:
-		line.add_child(UiKit.egg(job.species_id, icon))
+		var egg: Control = UiKit.egg(job.species_id, icon)
+		line.add_child(egg)
 		var info: VBoxContainer = UiKit.column(6)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.alignment = BoxContainer.ALIGNMENT_CENTER
 		line.add_child(info)
 		if job.end_at <= Session.server_now():
+			Juice.glow(egg)
 			info.add_child(UiKit.label(I18n.t("ui.hatch.ready"), "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER))
 			var claim: Button = UiKit.button(I18n.t("ui.hatch.claim" if icon >= 76.0 else "ui.btn.claim"), Session.send.bind(HatchRules.CLAIM, job.id, "job_id=" + job.id), "PrimaryButton" if first else "")
 			info.add_child(UiKit.flexible(claim, 100.0))
@@ -128,7 +132,9 @@ func _nest(job: JobState, first: bool, icon: float) -> Control:
 			var span: float = maxf(1.0, job.end_at - job.start_at)
 			count_down(job.end_at, func(left: int) -> void:
 				text.text = I18n.countdown(left)
-				bar.value = 1.0 - left / span)
+				bar.value = 1.0 - left / span
+				if left <= LAST_SECONDS:
+					Juice.wobble(egg))
 	var card: PanelContainer = UiKit.panel("CardPanel", line)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return card

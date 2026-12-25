@@ -17,6 +17,8 @@ var _failures: int = 0
 func _ready() -> void:
 	var errors: ErrorCounter = ErrorCounter.new()
 	OS.add_logger(errors)
+	# Bài kiểm đọc chữ tiếng Việt, dù máy chạy nó dùng tiếng gì.
+	I18n.set_language("vi")
 	_load_all("res://scripts")
 	_load_all("res://scenes")
 	var count: int = 0

@@ -115,12 +115,12 @@ namespace Dravio.Domain.State
                 case ClaimEndpoint:
                     if (Ready.Remove(d.Id, out string reached))
                     {
-                        Give(s, d, reached);
+                        Give(s, d, reached, now);
                         return null;
                     }
                     if (DragonId != d.Id) return "TARGET_INVALID";
                     if (EndAt > now) return "NOT_READY";
-                    Give(s, d, NodeId);
+                    Give(s, d, NodeId, now);
                     break;
                 default:
                     if (Ready.ContainsKey(d.Id)) return "JOB_FINISHED";
@@ -137,9 +137,10 @@ namespace Dravio.Domain.State
             return null;
         }
 
-        static void Give(IslandState s, DragonState d, string node)
+        static void Give(IslandState s, DragonState d, string node, long now)
         {
             d.Form = node;
+            s.Memories.Evolve(d, now);
             s.Evolution.Reached.Add(node);
             d.Evolving = false;
             d.NextXp = DemoBattleXp.Plan(d, 0).next; // a dragon at its cap can learn again
