@@ -1,18 +1,20 @@
-// Mirror the first two tiers of evolutions.json in C# (D08-Detail). Run with --write after the source changes.
-// Still gated in the manifest: the server only starts one when DRAVIO_EVOLUTION=1, the second tier also needs DRAVIO_EVOLUTION_E2=1.
-// Duy Anh approved E1 and E2 with placeholder looks on 2026-12-24. E3 and EX wait for approval.
+// Mirror the first three tiers of evolutions.json in C# (D08-Detail). Run with --write after the source changes.
+// Still gated in the manifest: the server only starts one when DRAVIO_EVOLUTION=1, the second tier also needs DRAVIO_EVOLUTION_E2=1 and the third DRAVIO_EVOLUTION_E3=1.
+// Duy Anh approved E1 and E2 with placeholder looks on 2026-12-24 and E3 on 2026-12-25. EX waits for approval.
 import assert from 'node:assert/strict';
 import {readFileSync, writeFileSync} from 'node:fs';
 
 const source = name => JSON.parse(readFileSync(new URL('../../../GameData/GCD-1.0/' + name, import.meta.url), 'utf8')).data;
-const tiers = ['E1', 'E2'].map(tier => source('evolutions.json').filter(n => n.tier === tier));
+const tiers = ['E1', 'E2', 'E3'].map(tier => source('evolutions.json').filter(n => n.tier === tier));
 const {base_attempts: attempts} = source('evolution_rules.json');
-const [first, second] = tiers;
+const [first, second, third] = tiers;
+const {rules, gene} = source('lineage_rules.json');
 for (const nodes of tiers) {
   for (const n of nodes) {
     for (const key of ['required_hq', 'required_level', 'required_age', 'required_skill_level', 'cost', 'seconds']) assert.deepEqual(n[key], nodes[0][key], n.id);
     assert.ok(Object.values(n.cost).every(amount => amount % 2 === 0), n.id); // half of it comes back
-    assert.deepEqual([n.items, n.success_percent, n.level_cap_bonus], [[], 100, first[0].level_cap_bonus], n.id);
+    assert.deepEqual([n.items, n.success_percent, n.level_cap_bonus], [nodes[0].items, 100, first[0].level_cap_bonus], n.id);
+    assert.ok(n.items.length <= 1, n.id);
   }
   assert.equal(new Set(nodes.map(n => n.species_id + n.branch)).size, nodes.length);
 }
@@ -26,6 +28,14 @@ for (const n of second) {
   assert.deepEqual([from?.species_id, from?.branch, n.required_gene], [n.species_id, n.branch, null], n.id);
   assert.deepEqual(n.element_policy, {requirement: 'any_valid_owned_primary', preserve_primary: true, preserve_secondary: true}, n.id);
 }
+// The third one needs an ancestor that reached the second within two generations, or the ancient gene.
+for (const n of third) {
+  const from = second.find(f => f.id === n.from_id);
+  assert.deepEqual([from?.species_id, from?.branch, n.required_primary_element, n.lineage_rule_id], [n.species_id, n.branch, null, 'LINEAGE_E3'], n.id);
+  assert.ok(['hp', 'atk', 'def'].includes(n.required_gene.locus), n.id);
+}
+assert.deepEqual(rules.find(r => r.id === 'LINEAGE_E3').any_of, [{ancestor_depth_max: 2, ancestor_min_regular_tier: 'E2'}, {gene_id: gene.id, required_copies: 1}]);
+assert.deepEqual([gene.max_copies, gene.eligible_if_parent_has_regular_tier_at_least], [1, 'E2']);
 const AGES = {juvenile: 'Juvenile', adult: 'Adult'};
 const text = value => value === null ? 'null' : `"${value}"`;
 const expected = [
@@ -35,9 +45,10 @@ const expected = [
   '    public sealed partial class Evolution',
   '    {',
   `        public const int CapBonus = ${first[0].level_cap_bonus}, Attempts = ${attempts};`,
+  `        internal const int AncientNewBp = ${gene.new_mutation_probability * 10000}, AncientInheritBp = ${gene.inherit_probability_per_carrier_parent * 10000};`,
   '        public static readonly EvolutionTier[] Tiers =',
   '        {',
-  ...tiers.map(([n]) => `            new EvolutionTier(${n.required_hq}, ${n.required_level}, AgeStage.${AGES[n.required_age]}, ${n.required_skill_level}, ${n.seconds}, ${n.cost.food}, ${n.cost.gold}, ${n.cost.crystal}),`),
+  ...tiers.map(([n]) => `            new EvolutionTier(${n.required_hq}, ${n.required_level}, AgeStage.${AGES[n.required_age]}, ${n.required_skill_level}, ${n.seconds}, ${n.cost.food}, ${n.cost.gold}, ${n.cost.crystal}, ${text(n.items[0]?.id ?? null)}, ${n.items[0]?.qty ?? 0}),`),
   '        };',
   '        public static readonly EvolutionNode[] Nodes =',
   '        {',
@@ -50,4 +61,4 @@ const expected = [
 const target = new URL('../Domain/State/Evolution.Generated.cs', import.meta.url);
 if (process.argv.includes('--write')) writeFileSync(target, expected);
 else assert.equal(readFileSync(target, 'utf8').replaceAll('\r\n', '\n'), expected);
-console.log(`PASS ${first.length} first and ${second.length} second evolutions`);
+console.log(`PASS ${first.length} first, ${second.length} second and ${third.length} third evolutions`);

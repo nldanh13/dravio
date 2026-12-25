@@ -22,7 +22,7 @@ internal static class LateFuzzTests
         "UI_bag_use||item_id={fast}&quantity={n}&target_id={job}&preview_id=local", "UI_craft_confirm||recipe_id={recipe}&quantity={n}&preview_id=local",
         "UI_hatch_start|{egg}|egg_id={egg}&slot_id=1&preview_id=pv_{egg}", "UI_hatch_claim||job_id={job}", "UI_breed_confirm||{pair}",
         "UI_dragon_profile_roster_move|{me}|dragon_id={me}&destination={roster}&expected_revision={rev}", "UI_dragon_profile_roster_move|{me}|dragon_id={me}&destination={roster}&expected_revision={rev}&swap_dragon_id={d}",
-        "UI_skills_learn|{me}|dragon_id={me}&skill_id={skill}&scroll_id={item}", "UI_skills_learn|{me}|dragon_id={me}&{scroll}", "UI_skills_teach|{me}|dragon_id={me}&{lesson}", "UI_skills_teach|{me}|dragon_id={me}&skill_id={skill}&teacher_id={d}", "UI_skills_upgrade|{me}|dragon_id={me}&skill_id={skill}&target_level={n}",
+        "UI_skills_learn|{me}|dragon_id={me}&skill_id={skill}&scroll_id={item}", "UI_skills_learn|{me}|dragon_id={me}&{scroll}", "UI_skills_teach|{me}|dragon_id={me}&{lesson}", "UI_skills_teach|{me}|dragon_id={me}&skill_id={skill}&teacher_id={d}", "UI_skills_upgrade|{me}|dragon_id={me}&skill_id={skill}&target_level={n}", "UI_skills_upgrade|{me}|dragon_id={me}&{better}",
         "UI_skills_equip|{me}|dragon_id={me}&skill_ids={skill},{skill},,", "skill.template_save|{d}|template={set}&skill_ids={skill},{skill}", "skill.template_apply|{d}|template={set}",
         "UI_gear_view_equip||dragon_id={d}&gear_id={g}&slot={slot}", "UI_gear_view_unequip||dragon_id={d}&slot={slot}", "UI_gear_view_preset_apply||dragon_id={d}&preset_index={n}&gear_ids={outfit}",
         "UI_gear_view_enhance||gear_id={g}&target_level={n}&preview_id=local", "UI_gear_view_socket||gear_id={forged}&socket={two}&gem={gem}", "UI_gear_view_unsocket||gear_id={forged}&socket={two}",
@@ -83,7 +83,7 @@ internal static class LateFuzzTests
         bool Flag() => (on >> next++ & 1) != 0;
         return new(directory, clock, expeditions: Flag(), survival: Flag(), research: Flag(), decorations: Flag(), genetics: Flag(), story: Flag(), evolution: Flag(),
             achievements: Flag(), events: Flag(), forge: Flag(), scrolls: Flag(), weekly: Flag(), festivals: Flag(), layouts: Flag(), mastery: Flag(), statuses: Flag(),
-            secondForms: Flag(), history: Flag(), skillSets: Flag(), memories: Flag());
+            secondForms: Flag(), history: Flag(), skillSets: Flag(), memories: Flag(), thirdForms: Flag());
     }
 
     static void Play(string directory, Random rand, int count, string label, SortedDictionary<string, int> accepted)
@@ -117,7 +117,7 @@ internal static class LateFuzzTests
                 string chosen = choice[rand.Next(choice.Length)];
                 string[] shape = chosen.Replace("{waiting}", Value("waiting", s, rand)).Replace("{later}", Value("later", s, rand)).Replace("{special}", Value("special", s, rand)).Split('|');
                 string me = follow && s.Dragon(focus) != null ? focus : Value("d", s, rand); // the dragon the whole command is about
-                string Fill(string text) => text.Length == 0 ? null : Regex.Replace(text, @"\{(\w+)\}", m => m.Groups[1].Value == "me" ? me : m.Groups[1].Value == "form" ? Form(s, me, rand) : follow && last != "build.queue" && m.Groups[1].Value == "b" && s.Building(focus) != null ? focus : Value(m.Groups[1].Value, s, rand));
+                string Fill(string text) => text.Length == 0 ? null : Regex.Replace(text, @"\{(\w+)\}", m => m.Groups[1].Value == "me" ? me : m.Groups[1].Value == "form" ? Form(s, me, rand) : m.Groups[1].Value == "better" ? Better(s, me, rand) : follow && last != "build.queue" && m.Groups[1].Value == "b" && s.Building(focus) != null ? focus : Value(m.Groups[1].Value, s, rand));
                 var q = new IslandRequest
                 {
                     Id = Guid.NewGuid().ToString("N"), Uid = s.Account.Uid, Sequence = reply.Sequence + 1,
@@ -157,7 +157,7 @@ internal static class LateFuzzTests
                 after = IslandSnapshotCodec.Encode(session.Handle(new IslandRequest()).State);
                 session.Dispose();
                 bool same = !mixed || rand.Next(2) == 0;
-                if (!same) on = rand.Next(3) == 0 ? -1 : rand.Next(1 << 20);
+                if (!same) on = rand.Next(3) == 0 ? -1 : rand.Next(1 << 21);
                 try { session = Open(directory, () => now, on); reply = session.Handle(new IslandRequest()); }
                 catch (Exception e) { throw new InvalidOperationException("Late fuzz: the save does not open after " + where, e); }
                 Require(!same || after.AsSpan().SequenceEqual(IslandSnapshotCodec.Encode(reply.State)), where + ": reopening changed the island:" + Differences(after, IslandSnapshotCodec.Encode(reply.State)));
@@ -230,17 +230,26 @@ internal static class LateFuzzTests
         AddAcademy(s, rand);
         s.Dragons.Clear();
         string[] species = { "DRG_001", "DRG_002", "DRG_003", "DRG_006", "DRG_011", "DRG_016" };
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < 10; i++)
         {
             var d = FakeIsland.CreateGrowth(now).Dragons[0];
             d.Id = "DRG_F" + i; d.SpeciesId = species[i % species.Length]; d.Task = null; d.Evolving = false; d.Growth = null;
-            d.Age = i == 7 ? AgeStage.Baby : AgeStage.Adult; d.Level = 10 + i * 5; d.Energy = d.Satiety = d.Health = 100;
+            d.Age = i == 7 ? AgeStage.Baby : AgeStage.Adult; d.Level = Math.Min(45, 10 + i * 5); d.Energy = d.Satiety = d.Health = 100;
             string extra = $"SKL_{rand.Next(3, 25):000}";
             if (SkillCatalog.P1.Get(extra) != null && !d.Skills.Exists(k => k.Id == extra)) d.Skills.Add(new DragonSkill { Id = extra });
             foreach (var known in d.Skills) known.Level = Math.Max(known.Level, rand.Next(1, 5)); // from level 3 a dragon can teach
             DemoGrowth.Begin(d, now);
             s.Dragons.Add(d);
         }
+        // Two grown ones wait for their third form: one has the line for it, the other does not.
+        foreach (var d in s.Dragons.GetRange(8, 2))
+        {
+            (d.Level, d.Exp, d.Form) = (44, 0, Evolution.Nodes.First(n => n.SpeciesId == d.SpeciesId && n.Tier == 2).Id);
+            s.Evolution.Reached.Add(d.Form);
+        }
+        var heir = s.Dragons[8];
+        heir.Inheritance = new DemoInheritance(rand.Next, heir, s.Dragons.First(d => P1Rules.Default.Breed.Outcomes(heir.SpeciesId, d.SpeciesId) != null), P1Rules.Default.Breed, true);
+        for (int i = 0; i < heir.Inheritance.Potential.Length; i++) heir.Inheritance.Potential[i] = 6;
         s.Account.RepresentativeDragonId = "DRG_F0";
         foreach (string res in new[] { "gold", "food", "wood", "stone", "crystal" }) s.Balances[res] = 5_000_000;
         for (int i = 1; i <= 100; i++) if (rand.Next(4) != 0) s.Inventory[$"ITM_{i:000}"] = rand.Next(1, 60);
@@ -314,6 +323,13 @@ internal static class LateFuzzTests
     {
         var teacher = s.Dragons[rand.Next(s.Dragons.Count)];
         return $"skill_id={(teacher.Skills.Count == 0 ? "NOPE" : teacher.Skills[rand.Next(teacher.Skills.Count)].Id)}&teacher_id={teacher.Id}";
+    }
+
+    static string Better(IslandState s, string dragon, Random rand)
+    {
+        var skills = s.Dragon(dragon)?.Skills;
+        var known = skills == null || skills.Count == 0 ? null : skills[rand.Next(skills.Count)];
+        return $"skill_id={known?.Id ?? "NOPE"}&target_level={(known?.Level ?? 0) + 1}";
     }
 
     static string Pair(IslandState s, Random rand)
