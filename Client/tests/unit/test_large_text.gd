@@ -436,7 +436,7 @@ func test_journey_goal_wraps_in_todo_list() -> void:
 	I18n.set_language(locale)
 
 
-func test_dragon_profile_keeps_work_status_and_skill_close_button_visible() -> void:
+func test_dragon_profile_keeps_the_work_button_and_skill_close_button_visible() -> void:
 	var previous := Session.state
 	var locale := I18n.locale
 	var stretch := I18n.stretch
@@ -458,15 +458,9 @@ func test_dragon_profile_keeps_work_status_and_skill_close_button_visible() -> v
 			var screen := DragonScreen.new()
 			screen.args = {"id": dragon.id}
 			host.add_child(screen)
-			var readable := false
-			for label: Label in screen.find_children("*", "Label", true, false):
-				if label.text == I18n.t("ui.work.idle"):
-					# Ở chữ 150%, cạnh nút giao việc chỉ còn 146 px.
-					label.size.x = 146
-					var font := label.get_theme_font("font")
-					var natural := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size"))
-					readable = natural.x <= 146 or label.get_line_count() > 1
-			check(readable, "%s x%s cuts off the work status" % [lang, size])
+			# Nút nói luôn việc cần làm thay cho dòng "Đang rảnh" bên cạnh.
+			var offers := screen.find_children("*", "Button", true, false).filter(func(button: Button) -> bool: return button.text == I18n.t("ui.work.assign_job"))
+			equal(offers.size(), 1, "%s x%s offers work to a free dragon" % [lang, size])
 			screen.select_tab("skills")
 			var width := screen._window.get_combined_minimum_size().x
 			check(width <= host.size.x * 0.88, "%s x%s skill window needs %d px" % [lang, size, width])

@@ -1,8 +1,10 @@
 class_name StageNode
 extends Button
-## Một ải trên bản đồ: tròn, số ở giữa. Trùm to hơn và có viền đỏ; ải kế tiếp màu mật ong.
+## Một ải trên bản đồ: phiến tròn, số ở giữa. Ải kế tiếp màu mật ong và có cờ; trùm to hơn, viền đỏ, đội vương miện;
+## ải chưa mở là phiến đá nhỏ, chìm hơn hẳn nên không cần thêm dấu khóa.
 
 const SIZE: float = 80.0
+const STONE: Color = Color("d9cdb8")
 
 var _number: String
 var _won: bool
@@ -31,23 +33,40 @@ func _init(stage: PveCatalog.Stage, state: IslandState, chosen: bool, action: Ca
 
 func _draw() -> void:
 	var middle: Vector2 = size / 2
-	var radius: float = 37.0 if _boss else 32.0
+	var radius: float = (34.0 if _boss else 30.0) if not _locked else 30.0 if _boss else 24.0
 	if button_pressed:
-		draw_circle(middle, radius + 5, Palette.TEXT, true, -1.0, true)
-		draw_circle(middle, radius + 2, Palette.PANEL, true, -1.0, true)
-	draw_circle(middle + Vector2(0, 3), radius, Palette.WOOD_DARK if not _locked else Palette.WOOD, true, -1.0, true)
-	var rim: Color = Palette.DANGER if _boss and not _locked else Palette.WOOD
+		draw_circle(middle, radius + 4, Palette.TEXT, true, -1.0, true)
+		draw_circle(middle, radius + 2, Palette.CARD, true, -1.0, true)
+	var rim: Color = Palette.DANGER if _boss else Palette.WOOD
+	var face: Color = Palette.MOSS if _won else Palette.HONEY if _next else Palette.CARD
+	var ink: Color = Palette.TEXT_SCENE if _won else Palette.TEXT
+	if _locked:
+		rim = Palette.DANGER.lerp(STONE, 0.55) if _boss else STONE.darkened(0.25)
+		face = STONE
+		ink = Palette.TEXT_SOFT
+	draw_circle(middle + Vector2(0, 4), radius, rim.darkened(0.35), true, -1.0, true)
 	draw_circle(middle, radius, rim, true, -1.0, true)
-	draw_circle(middle, radius - (6 if _boss else 4), Palette.MOSS if _won else Palette.HONEY if _next else Palette.PLANK if _locked else Palette.PANEL, true, -1.0, true)
+	draw_circle(middle, radius - 4, face.darkened(0.08), true, -1.0, true)
+	draw_circle(middle - Vector2(0, 2), radius - 6, face.lightened(0.12), true, -1.0, true)
+	var font_size: int = 22 if _locked else 28
 	var font: Font = get_theme_font("font")
-	var ink: Color = Palette.TEXT_FAINT if _locked else Palette.TEXT_SCENE if _won else Palette.TEXT
-	draw_string(font, Vector2(0, middle.y + 11), _number, HORIZONTAL_ALIGNMENT_CENTER, size.x, 30, ink)
-	# Dấu ở góc để phân biệt đã thắng và chưa mở mà không cần nhìn màu.
-	if _won or _locked:
-		var spot: Vector2 = middle + Vector2(radius * 0.72, radius * 0.72)
-		draw_circle(spot, 13, Palette.PANEL, true, -1.0, true)
-		if _won:
-			draw_polyline(PackedVector2Array([spot + Vector2(-6, 0), spot + Vector2(-1, 5), spot + Vector2(7, -5)]), Palette.SUCCESS_TEXT, 4.0, true)
-		else:
-			draw_arc(spot + Vector2(0, -2), 4.0, PI, TAU, 12, Palette.TEXT_FAINT, 2.5, true)
-			draw_rect(Rect2(spot + Vector2(-6, -2), Vector2(12, 9)), Palette.TEXT_FAINT)
+	draw_string(font, Vector2(0, middle.y + font_size * 0.36), _number, HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size, ink)
+	if _boss:
+		_crown(middle - Vector2(0, radius - 3), Palette.HONEY if not _locked else STONE.lightened(0.3))
+	elif _next:
+		_flag(middle - Vector2(0, radius - 4))
+	# Dấu tích để nhận ra ải đã thắng mà không cần nhìn màu.
+	if _won:
+		var spot: Vector2 = middle + Vector2.ONE * radius * 0.72
+		draw_circle(spot, 11, Palette.CARD, true, -1.0, true)
+		draw_polyline(PackedVector2Array([spot + Vector2(-5, 0), spot + Vector2(-1, 4), spot + Vector2(6, -4)]), Palette.SUCCESS_TEXT, 3.5, true)
+
+
+func _crown(foot: Vector2, color: Color) -> void:
+	IsleArt.solid(self, [foot + Vector2(-13, 3), foot + Vector2(-15, -9), foot + Vector2(-7, -4), foot + Vector2(0, -13), foot + Vector2(7, -4), foot + Vector2(15, -9), foot + Vector2(13, 3)], color.darkened(0.4))
+	IsleArt.solid(self, [foot + Vector2(-11, 1), foot + Vector2(-12, -5), foot + Vector2(-6, -1), foot + Vector2(0, -9), foot + Vector2(6, -1), foot + Vector2(12, -5), foot + Vector2(11, 1)], color)
+
+
+func _flag(foot: Vector2) -> void:
+	draw_line(foot + Vector2(0, 2), foot - Vector2(0, 12), Palette.WOOD_DARK, 3.0, true)
+	IsleArt.solid(self, [foot - Vector2(0, 13), foot + Vector2(17, -8), foot - Vector2(0, 2)], Palette.DANGER)

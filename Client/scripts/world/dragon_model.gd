@@ -9,6 +9,10 @@ const CLIPS: PackedStringArray = ["clips_forest.res", "clips_winged.res", "clips
 ## Con non đầu to hơn (stage_offsets); cỡ được nâng so với tỷ lệ sinh học 35/65/100 để còn nhìn rõ và chạm được.
 const AGE_SIZE: PackedFloat32Array = [0.95, 1.2, 1.45]
 const AGE_HEAD: PackedFloat32Array = [1.22, 1.1, 1.0]
+## Cánh, sừng và vật ở chót đuôi lớn dần theo tuổi.
+const AGE_WING: PackedFloat32Array = [0.42, 0.72, 1.12]
+const AGE_HORN: PackedFloat32Array = [0.5, 0.78, 1.0]
+const STANDARD_TIP: PackedFloat32Array = [0.55, 0.8, 1.0]
 ## Chỉ chạy thử trên một đại diện mỗi họ cho tới khi kiểm xong trên máy thật.
 const PILOTS: PackedStringArray = ["DRG_001", "DRG_006", "DRG_011", "DRG_016", "DRG_021", "DRG_026"]
 const AGE_CROWN: PackedFloat32Array = [0.42, 0.78, 1.15]
@@ -76,6 +80,8 @@ var still: bool = false
 var _player: AnimationPlayer
 var _look: ShaderMaterial
 var _contact: MeshInstance3D
+var _fire: TailFire
+var _living: ShaderMaterial
 
 
 func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, form: String = "", genes: Dictionary[String, String] = {}, size: float = 1.0) -> void:
@@ -93,6 +99,7 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	var front := body.mesh.get_aabb().end.z
 	var snout := maxf(0.0, front - skeleton.get_bone_global_rest(head_bone).origin.z)
 	reach = (front + snout * (AGE_HEAD[age] - 1.0)) * model.scale.z
+	_living = LivingSkin.dress(body, id, age)
 	EvolvedLook.dress(skeleton, body, Catalog.p1().evolution(form))
 	var paint: ShaderMaterial
 	if form.is_empty() and body.has_meta("hand_painted"):
@@ -104,8 +111,21 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 		body.material_override = paint
 	if not body.has_meta("hand_painted") and FACE_FRAME.has(id):
 		face_frame = FACE_FRAME[id] * height * AGE_HEAD[age]
-	if PILOTS.has(id):
-		_grow(skeleton, age)
+	elif id == "DRG_023" and age == DragonState.Age.ADULT:
+		# Cánh đã bung ở tuổi cuối. Chừa lề cả hai bên trong chân dung 200 px.
+		face_frame = Vector3(-0.018, 0.0, 1.06) * height
+	# Áp gen trước, sau đó nhân mỗi xương đúng một lần theo tuổi.
+	var pilot := PILOTS.has(id)
+	_grow(skeleton, "wing_l_upper", AGE_WING[age])
+	_grow(skeleton, "wing_r_upper", AGE_WING[age])
+	_grow(skeleton, "horns", AGE_CROWN[age] if pilot else AGE_HORN[age])
+	var tip_scale := AGE_TIP[age] if pilot else STANDARD_TIP[age]
+	_grow(skeleton, "tip", tip_scale)
+	_fire = TailFire.light(skeleton, id, age)
+	if _fire != null:
+		# Lửa gắn dưới xương tip và đã có chiều cao riêng cho từng tuổi.
+		_fire.scale /= tip_scale
+	if pilot:
 		_contact = WoodPaws.shadow(skeleton, body, id)
 	_player = model.get_node("Clips")
 	if id == "DRG_001" and body.has_meta("hand_painted"):
@@ -138,13 +158,11 @@ static func _pilot_paint(id: String, source: StandardMaterial3D) -> ShaderMateri
 	return paint
 
 
-## Nhân sau khi áp gen. Cánh chỉ đổi từ khớp vai, các đốt con tự đi theo.
-static func _grow(skeleton: Skeleton3D, age: DragonState.Age) -> void:
-	for part: String in ["horns", "tip", "wing_l_upper", "wing_r_upper"]:
-		var bone := skeleton.find_bone(part)
-		if bone >= 0:
-			var amount := AGE_TIP[age] if part == "tip" else AGE_CROWN[age]
-			skeleton.set_bone_pose_scale(bone, skeleton.get_bone_pose_scale(bone) * amount)
+## Nhân thêm vào cỡ gen đã đặt cho xương.
+static func _grow(skeleton: Skeleton3D, title: String, share: float) -> void:
+	var bone: int = skeleton.find_bone(title)
+	if bone >= 0:
+		skeleton.set_bone_pose_scale(bone, skeleton.get_bone_pose_scale(bone) * share)
 
 
 ## Giữa đầu, trong không gian của model này khi đứng yên.
@@ -221,6 +239,10 @@ func _on_clip(clip: String) -> void:
 
 
 func _apply_motion() -> void:
+	if _living != null:
+		_living.set_shader_parameter(&"speed", 0.0 if Settings.reduced_motion or still else 1.0)
+	if _fire != null:
+		_fire.set_moving(not Settings.reduced_motion and not still)
 	if _look != null:
 		_look.set_shader_parameter(&"pulse", 0.0 if Settings.reduced_motion else 1.0)
 	if _player.assigned_animation == &"defeat":

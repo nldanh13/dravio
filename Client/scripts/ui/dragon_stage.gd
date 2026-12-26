@@ -2,7 +2,10 @@ class_name DragonStage
 extends PanelContainer
 ## Rồng 3D trên bục trong hồ sơ, đúng loài và đúng tuổi. Kéo ngang để xoay, chạm để rồng mừng, đang đói thì đòi ăn.
 
-const HEIGHT: float = 300.0
+## Thấp nhất; còn chỗ thì khung cao hết cột.
+const HEIGHT: float = 260.0
+## Lùi máy để rồng còn khoảng trời quanh mình.
+const DISTANCE: float = 4.4
 const TURN: float = 0.5
 ## Ngón tay đi quá chừng này thì là kéo, không phải chạm.
 const TAP_SLOP: float = 12.0
@@ -40,10 +43,11 @@ func _init(dragon: DragonState, form: String) -> void:
 	add_theme_stylebox_override("panel", back)
 	custom_minimum_size.y = HEIGHT
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	accessibility_name = dragon.display_name(I18n.locale)
 	add_child(Vista.behind(dragon.element, 20))
 	# Chừa đỉnh khung cho cú nhảy mừng, kể cả cặp sừng dài.
-	var distance := 4.2 if dragon.known_genes.get("horn", "") in GeneLook.PLAIN else 4.5
+	var distance := DISTANCE if dragon.known_genes.get("horn", "") in GeneLook.PLAIN else 4.5
 	# Mào Vũ Long trưởng thành vươn cao nhất khi quay ngang ở nhịp nhảy thứ hai.
 	if _species == "DRG_021" and _age == DragonState.Age.ADULT:
 		distance = 4.9
@@ -51,6 +55,7 @@ func _init(dragon: DragonState, form: String) -> void:
 	if _species == "DRG_030" and _age == DragonState.Age.BABY:
 		distance += 0.2
 	var scene: DragonDiorama = DragonDiorama.new(dragon, form, distance)
+	scene.keep_whole(0.82)
 	add_child(scene)
 	var long_tail := not GeneLook.PLAIN.has(dragon.known_genes.get("tail", ""))
 	var extra_sweep := 0.0

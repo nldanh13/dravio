@@ -92,7 +92,9 @@ func _fit_width(radius: float, original: Vector3) -> void:
 	if size.x <= 12 or size.y <= 0:
 		return
 	# Chừa 6 đơn vị giao diện mỗi bên ở mọi mật độ điểm ảnh.
-	var aspect := (size.x - 12.0) / size.y
+	# keep_whole đã đặt FOV ngang ở khung hẹp. Chỉ trừ lề một lần theo đúng trục.
+	var axis := size.x if _camera.keep_aspect == Camera3D.KEEP_WIDTH else size.y
+	var aspect := (size.x - 12.0) / axis
 	var half_angle := atan(tan(deg_to_rad(_camera.fov * 0.5)) * aspect)
 	var needed := radius / sin(half_angle)
 	_camera.position = original if needed <= original.distance_to(_middle) else _middle + _camera.basis.z * needed
@@ -136,3 +138,14 @@ func veil(light: Color) -> void:
 
 func unveil() -> void:
 	material = null
+
+
+## Khung hẹp hơn tỷ lệ này thì giữ bề ngang của rồng thay vì bề cao, để sừng và đuôi không bị cắt.
+func keep_whole(slimmest: float) -> void:
+	resized.connect(func() -> void:
+		var camera: Camera3D = _view.get_camera_3d()
+		if camera == null or size.y < 1.0:
+			return
+		var slim: bool = size.x / size.y < slimmest
+		camera.keep_aspect = Camera3D.KEEP_WIDTH if slim else Camera3D.KEEP_HEIGHT
+		camera.fov = 24 * slimmest if slim else 24.0)

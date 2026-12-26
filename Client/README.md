@@ -90,12 +90,14 @@ Công thức chiêu, phong cách nguyên tố và hình vẽ tách riêng; cách
 
 - Hình dáng nút, thẻ, cửa sổ nằm ở `tools/build_theme.gd`, màu ở `scripts/ui/palette.gd`. Sửa xong chạy `godot --headless --path Client -s res://tools/build_theme.gd`.
 - Nền có chiều sâu là `scripts/ui/painted_box.gd` (chuyển sắc, vệt sáng, chân nổi, vân gỗ), vẽ bằng nét nên không cần ảnh. Vân gỗ sinh bằng `tools/build_skin.gd`. Huy hiệu tiêu đề của từng màn ở `scripts/ui/crest.gd`, phông trời ở `scripts/ui/vista.gd`.
+- Bản đồ có biển dùng `scripts/ui/isle_chart.gd`: đưa các đoạn đường và màu đất, shader tự vẽ bờ cát, nước nông và bọt sóng quanh chúng, một lần thành ảnh. Cây và mốc của từng vùng ở `scripts/ui/isle_art.gd`.
 - Mỗi màn nhiều nhất một nút vàng (`PrimaryButton`). Vùng chạm tối thiểu 64 × 64 px ở khung 1280 × 720.
 - Chuyển động phản hồi đi qua `scripts/ui/juice.gd`, tự tắt khi bật Giảm chuyển động. Màn trống dùng `UiKit.empty`, phần thưởng dùng `UiKit.reward_flow`.
 - Lượt chơi `--ui` và `--pve` đo bố cục ở mỗi điểm chụp và báo dòng `LAYOUT` khi nút ra khỏi màn hình, đè nhau, quá nhỏ hoặc chữ bị cắt mất.
 
 - Cỡ chữ theo Cài đặt (100, 115, 130, 150%) nhân vào theme. Trên 140%, `GameWindow`, `SmallWindow` và hộp thoại cuộn được (`FitScroll`), lưới bớt cột (`UiKit.columns`); hình tự nhận cú kéo thì vào nhóm `UiKit.KEEPS_DRAGS`. Nhãn cần cỡ riêng thì gọi `UiKit.sized`, không gán thẳng `font_size`.
 - Bố trí chung của cửa sổ: tài nguyên màn đó tiêu ở góc phải tiêu đề (`_spends`), con số nằm cạnh khu nó nói tới (`UiKit.section`), còn giá, thời gian và lý do bị khóa đứng ngay trên nút chính ở đáy cột phải. Nút phụ nằm trên hoặc bên trái nút chính.
+- Chỉ để ra thứ giúp người chơi quyết định ngay lúc đó. Chỉ số quen thuộc dùng ký hiệu và số (`UiKit.gauge`, `Glyph`), tên đầy đủ hiện khi chạm (`Hint`) và luôn có trong `accessibility_name`. Trạng thái bình thường thì không cần lời.
 - Thẻ công trình trên đảo (`bottom_card.gd`): bên trái là hình và nút dời chỗ, giữa là tình trạng, giá và lý do bị khóa, bên phải là mọi việc làm được với nút chính ở dưới cùng. Nút phụ mới thì thêm vào `choices`, `_pair_up` tự xếp hàng. Quà nhận khi đang mở cửa sổ hiện ở thanh tiêu đề (`GainCards`), không đè lên nội dung. Chữ nhỏ nhất là 16 px ở khung 1280 × 720, `layout_audit.gd` báo khi nhỏ hơn.
 - Hộp nhỏ vài dòng kế thừa `SmallWindow`, màn đầy đủ kế thừa `GameWindow`. `VisitLog` ghi lần mở đảo gần nhất trên máy để hộp "Khi bạn vắng mặt" (S13) kể đúng việc đã xong; nó không chứa số dùng cho luật chơi.
 - `TodoRules` sinh danh sách Việc cần làm cho cả HUD và màn Nhiệm vụ. Việc mới thêm vào `Kind` theo đúng thứ tự ưu tiên của S21.

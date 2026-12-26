@@ -13,6 +13,24 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Hiệu ứng rồng nhẹ nhàng, nhẹ máy
+
+- Vân sét DRG_008, dung nham DRG_013 và đốm sáng DRG_030 sáng lên rồi dịu xuống chậm. Con non sáng yếu, trưởng thành rõ hơn. Mức đồ họa thấp thì bỏ lớp này.
+- Lửa đuôi DRG_006 nhỏ và dịu, viền mềm, một tấm phẳng với một ảnh nhiễu nhỏ dùng chung.
+- Bật Giảm chuyển động thì tất cả đứng yên.
+
+## 26/12/2026 · Rồng lớn dần rõ hơn, rồng lửa có lửa cháy thật ở đuôi
+
+- Cánh, sừng và vật ở chót đuôi (nấm, tia sét, vây, chùy) nhỏ lúc còn non rồi to dần theo ba tuổi, đủ 30 loài. Tính vào xương nên không thêm model nào.
+- Khối lửa dính liền đuôi của DRG_006 đã được cắt khỏi model (`tools/art/cut_flame.py`), thay bằng lửa động: con non chưa có, con đang lớn có lửa nhỏ, trưởng thành lửa to hơn. Bật Giảm chuyển động thì lửa đứng yên.
+
+## 26/12/2026 · Hàng chờ xây không mất giờ, báo khi nào bắt đầu
+
+- Sửa ở máy chủ: xếp hàng nâng Nhà chính trong lúc chăm sóc Lõi Đảo rồi thoát game thì thợ đứng không cho tới khi mở lại. Giờ việc bắt đầu đúng lúc chăm sóc xong, kể cả lúc vắng mặt.
+- Màn Hàng chờ xây ghi mỗi việc còn khoảng bao lâu nữa có thợ nhận, tính theo thợ đang bận, mở đất, chăm Lõi Đảo và thứ tự các cấp. Việc chờ một công trình đang tạm dừng thì ghi rõ như vậy.
+- Cùng màn: tên dài không còn mất số cấp ở cuối, nút không bị kéo cao khi chữ to.
+- `BuildRules.queue_starts` theo đúng cách chia việc của `BuildQueue.Advance`: sửa bên này thì sửa cả bên kia.
+
 ## 26/12/2026 · Học viện không còn co nhỏ khi chữ to
 
 - Ở chữ 130%, dòng giải thích thời gian nhanh hơn nhờ đâu đẩy cả màn Học viện thu còn 82%. Nay dòng đó nằm trong phần chi tiết cuộn được, cạnh nút chỉ còn thời gian.
@@ -20,6 +38,14 @@
 ## 26/12/2026 · Màn xếp đội PvE không còn co nhỏ khi có câu báo lỗi dài
 
 - Ở chữ từ 115%, câu báo lỗi chen giữa hàng nút xuống tới bảy tám dòng nên cả cửa sổ bị thu, có lúc còn 76%, và không nở lại. Nay câu đó đứng riêng một hàng phía trên.
+
+## 26/12/2026 · Giao diện gọn hơn, bản đồ có biển và bờ cát
+
+- Hồ sơ rồng: cảnh rồng cao hết cột trái, bên phải một thẻ chỉ còn thanh XP, ba nhu cầu, bốn chỉ số và ba kỹ năng bằng ký hiệu và số. Tên chỉ số, chí mạng, kháng và nguồn chỉ số hiện khi chạm. Rồng chưa lớn thì có hàng ba tuổi kèm giờ còn lại. Con số đáng lo mới nói thành lời.
+- Bản đồ PvE thành quần đảo: mỗi vùng cảnh một đảo với mốc riêng sau ải trùm, cầu gỗ nối các đảo. Bản đồ thám hiểm dùng cùng loại biển.
+- `shaders/isles.gdshader` vẽ nước sâu, nước nông, bọt sóng, cát ướt và cát khô theo khoảng cách tới đường đi. `IsleChart` dựng một lần thành ảnh nên không tốn GPU mỗi khung hình.
+- Trận: một nút đổi tốc độ thay ba nút, dấu nguyên tố ở đầu thanh máu. Bỏ câu mục tiêu lặp ở màn xếp đội, dòng thành thạo ở kết quả, chữ "Thợ" và "Độ no" cạnh ký hiệu.
+- Đảo 3D ở màn chính không đổi, phần đó thuộc PR 392. Chỉ đổi cách trình bày: không đổi luật chơi, API hay GameData.
 
 ## 26/12/2026 · Rồng đổi được nhánh tiến hóa và mở thêm lượt, tắt sẵn trên máy chủ thật
 
