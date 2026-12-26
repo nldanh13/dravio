@@ -72,7 +72,7 @@ jobs:
           keytool -list -keystore "$keystore" -storepass wings-trial -alias trial > /dev/null || { echo '::error::Secret WINGS_TRIAL_KEYSTORE không phải khóa thử hợp lệ. Chạy lại trial-key.mjs --copy rồi dán lại.'; exit 1; }
       - name: Xuất và kiểm APK arm64
         run: node Client/tools/build-android.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: WingsToLight-apk-thu
           path: Client/build/WingsToLight.apk
@@ -141,7 +141,7 @@ jobs:
               image.save(out, 'JPEG', quality=55)
               print(f'ANH {path} {base64.b64encode(out.getvalue()).decode()}')
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: anh-may-ao-android
