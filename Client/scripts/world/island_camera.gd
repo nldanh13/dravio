@@ -282,7 +282,10 @@ func _coast() -> void:
 
 
 func _on_held() -> void:
-	var target: WorldTarget = _target_at(_start)
+	# Nhấn giữ cần trúng biểu tượng hoặc vật thật. Vùng chạm rộng chỉ dành cho cú chạm ngắn.
+	var target := _icon_at(_start, [])
+	if target == null:
+		target = _ray_target(_start, [])
 	if target == null or not hold.is_valid():
 		return
 	_lifting = true
@@ -400,7 +403,7 @@ func _tap(screen: Vector2) -> void:
 	var target: WorldTarget = _target_at(screen, _passed)
 	if target == null and not _passed.is_empty():
 		_passed.clear()
-		target = _target_at(screen)
+		target = _target_at(screen, _passed)
 	if target != null:
 		_passed.append(target.get_rid())
 		_tapped_ground = false
@@ -414,21 +417,66 @@ func _tap(screen: Vector2) -> void:
 	ground_tapped.emit(_cell_at(screen))
 
 
-## Vật dưới ngón tay, bỏ qua những vật trong [param passed]. Biểu tượng nổi đứng trước.
+## Vật vừa dỡ vẫn còn va chạm đến cuối khung hình. Khi dọn cây thì chính
+## vùng chạm bị gỡ, khi hủy xây thì cả công trình chứa nó bị gỡ.
+func _can_pick(target: WorldTarget) -> bool:
+	if _overview and target.kind == WorldTarget.Kind.DRAGON:
+		return false
+	if not target.is_visible_in_tree() or target.get_viewport() != get_viewport():
+		return false
+	if target.is_queued_for_deletion() or target.get_parent().is_queued_for_deletion():
+		return false
+	return (target.collision_layer & WorldTarget.LAYER) != 0
+
+
+## Dò đất trống và xử lý cú chạm ngắn dùng cùng vùng chọn, kể cả phần quanh rồng nhỏ.
+## Chỉ truyền [param passed] khi đang lần lượt chọn các vật cùng chỗ.
 func _target_at(screen: Vector2, passed: Array[RID] = []) -> WorldTarget:
-	var icon: WorldTarget = floating.call(screen) if floating.is_valid() and passed.is_empty() else null
+	# Hai dấu cạnh nhau có thể gần hơn ngưỡng chạm lặp. Đổi dấu thì bắt đầu lại từ dấu mới.
+	var icon := _icon_at(screen, passed)
 	if icon != null:
+		passed.clear()
 		return icon
+	var hit := _ray_target(screen, passed)
+	if hit != null or _overview:
+		return hit
+	# UX10 §7. Đường kính 48 dp trên khung điện thoại cao 360 dp.
+	var radius: float = get_viewport().get_visible_rect().size.y * 24.0 / 360.0
+	var best: float = radius * radius
+	for shape: CollisionShape3D in get_tree().get_nodes_in_group(WorldTarget.DRAGON_SHAPES):
+		var dragon := shape.get_parent() as WorldTarget
+		if shape.disabled or not shape.visible or not _can_pick(dragon) or passed.has(dragon.get_rid()):
+			continue
+		var point := shape.global_position
+		if not is_position_in_frustum(point):
+			continue
+		var away := unproject_position(point).distance_squared_to(screen)
+		if away <= best:
+			best = away
+			hit = dragon
+	return hit
+
+
+func _icon_at(screen: Vector2, passed: Array[RID]) -> WorldTarget:
+	var icon: WorldTarget = floating.call(screen) if floating.is_valid() else null
+	return icon if icon != null and _can_pick(icon) and not passed.has(icon.get_rid()) else null
+
+
+func _ray_target(screen: Vector2, passed: Array[RID]) -> WorldTarget:
 	var from: Vector3 = project_ray_origin(screen)
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(
 		PhysicsRayQueryParameters3D.create(from, from + project_ray_normal(screen) * far, WorldTarget.LAYER, passed))
 	var found: WorldTarget = hit["collider"] as WorldTarget if not hit.is_empty() else null
-	var small: bool = _overview and found != null and found.kind == WorldTarget.Kind.DRAGON
-	if found == null or not small and found.kind != WorldTarget.Kind.LEADER:
+	if found == null:
+		return null
+	var skip := not _can_pick(found)
+	if not skip and found.kind != WorldTarget.Kind.LEADER:
 		return found
-	# Thủ lĩnh đi lại khắp nơi nên nhường cú chạm cho công trình hay rồng ở sau lưng; nhìn cả đảo thì rồng cũng vậy.
-	var behind: WorldTarget = _target_at(screen, passed + ([found.get_rid()] as Array[RID]))
-	if behind != null and not small and behind.kind == WorldTarget.Kind.LEADER:
+	# Bỏ qua vật không chọn được. Thủ lĩnh nhường cú chạm cho công trình hoặc rồng phía sau.
+	var behind: WorldTarget = _ray_target(screen, passed + ([found.get_rid()] as Array[RID]))
+	if skip:
+		return behind
+	if behind != null and behind.kind == WorldTarget.Kind.LEADER:
 		# Hai người đứng chồng nhau thì người đứng trước nhận.
 		return found
 	return behind if behind != null or _overview else found
