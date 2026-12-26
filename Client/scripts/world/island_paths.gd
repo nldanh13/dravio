@@ -62,6 +62,11 @@ static func cell_of(place: Vector3) -> Vector2i:
 	return Vector2i(floori(place.x), floori(-place.z))
 
 
+## Ô thuộc phần đảo đã mở, dù có vật đứng trên đó hay không.
+func has_cell(cell: Vector2i) -> bool:
+	return _land.has_point(cell)
+
+
 func is_free(cell: Vector2i) -> bool:
 	return _land.has_point(cell) and not _solid.has(cell)
 

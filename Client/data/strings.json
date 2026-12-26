@@ -3347,6 +3347,22 @@
   "Hồ sơ",
   "Profile"
  ],
+ "ui.dplay.bathe": [
+  "Tắm biển",
+  "Swim"
+ ],
+ "ui.dplay.show_off": [
+  "Trổ tài",
+  "Show off"
+ ],
+ "ui.dplay.stroke": [
+  "Vuốt ve",
+  "Pet"
+ ],
+ "ui.dplay.tease": [
+  "Trêu bạn",
+  "Prank"
+ ],
  "ui.dprof.breed": [
   "Lai tạo",
   "Breed"

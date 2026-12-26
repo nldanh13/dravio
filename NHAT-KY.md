@@ -19,6 +19,35 @@
 - Thanh vẫn chạy theo bước thật và không quay lùi. Trứng và mũi tên đứng yên khi bật Giảm chuyển động.
 - Đã chụp thử 4:3, 16:9, 20:9, 21:9 và cỡ chữ 150%. Chưa thử trên điện thoại thật.
 
+## 26/12/2026 · Bấm vào rồng hiện nút gợi ý chơi cùng
+
+- Chạm một con rồng thì trên đầu nó hiện các nút: Vuốt ve, Trổ tài (phà hơi theo hệ), Trêu bạn (chọc con khác hệ ở gần) và Tắm biển (chạy ra biển bơi rồi vào rũ khô). Thẻ nhanh ở dưới giữ nguyên.
+- Chỉ hiện trò con rồng làm được ngay lúc đó. Rồng đang ngủ, đang làm việc hoặc khi bật Giảm chuyển động thì còn Vuốt ve. Con rồng đứng lại chờ trong lúc bạn chọn.
+- Chỉ để vui, không đổi chỉ số và không gửi gì lên máy chủ. Mã ở `Client/scripts/ui/dragon_menu.gd`, bài kiểm ở `test_dragon_menu.gd`.
+
+## 26/12/2026 · Rồng chọc phá nhau
+
+- Lúc rảnh, một con rồng hiếu động lén tới gần con khác hệ rồi bày trò. Mỗi lúc chỉ một trò, cách nhau 22 đến 45 giây, và chỉ khi bạn đang nhìn thấy nó.
+- Rồng lửa thích đốt rồng mộc nhất. Con bị cháy chạy tới rồng nước ở gần nhờ phun, không có thì lao ra biển nhảy xuống, rồi bơi vào rũ khô mình.
+- Đốt trúng rồng nước thì chỉ bốc hơi, và bị phun trả ướt người. Các hệ khác: nước phun ướt, băng đóng cục, sấm giật run người, gió thổi xoay vòng, đất hất tung, bóng tối hù cho chạy, ánh sáng làm chói mắt, mộc rắc lá. Bị chọc xong thường vồ trả.
+- Thả một con rồng xuống cạnh con khác hệ thì nó bày trò ngay.
+- Chỉ để vui, không đổi chỉ số và không gửi gì lên máy chủ. Tắt khi bật Giảm chuyển động.
+- Mã ở `Client/scripts/world/dragon_pranks.gd`, `burning.gd`, `prank_fx.gd`, bài kiểm ở `test_dragon_pranks.gd`.
+
+## 26/12/2026 · Nắm rồng thả xuống biển
+
+- Giữ ngón tay nửa giây lên một con rồng là nhấc được nó, kéo đi thì nó đung đưa và quẫy chân. Thả trên đất thì nó đứng xuống chỗ trống gần nhất.
+- Thả ngoài biển thì nó rơi tõm, ngoi lên, bơi vào bờ, chạy lên bãi cát, rũ khô mình rồi chạy vào đảo làm tiếp việc cũ. Có tiếng nước và tiếng rũ mình. Rồng họ thủy bơi nhanh hơn.
+- Chỉ để vui, không đổi chỉ số và không gửi gì lên máy chủ. Rồng đang nằm trong kén tiến hóa thì không nhấc được. Bật Giảm chuyển động thì rồng hiện thẳng trên bờ.
+- Mã ở `Client/scripts/world/dragon_dip.gd` và `water_fx.gd`, bài kiểm ở `test_dragon_dip.gd`.
+
+## 26/12/2026 · Rồng chuyển động có hồn hơn
+
+- Viết lại dáng đứng, đi, ăn, mừng, ra đòn, trúng đòn, ngủ và gục của cả sáu họ. Thêm hít hơi rồi phun cho đòn tầm xa, gầm mở trận, giũ nước, bơi và treo mình khi bị nhấc.
+- Bàn chân đứng yên trên đất khi bước, không còn trượt. Khi ngủ, rồng co chân nằm sát đất. Đầu, đuôi, cánh hết chìm sâu xuống đất.
+- Rồng nhìn theo bạn, theo bạn mình và theo con đầu đàn, đuôi và cánh đung đưa trễ theo thân. Muốn đi hướng ngược lại thì xoay người trước rồi mới bước.
+- Chỉ mười con gần nhất có phần nhìn theo và đung đưa. Tắt khi chọn chất lượng thấp hoặc giảm chuyển động. Cách dựng lại: [Nhập rồng 3D](Docs/NHAP-RONG-3D.md).
+
 ## 26/12/2026 · Hiệu ứng trận cùng chất đất sét với rồng
 
 - Hơi thở, cú nổ, đạn bay, cào, quật, gầm, sóng đất đều là mảng màu phẳng, cạnh gọn, viền sẫm mỏng như rồng và sân. Không còn khói mềm viền mờ; hết chiêu thì teo và đứt mảng.
