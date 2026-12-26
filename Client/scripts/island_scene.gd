@@ -36,6 +36,8 @@ var _flights: TripFlights = TripFlights.new(_dragons)
 var _shades: SoftShades = SoftShades.new(_dragons, _people)
 ## Lựa chọn và trần của [HerdShow] lúc dựng đàn gần nhất.
 var _show_stamp: String = ""
+var _near: NearSounds
+var _pranks: DragonPranks
 var _guest: StoryGuest = StoryGuest.new(_paths, _people)
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
@@ -184,7 +186,10 @@ func _ready() -> void:
 	Settings.changed.connect(_follow_choice)
 	_needs = HerdNeeds.new(_camera, _dragons)
 	add_child(_needs)
-	add_child(NearSounds.new(_camera, _dragons, _people))
+	_near = NearSounds.new(_camera, _dragons, _people)
+	add_child(_near)
+	_pranks = DragonPranks.new(_camera, _terrain, _paths, _dragons, _edge, _near)
+	_objects.add_child(_pranks)
 	add_child(StillIsland.new(_camera, _objects, _dragons, _people))
 	Router.setup(_screens)
 	Router.register("build", _make_build_screen)
@@ -842,10 +847,32 @@ func _on_ground(cell: Vector2i) -> void:
 
 ## Giữ công trình hoặc trang trí nửa giây thì nhấc nó lên, ngón tay kéo tiếp được ngay.
 func _on_hold(target: WorldTarget) -> bool:
+	if target.kind == WorldTarget.Kind.DRAGON:
+		return _lift_dragon(target.id)
 	if not Session.state.account.tutorial_done or not _card.sending.is_empty() or target.kind != WorldTarget.Kind.BUILDING and target.kind != WorldTarget.Kind.DECOR:
 		return false
 	Juice.buzz(20)
 	_start_moving(target.id, false)
+	return true
+
+
+## Nhấc rồng lên theo ngón tay. Thả trên đất thì nó đứng xuống, thả ngoài biển thì nó bơi vào.
+func _lift_dragon(id: String) -> bool:
+	var dragon: DragonState = Session.state.dragon(id)
+	# Đang nằm trong kén tiến hóa thì để yên.
+	if not Session.state.account.tutorial_done or not _card.sending.is_empty() or dragon == null or dragon.evolving or not _dragons.has(id):
+		return false
+	_card.close()
+	Juice.buzz(20)
+	AudioManager.play_dragon(dragon.species_id, dragon.age)
+	var view: DragonView = _dragons[id]
+	var dip: DragonDip = DragonDip.of(view)
+	if dip == null:
+		dip = DragonDip.new(view, _terrain, _paths, _edge)
+		dip.sounded.connect(_near.play_dip.bind(view))
+		dip.landed.connect(_pranks.provoke.bind(view))
+		view.add_child(dip)
+	dip.lift(_camera)
 	return true
 
 

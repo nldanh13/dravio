@@ -90,6 +90,7 @@ var _look: ShaderMaterial
 var _contact: MeshInstance3D
 var _fire: TailFire
 var _living: ShaderMaterial
+var _species: Catalog.Species
 var _spirit: DragonSpirit
 ## Từ mét trong clip ra mét trên đảo hoặc sân đấu.
 var _stride_scale: float
@@ -104,6 +105,7 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	_stride_scale = model.scale.z
 	_pace_scale = size
 	add_child(model)
+	_species = Catalog.p1().species(species_id)
 	var skeleton: Skeleton3D = model.get_node("Skeleton")
 	var head_bone := skeleton.find_bone("head")
 	skeleton.set_bone_pose_scale(head_bone, Vector3.ONE * AGE_HEAD[age])
@@ -128,7 +130,7 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	_look = GeneLook.dress(skeleton, body, id, genes, paint)
 	if _look == null and paint != null:
 		body.material_override = paint
-	if not body.has_meta("hand_painted") and FACE_FRAME.has(id):
+	if FACE_FRAME.has(id):
 		face_frame = FACE_FRAME[id] * height * AGE_HEAD[age]
 	elif id == "DRG_023" and age == DragonState.Age.ADULT:
 		# Cánh đã bung ở tuổi cuối. Chừa lề cả hai bên trong chân dung 200 px.
@@ -239,6 +241,10 @@ func head() -> Vector3:
 	var idle: Animation = _player.get_animation(&"idle")
 	eyes.y += idle.position_track_interpolate(idle.find_track("Skeleton:" + skeleton.get_bone_name(base), Animation.TYPE_POSITION_3D), 0.0).y - skeleton.get_bone_global_rest(base).origin.y
 	return transform * ((skeleton.get_parent() as Node3D).transform * eyes)
+
+
+func element() -> String:
+	return _species.element if _species != null else ""
 
 
 ## Khi chụp chân dung, tính cả phần sừng cao thêm do tuổi và gen.
