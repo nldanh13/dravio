@@ -77,6 +77,7 @@ func _ready() -> void:
 		if not await _check_preserved():
 			get_tree().quit(1)
 			return
+	print("island_preload: OK")
 	get_tree().quit()
 
 
