@@ -83,7 +83,7 @@ internal static class LateFuzzTests
         bool Flag() => (on >> next++ & 1) != 0;
         return new(directory, clock, expeditions: Flag(), survival: Flag(), research: Flag(), decorations: Flag(), genetics: Flag(), story: Flag(), evolution: Flag(),
             achievements: Flag(), events: Flag(), forge: Flag(), scrolls: Flag(), weekly: Flag(), festivals: Flag(), layouts: Flag(), mastery: Flag(), statuses: Flag(),
-            secondForms: Flag(), history: Flag(), skillSets: Flag(), memories: Flag(), thirdForms: Flag());
+            secondForms: Flag(), history: Flag(), skillSets: Flag(), memories: Flag(), thirdForms: Flag(), formRewards: Flag());
     }
 
     static void Play(string directory, Random rand, int count, string label, SortedDictionary<string, int> accepted)
@@ -157,7 +157,7 @@ internal static class LateFuzzTests
                 after = IslandSnapshotCodec.Encode(session.Handle(new IslandRequest()).State);
                 session.Dispose();
                 bool same = !mixed || rand.Next(2) == 0;
-                if (!same) on = rand.Next(3) == 0 ? -1 : rand.Next(1 << 21);
+                if (!same) on = rand.Next(3) == 0 ? -1 : rand.Next(1 << 22);
                 try { session = Open(directory, () => now, on); reply = session.Handle(new IslandRequest()); }
                 catch (Exception e) { throw new InvalidOperationException("Late fuzz: the save does not open after " + where, e); }
                 Require(!same || after.AsSpan().SequenceEqual(IslandSnapshotCodec.Encode(reply.State)), where + ": reopening changed the island:" + Differences(after, IslandSnapshotCodec.Encode(reply.State)));
@@ -229,6 +229,7 @@ internal static class LateFuzzTests
         s.Buildings.First(b => b.TypeId == BuildingCatalog.Hq).Level = s.Account.HqLevel = 25;
         AddAcademy(s, rand);
         s.Dragons.Clear();
+        s.Memories.Items.Clear(); s.Memories.Won.Clear(); // they belong to the dragons that just left
         string[] species = { "DRG_001", "DRG_002", "DRG_003", "DRG_006", "DRG_011", "DRG_016" };
         for (int i = 0; i < 10; i++)
         {

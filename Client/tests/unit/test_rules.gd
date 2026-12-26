@@ -523,6 +523,16 @@ func test_third_evolution() -> void:
 	state.third_forms_enabled = true
 	equal([CodexRules.shown_forms(state).size(), BagRules.sources(Catalog.p1().item("ITM_008"), state).size()], [180, 2])
 	equal([EvolutionRules.needs(dragon, third, state)[-1].id, EvolutionRules.can_start(dragon, third, state)], ["lineage", false], "blood counts")
+	var mate: DragonState = DragonState.new()
+	mate.id = "b"
+	mate.species_id = "DRG_002"
+	equal(EvolutionRules.child_descends(dragon, mate, state), EvolutionRules.Met.YES, "a parent that evolved twice")
+	equal(EvolutionRules.child_descends(mate, mate, state), EvolutionRules.Met.NO)
+	mate.parent_ids = ["a", "gone"]
+	equal(EvolutionRules.child_descends(mate, mate, state), EvolutionRules.Met.YES, "a grandparent still on the island")
+	mate.parent_ids = ["gone", ""]
+	state.heirs["b"] = true
+	equal(EvolutionRules.child_descends(mate, mate, state), EvolutionRules.Met.UNKNOWN, "the ancestor is out of sight")
 	state.heirs["a"] = true
 	var fits: bool = third.base >= third.least
 	equal(EvolutionRules.can_start(dragon, third, state), fits, "the species decides the potential of a wild dragon")
@@ -534,6 +544,24 @@ func test_third_evolution() -> void:
 	equal([EvolutionRules.items(third), EvolutionRules.refund(third)["gold"], EvolutionRules.seconds(third)], [{"ITM_008": 1} as Dictionary[String, int], 25000, 86400])
 	dragon.form = third.id
 	equal([EvolutionRules.gained(third.id, "atk"), EvolutionRules.attempts_left(dragon), EvolutionRules.choices(dragon).size()], [48, 0, 0], "bonuses add up")
+
+
+func test_form_gifts() -> void:
+	var state: IslandState = IslandState.new()
+	var first: Catalog.Evolution = Catalog.p1().evolution("EVO_001")
+	var tell := func(node: Catalog.Evolution) -> Array:
+		return EvolutionRules.gifts(node, state).map(func(gift: Reward) -> String: return "%s %d" % [gift.id, gift.qty])
+	var sources := func() -> Array:
+		return BagRules.sources(Catalog.p1().item("ITM_007"), state).map(func(source: Catalog.ItemSource) -> String: return source.kind)
+	equal([tell.call(first), sources.call()], [[], ["recipe"]], "its own switch")
+	state.form_gifts_enabled = true
+	check(sources.call().has("evolution"), "the bag tells where it comes from")
+	equal(tell.call(first), ["dragon_xp 1000", "ITM_006 2", "ITM_007 1"], "the first of its tier")
+	state.codex_forms["EVO_004"] = true
+	equal(tell.call(first), ["dragon_xp 1000", "ITM_006 2"], "the tier is known")
+	equal(tell.call(Catalog.p1().evolution("EVO_003")), ["dragon_xp 8000", "ITM_006 2", "ITM_007 1"])
+	state.codex_forms["EVO_001"] = true
+	equal(tell.call(first), [], "once per form")
 
 
 func test_decorations() -> void:

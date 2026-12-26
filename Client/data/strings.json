@@ -355,6 +355,10 @@
   "Kim cương",
   "Diamond"
  ],
+ "res.dragon_xp": [
+  "EXP rồng",
+  "Dragon EXP"
+ ],
  "res.food": [
   "Thức ăn",
   "Food"
@@ -1331,6 +1335,18 @@
   "Đang xử lý trận…",
   "Resolving battle…"
  ],
+ "ui.battle.phase.self_atk_buff": [
+  "{name} đang tụ sức tấn công!",
+  "{name} is powering up its attack!"
+ ],
+ "ui.battle.phase.self_heal": [
+  "{name} đang hồi sinh lực!",
+  "{name} is recovering health!"
+ ],
+ "ui.battle.phase.self_shield": [
+  "{name} đang dựng giáp!",
+  "{name} is raising a shield!"
+ ],
  "ui.battle.reaction.REA_001": [
   "Điện giật (Thủy → Lôi)",
   "Shock (Water → Lightning)"
@@ -1714,6 +1730,18 @@
  "ui.breed.known_genes": [
   "{n} gen ngoại hình",
   "{n} appearance {n|gene|genes}"
+ ],
+ "ui.breed.lineage.maybe": [
+  "Con có thể có. Muốn chắc chắn thì lai với rồng đã tiến hóa hai lần.",
+  "The child may have it. To be sure, breed with a dragon that has evolved twice."
+ ],
+ "ui.breed.lineage.no": [
+  "Con không có. Cần bố, mẹ hoặc ông bà đã tiến hóa hai lần.",
+  "The child will not have it. A parent or grandparent must have evolved twice."
+ ],
+ "ui.breed.lineage.yes": [
+  "Con chắc chắn có, đủ điều kiện huyết thống để tiến hóa lần ba.",
+  "The child will have it and can meet the bloodline need for a third evolution."
  ],
  "ui.breed.looks_secret": [
   "Còn {n} gen chưa đủ thông tin. Phân tích gen ẩn của bố mẹ để xem tỉ lệ.",
@@ -3471,13 +3499,29 @@
   "Tăng thêm",
   "Gains"
  ],
+ "ui.evo.gifts": [
+  "Quà lần đầu có hình này",
+  "Gift for your first of this form"
+ ],
+ "ui.evo.gifts_short": [
+  "Quà lần đầu",
+  "First-time gift"
+ ],
  "ui.evo.keep": [
   "Giữ nguyên: cấp, EXP, kỹ năng, kích thước",
   "Unchanged: level, EXP, skills, size"
  ],
+ "ui.evo.keep_gift": [
+  "Giữ nguyên: kỹ năng, kích thước. Cấp và EXP không giảm.",
+  "Unchanged: skills, size. Level and EXP never drop."
+ ],
  "ui.evo.later": [
   "Bậc tiến hóa tiếp theo chưa mở.",
   "The next evolution is not open yet."
+ ],
+ "ui.evo.lineage": [
+  "Huyết thống bậc ba",
+  "Third-form bloodline"
  ],
  "ui.evo.mastery_cap": [
   "Trần thành thạo",
@@ -5202,6 +5246,10 @@
  "ui.gene.last_page": [
   "Đây là trang cuối của danh sách rồng con.",
   "This is the last page of offspring."
+ ],
+ "ui.gene.lineage": [
+  "Có huyết thống để tiến hóa lần ba",
+  "Has the bloodline for a third evolution"
  ],
  "ui.gene.looks": [
   "Ngoại hình",
@@ -8262,6 +8310,10 @@
  "ui.reveal.active": [
   "Đã vào Đàn hoạt động",
   "Joined your active roster"
+ ],
+ "ui.reveal.level": [
+  "Cấp",
+  "Level"
  ],
  "ui.reveal.new_codex": [
   "Mới trong Sách rồng",

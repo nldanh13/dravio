@@ -18,6 +18,7 @@ var _stage: DragonStage
 var _awaiting_form: String = ""
 ## Con rồng ngay trước khi đổi hình, để cảnh nhận hình mới so sánh.
 var _before: DragonState
+var _gifts: Array[Reward] = []
 
 
 func _init() -> void:
@@ -97,7 +98,7 @@ func _render(state: IslandState) -> void:
 			_evolve.draw(side, main, dragon, state)
 			if not _awaiting_form.is_empty() and dragon.form == _awaiting_form:
 				_awaiting_form = ""
-				Router.open.call_deferred("evolved", {"before": _before, "after": dragon})
+				Router.open.call_deferred("evolved", {"before": _before, "after": dragon, "gifts": _gifts})
 		"genes":
 			draw_portrait(side, dragon)
 			_genes(main, dragon, state, active)
@@ -122,6 +123,7 @@ func _notification(what: int) -> void:
 func celebrate_form(form: String) -> void:
 	_before = Session.state.dragon(dragon_id())
 	_awaiting_form = form
+	_gifts = EvolutionRules.gifts(Catalog.p1().evolution(form), Session.state)
 
 
 func select_tab(tab: String) -> void:
@@ -537,6 +539,13 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 	else:
 		family.add_child(_relatives(parents, state))
 		head.add_child(UiKit.button(I18n.t("ui.gene.tree"), open_dialog.bind(_draw_tree.bind(dragon.id))))
+	if state.third_forms_enabled and state.heirs.has(dragon.id):
+		var blood: HBoxContainer = UiKit.row(8)
+		blood.add_child(Glyph.new("check", Palette.MOSS, 26))
+		var words: Label = UiKit.paragraph(I18n.t("ui.gene.lineage"), "NumberLabel")
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		blood.add_child(words)
+		family.add_child(blood)
 	var children: Array[DragonState] = Lineage.children_of(state, dragon.id)
 	if not children.is_empty():
 		family.add_child(UiKit.label(I18n.t("ui.gene.children", {"n": str(children.size())}), "HeadingLabel"))

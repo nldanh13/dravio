@@ -13,6 +13,38 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Bốn màn không còn vỡ bố cục khi chữ to hoặc tên dài
+
+- Ở chữ 150%, dòng dự báo ngoại hình của con đẩy cửa sổ Lai rộng quá màn nên cả màn bị thu còn 79%. Nay dòng đó tự xuống hàng.
+- Ở chữ từ 130%, tên hình tiến hóa trong Sách rồng bị bẻ đôi giữa từ. Nay ảnh nhỏ lại để nhường chỗ cho tên.
+- Tên màn dài trong trận PvE tự rút gọn thay vì đẩy nút Bỏ qua ra mép màn. Tên nghiên cứu trong các ô của Học viện luôn xuống hàng thay vì bị cắt cụt.
+
+## 26/12/2026 · Giàn giáo, trứng và cây đá có hình 3D thật
+
+- Công trình đang xây hoặc nâng cấp được bọc trong giàn giáo gỗ theo đúng cỡ ô đất 2×2, 3×3 hoặc 5×5, dựng từ ảnh mẫu của chủ dự án.
+- Trứng đang ấp trong Tổ rồng có vỏ riêng cho từng hệ. Trứng lai chưa rõ hệ mang vỏ nhiều màu.
+- Bụi rậm, cây cổ thụ, đá lớn và tảng đá khổng lồ trên đảo dùng model mới. Cây đổ giữ hình cũ vì chưa có model.
+
+## 26/12/2026 · Quà cho lần đầu có một hình tiến hóa, tắt sẵn trên máy chủ thật
+
+- Lần đầu đảo có một hình bậc 1, 2, 3 thì con rồng đó nhận 1.000, 3.000, 8.000 EXP và đảo nhận 2 Mảnh Tinh hoa. Hình đầu tiên của mỗi bậc thêm 1 Tinh hoa tiến hóa. Số lấy nguyên từ tài liệu tiến hóa, mỗi hình chỉ thưởng một lần.
+- Quà hiện trước khi bấm tiến hóa, trong Sách rồng và trên thẻ nhận hình mới. Cờ máy chủ `DRAVIO_EVOLUTION_REWARDS`; bản máy chủ gửi cho client lên 43, bản lưu không đổi.
+- Tinh hoa tiến hóa chưa dùng được vào việc gì cho tới khi có phần mở thêm lượt tiến hóa. Danh hiệu cho người đủ mọi hình của một loài cũng chưa làm.
+- Thẻ nhận hình mới vừa màn ở mọi cỡ chữ. Túi đồ bớt một cột từ chữ 130% để tên dài không bị bẻ đôi.
+
+## 26/12/2026 · Hộp thoại dài không còn tràn khỏi màn
+
+- Hộp "Khác" trong hồ sơ rồng có thể cao hơn màn hình khi chữ 115% và có đủ các dòng lý do (bot tìm ra). Trước đây hộp thoại chỉ cuộn được khi chọn chữ 150%. Nay mọi hộp thoại dài hơn màn đều cuộn ở mọi cỡ chữ, hộp vừa màn giữ nguyên như cũ.
+
+## 25/12/2026 · Màn chuẩn bị trận năm kẻ địch vừa màn
+
+- Bảy màn có năm kẻ địch cao quá màn hình khi chữ 130%, cả cửa sổ bị thu còn 83% (bot tìm ra). Nay hình kẻ địch nhỏ và đứng sát hơn khi có năm con, cửa sổ gần như giữ nguyên cỡ.
+
+## 25/12/2026 · Biết trước con có huyết thống bậc ba hay không
+
+- Chọn đủ đôi ở màn Lai thì thấy ngay con chắc chắn có, có thể có hay không có huyết thống để tiến hóa lần ba. Rồng có huyết thống được ghi ở tab Di truyền. Cả hai chỉ hiện khi máy chủ mở bậc ba.
+- Có lượt đi thử tự đưa một con rồng lên bậc ba bằng cú chạm với máy chủ thật, gồm dừng giữa chừng, xếp hàng và nhận hình sau một ngày: `node Client/tools/check-live.mjs --evolve`.
+
 ## 25/12/2026 · Tiến hóa bậc ba cho 60 dạng, hình tạm, tắt sẵn trên máy chủ thật
 
 - Rồng trưởng thành cấp 42 đã qua bậc hai có thể tiến hóa lần ba từ Nhà chính 18, theo đúng số trong bảng thiết kế: 80.000 thức ăn, 50.000 vàng, 1.500 tinh thể, một Vảy cổ, 24 giờ. Dừng giữa chừng thì nhận lại một nửa tài nguyên và đủ Vảy cổ.
@@ -916,6 +948,16 @@
 - Mỗi nhiệm vụ đang làm có nút Đi tới. Nhận tất cả lấy hết thưởng của tab, kể cả nhiệm vụ vừa mở ra đã đạt. Tab Ngày và Tuần ghi giờ làm mới.
 - Cài đặt có Cỡ chữ 100, 115 và 130%. Test đo tương phản màu chữ và thử màn 4:3.
 - Dùng lệnh P1 đã có, không đổi luật chơi, API hay GameData. Chưa xem trên điện thoại thật.
+
+## 23/12/2026 · Hiệu ứng kỹ năng, camera và cách đọc trận PvE
+
+- Mỗi nguyên tố có hình riêng: lửa bùng, sét giáng, gai băng và đá, nước tóe, lốc xoáy, cột sáng, hố tối. Một chiêu gồm tụ lực, ra đòn, trúng và vết để lại. Đòn gần lao tới mục tiêu. Kỹ năng trúng nhiều con giờ là một lượt, không còn lặp tên trên từng mục tiêu.
+- Camera tự lấy khung một lần theo đội hình và cỡ màn, nên trận một đấu một không còn nhỏ. Giữa trận vẫn không zoom; chỉ rung khi chí mạng và khi trùm vào pha, tắt khi giảm chuyển động.
+- Trùm có vùng cảnh báo và dòng chữ trước mỗi pha, đúng `telegraph_seconds`. Thêm thanh máu tổng của địch, vệt máu vừa mất, ba nút 1×, 2×, 4× và dấu ✕ khi rồng gục. Sát thương cùng nhịp trên một mục tiêu được cộng thành một số.
+- Hiệu ứng tách thành bốn lớp: công thức chiêu và phong cách nguyên tố trong `data/battle_fx.json`, hình vẽ trong `shaders/fx`, dàn cảnh trong `scripts/world/fx`. Nâng cấp theo [hướng dẫn](Client/scripts/world/fx/README.md), không phải sửa màn trận.
+- Đòn mới nối tiếp từ dáng đang có nên rồng không giật về chỗ cũ; trúng đòn không cắt ngang đòn đang ra. Mọi hình được dịch sẵn lúc mở màn. Khi đông chiêu, máy chậm hoặc 4×, lớp phụ tự bỏ.
+- Kẻ địch được gộp lưới để bù cho hiệu ứng mới. Đo ở trận năm đấu bốn: đỉnh lúc cả hai đội cùng mở màn là 390 lượt vẽ, trước khi làm hiệu ứng là 353.
+- Không đổi luật trận, số liệu hay máy chủ. Chưa thử trên điện thoại thật; chưa có tiếng cảnh báo riêng cho trùm.
 
 ## 23/12/2026 · Nâng chất lượng giao diện
 

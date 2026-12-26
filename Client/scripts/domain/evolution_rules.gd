@@ -115,6 +115,28 @@ static func refund(node: Catalog.Evolution) -> Dictionary[String, int]:
 	return out
 
 
+## Quà cho lần đầu đảo có hình này (D08-Detail §8): EXP cho chính con rồng đó, mảnh Tinh hoa, thêm một Tinh hoa nếu cũng là
+## hình đầu tiên của cả bậc. Rỗng khi máy chủ không mở quà hoặc hình đã từng có.
+static func gifts(node: Catalog.Evolution, state: IslandState) -> Array[Reward]:
+	var out: Array[Reward] = []
+	if not state.form_gifts_enabled or CodexRules.is_reached(node.id, state):
+		return out
+	var row: Dictionary = _rules()["gifts"]
+	out.append(_gift(Reward.Kind.RESOURCE, "dragon_xp", int(row["xp"][node.tier - 1])))
+	out.append(_gift(Reward.Kind.ITEM, row["form"][0] as String, int(row["form"][1])))
+	if not Catalog.p1().evolutions.any(func(other: Catalog.Evolution) -> bool: return other.tier == node.tier and CodexRules.is_reached(other.id, state)):
+		out.append(_gift(Reward.Kind.ITEM, row["tier"][0] as String, int(row["tier"][1])))
+	return out
+
+
+static func _gift(kind: Reward.Kind, id: String, qty: int) -> Reward:
+	var out: Reward = Reward.new()
+	out.kind = kind
+	out.id = id
+	out.qty = qty
+	return out
+
+
 static func seconds(node: Catalog.Evolution) -> int:
 	return int(_tier(node.tier)["seconds"])
 
@@ -159,6 +181,18 @@ static func needs(dragon: DragonState, node: Catalog.Evolution, state: IslandSta
 	if _tier(node.tier).has("lineage"):
 		out.append(Need.new("lineage", I18n.t("ui.evo.need.lineage"), _met(state.heirs.has(dragon.id))))
 	return out
+
+
+## Con của cặp này có huyết thống cho bậc ba không, nếu bắt đầu lai ngay lúc này. Bố mẹ có huyết thống mà không còn thấy tổ tiên
+## thì chưa chắc: chỉ máy chủ biết tổ tiên cách mấy đời.
+static func child_descends(a: DragonState, b: DragonState, state: IslandState) -> Met:
+	var line: PackedStringArray = a.parent_ids + b.parent_ids
+	line.append_array([a.id, b.id])
+	for id: String in line:
+		var elder: DragonState = state.any_dragon(id)
+		if elder != null and steps(elder) >= 2:
+			return Met.YES
+	return Met.UNKNOWN if state.heirs.has(a.id) or state.heirs.has(b.id) else Met.NO
 
 
 ## Tiềm năng nhánh này cần; -1 khi rồng lai chưa lộ gen đó.

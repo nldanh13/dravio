@@ -254,6 +254,10 @@ func _forecast(side: VBoxContainer, state: IslandState, a: DragonState, b: Drago
 			line.add_child(UiKit.spacer())
 			line.add_child(UiKit.label(_percent(elements[id]), "NumberLabel"))
 			info.add_child(line)
+		if state.third_forms_enabled:
+			info.add_child(UiKit.label(I18n.t("ui.evo.lineage"), "HeadingLabel"))
+			var answer: String = ["no", "yes", "maybe"][EvolutionRules.child_descends(a, b, state)]
+			info.add_child(UiKit.paragraph(I18n.t("ui.breed.lineage." + answer), "NumberLabel" if answer == "yes" else "SoftLabel"))
 		side.add_child(keep_scroll("forecast", info))
 		side.add_child(UiKit.centred(I18n.t("ui.breed.time", {"t": I18n.duration(BreedRules.seconds(a, b))}), "NumberLabel"))
 		var cost: HBoxContainer = UiKit.amounts(BreedRules.cost(a, b, state.account.hq_level), state)
@@ -307,7 +311,13 @@ func _looks(info: VBoxContainer, a: DragonState, b: DragonState) -> void:
 		var parts: PackedStringArray = []
 		for look: String in odds:
 			parts.append("%s %s" % [I18n.t("ui.allele." + look), _percent(odds[look])])
-		info.add_child(UiKit.fact(GeneRules.name_of(gene), (" · " if parts.size() < 3 else "\n").join(parts)))
+		var line: HBoxContainer = UiKit.row()
+		line.add_child(UiKit.label(GeneRules.name_of(gene), "SoftLabel"))
+		# Chữ lớn thì tỉ lệ xuống dòng, không đẩy rộng cả cửa sổ.
+		var share: Label = UiKit.paragraph((" · " if parts.size() < 3 else "\n").join(parts), "NumberLabel")
+		share.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		line.add_child(share)
+		info.add_child(line)
 	if secret > 0:
 		info.add_child(UiKit.paragraph(I18n.t("ui.breed.looks_secret", {"n": str(secret)}), "SoftLabel"))
 
