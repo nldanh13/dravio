@@ -34,6 +34,18 @@
 - Đá nhỏ lại một chút. Đảo mở ra ở góc nhìn xa hơn khoảng 12%; ai đã tự thu phóng thì game vẫn giữ mức cũ.
 - Giàn giáo quanh Nhà chính được làm lại với nhiều chi tiết hơn, thanh gỗ không còn rách thành mảnh nhọn.
 
+## 26/12/2026 · Thêm 10 loài rồng dùng model của chủ dự án
+
+- 10 loài (013, 014, 015, 023, 024, 025, 027, 028, 029, 030) trước chỉ có model thô chưa có xương. Nay đã giảm lưới, gắn xương và dùng trong game với đủ động tác của họ. Tổng cộng 26 trên 30 loài dùng model của chủ dự án.
+- Còn 018, 019, 020 và 022 giữ hình tự dựng vì mới có ảnh mẫu.
+
+## 26/12/2026 · Rồng, công trình và bến thuyền dùng model của chủ dự án
+
+- 16 loài rồng (001 đến 012, 016, 017, 021, 026) dùng model có sẵn của chủ dự án thay cho hình tự dựng, giữ đủ động tác của họ. 14 loài còn lại chưa có model nhẹ nên giữ hình cũ.
+- Nhà thợ xây, Tháp canh, Tháp hộ vệ, Trạm hỗ trợ, Bến viễn chinh và Chợ có hình riêng, sẵn cho lúc mở khóa. Trước đây sáu công trình này mượn hình nhà kho.
+- Quanh đảo có bến thuyền, thuyền buồm, hàng rào đèn, rương và rừng sồi, thông. Nông trại, xưởng gỗ, mỏ đá và mỏ vàng bày hàng ở góc sân khi có thể thu hoạch.
+- Rồng họ Xà long có khung riêng được đổi khung bằng `tools/art/prepare_serpent.py`.
+
 ## 26/12/2026 · 25 kẻ địch có hình riêng
 
 - Mọi kẻ địch và trùm PvE được nặn lại theo ảnh mẫu của chủ dự án: bọ, cua, nhện, sói, dơi, chim, người đá, linh hồn, rắn và thằn lằn. Trùm đội vương miện. Trước đây chúng là vài khối ghép thô. Chỉ số không đổi.

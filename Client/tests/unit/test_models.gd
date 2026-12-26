@@ -15,9 +15,18 @@ func test_every_building_has_a_model_within_budget() -> void:
 		check(maxf(box.size.x, box.size.z) <= def.footprint + 0.35, "%s spills out of its plot: %s" % [def.id, box.size])
 
 
+func test_scenery_and_goods_have_models() -> void:
+	for piece: Array in ShoreLife.PIECES + ShoreLife.FOREST:
+		check(ResourceLoader.exists(ShoreLife.FOLDER + (piece[0] as String) + ".res"), str(piece[0]))
+	for type: String in BuildingView.GOODS:
+		check(ResourceLoader.exists(BuildingView.PROPS + (BuildingView.GOODS[type][0] as String) + ".res"), type)
+
+
 func test_every_species_has_its_own_moving_model() -> void:
 	for i: int in range(1, 31):
 		var id: String = "DRG_%03d" % i
+		var glb := id + ".glb"
+		check(not (FileAccess.file_exists("res://art/dragons/" + glb) and FileAccess.file_exists("res://assets/models/raw/" + glb)), id + " has two import sources")
 		check(Catalog.p1().species(id) != null and ResourceLoader.exists(DragonModel.FOLDER + id + ".scn"), id + " has no model")
 		var model: DragonModel = DragonModel.new(id)
 		var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)
@@ -74,15 +83,12 @@ func test_known_look_genes_show_on_every_species() -> void:
 		var skin: ShaderMaterial = (bones.get_node("Body") as MeshInstance3D).material_override as ShaderMaterial
 		var original: MeshInstance3D = plain.find_child("Body", true, false)
 		check(skin != null, species.id + " skin")
-		if original.has_meta("hand_painted"):
+		if original.has_meta("hand_painted") or DragonModel.PILOTS.has(species.id):
 			check(skin != null and skin.shader == GeneLook.HAND_PAINTED, species.id + " genes use painted colours")
-			equal(original.material_override, original.get_meta("hand_painted"), species.id + " keeps its paint")
+			if original.has_meta("hand_painted"):
+				equal(original.material_override, original.get_meta("hand_painted"), species.id + " keeps its paint")
 		else:
-			if DragonModel.PILOTS.has(species.id):
-				var painted := original.material_override as ShaderMaterial
-				check(painted != null and painted.get_shader_parameter("vertex_paint") == true, species.id + " uses the original vertex colours")
-			else:
-				check(original.material_override is StandardMaterial3D, species.id + " stays plain")
+			check(original.material_override is StandardMaterial3D, species.id + " stays plain")
 		equal(dressed.height, plain.height, "size stays")
 		plain.free()
 		dressed.free()
@@ -99,10 +105,21 @@ func test_only_different_looks_change_the_dragon() -> void:
 
 func test_eye_colour_keeps_the_painted_surface_of_each_pilot() -> void:
 	for id: String in DragonModel.PILOTS:
+		var scene := (load(DragonModel.FOLDER + id + ".scn") as PackedScene).instantiate()
+		var source := (scene.get_node("Skeleton/Body") as MeshInstance3D).material_override as StandardMaterial3D
 		var plain := DragonModel.new(id)
 		var changed := DragonModel.new(id, DragonState.Age.ADULT, "", {"eye_color": "variant"})
 		var base: ShaderMaterial = (plain.find_child("Body", true, false) as MeshInstance3D).material_override
 		var skin: ShaderMaterial = (changed.find_child("Body", true, false) as MeshInstance3D).material_override
+		# So với cảnh nhập, vì cả hai shader có thể cùng bỏ mất ảnh gốc.
+		check(source.albedo_texture != null, id + " has a painted atlas")
+		check(base.get_shader_parameter(&"vertex_paint") != true, id + " samples the atlas")
+		equal(base.get_shader_parameter(&"albedo_tex"), source.albedo_texture, id + " original colours")
+		equal(base.get_shader_parameter(&"orm_tex"), source.roughness_texture, id + " original surface")
+		var peer := DragonModel.new(id, DragonState.Age.BABY)
+		equal((peer.find_child("Body", true, false) as MeshInstance3D).material_override, base, id + " shares the base paint across ages")
+		peer.free()
+		scene.free()
 		check(skin != base and skin == changed._look, id + " private eye colour")
 		equal(skin.shader, GeneLook.HAND_PAINTED, id + " same lighting with genes")
 		check(skin.get_shader_parameter("eye") == Color(Catalog.p1().phenotypes[id]["eye"] as String), id + " iris")
@@ -604,6 +621,30 @@ func test_profile_keeps_the_lure_and_long_tail_in_frame_at_the_peak_of_happy() -
 					check(frame.encloses(bounds), "%s age %d horns %s width %d: %s" % [id, age, long_horns, width, bounds])
 				stage.free()
 	Settings.reduced_motion = previous
+
+
+func test_adult_crest_and_tail_stay_in_frame_on_the_second_jump() -> void:
+	for variant: bool in [false, true]:
+		for id: String in ["DRG_021", "DRG_030"]:
+			var dragon := DragonState.new()
+			dragon.species_id = id
+			dragon.age = DragonState.Age.ADULT
+			var crest := id == "DRG_021"
+			if variant:
+				dragon.known_genes["horn" if crest else "tail"] = "variant"
+			var stage := DragonStage.new(dragon, "")
+			Settings.add_child(stage)
+			var scene := stage.get_child(-1) as DragonDiorama
+			scene.size = Vector2(414 if crest else 324, 288)
+			scene.model.rotation_degrees.y = 120.0 if crest else 15.0
+			var player := scene.model._player
+			player.play(&"happy", 0.0)
+			var peak := 0.86 if crest else 1.0
+			for at: float in [peak - 0.06, peak, peak + 0.06]:
+				player.seek(at, true)
+				var frame := Rect2(Vector2.ZERO, scene._view.size).grow(-2.0)
+				check(frame.encloses(_projected_bounds(scene.model, scene._camera, false)), "%s at %.2f, variant %s" % [id, at, variant])
+			stage.free()
 
 
 func test_turning_on_the_profile_stage_keeps_wings_and_tail() -> void:

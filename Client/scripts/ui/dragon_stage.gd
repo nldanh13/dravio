@@ -44,13 +44,22 @@ func _init(dragon: DragonState, form: String) -> void:
 	add_child(Vista.behind(dragon.element, 20))
 	# Chừa đỉnh khung cho cú nhảy mừng, kể cả cặp sừng dài.
 	var distance := 4.2 if dragon.known_genes.get("horn", "") in GeneLook.PLAIN else 4.5
+	# Mào Vũ Long trưởng thành vươn cao nhất khi quay ngang ở nhịp nhảy thứ hai.
+	if _species == "DRG_021" and _age == DragonState.Age.ADULT:
+		distance = 4.9
 	# Khi quay lưng và nhảy mừng, đèn trên đầu con non vươn cao hơn sừng.
 	if _species == "DRG_030" and _age == DragonState.Age.BABY:
 		distance += 0.2
 	var scene: DragonDiorama = DragonDiorama.new(dragon, form, distance)
 	add_child(scene)
-	var long_tail: bool = _species == "DRG_018" and not GeneLook.PLAIN.has(dragon.known_genes.get("tail", ""))
-	scene.fit_rotation(0.05 if long_tail else 0.0)
+	var long_tail := not GeneLook.PLAIN.has(dragon.known_genes.get("tail", ""))
+	var extra_sweep := 0.0
+	if _species == "DRG_018" and long_tail:
+		extra_sweep = 0.05
+	elif _species == "DRG_030":
+		# Đuôi bung khỏi dáng nghỉ khi nhảy. Chỉ lùi máy khi khung hẹp.
+		extra_sweep = 0.38 if long_tail else 0.35
+	scene.fit_rotation(extra_sweep)
 	_model = scene.model
 	var reach: float = scene.reach
 	MeshKit.cylinder(_model, Palette.PLANK.lerp(glow, 0.25), reach * 0.7, reach * 0.62, reach * 0.1, Vector3(0, -reach * 0.1, 0))

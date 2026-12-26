@@ -13,11 +13,12 @@ const AGE_HEAD: PackedFloat32Array = [1.22, 1.1, 1.0]
 const PILOTS: PackedStringArray = ["DRG_001", "DRG_006", "DRG_011", "DRG_016", "DRG_021", "DRG_026"]
 const AGE_CROWN: PackedFloat32Array = [0.42, 0.78, 1.15]
 const AGE_TIP: PackedFloat32Array = [0.58, 0.82, 1.15]
-## Khung đầu của lưới tạm ở góc chân dung 18°. X, Y dời tâm so với mắt,
+## Khung đầu ở góc chân dung 18°. X, Y dời tâm so với mắt,
 ## Z là cỡ khung tối thiểu. Đơn vị là chiều cao mẫu khi chưa phóng đầu.
 ## Đo sẵn ở ba tuổi với sừng thường và sừng dài, chừa ít nhất 4 px trên ảnh 200×200.
 ## Loài đã vừa khung mặc định không cần bù. Không đọc lưới từ GPU khi chụp.
 const FACE_FRAME: Dictionary[String, Vector3] = {
+	"DRG_002": Vector3(-0.12, 0.0, 0.0),
 	"DRG_003": Vector3(-0.04, 0.01, 0.0),
 	"DRG_004": Vector3(-0.04, 0.015, 0.91),
 	"DRG_005": Vector3(-0.06, 0.07, 0.9),
@@ -27,28 +28,29 @@ const FACE_FRAME: Dictionary[String, Vector3] = {
 	"DRG_009": Vector3(-0.035, 0.075, 0.89),
 	"DRG_010": Vector3(-0.10, -0.075, 1.18),
 	"DRG_011": Vector3(-0.045, -0.05, 0.93),
-	"DRG_012": Vector3(-0.045, -0.02, 0.84),
+	"DRG_012": Vector3(0.02, 0.018, 0.0),
 	"DRG_013": Vector3(-0.045, -0.04, 0.88),
 	"DRG_014": Vector3(-0.05, -0.075, 1.05),
 	"DRG_015": Vector3(-0.04, 0.0, 0.83),
 	"DRG_016": Vector3(0.022, 0.0, 1.14),
-	"DRG_017": Vector3(0.02, -0.05, 0.0),
+	"DRG_017": Vector3(0.0, 0.17, 0.0),
 	"DRG_018": Vector3(0.005, -0.16, 1.03),
 	"DRG_019": Vector3(-0.035, 0.035, 0.83),
+	"DRG_021": Vector3(0.0, -0.045, 0.0),
 	"DRG_022": Vector3(-0.02, -0.03, 0.0),
 	"DRG_024": Vector3(-0.035, -0.005, 0.0),
-	"DRG_026": Vector3(-0.04, -0.01, 0.85),
+	"DRG_026": Vector3(0.06, -0.03, 0.96),
 	"DRG_027": Vector3(-0.045, 0.03, 0.0),
-	"DRG_028": Vector3(-0.045, 0.03, 0.84),
-	"DRG_029": Vector3(-0.04, -0.04, 0.86),
-	"DRG_030": Vector3(-0.04, 0.04, 0.87),
+	"DRG_028": Vector3(0.045, -0.09, 1.04),
+	"DRG_029": Vector3(0.08, -0.12, 0.86),
+	"DRG_030": Vector3(0.04, 0.0, 0.87),
 }
 ## Tỷ lệ hiển thị theo họ trên đảo (ART_BIBLE §9), đã thu hẹp để rồng lớn không tràn ô.
 const FAMILY_SIZE: PackedFloat32Array = [1.0, 1.1, 1.25, 1.12, 1.02, 1.12]
 
 ## Ba độ tuổi dùng chung khóa chân. Chỉ tính một lần khi nạp Rồng Mộc đầu tiên.
 static var _wood_clips: AnimationLibrary
-static var _vertex_paint: ShaderMaterial
+static var _pilot_paints: Dictionary[String, WeakRef] = {}
 
 ## Chiều cao tới đỉnh đầu, tính cả cỡ theo tuổi.
 var height: float
@@ -96,12 +98,7 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	if form.is_empty() and body.has_meta("hand_painted"):
 		paint = body.get_meta("hand_painted")
 	elif form.is_empty() and PILOTS.has(id):
-		# Năm lưới tạm của các họ còn lại lưu màu ở đỉnh.
-		if _vertex_paint == null:
-			_vertex_paint = ShaderMaterial.new()
-			_vertex_paint.shader = preload("res://assets/shaders/dragon_hand_painted.gdshader")
-			_vertex_paint.set_shader_parameter(&"vertex_paint", true)
-		paint = _vertex_paint
+		paint = _pilot_paint(id, body.material_override as StandardMaterial3D)
 	_look = GeneLook.dress(skeleton, body, id, genes, paint)
 	if _look == null and paint != null:
 		body.material_override = paint
@@ -121,6 +118,24 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	_player.set_blend_time(&"idle", &"sleep", 0.5)
 	_player.set_blend_time(&"sleep", &"idle", 0.5)
 	_player.current_animation_changed.connect(_on_clip)
+
+
+## Dùng chung vật liệu theo loài, nhả ảnh khi con cuối cùng rời cảnh.
+static func _pilot_paint(id: String, source: StandardMaterial3D) -> ShaderMaterial:
+	if _pilot_paints.has(id):
+		var existing := _pilot_paints[id].get_ref() as ShaderMaterial
+		if existing != null:
+			return existing
+	var paint := ShaderMaterial.new()
+	paint.shader = preload("res://assets/shaders/dragon_hand_painted.gdshader")
+	if source.albedo_texture != null:
+		paint.set_shader_parameter(&"albedo_tex", source.albedo_texture)
+		if source.roughness_texture != null and source.roughness_texture_channel == BaseMaterial3D.TEXTURE_CHANNEL_GREEN:
+			paint.set_shader_parameter(&"orm_tex", source.roughness_texture)
+	else:
+		paint.set_shader_parameter(&"vertex_paint", true)
+	_pilot_paints[id] = weakref(paint)
+	return paint
 
 
 ## Nhân sau khi áp gen. Cánh chỉ đổi từ khớp vai, các đốt con tự đi theo.

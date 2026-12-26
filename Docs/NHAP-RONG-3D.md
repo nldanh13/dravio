@@ -23,6 +23,8 @@ godot --headless --path Client -s res://tools/export_rigs.gd -- <thư mục nh�
 
 Trong Blender: File → Import → glTF 2.0. Xóa hoặc ẩn thân mẫu, đặt lưới mới vào cùng chỗ, gắn vào khung xương (Armature Deform). Được xoay hướng xương tùy ý; script nhập chỉ dùng **tên** và **vị trí khớp**.
 
+Xà long dựng với khung `pelvis`, `neck_xx`, `tail_07`…`tail_21` thì đổi khung trước: `python3 tools/art/prepare_serpent.py nguon.glb Client/art/dragons/DRG_016.glb`.
+
 ## 2. Quy ước của tệp .glb
 
 | Mục | Yêu cầu | Sai thì |
@@ -90,7 +92,7 @@ Xem `Client/.godot/dragon-lineup/`. Ảnh `DRG_001_50.png` có hàng trên theo 
 | Sừng và gốc cánh nếu có | 0,42 | 0,78 | 1,15 |
 | Chóp đuôi | 0,58 | 0,82 | 1,15 |
 
-Tỉ lệ nhân sau gen. Sáu mẫu dùng chung shader trên da cơ bản. Mộc đọc hai ảnh 1024² và có bốn điểm bóng bám chân. Năm mẫu còn lại dùng màu đỉnh của lưới tạm và bóng thân. Bóng mờ dần khi lùi máy từ 52 đến 66 đơn vị. Để tránh chồng UV ở khuỷu chân và kẽ lá, công cụ Blender dành dải trống bên phải hai ô mắt cho các tam giác bị chồng và kiểm tra lại các tâm texel sau khi xếp.
+Tỉ lệ nhân sau gen. Sáu mẫu dùng chung shader trên da cơ bản. Mỗi loài giữ ảnh màu và ảnh ORM từ cảnh nhập, chỉ dùng màu đỉnh khi lưới không có ảnh màu. Khi đổi gen, kiểm tra cả hai ảnh với vật liệu gốc của cảnh. Mộc có bốn điểm bóng bám chân. Năm mẫu còn lại có bóng thân. Bóng mờ dần khi lùi máy từ 52 đến 66 đơn vị. Để tránh chồng UV ở khuỷu chân và kẽ lá, công cụ Blender dành dải trống bên phải hai ô mắt cho các tam giác bị chồng và kiểm tra lại các tâm texel sau khi xếp.
 
 Ảnh `gaze.png` thử riêng `LookAtModifier3D` ở đầu và `SpringBoneSimulator3D` trên đoạn cuối đuôi. Hàng giữa dừng clip idle ở giây 2,61 để xem mí khép. Hai bộ điều khiển này chỉ chạy trong cảnh thử. Trước khi nhân rộng, cần kiểm tra trên Android thật cả bảy động tác, khung chân dung, độ rõ của sừng, cánh, sống lưng, đuôi và nhịp đòn ở góc chơi. Giữ 24 mẫu còn lại ngoài đợt thử.
 
