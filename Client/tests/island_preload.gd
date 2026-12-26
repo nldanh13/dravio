@@ -208,6 +208,12 @@ func _check_scroll_priority(dragons: Array[DragonState]) -> bool:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var top := host._next_portrait() == Portraits.key(dragons[0])
+	# Hai thẻ cùng hiện. Thẻ ở mép trên còn 28 px, thẻ dưới đã tới giữa khung.
+	list.scroll_vertical = 72
+	await get_tree().process_frame
+	var area := list.get_global_rect()
+	var overlap := area.intersects(first.get_global_rect()) and area.intersects(last.get_global_rect())
+	var middle := host._next_portrait() == Portraits.key(dragons[1])
 	list.scroll_vertical = int(list.get_v_scroll_bar().max_value)
 	await get_tree().process_frame
 	var bottom := host._next_portrait() == Portraits.key(dragons[1])
@@ -216,6 +222,9 @@ func _check_scroll_priority(dragons: Array[DragonState]) -> bool:
 	var back := host._next_portrait() == Portraits.key(dragons[0])
 	list.free()
 	host.free()
+	if not overlap or not middle:
+		push_error("Chụp thẻ ở mép trước thẻ giữa vùng cuộn")
+		return false
 	if not top or not bottom or not back:
 		push_error("Chưa ưu tiên thẻ rồng trong vùng cuộn (đầu %s, cuối %s, trở lại %s)" % [top, bottom, back])
 		return false

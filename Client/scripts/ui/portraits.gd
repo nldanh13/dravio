@@ -19,24 +19,31 @@ class Request:
 	func needed() -> bool:
 		return has_card() or (prepare_if.is_valid() and prepare_if.call())
 
-	func has_card(visible_only: bool = false) -> bool:
+	func has_card() -> bool:
 		for ref: WeakRef in cards:
 			var card := ref.get_ref() as TextureRect
-			if card != null and not card.is_queued_for_deletion() and (not visible_only or _in_view(card)):
+			if card != null and not card.is_queued_for_deletion():
 				return true
 		return false
 
-	## Cuộn ra ngoài không làm đổi visible. Chỉ phần ảnh lọt qua mọi khung cắt mới hiện.
-	static func _in_view(card: TextureRect) -> bool:
-		if not card.is_visible_in_tree():
-			return false
-		var area := card.get_global_rect().intersection(card.get_viewport_rect())
-		var parent := card.get_parent_control()
-		while parent != null and area.has_area():
-			if parent.clip_contents:
-				area = area.intersection(parent.get_global_rect())
-			parent = parent.get_parent_control()
-		return area.has_area()
+	## UX10 §6. Khi cuộn dọc, ưu tiên hàng gần giữa vùng đang xem.
+	## Một chân dung có thể dùng cho nhiều thẻ, kể cả thẻ đã cuộn ra ngoài.
+	func distance_to_center() -> float:
+		var nearest := INF
+		for ref: WeakRef in cards:
+			var card := ref.get_ref() as TextureRect
+			if card == null or card.is_queued_for_deletion() or not card.is_visible_in_tree():
+				continue
+			var frame := card.get_viewport_rect()
+			var parent := card.get_parent_control()
+			while parent != null and frame.has_area():
+				if parent.clip_contents:
+					frame = frame.intersection(parent.get_global_rect())
+				parent = parent.get_parent_control()
+			var bounds := card.get_global_rect()
+			if frame.intersection(bounds).has_area():
+				nearest = minf(nearest, absf(bounds.get_center().y - frame.get_center().y))
+		return nearest
 
 
 static var _host: Portraits
@@ -158,12 +165,18 @@ func _serve(dragon: DragonState, node: TextureRect, prepare_if: Callable = Calla
 
 ## Xét lại sau mỗi ảnh vì người chơi có thể đã cuộn sang hàng khác.
 func _next_portrait() -> String:
+	var closest := ""
+	var distance := INF
 	var offscreen := ""
 	var ahead := ""
 	for id: String in _waiting:
 		var request := _waiting[id]
-		if request.has_card(true):
-			return id
+		var gap := request.distance_to_center()
+		if gap < distance:
+			closest = id
+			distance = gap
+		if not closest.is_empty():
+			continue
 		if request.has_card():
 			if offscreen.is_empty():
 				offscreen = id
@@ -171,6 +184,8 @@ func _next_portrait() -> String:
 			return id # Thẻ đã đóng, lấy ra bỏ ngay.
 		elif ahead.is_empty():
 			ahead = id
+	if not closest.is_empty():
+		return closest
 	return offscreen if not offscreen.is_empty() else ahead
 
 
