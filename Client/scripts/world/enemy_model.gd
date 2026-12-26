@@ -42,6 +42,12 @@ func _breathe() -> void:
 	_breath.tween_property(self, "scale:y", scale.x, beat).set_trans(Tween.TRANS_SINE)
 
 
+## Bề ngang và bề dài của vệt bóng. Cánh và càng xòe không tính, để vệt ôm lấy thân.
+func footprint() -> Vector2:
+	var box: Vector3 = (get_node(^"Body") as MeshInstance3D).mesh.get_aabb().size
+	return Vector2(minf(box.x, box.y * 1.3), minf(box.z, box.y * 1.6)) * scale.x
+
+
 func play(clip: StringName) -> void:
 	if clip != &"defeat":
 		return
