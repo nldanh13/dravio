@@ -788,6 +788,7 @@ func _on_target(target: WorldTarget) -> void:
 				AudioManager.play_dragon(dragon.species_id, dragon.age)
 			_card.show_dragon(target.id)
 			_track_card(target)
+			_dragons[target.id].notice_player()
 
 
 ## Thắp sáng nơi nhận được con rồng đang giao việc, hoặc trả đảo về như cũ.
