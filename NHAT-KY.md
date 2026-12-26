@@ -28,6 +28,12 @@
 - Đổi nhánh không xếp hàng chờ, không tính vào thành tựu tiến hóa. Hình chưa từng có vẫn được quà lần đầu, đổi qua đổi lại thì không.
 - Cờ `DRAVIO_EVOLUTION_BRANCH`. Bản lưu lên 44 khi có rồng đã mở lượt hoặc đổi nhánh.
 
+## 26/12/2026 · Rồng và người trên đảo không còn che nhà
+
+- Trên đảo, rồng còn 62% cỡ cũ và người còn khoảng 54%, nên thấp hơn hoặc ngang mái nhà. Trong trận, chân dung và các màn khác rồng giữ nguyên cỡ.
+- Đá nhỏ lại một chút. Đảo mở ra ở góc nhìn xa hơn khoảng 12%; ai đã tự thu phóng thì game vẫn giữ mức cũ.
+- Giàn giáo quanh Nhà chính được làm lại với nhiều chi tiết hơn, thanh gỗ không còn rách thành mảnh nhọn.
+
 ## 26/12/2026 · Bốn màn không còn vỡ bố cục khi chữ to hoặc tên dài
 
 - Ở chữ 150%, dòng dự báo ngoại hình của con đẩy cửa sổ Lai rộng quá màn nên cả màn bị thu còn 79%. Nay dòng đó tự xuống hàng.
