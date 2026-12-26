@@ -62,6 +62,10 @@ var kin: PackedStringArray = []
 var parents: PackedStringArray = []
 ## Đang bị nhấc hoặc đang ở dưới biển, xem [DragonDip]. Lúc đó rồng không tự đi đâu.
 var held: bool = false
+## Lời gọi tới lúc đang bị giữ, làm ngay khi được thả.
+var _promise: Callable
+## Chặng đang đi theo lời gọi, khác với đi dạo.
+var _errand: Tween
 ## Độ cao của mặt đất hay mặt nước ngay dưới rồng, cho vệt bóng.
 var floor_y: float = 0.0
 var _age: DragonState.Age
@@ -302,10 +306,17 @@ func closeness(friend: DragonView) -> float:
 ## Có cảnh ở [param spot]: bỏ việc đang chơi mà tới, xong thì gọi [param then].
 func come_to(spot: Vector3, then: Callable) -> void:
 	if held:
+		_promise = come_to.bind(spot, then)
 		return
 	_travel(spot, then)
 	if _is_walking():
+		_errand = _walk
 		_walk.tween_callback(_rest.start.bind(LINGER))
+
+
+## Đang bị giữ mà có cảnh khác chờ nó tới.
+func is_awaited() -> bool:
+	return held and _promise.is_valid()
 
 
 ## Bố mẹ đứng đối mặt: cao gần bằng nhau thì cụng mũi, không thì cúi chào (AN12 §1).
@@ -401,6 +412,8 @@ func look_towards(point: Vector3) -> void:
 
 ## Đang thong thả trên đảo nên nhận lời chơi được, kể cả khi đang đi dạo.
 func is_playful() -> bool:
+	if _is_walking() and _walk == _errand:
+		return false
 	return not held and mood == MoodRules.Mood.FREE and roaming and _model.rest.begins_with("idle")
 
 
@@ -430,7 +443,12 @@ func is_naughty() -> bool:
 func free_again() -> void:
 	held = false
 	floor_y = 0.0
-	_next()
+	var promise: Callable = _promise
+	_promise = Callable()
+	if promise.is_valid() and mood == MoodRules.Mood.FREE:
+		promise.call()
+	else:
+		_next()
 
 
 func _is_walking() -> bool:

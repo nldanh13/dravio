@@ -49,6 +49,14 @@
 - Chỉ hiện trò con rồng làm được ngay lúc đó. Rồng đang ngủ, đang làm việc hoặc khi bật Giảm chuyển động thì còn Vuốt ve. Con rồng đứng lại chờ trong lúc bạn chọn.
 - Chỉ để vui, không đổi chỉ số và không gửi gì lên máy chủ. Mã ở `Client/scripts/ui/dragon_menu.gd`, bài kiểm ở `test_dragon_menu.gd`.
 
+## 26/12/2026 · Ném bóng cho rồng nhặt
+
+- Thêm nút Ném bóng trên đầu con rồng vừa chạm. Bóng bay vòng cung rồi nảy hai cái, rồng dõi theo, chạy tới cúi ngậm, mang về chỗ cũ, nhả ra và mừng.
+- Bị vướng nhà cửa thì ném gần hơn, bị quây kín thì không hiện nút. Nhấc rồng lên giữa chừng thì bóng biến mất. Chỉ để vui, không gửi gì lên máy chủ.
+- Mã ở `Client/scripts/world/play_ball.gd` và `dragon_pranks.gd`, bài kiểm ở `test_dragon_menu.gd`.
+- Sửa lỗi: rồng đang bị chọc mà tới lúc lai trứng thì không về tổ gặp bạn. Giờ trò chọc dừng lại, rồng đi về tổ ngay; con đang trên đường về tổ thì không bị rủ chơi.
+- Sửa lỗi: một con rồng rời đảo giữa lúc đang bị chọc thì trò dừng hẳn, không còn báo lỗi script.
+
 ## 26/12/2026 · Rồng chọc phá nhau
 
 - Lúc rảnh, một con rồng hiếu động lén tới gần con khác hệ rồi bày trò. Mỗi lúc chỉ một trò, cách nhau 22 đến 45 giây, và chỉ khi bạn đang nhìn thấy nó.
@@ -110,6 +118,12 @@
 - Android coi đây là ứng dụng mới: gỡ bản cũ rồi chạy `play-android.mjs --new`. Đảo chơi thử trên máy tính giữ nguyên.
 - Trên máy tính, lần mở đầu tiên game tự chuyển cài đặt và lệnh chưa gửi sang thư mục mới.
 - Sau khi cập nhật phải dựng lại máy chủ: `dotnet build -c Release Backend/IslandServer`. Secret ký thử đổi thành `WINGS_TRIAL_KEYSTORE`.
+
+## 26/12/2026 · Lời báo và nút việc kế tiếp đọc được trọn
+
+- Thẻ quà và dòng báo ở mép trên thay phiên nhau, không còn đè lên nhau lúc nhận thưởng nhiệm vụ. Câu báo lỗi khi vừa chạm thì hiện ngay.
+- Nút việc kế tiếp trên đảo ghi trọn việc phải làm, dài thì xuống hai dòng. Bước thứ mấy của Hành trình xem trong màn Nhiệm vụ.
+- Máy khựng một nhịp đúng lúc chạm thì cú chạm vẫn được nhận. Trước đây game tưởng là nhấn giữ nên bỏ qua, có lúc làm phần hướng dẫn đứng lại.
 
 ## 26/12/2026 · Bản đồ quần đảo thoáng hơn
 

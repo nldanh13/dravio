@@ -117,9 +117,11 @@ func _can_reach(view: DragonView, spot: Vector3) -> bool:
 ## Ai tới trước thì đợi; đủ đôi mới cụng mũi.
 func _meet(one: DragonView, two: DragonView) -> void:
 	_arrived += 1
-	if _arrived < 2 or one.position.distance_to(two.position) > one.closeness(two) * 1.6:
+	if _arrived < 2:
 		return
-	one.bond(two)
+	# Con tới trước có thể đã bỏ đi vì đợi lâu; khi ấy vẫn hiện vòng sáng.
+	if one.position.distance_to(two.position) <= one.closeness(two) * 1.6:
+		one.bond(two)
 	_shine(_middle, PackedStringArray([one.dragon_id, two.dragon_id]))
 
 
