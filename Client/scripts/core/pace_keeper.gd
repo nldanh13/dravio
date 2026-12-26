@@ -28,6 +28,8 @@ var _patience: int = PATIENCE
 var _tried: bool = false
 var _since: int = 0
 var _frames: int = 0
+var _focused: bool = true
+var _paused: bool = false
 var _applied: Array = []
 var _easing: Tween
 
@@ -44,8 +46,7 @@ func _ready() -> void:
 	add_child(timer)
 	timer.start()
 	Settings.changed.connect(_apply)
-	# Sau một màn lớn đảo không vẽ, nên nhịp lúc đó không nói lên máy có dư sức hay không.
-	Router.changed.connect(_restart)
+	Router.changed.connect(_set_frame_rate)
 	_apply()
 
 
@@ -54,9 +55,14 @@ func _exit_tree() -> void:
 
 
 func _notification(what: int) -> void:
-	# Lúc game nằm nền thì không vẽ, không phải là máy chậm.
-	if what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_FOCUS_OUT]:
-		_restart()
+	# Tiêu điểm và trạng thái tạm dừng có thể đổi độc lập.
+	match what:
+		NOTIFICATION_APPLICATION_FOCUS_OUT: _focused = false
+		NOTIFICATION_APPLICATION_FOCUS_IN: _focused = true
+		NOTIFICATION_APPLICATION_PAUSED: _paused = true
+		NOTIFICATION_APPLICATION_RESUMED: _paused = false
+		_: return
+	_restart()
 
 
 ## Mức thật sự dùng. "Tự động" chọn theo bộ nhớ máy: dưới 4 GB thấp, 4–6 GB trung, từ 8 GB cao (D21-Detail §7).
@@ -89,9 +95,12 @@ func _apply() -> void:
 	var wanted: Array = [chosen, frames_per_second(), Settings.auto_performance]
 	if wanted == _applied:
 		return
+	# Không để lượt chỉnh tự động đang chạy ghi đè độ phân giải vừa chọn.
+	if _easing != null:
+		_easing.kill()
+		_easing = null
 	_applied = wanted
 	var view: Viewport = get_viewport()
-	Engine.max_fps = frames_per_second()
 	_sun.shadow_enabled = chosen != LOW and not Gpu.is_software()
 	_sun.light_energy = _energy * (1.0 if _sun.shadow_enabled else FLAT_SUN)
 	view.msaa_3d = Viewport.MSAA_DISABLED if chosen == LOW or Gpu.is_software() else Viewport.MSAA_2X if chosen == MEDIUM else Viewport.MSAA_4X
@@ -105,6 +114,14 @@ func _apply() -> void:
 	_patience = PATIENCE
 	_tried = false
 	view.scaling_3d_scale = _base()
+	_set_frame_rate()
+
+
+## D21 §7.2. Chỉ giới hạn cửa sổ toàn màn hình, giữ lựa chọn của người chơi cho đảo và trận đấu.
+func _set_frame_rate() -> void:
+	var target := frames_per_second()
+	Engine.max_fps = mini(target, 30) if Router.top() is GameWindow else target
+	# Không dùng thời gian đảo nghỉ sau cửa sổ để điều chỉnh độ phân giải.
 	_restart()
 
 
@@ -119,6 +136,9 @@ func _restart() -> void:
 
 
 func _measure() -> void:
+	# Hệ thống có thể hạn chế số khung vẽ nhưng vẫn để đồng hồ chạy khi ở nền.
+	if _paused or not _focused:
+		return
 	var seconds: float = (Time.get_ticks_msec() - _since) / 1000.0
 	var drawn: int = Engine.get_frames_drawn() - _frames
 	_restart()
