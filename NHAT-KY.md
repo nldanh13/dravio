@@ -41,6 +41,11 @@
 - Đá nhỏ lại một chút. Đảo mở ra ở góc nhìn xa hơn khoảng 12%; ai đã tự thu phóng thì game vẫn giữ mức cũ.
 - Giàn giáo quanh Nhà chính được làm lại với nhiều chi tiết hơn, thanh gỗ không còn rách thành mảnh nhọn.
 
+## 26/12/2026 · Thêm 10 loài rồng dùng model của chủ dự án
+
+- 10 loài (013, 014, 015, 023, 024, 025, 027, 028, 029, 030) trước chỉ có model thô chưa có xương. Nay đã giảm lưới, gắn xương và dùng trong game với đủ động tác của họ. Tổng cộng 26 trên 30 loài dùng model của chủ dự án.
+- Còn 018, 019, 020 và 022 giữ hình tự dựng vì mới có ảnh mẫu.
+
 ## 26/12/2026 · Rồng, công trình và bến thuyền dùng model của chủ dự án
 
 - 16 loài rồng (001 đến 012, 016, 017, 021, 026) dùng model có sẵn của chủ dự án thay cho hình tự dựng, giữ đủ động tác của họ. 14 loài còn lại chưa có model nhẹ nên giữ hình cũ.
