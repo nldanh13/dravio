@@ -28,18 +28,6 @@ func _shot(title: String) -> void:
 
 
 func _pve() -> void:
-	await _fight_or_replay()
-	# Sau khi bỏ qua trận, nhạc đảo và nhạc trận còn đang chuyển tiếp.
-	# Khi đảo rời cây, Router.clear() có thể gọi lại nhạc và tiếng biển.
-	AudioManager.notification(NOTIFICATION_APPLICATION_PAUSED)
-	for child: Node in AudioManager.get_children():
-		if child is AudioStreamPlayer:
-			(child as AudioStreamPlayer).stop()
-	await get_tree().process_frame
-	await get_tree().process_frame
-
-
-func _fight_or_replay() -> void:
 	if Session.state == null:
 		_fail("Missing island")
 		return

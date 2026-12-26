@@ -16,12 +16,13 @@
 //        --text 1.3       cỡ chữ trong Cài đặt: 1, 1.15, 1.3 hoặc 1.5
 //        --cutout 90      giả lập tai thỏ rộng 90 px ở cạnh trái
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { clientRoot, clockScript, runGodot, startServer } from './local-server.mjs';
 import { roughNetwork } from './rough-network.mjs';
+import { verifyLiveLog } from './live-log.mjs';
 
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
@@ -62,6 +63,21 @@ function weekendNoon() {
 // Thư mục user:// riêng cho mỗi lần chạy: chạy song song không giẫm lên lệnh chờ của nhau, cũng không đụng dữ liệu chơi thật.
 const home = { XDG_DATA_HOME: join(saves, 'user'), APPDATA: join(saves, 'user') };
 mkdirSync(home.XDG_DATA_HOME);
+
+// Mỗi lần mở Godot cần xác nhận riêng, kể cả khi chạy lại cùng một cảnh.
+// Đóng cửa sổ giữa lượt có thể trả mã 0 mà chưa thực hiện xong các bước kiểm.
+let attempt = 0;
+async function checkPass(args, env) {
+  const log = join(saves, `live-${++attempt}.log`);
+  const session = args.includes('res://tests/live_session.tscn');
+  const checkCleanup = session || args.includes('res://tests/p1_walk.tscn');
+  const code = await runGodot(['--log-file', log, ...args], env, { checkCleanup });
+  if (code !== 0) return code;
+  const expected = session ? 'live_session: OK' : 'ui_walk: OK';
+  verifyLiveLog(readFileSync(log, 'utf8'), expected, args[args.indexOf('--') + 1]);
+  return code;
+}
+
 let server;
 try {
   // Rồng ra trận phải đủ tuổi, Học viện cần Nhà chính 3. Chơi hướng dẫn trên máy chủ có đồng hồ lùi vài ngày,
@@ -72,7 +88,7 @@ try {
   const daysAgo = days => clockScript(saves, String(shift - days * 86400));
   for (const [i, pass] of past.entries()) {
     server = await startServer(saves, { executable: daysAgo(past.length - i + (mode === 'pve' || mode === 'storm' ? 2 : 0)) });
-    const code = await runGodot(['--headless', 'res://tests/live_session.tscn', '--', pass], { ...server.env, ...home });
+    const code = await checkPass(['--headless', 'res://tests/live_session.tscn', '--', pass], { ...server.env, ...home });
     if (code !== 0) throw Error('Không chuẩn bị được đảo cho --' + mode);
     await server.stop();
   }
@@ -91,7 +107,7 @@ try {
     // Lượt rough có thể còn tham số p1 phía sau.
     const rough = run.includes('rough') ? await roughNetwork(server.port) : null;
     try {
-      const code = await runGodot(run, { ...server.env, ...home, ...(rough && { WINGS_REALTIME_URL: 'http://127.0.0.1:' + rough.port }) });
+      const code = await checkPass(run, { ...server.env, ...home, ...(rough && { WINGS_REALTIME_URL: 'http://127.0.0.1:' + rough.port }) });
       if (code !== 0) throw Error('Không đạt: ' + run.join(' '));
     } finally {
       await rough?.stop();
