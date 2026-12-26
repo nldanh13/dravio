@@ -214,6 +214,7 @@ func _show_invite(error: String, typed: PackedStringArray = [",".join(_config.or
 	var server: LineEdit = LineEdit.new()
 	server.placeholder_text = I18n.t("ui.godot.server")
 	server.text = typed[0]
+	server.caret_column = server.text.length()
 	server.custom_minimum_size = Vector2(720, 68)
 	server.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_URL
 	_boot_body.add_child(server)
