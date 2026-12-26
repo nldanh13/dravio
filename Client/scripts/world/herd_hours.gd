@@ -29,18 +29,26 @@ func greet(phase: SkyRules.Phase) -> void:
 		return
 	var ids: Array[String] = _dragons.keys()
 	ids.shuffle()
-	var camera: Camera3D = get_viewport().get_camera_3d()
 	var left: int = MOST_LOW if PaceKeeper.level(Settings.quality, PaceKeeper.memory()) == PaceKeeper.LOW else MOST
 	for id: String in ids:
 		if left == 0:
 			return
-		var view: DragonView = _dragons[id]
-		if camera.is_position_in_frustum(view.global_position) and view.can_gesture(CLIPS[phase]):
+		if _can_play(_dragons[id], CLIPS[phase]):
 			left -= 1
 			get_tree().create_timer(randf() * spread).timeout.connect(_play.bind(id, CLIPS[phase], _turn))
 
 
 func _play(id: String, clip: StringName, turn: int) -> void:
-	# Trong lúc chờ, con rồng có thể đã đi làm, đi ngủ hoặc rời đảo.
-	if turn == _turn and _dragons.has(id) and _dragons[id].can_gesture(clip):
-		_dragons[id].gesture(clip)
+	# Trong lúc chờ, người chơi có thể đã kéo sang chỗ khác, mở màn con hoặc bật giảm chuyển động.
+	if turn != _turn or Settings.reduced_motion:
+		return
+	var view: DragonView = _dragons.get(id)
+	if _can_play(view, clip):
+		view.gesture(clip)
+
+
+static func _can_play(view: DragonView, clip: StringName) -> bool:
+	if not is_instance_valid(view) or not view.is_visible_in_tree() or not view.can_process() or not view.can_gesture(clip):
+		return false
+	var camera := view.get_viewport().get_camera_3d()
+	return camera != null and camera.is_position_in_frustum(view.global_position)
