@@ -94,15 +94,15 @@ const temper = data('genome_expression_rules').personality, tempers = ['calm_cal
 const gear = data('equipment_rules'), genetics = data('genetics_rules'), eggs = data('egg_storage_rules');
 const feeding = data('biology_rules').auto_feed;
 const progression = data('progression_rules'), learning = data('skill_learning_rules');
-// Mỗi loại nguồn một dòng, giữ màn thấp nhất. Nguồn chưa mở ở P1 (sự kiện, liên minh, tháp, tiến hóa, cốt truyện) không ghi.
+// Mỗi loại nguồn một dòng, giữ màn thấp nhất. Nguồn chưa mở ở P1 (sự kiện, liên minh, tháp, EX, cốt truyện) không ghi.
 const itemSources = refs => {
   const seen = new Map();
   for (const ref of refs) {
-    if (/^(EVT_|ALB_|TOWER|EVOLUTION|STQ_)/.test(ref)) continue;
+    if (/^(EVT_|ALB_|TOWER|EVOLUTION_CODEX:EX|STQ_)/.test(ref)) continue;
     if (ref === 'P2_WEEKLY_CRAFT' || ref === 'P2_BLUEPRINT') { seen.set(ref, [ref === 'P2_BLUEPRINT' ? 'blueprint' : 'craft_weekly', 0]); continue; }
     const pve = /^PVE_(\d+):(?:(first|repeat)_win|ITM_\d+)$/.exec(ref);
     const kind = pve ? 'pve_' + (pve[2] ?? 'gift') : ref === 'WEEKLY_SCROLL_CHOICE' ? 'scroll_weekly' : MORE_WEEKLY.includes(ref) ? 'weekly_more' : ref.startsWith('PVE_DAILY') ? 'pve_daily' : ref.startsWith('DAILY') ? 'daily' : ref.startsWith('WEEKLY') ? 'weekly'
-      : ref.startsWith('QST_') ? 'main' : ref.startsWith('REC_') ? 'recipe' : ref.startsWith('ACH_') ? 'achievement' : ref.startsWith('FAMILY_RELIC') ? 'family'
+      : ref.startsWith('QST_') ? 'main' : ref.startsWith('REC_') ? 'recipe' : ref.startsWith('ACH_') ? 'achievement' : ref.startsWith('EVOLUTION') ? 'evolution' : ref.startsWith('FAMILY_RELIC') ? 'family'
       : null;
     if (!kind) throw Error('Unknown item source ' + ref);
     if (!seen.has(kind)) seen.set(kind, [kind, pve ? Number(pve[1]) : 0]);
@@ -122,6 +122,7 @@ const gearName = vi => {
   return [vi, `${MATERIALS[material]} ${PIECES[piece]}${tier}`];
 };
 const isForge = row => row.feature === 'P2', upgrades = new Map(source('gear_upgrade_paths.json').map(p => [p.source_definition_id, p.eligible_output_ids]));
+const [formGifts, tierGifts] = ['EVOLUTION_CODEX', 'EVOLUTION_MILESTONES'].map(id => source('reward_tables.json').find(t => t.id === id));
 const forgeGifts = ['P2_WEEKLY_CRAFT', 'P2_BLUEPRINT'].map(id => source('reward_tables.json').find(t => t.id === id));
 // Kỹ năng thám hiểm (P2) và cuộn của chúng, cũng còn khóa: chỉ có khi máy chủ mở DRAVIO_SCROLLS.
 const weeklyScroll = source('reward_tables.json').find(t => t.id === 'WEEKLY_SCROLL_CHOICE'), fieldSkills = source('skills.json').filter(s => s.feature === 'P2');
@@ -197,6 +198,7 @@ const catalog = {
       }),
       cap: evolutions[0].level_cap_bonus, attempts: source('evolution_rules.json').base_attempts,
       caps: progression.rarity_level_cap,
+      gifts: { xp: EVOLUTION_TIERS.map(tier => formGifts.reward_by_tier[tier].dragon_xp), form: Object.values(formGifts.reward_by_tier.E1.items[0]), tier: Object.values(tierGifts.reward.items[0]) },
     },
     rarities: gear.rarity_order,
     owned_cap: progression.dragon_roster_policy.ownership_cap_by_hq.map(row => row.owned_cap),
@@ -294,19 +296,30 @@ const catalog = {
     return { id: s.id, event: isP1(s) ? event : 'hq4', reward: reward(r), builder: r.builder_unlock ?? 0 };
   }),
 };
+// Mẫu hiệu ứng của kỹ năng theo cách chọn mục tiêu (AN04 §4.1). Đòn một mục tiêu tầm dưới 3 ô là đánh gần.
+const SHAPES = {
+  cone_3_tiles: 'cone', enemy_cone: 'cone', enemy_circle_self: 'nova', radius_2_tiles: 'nova', enemy_circle_target: 'burst', allies_circle_self: 'pulse', self: 'aura',
+  lowest_hp_ally: 'beam', lowest_hp_other_ally: 'beam', highest_missing_hp_ally: 'beam', highest_atk_ally: 'beam', nearest_other_ally: 'beam', frontline_ally_pair: 'beam',
+};
+const shape = s => {
+  if (s.kind !== 'active') return 'proc';
+  const known = SHAPES[s.target] ?? (s.target.includes('enemy') ? s.range_tiles < 3 ? 'strike' : 'projectile' : null);
+  if (!known) throw Error('No effect shape for ' + s.id);
+  return known;
+};
 // Dữ liệu trận PvE để riêng: chỉ màn đánh PvE nạp tệp này.
 const pveStages = data('pve_stages').filter(isP1).map(s => ({
   id: s.id, unlock_hq: s.unlock_hq, previous: s.previous_stage_id ?? '', level: s.recommended_dragon_level, team: s.recommended_team_size,
   foes: s.enemy_lineup.map(e => ({ id: e.enemy_id, level: e.level })), first_win: reward(s.first_win), repeat_win: reward(s.repeat_win),
-  boss_phases: s.boss_phase_config?.length ?? 0, environment: s.battlefield.environment_id, timeout: s.timeout_seconds,
+  boss_phases: (s.boss_phase_config ?? []).map(p => ({ action: p.action, telegraph: p.telegraph_seconds })), environment: s.battlefield.environment_id, timeout: s.timeout_seconds,
 }));
 const foes = new Set(pveStages.flatMap(s => s.foes.map(f => f.id)));
 const pve = {
   _comment: catalog._comment,
   stages: pveStages,
-  enemies: data('enemies').filter(e => foes.has(e.id)).map(e => ({ id: e.id, element: e.primary_element, boss: e.boss })),
+  enemies: data('enemies').filter(e => foes.has(e.id)).map(e => ({ id: e.id, element: e.primary_element, boss: e.boss, ranged: e.basic_attack.range_tiles > 2 })),
   matchups: Object.fromEntries(data('elements').map(e => [e.id, Object.fromEntries(Object.entries(e.matchups).filter(([, v]) => v !== 1))])),
-  skills: Object.fromEntries(data('skills').filter(isP1).map(s => [s.id, text(`skills.${s.id}.name`)])),
+  skills: Object.fromEntries(data('skills').filter(isP1).map(s => [s.id, { name: text(`skills.${s.id}.name`), shape: shape(s), effect: s.effect }])),
 };
 // Học viện và 52 nút nghiên cứu. Tên nằm ở data/strings.json vì GameData chỉ có tiếng Việt; ở đây chỉ kiểm cho khớp.
 const techs = source('research.json'), open = playable(techs);

@@ -88,7 +88,8 @@ func _render(state: IslandState) -> void:
 		return
 	else:
 		var grid: GridContainer = GridContainer.new()
-		grid.columns = UiKit.columns(COLUMNS)
+		# Chữ từ 130% thì bớt một cột, không thì từ dài trong tên bị bẻ đôi.
+		grid.columns = COLUMNS if Settings.text_scale < 1.3 else COLUMNS - 1
 		grid.add_theme_constant_override("h_separation", 10)
 		grid.add_theme_constant_override("v_separation", 10)
 		for item: Catalog.Item in shown:
@@ -98,7 +99,7 @@ func _render(state: IslandState) -> void:
 			for item: Catalog.Item in scrolls:
 				count += state.item_count(item.id)
 			grid.add_child(_cell(UiKit.item(scrolls[0], 60), I18n.t("ui.bag.scroll_group"), count, _show_scrolls.bind(true), false, scrolls.any(func(item: Catalog.Item) -> bool: return _fresh.has(item.id))))
-		while grid.get_child_count() < COLUMNS:
+		while grid.get_child_count() < grid.columns:
 			var blank: Control = UiKit.spacer()
 			blank.size_flags_vertical = Control.SIZE_FILL
 			grid.add_child(blank)

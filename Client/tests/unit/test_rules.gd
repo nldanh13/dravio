@@ -546,6 +546,24 @@ func test_third_evolution() -> void:
 	equal([EvolutionRules.gained(third.id, "atk"), EvolutionRules.attempts_left(dragon), EvolutionRules.choices(dragon).size()], [48, 0, 0], "bonuses add up")
 
 
+func test_form_gifts() -> void:
+	var state: IslandState = IslandState.new()
+	var first: Catalog.Evolution = Catalog.p1().evolution("EVO_001")
+	var tell := func(node: Catalog.Evolution) -> Array:
+		return EvolutionRules.gifts(node, state).map(func(gift: Reward) -> String: return "%s %d" % [gift.id, gift.qty])
+	var sources := func() -> Array:
+		return BagRules.sources(Catalog.p1().item("ITM_007"), state).map(func(source: Catalog.ItemSource) -> String: return source.kind)
+	equal([tell.call(first), sources.call()], [[], ["recipe"]], "its own switch")
+	state.form_gifts_enabled = true
+	check(sources.call().has("evolution"), "the bag tells where it comes from")
+	equal(tell.call(first), ["dragon_xp 1000", "ITM_006 2", "ITM_007 1"], "the first of its tier")
+	state.codex_forms["EVO_004"] = true
+	equal(tell.call(first), ["dragon_xp 1000", "ITM_006 2"], "the tier is known")
+	equal(tell.call(Catalog.p1().evolution("EVO_003")), ["dragon_xp 8000", "ITM_006 2", "ITM_007 1"])
+	state.codex_forms["EVO_001"] = true
+	equal(tell.call(first), [], "once per form")
+
+
 func test_decorations() -> void:
 	var state: IslandState = _state()
 	state.buildings.clear()
