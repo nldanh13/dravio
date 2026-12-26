@@ -614,6 +614,53 @@ func test_new_look_keeps_the_same_trip_and_growth_stops_the_feet() -> void:
 	Settings.reduced_motion = before
 
 
+func test_growth_on_the_same_update_as_a_reroute_keeps_the_jump() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var island := IslandState.new()
+	var paths := IslandPaths.new()
+	paths.refresh(island)
+	var dragon := _dragon("rerouted")
+	dragon.energy = 100
+	var view := DragonView.new(dragon, RoadView.middle(Vector2i(25, 28)), paths, {} as Dictionary[String, DragonView])
+	view.roaming = true
+	Settings.add_child(view)
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	view.position = view.home + Vector3.FORWARD * 9.0
+	view._travel(view.home, view._arrive)
+	view._walk.custom_step(0.3)
+	view.clips().advance(0.3)
+	var spot := view.position
+
+	# IslandScene tính lại đường trước khi thay hình, cả hai cùng một bản đảo.
+	island.roads[Vector2i(25, 32)] = 1
+	check(paths.refresh(island), "a new road changes the route")
+	view.reroute()
+	var trip := view._walk
+	dragon.age = DragonState.Age.JUVENILE
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	trip.custom_step(1.0 / 60.0)
+	equal(_clip(view), "happy", "a new route cannot interrupt the first frame of growth")
+	equal(view.position, spot, "stay in place through the jump")
+	check(not trip.is_running() and view._is_walking(), "keep the new route paused")
+	view.clips().advance(view.model().duration(&"happy") + 0.01)
+	view._rest.stop()
+	view._next()
+	check(view._walk == trip and trip.is_running(), "resume the same route")
+	equal(_clip(view), "walk", "walk after growth")
+	trip.custom_step(30.0)
+	equal(view.position, view.home, "reach home")
+
+	# Lệnh giao việc được ưu tiên ngay cả khi đang mừng.
+	dragon.age = DragonState.Age.ADULT
+	view.refresh(dragon, MoodRules.Mood.WORKING, "farm", spot)
+	view._walk.custom_step(0.2)
+	equal(_clip(view), "walk", "work starts without waiting for the jump")
+	check(view.position != view.home, "leave for the assigned post")
+	view.free()
+	Settings.reduced_motion = before
+
+
 func test_growth_while_waiting_for_a_parent_finishes_before_the_first_step() -> void:
 	var before := Settings.reduced_motion
 	Settings.reduced_motion = false

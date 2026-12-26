@@ -741,8 +741,7 @@ func _go(way: PackedVector3Array, pace: float, then: Callable, delay: float = 0.
 	_gait = &"walk_tired" if _tired else &"walk"
 	_pace = pace
 	_walk = create_tween()
-	var start := _step_after_delay if delay > 0.0 else _step_out.bind(pace)
-	_walk.tween_callback(start).set_delay(delay)
+	_walk.tween_callback(_first_step).set_delay(delay)
 	var from: Vector3 = position
 	var yaw: float = rotation.y
 	for stop: Vector3 in way:
@@ -758,9 +757,10 @@ func _go(way: PackedVector3Array, pace: float, then: Callable, delay: float = 0.
 	_walk.tween_callback(_finish.bind(then))
 
 
-func _step_after_delay() -> void:
-	# Đến lượt theo đàn khi vẫn đang mừng lớn lên. Chỉ chờ phần cử chỉ còn lại.
-	if _model._is_acting():
+func _first_step() -> void:
+	# Đường mới có thể được tính ngay trước lúc rồng lớn lên, cả khi không chờ theo đàn.
+	# Chỉ hoãn bước tự do, không trì hoãn lệnh giao việc.
+	if mood == MoodRules.Mood.FREE and _model._is_acting():
 		_walk.pause()
 		_rest.start(maxf(0.05, _clips.current_animation_length - _clips.current_animation_position))
 		return
