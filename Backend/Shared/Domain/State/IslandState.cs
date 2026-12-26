@@ -160,6 +160,8 @@ namespace Dravio.Domain.State
         public bool Evolving;
         /// <summary>The evolution it has gone through, or null for the form it hatched with.</summary>
         public string Form;
+        /// <summary>Tries opened and branches switched, or null for a dragon that did neither.</summary>
+        public EvolutionTries Tries;
         /// <summary>Chỉ số chiến đấu do máy chủ trả (dragon.get.stats); null khi chưa tải.</summary>
         public CombatStats Stats;
         public long BornAt;

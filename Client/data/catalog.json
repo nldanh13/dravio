@@ -3394,6 +3394,10 @@
      0
     ],
     [
+     "evolution",
+     0
+    ],
+    [
      "achievement",
      0
     ]
@@ -3409,6 +3413,10 @@
    "action": "evolution.extend",
    "seconds": 0,
    "sources": [
+    [
+     "evolution",
+     0
+    ],
     [
      "recipe",
      0
@@ -10985,6 +10993,8 @@
    ],
    "cap": 2,
    "attempts": 3,
+   "extra": 3,
+   "essence": "ITM_007",
    "caps": [
     40,
     42,
@@ -10993,7 +11003,22 @@
     48,
     50,
     50
-   ]
+   ],
+   "gifts": {
+    "xp": [
+     1000,
+     3000,
+     8000
+    ],
+    "form": [
+     "ITM_006",
+     2
+    ],
+    "tier": [
+     "ITM_007",
+     1
+    ]
+   }
   },
   "rarities": [
    "Common",

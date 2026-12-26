@@ -23,7 +23,7 @@ Trang này giải thích danh sách trắng trong [`Backend/QA/license-policy.js
 - Âm thanh: 25 tệp trong `Client/assets/audio` do `Client/tools/build-audio.mjs` tổng hợp từ mã trong repo, không dùng mẫu thu hay thư viện. Chủ dự án chưa nghe duyệt theo AUDIO_LICENSED_V1.
 - Runtime Node.js đóng gói kèm `LICENSE.node.txt`.
 - **Còn treo:** bộ art `Client/assets/skins/dravio_v2` (89 ảnh) đã được duyệt hình. Chủ dự án xác nhận ngày 23/12/2026 là ảnh do AI vẽ, một số được AI dựng tiếp sang 3D. Còn thiếu tên công cụ, gói tài khoản lúc tạo và điều khoản dùng thương mại của từng công cụ. `check-licenses.mjs --release` sẽ báo lỗi cho tới khi điền đủ.
-- **Còn treo:** model công trình `Client/art/buildings` (thêm 25/12/2026). 8 nhà và quả trứng dựng bằng Meshy AI từ ảnh mẫu của chủ dự án; Kho và Kho tinh thể dựng bằng Blender theo ảnh mẫu. Ảnh `portrait.building.*` của 10 nhà này chụp từ chính model đó. Còn thiếu gói tài khoản Meshy lúc tạo và điều khoản dùng thương mại.
+- **Còn treo:** model công trình `Client/art/buildings` (thêm 25/12/2026). 8 nhà dựng bằng Meshy AI từ ảnh mẫu của chủ dự án, cùng 20 vật trong `Client/art/props` (giàn giáo, trứng, cây đá); Kho và Kho tinh thể dựng bằng Blender theo ảnh mẫu. Ảnh `portrait.building.*` của 10 nhà này chụp từ chính model đó. Còn thiếu gói tài khoản Meshy lúc tạo và điều khoản dùng thương mại.
 
 ### Lưu ý với art tạo bằng AI
 
