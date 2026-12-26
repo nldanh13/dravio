@@ -125,19 +125,12 @@ namespace Dravio.Domain.State
             if (o.IsNew && s.BuildJobOn(o.BuildingId) == null) s.Buildings.RemoveAll(b => b.Id == o.BuildingId && b.Level == 0 && b.Step == 0);
         }
 
-        /// <summary>When the next waiting step may start, or 0 when nothing waits.</summary>
+        /// <summary>When a waiting main hall may start because the core is tended, or 0. A free builder waits for nothing else.</summary>
         internal long NextEnd(IslandState s)
         {
-            long next = 0;
-            if (Orders.Count == 0) return 0;
-            foreach (var j in s.Jobs)
-                if ((j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade) && (next == 0 || j.EndAt < next)) next = j.EndAt;
-            // A free builder only waits for the core: without this the main hall would lose the time away.
-            var hq = s.Core.TendEndsAt != 0 && s.BusyBuilders < s.Account.BuildersOwned
-                ? s.Buildings.Find(b => b.TypeId == BuildingCatalog.Hq) : null;
-            if (hq != null && Has(hq.Id) && s.BuildJobOn(hq.Id) == null && (next == 0 || s.Core.TendEndsAt < next))
-                next = s.Core.TendEndsAt;
-            return next;
+            if (Orders.Count == 0 || s.Core.TendEndsAt == 0 || s.BusyBuilders >= s.Account.BuildersOwned) return 0;
+            var hq = s.Buildings.Find(b => b.TypeId == BuildingCatalog.Hq);
+            return hq != null && Has(hq.Id) && s.BuildJobOn(hq.Id) == null ? s.Core.TendEndsAt : 0;
         }
 
         /// <summary>

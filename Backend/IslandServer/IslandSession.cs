@@ -105,6 +105,11 @@ namespace Dravio.IslandServer
             bool opening = _first;
             bool returning = opening && _previousVisit > 0;
             var ages = returning ? _island.Dragons.ConvertAll(d => d.Age) : null;
+            // Counted first: settling clears these.
+            int back = !returning ? 0 :
+                (_island.Core.TendEndsAt > _previousVisit && _island.Core.TendEndsAt <= _now ? 1 : 0) +
+                (_island.Evolution.EndAt > _previousVisit && _island.Evolution.EndAt <= _now ? 1 : 0) +
+                _island.World.Missions.FindAll(m => m.HomeAt > _previousVisit && m.HomeAt <= _now).Count;
             // Buildings that finish before a research level must do so at the old speed and
             // rate, and those after it at the new one, however long the player was away.
             var settled = new List<FakeCompletion>();
@@ -118,6 +123,8 @@ namespace Dravio.IslandServer
                 _island.Research.Refresh(_island);
                 _island.Land.Advance(_island, at);
                 _island.Wild.Advance(_island, at);
+                Expeditions.Advance(_island, at);
+                _island.Core.Advance(_island, at);
                 _island.Feeding.Advance(_island); // before the helpers, so nobody works hungry with food in store
                 _island.Work.Advance(_island, at);
                 _island.Builds.Advance(_island, at); // after research, so a speed bonus finished now counts
@@ -132,9 +139,7 @@ namespace Dravio.IslandServer
                 // Building and breeding jobs leave Jobs when settled. Incubation
                 // remains claimable, so count its deadline only on the first visit.
                 _finished = learned + settled.FindAll(c => !c.Biology && !c.JourneyChanged).Count +
-                    (_island.Core.TendEndsAt > _previousVisit && _island.Core.TendEndsAt <= _now ? 1 : 0) +
-                    (_island.Evolution.EndAt > _previousVisit && _island.Evolution.EndAt <= _now ? 1 : 0) +
-                    _island.World.Missions.FindAll(m => m.HomeAt > _previousVisit && m.HomeAt <= _now).Count +
+                    back +
                     _island.Jobs.FindAll(j => j.Kind == JobKind.Incubate &&
                         j.EndAt > _previousVisit && j.EndAt <= _now).Count;
                 for (int i = 0; i < ages.Count; i++)
@@ -326,8 +331,23 @@ namespace Dravio.IslandServer
         long NextStart()
         {
             long next = 0;
-            foreach (long at in new[] { _island.Research.NextEnd(), _island.Builds.NextEnd(_island), _island.Specs.NextEnd(_island), _island.Work.NextEnd(_island), _island.Feeding.NextEnd(_island), _island.Wild.NextEnd(), _island.Land.EndAt, _island.Evolution.NextEnd() })
+            foreach (long at in new[] { _island.Research.NextEnd(), _island.Builds.NextEnd(_island), _island.Specs.NextEnd(_island), _island.Work.NextEnd(_island), _island.Feeding.NextEnd(_island), _island.Wild.NextEnd(), _island.Land.EndAt, _island.Evolution.NextEnd(), NextHome() })
                 if (at != 0 && (next == 0 || at < next)) next = at;
+            // Work settles at the second it ends: it counts for the tasks of that day, a new level gets its bonuses
+            // back at once and the builder moves on. A paused job has no end.
+            foreach (var j in _island.Jobs)
+                if (j.Kind is JobKind.Build or JobKind.Upgrade or JobKind.Breed && (next == 0 || j.EndAt < next)) next = j.EndAt;
+            return next;
+        }
+
+        /// <summary>When the next dragon comes home from a trip, the core or the nest while a building or the evolution line waits for one, or 0.</summary>
+        long NextHome()
+        {
+            long next = 0;
+            if (!_island.Work.Vacant && !_island.Evolution.Idle) return next;
+            foreach (var d in _island.Dragons)
+                if (d.Growth != null && d.Task is { Kind: "expedition" or "core" or "breed" } task && task.EndAt > DemoGrowth.SettledAt(d) &&
+                    (next == 0 || task.EndAt < next)) next = task.EndAt;
             return next;
         }
 
