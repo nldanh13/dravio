@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Vắng mặt không còn mất phần
+
+- Việc xây hoặc lai xong hôm trước, lúc vắng mặt, giờ được tính vào nhiệm vụ ngày và tuần của đúng hôm đó. Trước đây mở lại vào hôm sau thì mất phần thưởng.
+- Rồng về đảo từ thám hiểm, Lõi Đảo hay ổ lai trong lúc vắng mặt tự vào chỗ làm đang trống, và tới lượt trong hàng chờ tiến hóa, thay vì đợi người chơi mở lại.
+- Công trình lên cấp rồi một nghiên cứu xong trong cùng lần vắng: phần thêm từ nghiên cứu và chuyên môn không còn bị hụt ở quãng giữa.
+- `LateFuzzTests` thêm bài so hai bản của cùng một đảo: một bản được mở xem liên tục, một bản vắng hẳn, kết quả phải như nhau. Hẹn giờ mới tự chạy trên máy chủ thì thêm mốc vào `IslandSession.NextStart`, quên là bài này báo.
+
 ## 26/12/2026 · Cư dân trên đảo dùng model của Duy Anh
 
 - Hai thủ lĩnh, thợ xây, Bà Mây, Cả Đẽo, Thầy Lục và Ngàn thay cho hình dựng từ khối, giữ đủ các động tác cũ. Bà Mây cầm đèn đò, Thầy Lục ôm cuộn sổ, Ngàn chống gậy.

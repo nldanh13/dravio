@@ -281,6 +281,9 @@ namespace Dravio.Domain.State
             Orders.RemoveAt(place);
         }
 
+        /// <summary>Dragons wait in line, but all of them are busy elsewhere.</summary>
+        internal bool Idle => Orders.Count != 0 && EndAt == 0;
+
         /// <summary>When the running one makes room for the next, or 0 when nobody waits.</summary>
         internal long NextEnd() => Orders.Count == 0 ? 0 : EndAt;
 
