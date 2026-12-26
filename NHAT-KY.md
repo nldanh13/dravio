@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Lời báo và nút việc kế tiếp đọc được trọn
+
+- Thẻ quà và dòng báo ở mép trên thay phiên nhau, không còn đè lên nhau lúc nhận thưởng nhiệm vụ. Câu báo lỗi khi vừa chạm thì hiện ngay.
+- Nút việc kế tiếp trên đảo ghi trọn việc phải làm, dài thì xuống hai dòng. Bước thứ mấy của Hành trình xem trong màn Nhiệm vụ.
+
 ## 26/12/2026 · Hiệu ứng trận cùng chất đất sét với rồng
 
 - Hơi thở, cú nổ, đạn bay, cào, quật, gầm, sóng đất đều là mảng màu phẳng, cạnh gọn, viền sẫm mỏng như rồng và sân. Không còn khói mềm viền mờ; hết chiêu thì teo và đứt mảng.

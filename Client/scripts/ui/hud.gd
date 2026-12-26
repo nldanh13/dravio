@@ -264,7 +264,12 @@ func refresh_goal(state: IslandState) -> void:
 	_badge.visible = urgent > 1
 	_badge_text.text = str(urgent)
 	_goal_icon.texture = QuestScreen.todo_icon(todo[0].kind) if urgent > 0 else Art.hud("quest")
-	_goal_text.text = TodoRules.title(todo[0], state) if urgent > 0 else _goal_line(state)
+	_goal_text.text = goal_text(todo[0], state) if urgent > 0 else _goal_line(state)
+
+
+## Nút hẹp nên bước của Hành trình chỉ nêu việc phải làm; bước thứ mấy đã có trong màn Nhiệm vụ.
+static func goal_text(item: TodoRules.Item, state: IslandState) -> String:
+	return JourneyRules.goal(JourneyRules.current(state)) if item.kind == TodoRules.Kind.JOURNEY else TodoRules.title(item, state)
 
 
 ## Số tăng thì nảy một nhịp; lần đầu và khi giảm chỉ gán chữ.
@@ -305,7 +310,7 @@ func set_bottom_visible(on: bool) -> void:
 func _goal_line(state: IslandState) -> String:
 	var step: Catalog.JourneyStep = JourneyRules.current(state)
 	if step != null:
-		return JourneyRules.title(step)
+		return JourneyRules.goal(step)
 	for tab: String in ["main", "daily"]:
 		var list: Array[Catalog.Quest] = QuestRules.visible(tab, state)
 		if not list.is_empty():
@@ -390,7 +395,7 @@ func _build_top() -> void:
 
 func _build_goal() -> void:
 	_goal = UiKit.button("", Router.open.bind("quests"), "TabButton")
-	_goal.custom_minimum_size = Vector2(460 * Settings.text_scale, 70)
+	_goal.custom_minimum_size = Vector2(460, 70) * Settings.text_scale
 	_goal.accessibility_name = I18n.t("ui.hud.side.quest")
 	var line: HBoxContainer = UiKit.row(12)
 	UiKit.fill(line)
@@ -402,6 +407,10 @@ func _build_goal() -> void:
 	_goal_text = UiKit.label("", "NumberLabel")
 	_goal_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_goal_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_goal_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_goal_text.max_lines_visible = 2
+	_goal_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_goal_text.add_theme_constant_override("line_spacing", -4)
 	UiKit.sized(_goal_text, 22)
 	line.add_child(_goal_text)
 	_badge_text = _badge_label()
