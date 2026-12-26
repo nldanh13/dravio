@@ -17,8 +17,9 @@ var _failures: int = 0
 func _ready() -> void:
 	var errors: ErrorCounter = ErrorCounter.new()
 	OS.add_logger(errors)
-	# Bài kiểm đọc chữ tiếng Việt, dù máy chạy nó dùng tiếng gì.
-	I18n.set_language("vi")
+	# Bắt đầu với tiếng Việt, hoạt ảnh và màu mặc định, bất kể tùy chọn trên máy.
+	# Các bài kiểm trợ năng tự bật chế độ cần thử. Chỉ đổi trong bộ nhớ.
+	Settings.follow_device("vi", false, false)
 	_load_all("res://scripts")
 	_load_all("res://scenes")
 	var count: int = 0
