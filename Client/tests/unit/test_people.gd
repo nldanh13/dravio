@@ -83,6 +83,177 @@ func test_workplaces_stay_on_the_plot() -> void:
 	equal(paths.workplace("gone", 0), Vector3.INF)
 
 
+func test_new_builder_carries_wood_to_the_edge_without_opening_the_plot() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	var farm := state.building_of_type("BLD_004")
+	state.jobs.assign([_job(farm.id)])
+	var paths := IslandPaths.new()
+	paths.refresh(state)
+	var people := IslandPeople.new(paths, {} as Dictionary[String, DragonView])
+	Settings.add_child(people)
+	people._opened = true
+	people._sync_builders(state)
+	var worker := people._builders[farm.id + "#0"]
+	var home := worker.position
+	var spot := paths.workplace(farm.id, 0)
+	check(paths.route(home, spot).is_empty(), "the plot stays blocked for ordinary trips")
+	check(worker.model._load != null, "pick up the wood")
+	equal(worker.model.clips().current_animation, "carry")
+	worker._walk.custom_step(0.25)
+	check(home.distance_to(worker.position) > 0.2, "leave the door on foot")
+	check(worker.model.scale.is_equal_approx(PersonView.SIZE), "no immediate fade at the door")
+	worker._walk.custom_step(3.5)
+	check(not worker.is_walking() and worker.position.is_equal_approx(spot), "finish a long trip after the fade")
+	check(worker.model._load == null and worker.model.rest == &"hammer", "set down wood before work")
+	people.free()
+	# Vào lại đảo thì thợ đã ở công trình, không phát lại lượt vác gỗ.
+	people = IslandPeople.new(paths, {} as Dictionary[String, DragonView])
+	Settings.add_child(people)
+	people._sync_builders(state)
+	worker = people._builders[farm.id + "#0"]
+	check(not worker.is_walking() and worker.model.rest == &"hammer", "resume at the worksite")
+	people.free()
+	Settings.reduced_motion = before
+
+
+func test_builder_follows_a_moved_farm_during_and_after_delivery() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	state.account.tutorial_done = true
+	state.jobs.clear()
+	var farm := state.building_of_type("BLD_004")
+	var paths := IslandPaths.new()
+	var people := IslandPeople.new(paths, {} as Dictionary[String, DragonView])
+	Settings.add_child(people)
+	people.refresh(state, paths.refresh(state))
+	state.jobs.assign([_job(farm.id)])
+	people.refresh(state, paths.refresh(state))
+	var worker := people._builders[farm.id + "#0"]
+	worker._walk.custom_step(0.25)
+	var here := worker.position
+	check(BuildRules.can_place(Catalog.p1().building(farm.type_id), Vector2i(farm.x + 1, farm.y), state, farm.id), "legal move")
+	farm.x += 1
+	people.refresh(state, paths.refresh(state))
+	check(worker.position.is_equal_approx(here) and worker.model._load != null, "keep carrying from the current position")
+	var trip := worker._walk
+	people.refresh(state, true)
+	check(worker._walk == trip, "other changes on the island do not restart this trip")
+	trip.custom_step(4.0)
+	people.refresh(state, paths.refresh(state))
+	check(worker.position.is_equal_approx(paths.workplace(farm.id, 0)), "deliver to the new plot")
+	check(worker.model._load == null and worker.model.rest == &"hammer", "put down the wood once")
+	farm.x -= 1
+	people.refresh(state, paths.refresh(state))
+	check(worker.is_walking() and worker.model._load == null, "move again without a second load")
+	if worker.is_walking():
+		worker._walk.custom_step(4.0)
+	check(worker.position.is_equal_approx(paths.workplace(farm.id, 0)) and worker.model.rest == &"hammer", "resume work")
+	people.free()
+	Settings.reduced_motion = before
+
+
+func test_builder_detours_only_if_the_delivery_route_is_blocked() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	# Cùng một ô đặt kho, nhưng lần thứ hai thợ đã bước vào trong nền kho.
+	for delay: float in [0.25, 2.1 / PersonView.SPEED]:
+		var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+		var farm := state.building_of_type(IslandState.FARM)
+		var store := state.building_of_type(LedgerScreen.STORAGE)
+		state.account.tutorial_done = true
+		state.jobs.assign([_job(farm.id)])
+		var paths := IslandPaths.new()
+		var people := IslandPeople.new(paths, {} as Dictionary[String, DragonView])
+		Settings.add_child(people)
+		people._opened = true
+		people.refresh(state, paths.refresh(state))
+		var worker := people._builders[farm.id + "#0"]
+		var original_trip := worker._walk
+		var wood := worker.model._load
+		var player := worker.model.clips()
+		player.advance(delay)
+		var phase := player.current_animation_position
+		var pace := player.get_playing_speed()
+		worker._walk.custom_step(delay)
+		var here := worker.position
+		var dest := Vector2i(27, 26)
+		check(BuildRules.can_place(Catalog.p1().building(store.type_id), dest, state, store.id), "store can legally move onto the route")
+		store.x = dest.x
+		store.y = dest.y
+		people.refresh(state, paths.refresh(state))
+		var trip := worker._walk
+		check(trip != original_trip, "replace the blocked route")
+		if delay == 0.25:
+			check(worker.position.is_equal_approx(here) and worker.model._load == wood, "turn with the same bundle")
+			check(player.current_animation == &"carry" and is_equal_approx(player.current_animation_position, phase), "keep the current step when turning")
+			check(pace > 0.0 and is_equal_approx(player.get_playing_speed(), pace), "keep the walking pace")
+			people.refresh(state, true)
+			check(worker._walk == trip, "keep the detour if it is clear")
+			var crossed := false
+			var distance := 0.0
+			const SAMPLES := 26
+			const STEP := 0.1
+			for i: int in SAMPLES:
+				var previous := worker.position
+				trip.custom_step(STEP)
+				distance += previous.distance_to(worker.position)
+				if not paths.is_free(IslandPaths.cell_of(worker.position)):
+					crossed = true
+			check(not crossed, "walk around the store")
+			# Tổng quãng đường theo lối vòng. Cho phép sai số một bước đo ở góc rẽ.
+			check(absf(distance - SAMPLES * STEP * PersonView.SPEED) < STEP * PersonView.SPEED, "keep moving at walking speed")
+			trip.custom_step(0.9)
+		else:
+			check(not paths.is_free(IslandPaths.cell_of(here)), "store covers the worker")
+			check(worker.position.is_equal_approx(worker.work_spot) and worker.model.scale.x < 0.1, "appear at work instead of inside the store")
+			trip.custom_step(PersonView.FADE + 0.01)
+		check(not worker.is_walking() and worker.position.is_equal_approx(worker.work_spot), "detour keeps the three-second walking limit")
+		check(worker.model.rest == &"hammer" and worker.model._load == null, "put down the wood at the farm")
+		people.free()
+	Settings.reduced_motion = before
+
+
+func test_offscreen_builder_keeps_moving_after_leaving_the_job() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	for clip: String in ["cheer", "rest", "walk"]:
+		var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+		var farm := state.building_of_type("BLD_004")
+		var job := _job(farm.id)
+		job.target_level = farm.level + 1
+		state.jobs.assign([job])
+		var paths := IslandPaths.new()
+		paths.refresh(state)
+		var people := IslandPeople.new(paths, {} as Dictionary[String, DragonView])
+		Settings.add_child(people)
+		# Hủy giữa đường vác gỗ, còn lúc xong hoặc nghỉ thì thợ đã ở công trình.
+		people._opened = clip == "walk"
+		people._sync_builders(state)
+		var worker := people._builders[farm.id + "#0"]
+		var clips := worker.model.clips()
+		StillIsland._pace(clips, false)
+		equal(clips.callback_mode_process, AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL)
+		match clip:
+			"cheer":
+				farm.level = job.target_level
+				state.jobs.clear()
+			"rest":
+				job.end_at = JobState.PAUSED
+				state.work_pauses[farm.id] = WorkPause.new()
+			"walk":
+				worker._walk.custom_step(1.5)
+				state.jobs.clear()
+		people._sync_builders(state)
+		check(not people.everyone().has(worker), "no longer paced by StillIsland")
+		equal(clips.current_animation, clip)
+		equal(clips.callback_mode_process, AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE, clip)
+		people.free()
+	Settings.reduced_motion = before
+
+
 func test_every_look_is_one_mesh_on_seven_bones() -> void:
 	for look: PersonModel.Look in PersonModel.Look.values():
 		var person: PersonModel = PersonModel.new(look)
