@@ -47,6 +47,14 @@ func _exercise(config: ServerConfig) -> void:
 	var saved: CommandRequest = PendingStore.new().load_for(config.scope())
 	_check(saved != null and saved.id == pending.id and _receipts.is_empty(), "no settlement in background")
 	Session.notification(NOTIFICATION_APPLICATION_RESUMED)
+	# Bắt đúng lúc đồng bộ xong và lệnh cũ vừa được gửi lại, trước biên nhận.
+	while Session.link == Session.Link.RECONNECTING:
+		await Session._socket.replied
+	if not _check(Session.is_busy() and Session._socket.is_busy(), "pending request replayed on resume"):
+		return
+	Session.notification(NOTIFICATION_APPLICATION_RESUMED)
+	if not _check(Session.link == Session.Link.ONLINE, "duplicate resume keeps replay online"):
+		return
 	if not await _online():
 		return
 	_check(Session.state.account.uid == uid, "resumed the same island")

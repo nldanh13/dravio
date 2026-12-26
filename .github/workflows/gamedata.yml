@@ -44,7 +44,7 @@ jobs:
         run: node GameData/check-balance-regression.mjs
       - name: Audit sáu tài nguyên tại 30, 90, 180 và 365 ngày
         run: node GameData/audit-economy.mjs > economy-summary.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: economy-workload-summary
           path: economy-summary.json
