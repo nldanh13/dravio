@@ -63,6 +63,8 @@ var _colors: PackedColorArray = []
 var _bones: PackedInt32Array = []
 var _weights: PackedFloat32Array = []
 var _levels: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
+## Khoảng đỉnh của lưới tròng mắt, đầu và cuối.
+var _eyes: Vector2i
 var _albedo: Texture2D
 var _surface: Texture2D
 var _skin: Color
@@ -192,10 +194,13 @@ func _read_meshes() -> void:
 		else:
 			errors.append("Lưới %s chưa gắn vào xương (Armature Deform)" % shape.name)
 			continue
+		var first: int = _points.size()
 		for surface: int in shape.mesh.get_surface_count():
 			if shape.mesh is ArrayMesh and (shape.mesh as ArrayMesh).surface_get_primitive_type(surface) != Mesh.PRIMITIVE_TRIANGLES:
 				continue
 			_read_surface(shape.mesh.surface_get_arrays(surface), shape.get_active_material(surface) as BaseMaterial3D, holders, moves, level, extra)
+		if shape.name.begins_with("Eyes_LOD0"):
+			_eyes = Vector2i(first, _points.size())
 	if not extra.is_empty():
 		warnings.append("Xương ngoài bộ chuẩn, đã gộp vào xương cha: " + ", ".join(extra.keys()))
 
@@ -506,6 +511,7 @@ func _build() -> Node3D:
 	body.material_override = _material()
 	body.set_meta("skin", _skin)
 	body.set_meta("belly", _belly)
+	_note_eyes(body)
 	skeleton.add_child(body)
 	body.skin = skeleton.create_skin_from_rest_transforms()
 	body.skeleton = NodePath("..")
@@ -517,6 +523,26 @@ func _build() -> Node3D:
 	for node: Node in made.find_children("*", "", true, false):
 		node.owner = made
 	return made
+
+
+## Ghi chỗ hai con mắt trong ảnh màu (tâm và bán kính, tính theo UV), để shader dời tròng khi rồng liếc.
+func _note_eyes(body: MeshInstance3D) -> void:
+	# Đầu có thể nghiêng trong dáng gốc, nên chia hai mắt theo chính tròng mắt chứ không theo xương.
+	var span: Rect2 = Rect2(_points[_eyes.x].x, 0.0, 0.0, 0.0)
+	for i: int in range(_eyes.x, _eyes.y):
+		span = span.expand(Vector2(_points[i].x, 0.0))
+	var middle: float = span.get_center().x
+	var tiles: Array[Vector3] = []
+	for title: String in ["eye_left", "eye_right"]:
+		var box: Rect2 = Rect2()
+		for i: int in range(_eyes.x, _eyes.y):
+			if (_points[i].x < middle) == (title == "eye_left"):
+				box = box.expand(_uvs[i]) if box != Rect2() else Rect2(_uvs[i], Vector2.ONE * 0.0001)
+		var tile: Vector3 = Vector3(box.get_center().x, box.get_center().y, maxf(box.size.x, box.size.y) * 0.5)
+		# Hai mắt chung một ô (Rồng Mộc) thì chỉ ghi một lần, để shader không dời hai lần.
+		if box != Rect2() and not tiles.any(func(other: Vector3) -> bool: return other.distance_to(tile) < 0.01):
+			tiles.append(tile)
+			body.set_meta(title, tile)
 
 
 func _mesh() -> ArrayMesh:
