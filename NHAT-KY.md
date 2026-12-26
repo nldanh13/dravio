@@ -20,6 +20,13 @@
 - Chỉ để vui, không đổi chỉ số và không gửi gì lên máy chủ. Rồng đang nằm trong kén tiến hóa thì không nhấc được. Bật Giảm chuyển động thì rồng hiện thẳng trên bờ.
 - Mã ở `Client/scripts/world/dragon_dip.gd` và `water_fx.gd`, bài kiểm ở `test_dragon_dip.gd`.
 
+## 26/12/2026 · Rồng chuyển động có hồn hơn
+
+- Viết lại dáng đứng, đi, ăn, mừng, ra đòn, trúng đòn, ngủ và gục của cả sáu họ. Thêm hít hơi rồi phun cho đòn tầm xa, gầm mở trận, giũ nước, bơi và treo mình khi bị nhấc.
+- Bàn chân đứng yên trên đất khi bước, không còn trượt. Khi ngủ, rồng co chân nằm sát đất. Đầu, đuôi, cánh hết chìm sâu xuống đất.
+- Rồng nhìn theo bạn, theo bạn mình và theo con đầu đàn, đuôi và cánh đung đưa trễ theo thân. Muốn đi hướng ngược lại thì xoay người trước rồi mới bước.
+- Chỉ mười con gần nhất có phần nhìn theo và đung đưa. Tắt khi chọn chất lượng thấp hoặc giảm chuyển động. Cách dựng lại: [Nhập rồng 3D](Docs/NHAP-RONG-3D.md).
+
 ## 26/12/2026 · Bỏ tên cũ khỏi mã nguồn
 
 - Namespace thành `WingsToLight`, biến môi trường thành `WINGS_*`, bảng và khóa máy chủ thành `wings_*`, skin thành `wings_v2`, gói Android thành `com.wingstolight.game`. Không đổi luật chơi hay số liệu.
