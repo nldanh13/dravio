@@ -11,11 +11,11 @@ const FOE_TURN: float = 35.0
 ## Thân, tính cả cánh và đuôi, chiếm nhiều nhất chừng này của ô đang đứng.
 const FILL: float = 0.92
 const TURN_SECONDS: float = 0.12
-const FLASH_SECONDS: float = 0.09
+const FLASH_SECONDS: float = 0.16
 ## Không lóe sáng quá ba lần mỗi giây (D21-Detail §8).
 const FLASH_GAP_MS: int = 350
 
-static var _flash: StandardMaterial3D
+const AURA: Shader = preload("res://shaders/battle_aura.gdshader")
 
 var height: float = 1.0
 ## Hộp bao thân ở dáng nghỉ trong hệ tọa độ của đơn vị, gồm cả đuôi, chân và cánh.
@@ -28,7 +28,12 @@ var _dragon: DragonModel
 var _enemy: EnemyModel
 var _motion: Tween
 var _turn: Tween
-var _skins: Array[Node] = []
+## Các mảnh thân và lớp phủ sẵn có của chúng.
+var _skins: Dictionary[MeshInstance3D, Material] = {}
+var _aura: ShaderMaterial
+var _glow: Tween
+var _nose: float
+var _length: float
 var _flashed_ms: int = -FLASH_GAP_MS
 var _down: bool = false
 var _striking: bool = false
@@ -161,6 +166,11 @@ func mouth() -> Vector3:
 	return ground() + basis.z * height * 0.42 + Vector3(0, height * 0.68, 0)
 
 
+## Miệng ở đúng dáng đang diễn, để hơi thở và đạn bay ra từ đó. [method mouth] là chỗ cố định cho HUD.
+func muzzle() -> Vector3:
+	return transform * _rig.transform * _dragon.muzzle() if _dragon != null else mouth()
+
+
 ## Lao tới trước [param reach] mét, chạm sau [param seconds] giây rồi về chỗ. [param hold] là khoảng khựng lúc chạm.
 ## Thân thu lại khi lấy đà, vươn dài khi lao. Đòn mới nối tiếp từ dáng đang có, không giật về chỗ cũ.
 func strike(seconds: float, reach: float, hold: float = 0.0) -> void:
@@ -194,8 +204,9 @@ func _model() -> Node3D:
 	return _dragon if _dragon != null else _enemy
 
 
-func flinch(seconds: float, strength: float = 1.0) -> void:
-	flash()
+## [param light] là màu của đòn vừa trúng.
+func flinch(seconds: float, strength: float = 1.0, light: Color = Color.WHITE) -> void:
+	flash(light)
 	# Đang ra đòn thì không bị kéo về giữa chừng.
 	if _striking:
 		return
@@ -216,26 +227,67 @@ func dodge(seconds: float) -> void:
 	_ease(Vector3.ZERO, Vector3.ONE, seconds * 0.9, Tween.EASE_IN_OUT, Tween.TRANS_SINE)
 
 
-## Phủ trắng nửa trong suốt trong chốc lát.
-func flash() -> void:
+## Viền thân lóe [param light] trong chốc lát.
+func flash(light: Color = Color.WHITE) -> void:
 	var now: int = Time.get_ticks_msec()
 	if _down or Settings.reduced_motion or now - _flashed_ms < FLASH_GAP_MS:
 		return
 	_flashed_ms = now
-	if _flash == null:
-		_flash = StandardMaterial3D.new()
-		_flash.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_flash.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_flash.albedo_color = Color(1, 1, 1, 0.35)
-	if _skins.is_empty():
-		_skins = _rig.find_children("*", "GeometryInstance3D", true, false)
-	_wear(_flash)
-	create_tween().tween_callback(_wear.bind(null)).set_delay(FLASH_SECONDS)
+	_wear_aura(light, 0.3)
+	_aura.set_shader_parameter(&"front", 100.0)
+	_glow = create_tween()
+	_glow.tween_method(_shine, 0.9, 0.0, FLASH_SECONDS)
+	_glow.tween_callback(_undress)
 
 
-func _wear(material: Material) -> void:
-	for skin: GeometryInstance3D in _skins:
-		skin.material_overlay = material
+## Lấy đà ra chiêu: ánh sáng của [param kind] chạy từ đuôi dọc thân lên miệng trong [param seconds] giây rồi tắt.
+func kindle(kind: FxLibrary.Style, seconds: float) -> void:
+	if _down or Settings.reduced_motion:
+		return
+	_wear_aura(kind.color.lerp(kind.core, 0.35), 0.35)
+	_shine(0.8)
+	_aura.set_shader_parameter(&"trail", _length * 0.6)
+	_glow = create_tween()
+	_glow.tween_method(func(z: float) -> void: _aura.set_shader_parameter(&"front", z), _nose - _length, _nose, seconds).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
+	_glow.tween_method(_shine, 0.8, 0.0, seconds * 0.5)
+	_glow.tween_callback(_undress)
+
+
+func _shine(power: float) -> void:
+	_aura.set_shader_parameter(&"power", power)
+
+
+## Vẽ lớp phủ một lần lúc mở màn để máy dịch shader trước, không khựng ở đòn đầu tiên.
+func warm_up() -> void:
+	_wear_aura(Color.BLACK, 0.0)
+	_shine(0.0)
+	_glow = create_tween()
+	_glow.tween_interval(0.2)
+	_glow.tween_callback(_undress)
+
+
+func _wear_aura(light: Color, even: float) -> void:
+	if _glow != null:
+		_glow.kill()
+	if _aura == null:
+		_aura = ShaderMaterial.new()
+		_aura.shader = AURA
+		for skin: MeshInstance3D in _rig.find_children("*", "MeshInstance3D", true, false):
+			if not skin is TailFire:
+				_skins[skin] = skin.material_overlay
+		var body: MeshInstance3D = _model().find_child("Body", true, false)
+		_nose = body.mesh.get_aabb().end.z
+		_length = body.mesh.get_aabb().size.z
+	_aura.set_shader_parameter(&"tint", light)
+	_aura.set_shader_parameter(&"even", even)
+	for skin: MeshInstance3D in _skins:
+		skin.material_overlay = _aura
+
+
+## Trả lại lớp da sống của dung nham, vân sét, đốm biển sâu.
+func _undress() -> void:
+	for skin: MeshInstance3D in _skins:
+		skin.material_overlay = _skins[skin]
 
 
 ## Thắng trận thì nhảy mừng.

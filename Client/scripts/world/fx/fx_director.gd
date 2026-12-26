@@ -21,6 +21,8 @@ func _init(pool: FxPool, actors: Array[BattleActor]) -> void:
 
 ## Lớp lấy đà, chạy trong [param seconds] giây ngay trước lúc trúng.
 func charge(move: BattleReplay.Move, seconds: float, crowd: int) -> void:
+	if PveCatalog.p1().skill(move.skill_id) != null:
+		_actors[move.actor].kindle(_style(move), seconds)
 	_run(move, _recipe(move).charge, seconds, crowd)
 
 
@@ -57,9 +59,13 @@ func _recipe(move: BattleReplay.Move) -> FxLibrary.Recipe:
 	return FxLibrary.main().recipe(move, _actors[move.actor].ranged)
 
 
+func _style(move: BattleReplay.Move) -> FxLibrary.Style:
+	return FxLibrary.main().style_for(move, _actors[move.actor].element)
+
+
 func _run(move: BattleReplay.Move, layers: Array[FxLibrary.Layer], unit_seconds: float, crowd: int) -> void:
 	var full: bool = always_full or (Settings.battle_speed < 4 and Engine.get_frames_per_second() >= SLOW_FPS)
-	var kind: FxLibrary.Style = FxLibrary.main().style_for(move, _actors[move.actor].element)
+	var kind: FxLibrary.Style = _style(move)
 	for layer: FxLibrary.Layer in layers:
 		if not layer.extra or (full and crowd < CROWD):
 			_layer(move, layer, kind, unit_seconds)
@@ -75,14 +81,20 @@ func _layer(move: BattleReplay.Move, layer: FxLibrary.Layer, kind: FxLibrary.Sty
 	match layer.draw:
 		"bolt":
 			var flight: float = unit_seconds * 0.6
-			_pool.bolt(from.mouth(), _actors[move.targets[0]].center(), size, kind, unit_seconds - flight, flight)
+			_pool.bolt(from.muzzle, _actors[move.targets[0]].center(), size, kind, unit_seconds - flight, flight)
+			return
+		"breath", "roar":
+			_breathe(move, layer.draw, kind, seconds, delay)
 			return
 		"fan":
 			_pool.fan(from.position + from.basis.z * 0.5, _furthest(move), kind, seconds, delay)
 			return
-		"stream":
-			_after(delay, func() -> void: _pool.stream(from.mouth(), _furthest(move), kind, seconds))
-			return
+	if layer.at == "mouth" and layer.draw == "glow":
+		_pool.kindle(from.muzzle, size, kind, seconds, delay)
+		return
+	if layer.at == "mouth":
+		_after(delay, func() -> void: _draw(layer, kind, from.ground(), from.muzzle(), size, seconds, 0.0))
+		return
 	if layer.at == "middle":
 		var middle: Vector3 = Vector3.ZERO
 		for target: int in move.targets:
@@ -104,6 +116,20 @@ func _layer(move: BattleReplay.Move, layer: FxLibrary.Layer, kind: FxLibrary.Sty
 			# Hình trên người to theo đơn vị, trừ những vòng đã đo tới mục tiêu xa nhất.
 			var fit: float = 1.0 if layer.reach else clampf(unit.height / 1.6, 0.85, 1.5)
 			_draw(layer, kind, unit.ground(), unit.center(), size * fit, seconds, late)
+
+
+## Luồng từ miệng hướng vào giữa nhóm trúng đòn, vừa đủ rộng để phủ con ngoài cùng rồi tan ngay sau lưng chúng.
+func _breathe(move: BattleReplay.Move, figure: String, kind: FxLibrary.Style, seconds: float, delay: float) -> void:
+	var mouth: Vector3 = _actors[move.actor].muzzle()
+	var middle: Vector3 = Vector3.ZERO
+	for target: int in move.targets:
+		middle += _actors[target].center() / move.targets.size()
+	var way: Vector3 = (middle - mouth).normalized()
+	var half: float = 0.0
+	for target: int in move.targets:
+		var aside: Vector3 = _actors[target].center() - mouth
+		half = maxf(half, (aside - way * aside.dot(way)).length())
+	_pool.breathe(figure, _actors[move.actor].muzzle, middle + way * 1.3, clampf(half * 0.8 + 1.0, 1.0, 2.4), kind, seconds, delay)
 
 
 func _draw(layer: FxLibrary.Layer, kind: FxLibrary.Style, foot: Vector3, middle: Vector3, size: float, seconds: float, delay: float) -> void:

@@ -5,11 +5,12 @@ extends RefCounted
 const PATH: String = "res://data/battle_fx.json"
 const SHADERS: String = "res://shaders/fx/"
 ## Những thứ vẽ được ngoài các hình trong "figures".
-const SPECIAL: PackedStringArray = ["signature", "mark", "gather", "dust", "rise", "stream", "bolt"]
-const PLACES: PackedStringArray = ["caster", "target", "each", "middle"]
+const SPECIAL: PackedStringArray = ["signature", "mark", "gather", "dust", "rise", "bolt"]
+const PLACES: PackedStringArray = ["caster", "target", "each", "middle", "mouth"]
 const KEYS: PackedStringArray = ["draw", "at", "size", "reach", "seconds", "delay", "stagger", "extra"]
 
-enum Bit { DOT, SHARD, DROP, LEAF, PLUS, ARROW }
+## PLUS trở đi phải đứng thẳng để đọc được, các dạng trước đó xoay tùy ý.
+enum Bit { DOT, SHARD, DROP, LEAF, PUFF, BUBBLE, PLUS, ARROW }
 
 class Style extends RefCounted:
 	var color: Color
@@ -18,6 +19,8 @@ class Style extends RefCounted:
 	## Lực kéo hạt theo trục đứng, âm là rơi.
 	var pull: float
 	var rough: float
+	## 0 thì hơi thở cuộn như khói, 1 thì kéo thành sợi như nước.
+	var streak: float
 	var signature: String
 	var mark: String
 
@@ -63,6 +66,7 @@ func _init() -> void:
 		made.bit = Bit[str(row["bit"]).to_upper()]
 		made.pull = row["pull"]
 		made.rough = row["rough"]
+		made.streak = row["streak"]
 		made.signature = str(row["signature"])
 		made.mark = str(row["mark"])
 		styles[id] = made

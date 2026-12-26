@@ -6,14 +6,19 @@ extends Node3D
 const EMITTERS: int = 20
 const BITS_EACH: int = 15
 const SHEETS: int = 48
-const BOLT_TAIL: int = 5
 const BIT_PIXELS: int = 32
+
+const GRAIN: Texture2D = preload("res://assets/models/fire_noise.tres")
+## Đạn bay: bề dài so với bán kính đầu đạn.
+const COMET_LONG: float = 3.0
 
 static var _shaders: Dictionary[String, Shader] = {}
 static var _bit_meshes: Array[QuadMesh] = []
 
 ## Hướng nhìn cố định của camera, để các tấm đứng quay mặt về người xem.
 var facing: Basis = Basis.IDENTITY
+## Chỗ đặt camera. Tấm hình nhích dọc tia nhìn này nên vẫn trùng khít đơn vị ở rìa sân, không trôi ra ngoài.
+var eye: Vector3 = Vector3(0, 20, 28)
 var _sheets: Array[MeshInstance3D] = []
 var _emitters: Array[CPUParticles3D] = []
 var _busy: Dictionary[Node, bool] = {}
@@ -66,7 +71,7 @@ func place(figure: String, foot: Vector3, middle: Vector3, size: float, kind: Fx
 			at = Transform3D(_flat(Vector3.FORWARD) * Basis.from_scale(Vector3(size, size, 1)), foot + Vector3(0, _random.randf_range(0.04, 0.08), 0))
 		"standing":
 			# Tấm đứng quay về camera, mép dưới chạm đất, đủ gần camera để nằm trước cả đầu đơn vị.
-			at = Transform3D(facing * Basis.from_scale(Vector3(size * 0.85, size, 1)), foot + facing.y * size * 0.94 + facing.z * (0.7 + (middle.y - foot.y) * 1.5))
+			at = Transform3D(facing * Basis.from_scale(Vector3(size * 0.85, size, 1)), _toward_eye(foot, 0.7 + (middle.y - foot.y) * 1.5) + facing.y * size * 0.94)
 		_:
 			var tilt: Basis = facing * Basis(Vector3.BACK, _random.randf_range(-0.4, 0.4)) if figure != "shield" else facing
 			at = Transform3D(tilt * Basis.from_scale(Vector3(size, size, 1)), _near(middle))
@@ -85,24 +90,54 @@ func beam(from: Vector3, to: Vector3, kind: FxLibrary.Style, seconds: float, del
 	var way: Vector3 = to - from
 	if way.length() < 0.2:
 		return
-	var along: Vector3 = way.normalized()
-	var up: Vector3 = facing.z.cross(along).normalized()
-	_play("beam", Transform3D(Basis(along, up, along.cross(up)) * Basis.from_scale(Vector3(way.length() / 2.0, 0.45, 1)), _near((from + to) / 2.0)), kind, seconds, delay)
+	_play("beam", _between(from, to, 0.45), kind, seconds, delay)
 
 
-## Viên đạn bay cong kéo theo đuôi sáng, chạm đích đúng sau [param delay] + [param flight] giây.
-func bolt(from: Vector3, to: Vector3, size: float, kind: FxLibrary.Style, delay: float, flight: float) -> void:
-	for i: int in BOLT_TAIL:
-		var scaled: float = size * (1.0 - i * 0.16)
-		var orb: MeshInstance3D = _play("glow", Transform3D(facing * Basis.from_scale(Vector3(scaled, scaled, 1)), _near(from)), kind, flight, delay)
-		if orb == null:
+## Hơi thở hoặc tiếng gầm loe từ miệng. [param mouth] trả về chỗ miệng ở từng khung, vì đầu còn vươn ra và rụt lại.
+func breathe(figure: String, mouth: Callable, to: Vector3, half: float, kind: FxLibrary.Style, seconds: float, delay: float) -> void:
+	var stand: Callable = func() -> Transform3D:
+		var from: Vector3 = mouth.call()
+		return _between(from, to, half)
+	_hold(_play(figure, stand.call(), kind, seconds, delay), stand, seconds, delay)
+
+
+## Quầng sáng tụ ngay trước miệng, đi theo miệng tới lúc phun.
+func kindle(mouth: Callable, size: float, kind: FxLibrary.Style, seconds: float, delay: float) -> void:
+	var stand: Callable = func() -> Transform3D:
+		var at: Vector3 = mouth.call()
+		return Transform3D(facing * Basis.from_scale(Vector3(size, size, 1)), _near(at))
+	_hold(_play("glow", stand.call(), kind, seconds, delay), stand, seconds, delay)
+
+
+func _hold(sheet: MeshInstance3D, stand: Callable, seconds: float, delay: float) -> void:
+	if sheet == null:
+		return
+	var follow: Tween = create_tween()
+	follow.tween_interval(delay)
+	follow.tween_method(func(_t: float) -> void: sheet.transform = stand.call(), 0.0, 1.0, seconds)
+
+
+## Viên đạn bay cong, rời [param mouth] sau [param delay] giây và chạm đích sau thêm [param flight] giây.
+func bolt(mouth: Callable, to: Vector3, size: float, kind: FxLibrary.Style, delay: float, flight: float) -> void:
+	var start: Array[Vector3] = [mouth.call()]
+	var orb: MeshInstance3D = _play("comet", Transform3D(facing * Basis.from_scale(Vector3.ONE * 0.001), _near(start[0])), kind, flight, delay)
+	if orb == null:
+		return
+	var spot: Callable = func(part: float) -> Vector3:
+		return start[0].lerp(to, part) + Vector3(0, sin(part * PI) * 0.7, 0)
+	var fly: Tween = create_tween()
+	fly.tween_interval(delay)
+	fly.tween_callback(func() -> void: start[0] = mouth.call())
+	fly.tween_method(func(t: float) -> void:
+		var part: float = t * t * (1.6 - 0.6 * t)
+		var head: Vector3 = spot.call(part)
+		var way: Vector3 = (spot.call(part + 0.02) as Vector3) - (spot.call(part - 0.02) as Vector3)
+		if way.length() < 0.001:
 			return
-		var fly: Tween = create_tween()
-		fly.tween_interval(delay)
-		fly.tween_method(func(t: float) -> void:
-			var part: float = maxf(0.0, t - i * 0.06)
-			part = part * part * (1.6 - 0.6 * part)
-			orb.position = _near(from.lerp(to, part) + Vector3(0, sin(part * PI) * 0.7, 0)), 0.0, 1.0, flight)
+		# Đuôi dài dần theo quãng đã bay, không thò ra sau miệng.
+		var long: float = minf(size * COMET_LONG, size * 1.8 + head.distance_to(start[0]) * 0.5)
+		var turned: Basis = _along(way.normalized())
+		orb.transform = Transform3D(turned * Basis.from_scale(Vector3(long, size, 1)), _near(head) - turned.x * (long - size)), 0.0, 1.0, flight)
 
 
 # ── Hạt ─────────────────────────────────────────────────────────────────────
@@ -133,20 +168,12 @@ func dust(at: Vector3, radius: float, kind: FxLibrary.Style, seconds: float) -> 
 	_spray(at + Vector3(0, 0.15, 0), Vector3.UP, 65.0, 3.0, kind, seconds, 0.45, radius)
 
 
-## Hạt phun theo luồng quạt.
-func stream(from: Vector3, to: Vector3, kind: FxLibrary.Style, seconds: float) -> void:
-	var way: Vector3 = to - from
-	way.y = 0.0
-	for i: int in 2:
-		_spray(from, way.normalized(), 22.0, (way.length() + 1.2) / seconds * (1.0 - i * 0.4), kind, seconds, 0.4, 0.3)
-
-
 ## Mọi hạt tung ra một lần. Phun dần sẽ để lộ những hạt chưa tới lượt ở gốc.
 func _spray(at: Vector3, way: Vector3, spread: float, speed: float, kind: FxLibrary.Style, seconds: float, size: float, radius: float) -> CPUParticles3D:
 	var emitter: CPUParticles3D = _take(_emitters) as CPUParticles3D
 	if emitter == null:
 		return null
-	emitter.mesh = _bit(kind.bit)
+	emitter.mesh = bit_mesh(kind.bit)
 	emitter.lifetime = maxf(seconds, 0.05)
 	emitter.direction = way
 	emitter.spread = spread
@@ -184,6 +211,8 @@ func _play(figure: String, at: Transform3D, kind: FxLibrary.Style, seconds: floa
 	material.set_shader_parameter(&"color", kind.color)
 	material.set_shader_parameter(&"core", kind.core)
 	material.set_shader_parameter(&"rough", kind.rough)
+	material.set_shader_parameter(&"streak", kind.streak)
+	material.set_shader_parameter(&"grain", GRAIN)
 	material.set_shader_parameter(&"seed", _random.randf())
 	material.set_shader_parameter(&"t", 0.0)
 	var run: Tween = create_tween()
@@ -219,7 +248,27 @@ func busy_count() -> int:
 
 ## Đưa tấm hình về phía camera một chút để không chìm vào thân đơn vị.
 func _near(at: Vector3) -> Vector3:
-	return at + facing.z * 1.1
+	return _toward_eye(at, 1.1)
+
+
+func _toward_eye(at: Vector3, step: float) -> Vector3:
+	return at.move_toward(eye, step)
+
+
+## Tấm nối hai điểm, quay mặt về camera, nửa bề cao [param half].
+func _between(from: Vector3, to: Vector3, half: float) -> Transform3D:
+	var near: Vector3 = _near(from)
+	var far: Vector3 = _near(to)
+	var way: Vector3 = far - near
+	if way.length() < 0.2:
+		return Transform3D(facing * Basis.from_scale(Vector3.ONE * 0.001), near)
+	return Transform3D(_along(way.normalized()) * Basis.from_scale(Vector3(way.length() / 2.0, half, 1)), (near + far) / 2.0)
+
+
+## Trục X theo [param way], mặt tấm quay về camera nhiều nhất có thể.
+func _along(way: Vector3) -> Basis:
+	var up: Vector3 = facing.z.cross(way).normalized()
+	return Basis(way, up, way.cross(up))
 
 
 ## Tấm nằm trên đất, cạnh trên hướng theo [param way].
@@ -242,7 +291,7 @@ static func _shrink() -> Curve:
 	return out
 
 
-static func _bit(id: FxLibrary.Bit) -> QuadMesh:
+static func bit_mesh(id: FxLibrary.Bit) -> QuadMesh:
 	if _bit_meshes.is_empty():
 		for i: int in FxLibrary.Bit.size():
 			var material: StandardMaterial3D = StandardMaterial3D.new()
@@ -275,6 +324,12 @@ static func _draw_bit(id: FxLibrary.Bit) -> Image:
 					depth = 0.6 - Vector2(p.x * lerpf(2.4, 1.0, (p.y + 1.0) / 2.0), p.y - 0.25 if p.y > 0.25 else (p.y - 0.25) * 0.5).length()
 				FxLibrary.Bit.LEAF:
 					depth = 1.05 - Vector2(absf(p.x) + 0.62, p.y * 0.95).length()
+				FxLibrary.Bit.PUFF:
+					# Cụm hơi: ba khối mềm chồng nhau.
+					for lobe: Vector3 in [Vector3(-0.25, 0.12, 0.6), Vector3(0.28, 0.05, 0.55), Vector3(0.0, -0.25, 0.5)] as Array[Vector3]:
+						depth = maxf(depth, pow(maxf(0.0, 1.0 - Vector2(p.x - lobe.x, p.y - lobe.y).length() / lobe.z), 1.5) * 0.1)
+				FxLibrary.Bit.BUBBLE:
+					depth = maxf(0.12 - absf(p.length() - 0.72), 0.1 - (p - Vector2(-0.3, -0.32)).length() * 0.5)
 				FxLibrary.Bit.PLUS:
 					depth = maxf(minf(0.24 - absf(p.x), 0.8 - absf(p.y)), minf(0.24 - absf(p.y), 0.8 - absf(p.x)))
 				FxLibrary.Bit.ARROW:

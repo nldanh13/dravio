@@ -102,6 +102,7 @@ func frame(aspect: float, free: Rect2) -> void:
 		var fill: Vector2 = (high - low) / free.size
 		distance = clampf(distance * maxf(fill.x, fill.y), NEAREST, FARTHEST)
 	_home = focus + turn.z * distance
+	effects.eye = _home
 	if _opening != null:
 		_opening.kill()
 	camera.position = _home
@@ -111,6 +112,8 @@ func frame(aspect: float, free: Rect2) -> void:
 func open(seconds: float) -> void:
 	camera.position = _home + effects.facing.z * 5.0
 	effects.warm_up(Vector3(0, 1, 0))
+	for actor: BattleActor in actors:
+		actor.warm_up()
 	_opening = create_tween()
 	_opening.tween_property(camera, "position", _home, seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 
@@ -183,7 +186,8 @@ func react(actor: int, target: int, event: BattleState.Event, seconds: float) ->
 		else:
 			director.impact(unit, actors[actor].element if actor >= 0 else "light", 1.4 if event.crit else 0.9 if not event.skill_id.is_empty() else 0.75, seconds)
 	if event.amount > 0:
-		unit.flinch(seconds, 1.6 if event.crit else 1.0)
+		var blow: FxLibrary.Style = FxLibrary.main().style(actors[actor].element if actor >= 0 else "light")
+		unit.flinch(seconds, 1.6 if event.crit else 1.0, blow.core)
 	if event.crit and event.amount > 0:
 		shake(0.7)
 	if event.defeat:
