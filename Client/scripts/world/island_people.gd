@@ -180,7 +180,7 @@ static func places(state: IslandState) -> PackedStringArray:
 	return out
 
 
-func _sync_builders(state: IslandState, moved: bool) -> void:
+func _sync_builders(state: IslandState, moved: bool = false) -> void:
 	var wanted: PackedStringArray = places(state)
 	for key: String in _builders.keys():
 		if not wanted.has(key):
@@ -188,21 +188,33 @@ func _sync_builders(state: IslandState, moved: bool) -> void:
 			_builders.erase(key)
 	for key: String in wanted:
 		var id: String = key.get_slice("#", 0)
-		var spot: Vector3 = _paths.workplace(id, int(key.get_slice("#", 1)))
+		var order := int(key.get_slice("#", 1))
+		var spot: Vector3 = _paths.workplace(id, order)
 		if spot == Vector3.INF:
 			continue
 		var worker: PersonView = _builders.get(key)
-		if worker == null:
+		var new_job := worker == null
+		if new_job:
 			# Mở đảo ra thì thợ đang làm sẵn; việc mới thì đi từ Nhà chính tới.
 			var door: Vector3 = _door(state)
 			worker = PersonView.new(PersonModel.Look.BUILDER, _paths, door if _opened and door != Vector3.INF else spot)
 			_builders[key] = worker
 			add_child(worker)
-			worker.travel(spot, _work.bind(worker, id), true, true)
 		if state.construction_job(id) != null:
 			worker.goal_level = state.construction_job(id).target_level
-		if moved and worker.is_inside_tree() and not worker.is_walking() and worker.position.distance_to(spot) > 0.1:
-			worker.travel(spot, _work.bind(worker, id), true)
+		# Công trình khác có thể vừa chắn lối. Giữ nhịp bước nếu đường còn thông.
+		if worker.work_spot == spot and not (moved and worker.delivery_blocked()):
+			continue
+		worker.work_spot = spot
+		if worker.position.is_equal_approx(spot):
+			worker.stop()
+			_work(worker, id)
+			continue
+		# Chỗ gõ búa nằm ngay trong nền nhà. Đi tới ô trống sát cạnh đó trước.
+		var side := Vector2i.UP if order % 2 == 0 else Vector2i.LEFT
+		var entry := RoadView.middle(IslandPaths.cell_of(spot) + side)
+		var loaded := new_job or worker.model.rest == &"carry"
+		worker.travel(spot, _work.bind(worker, id), true, loaded, entry)
 
 
 func _work(worker: PersonView, id: String) -> void:
@@ -218,6 +230,8 @@ func _send_home(worker: PersonView, state: IslandState, id: String) -> void:
 	if Settings.reduced_motion or door == Vector3.INF:
 		worker.queue_free()
 		return
+	# Rời danh sách thợ thì StillIsland không còn cập nhật clip cho người vừa ở ngoài khung.
+	worker.model.clips().callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
 	var leave: Callable = func() -> void: worker.travel(door, worker.queue_free, true)
 	if state.building(id) != null and state.building(id).level >= worker.goal_level:
 		worker.model.play(&"cheer")
