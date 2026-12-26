@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory=$true)]
-    [ValidateSet('PLAY','EDIT','UPDATE','TEST','BACKUP')]
+    [ValidateSet('PLAY','EDIT','EFFECTS','UPDATE','TEST','BACKUP')]
     [string]$Action
 )
 $ErrorActionPreference = 'Stop'
@@ -149,6 +149,10 @@ try {
         'EDIT' {
             $env:GODOT = Get-Godot
             Start-Process -FilePath $env:GODOT -ArgumentList @('--editor','--path','Client') -WorkingDirectory $root
+        }
+        'EFFECTS' {
+            $env:GODOT = Get-Godot
+            Start-Process -FilePath $env:GODOT -ArgumentList @('--path','Client','res://tools/fx_lab.tscn') -WorkingDirectory $root
         }
         'UPDATE' {
             Require-Idle

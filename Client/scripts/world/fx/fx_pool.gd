@@ -239,6 +239,7 @@ func _spray(at: Vector3, way: Vector3, spread: float, speed: float, kind: FxLibr
 	var emitter: CPUParticles3D = _take(_emitters) as CPUParticles3D
 	if emitter == null:
 		return null
+	size *= kind.knobs["bits"]
 	emitter.mesh = bit_mesh(kind.bit)
 	emitter.explosiveness = 1.0
 	emitter.particle_flag_align_y = false
@@ -281,6 +282,8 @@ func _play(figure: String, at: Transform3D, kind: FxLibrary.Style, seconds: floa
 	material.set_shader_parameter(&"core", kind.core)
 	if BOOKS.has(figure):
 		material.set_shader_parameter(&"book", BOOKS[figure])
+	for knob: String in kind.knobs:
+		material.set_shader_parameter(knob, kind.knobs[knob])
 	material.set_shader_parameter(&"rough", kind.rough)
 	material.set_shader_parameter(&"form", kind.form)
 	material.set_shader_parameter(&"grain", GRAIN)

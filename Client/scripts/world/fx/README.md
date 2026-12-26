@@ -9,6 +9,24 @@ Bốn lớp tách rời, nên nâng cấp lớp nào chỉ sửa đúng chỗ đ
 | Hình vẽ | `shaders/fx/<tên>.gdshader` | Một hình được vẽ thế nào? |
 | Dàn cảnh | `fx_director.gd`, `fx_pool.gd` | Đặt hình đúng chỗ, đúng nhịp, không vượt trần hạt |
 
+## Phòng thử hiệu ứng
+
+Bấm đúp `EFFECTS.bat`, hoặc `godot --path Client res://tools/fx_lab.tscn`. Chọn rồng và chiêu, chiêu tự lặp lại, xem chậm tới 0,1×. Kéo thanh là thấy ngay, bấm **Lưu** thì ghi vào `data/battle_fx.json`. Tắt dấu chọn ở một lớp để xem riêng các lớp còn lại, việc này không ghi vào tệp. Phím cách để chạy lại.
+
+Sửa tay tệp json hoặc shader khi phòng đang mở thì phòng tự nạp lại trong nửa giây. Chụp dải ảnh để so trước và sau: `godot --path Client res://tools/fx_lab.tscn -- anh.png DRG_006:SKL_001 DRG_015:SKL_014`.
+
+## Muốn đổi gì thì sửa ở đâu
+
+| Muốn | Sửa |
+|---|---|
+| Màu, độ hẹp ở miệng, độ bung, tốc độ, viền, cỡ của một nguyên tố | Thanh kéo trong phòng thử |
+| Một lớp to hơn, lâu hơn, trễ hơn | Thanh kéo của lớp đó |
+| Một chiêu khác hẳn các chiêu dùng chung công thức | Nút "Tách riêng cho chiêu này" |
+| Thêm hoặc bớt lớp trong chiêu | `recipes` trong `battle_fx.json` |
+| Dáng của lửa, băng, nước... | Nhánh `form` trong `breath`, `blast`, `comet` |
+| Chất chung: số mảng màu, viền | `fx_matte.gdshaderinc`, một chỗ cho mọi hình |
+| Thêm một núm chỉnh | Một dòng trong `FxLibrary.KNOBS` và uniform cùng tên trong shader; thanh kéo tự hiện |
+
 ## Việc thường làm
 
 - **Chiêu riêng cho một kỹ năng:** thêm một công thức vào `recipes`, rồi ghi `"SKL_xxx": "tên công thức"` vào `skills`. Kỹ năng không ghi thì dùng công thức trùng tên kiểu ra đòn trong `data/pve.json`.
