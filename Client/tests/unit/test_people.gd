@@ -62,16 +62,18 @@ func test_every_look_is_one_mesh_on_seven_bones() -> void:
 		var body: MeshInstance3D = person.get_node("Skeleton/Body")
 		equal(body.mesh.get_surface_count(), 1)
 		equal((person.get_node("Skeleton") as Skeleton3D).get_bone_count(), PersonModel.NAMES.size())
-		# Cả Đẽo và Thầy Lục để đầu trần nên thấp hơn người đội mũ.
-		var bare: float = 0.35 if look >= PersonModel.Look.FERRY else 0.15
-		check(absf(body.mesh.get_aabb().end.y - PersonModel.HEIGHT) < bare, "height %.2f" % body.mesh.get_aabb().end.y)
+		check(absf(body.mesh.get_aabb().end.y - PersonModel.HEIGHT) < 0.15, "height %.2f" % body.mesh.get_aabb().end.y)
 		person.free()
 
 
 func test_every_outfit_changes_the_leader() -> void:
-	var plain: int = PersonModel._build(PersonModel.Look.LEADER_F, "").surface_get_array_len(0)
-	for id: String in ["outfit.holiday.christmas", "outfit.holiday.tet", "outfit.holiday.halloween", "outfit.season.1", "outfit.season.12"]:
-		check(PersonModel._build(PersonModel.Look.LEADER_F, id).surface_get_array_len(0) != plain, id + " looks like everyday clothes")
+	for look: PersonModel.Look in [PersonModel.Look.LEADER_F, PersonModel.Look.LEADER_M] as Array[PersonModel.Look]:
+		for id: String in ["outfit.holiday.christmas", "outfit.holiday.tet", "outfit.holiday.halloween", "outfit.season.1", "outfit.season.12"]:
+			var person: PersonModel = PersonModel.new(look, id)
+			var body: MeshInstance3D = person.get_node("Skeleton/Body")
+			var dyed: StandardMaterial3D = body.material_override
+			check(dyed != null and dyed.albedo_texture != null or person.get_node("Skeleton").get_child_count() > 1, id + " looks like everyday clothes")
+			person.free()
 
 
 func test_wood_is_put_down() -> void:

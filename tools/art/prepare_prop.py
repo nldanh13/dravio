@@ -45,6 +45,10 @@ FOES = {
 }
 FOE_LONG = 2.3
 FOE = (3000, 1024)
+# Người trên đảo cao bằng PersonModel.HEIGHT, kể cả mũ. Gắn xương ở bước sau bằng rig_person.py.
+PERSON = (1.75, 2600, 512)
+# Đồ cầm tay của nhân vật cốt truyện: đèn đò, cuộn sổ, gậy. Số đầu là chiều cao.
+HELD = {"PER_P1": (0.3, 500, 256), "PER_P2": (0.24, 500, 256), "PER_P3": (1.15, 500, 256)}
 
 
 def side_for(path, tall):
@@ -56,6 +60,9 @@ def side_for(path, tall):
 def size_of(name, path):
     if name in FOES:
         return (side_for(path, FOES[name]), *FOE)
+    if name.startswith("PER_"):
+        tall, *rest = HELD.get(name, PERSON)
+        return (side_for(path, tall), *rest)
     if name.startswith("Egg_"):
         return EGG
     if name.startswith("DEC_"):

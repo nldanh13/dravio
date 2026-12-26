@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Cư dân trên đảo dùng model của Duy Anh
+
+- Hai thủ lĩnh, thợ xây, Bà Mây, Cả Đẽo, Thầy Lục và Ngàn thay cho hình dựng từ khối, giữ đủ các động tác cũ. Bà Mây cầm đèn đò, Thầy Lục ôm cuộn sổ, Ngàn chống gậy.
+- Trang phục Tết, Halloween và Giáng sinh nhuộm lại chính quần áo và mũ của thủ lĩnh, không gắn thêm khối. Khăn Xuân và Khăn Len quàng vừa cổ.
+
 ## 26/12/2026 · Trang trí, đồ ngày lễ và 15 quái dùng model của Duy Anh
 
 - 24 món trang trí của bốn bộ Mộc, Sông, Núi, Gió thay cho hình dựng từ khối. Ảnh trong cửa hàng chụp từ chính model nên đổi theo. Bộ Sương (DEC_025 đến DEC_030) chưa có model, vẫn dùng hình dựng tạm.
