@@ -26,14 +26,13 @@ const TURN: float = 9.0
 const UNDER_TIME: float = 0.5
 const RISE_TIME: float = 0.7
 const RIPPLE_EVERY: float = 0.42
-const DRIP_TIME: float = 1.6
 const SWIM_SPEED: PackedFloat32Array = [1.35, 1.6, 1.8]
 const RUN_SPEED: PackedFloat32Array = [1.9, 2.3, 2.7]
 ## Họ sống dưới nước bơi nhanh hơn hẳn.
 const AQUATIC: String = "FAM_006"
 const AQUATIC_PACE: float = 1.6
 ## Phần thân chìm dưới nước khi bơi, so với chiều cao.
-const SUNK: float = 0.46
+const SUNK: float = 0.42
 ## Bơi ra xa bờ tối đa chừng này mét, để không phải bơi cả phút mới vào tới nơi.
 const FARTHEST: float = 7.0
 ## Chỗ rũ nước, cách mép cỏ chừng này về phía biển: cát đã khô.
@@ -388,7 +387,7 @@ func _go_home(delta: float) -> void:
 
 func _start_running(next: Phase) -> void:
 	_show_contact(true)
-	_view.model().play(&"walk", DragonModel.step_rate(&"walk", _pace(RUN_SPEED)))
+	_view.model().play(&"walk", _view.model().step_rate(&"walk", _pace(RUN_SPEED)))
 	_enter(next)
 
 

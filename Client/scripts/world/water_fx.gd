@@ -4,7 +4,7 @@ extends Node3D
 ## Sống cùng [DragonDip], tự dọn sau khi giọt cuối cùng tan.
 
 const RINGS: int = 10
-const DROP: Color = Color("dff3ef")
+const DROP: Color = Color("bfe6ee")
 const PULL: Vector3 = Vector3(0, -9.0, 0)
 const LAST_DROP: float = 1.4
 
@@ -90,14 +90,14 @@ func _enter_tree() -> void:
 
 ## Con rồng cao [param tall] rơi tõm xuống [param at] trên mặt nước.
 func splash(at: Vector3, tall: float) -> void:
-	_burst(_splash, at, tall, 3.4, 5.6, 26.0, 0.17)
+	_burst(_splash, at, tall, 3.4, 5.6, 26.0, 0.19)
 	_ring(at, tall * 1.5, 1.3)
 	_ring(at, tall * 0.9, 0.9)
 
 
 ## Đầu vừa trồi lên khỏi mặt nước.
 func surface(at: Vector3, tall: float) -> void:
-	_burst(_small, at, tall, 1.6, 2.8, 48.0, 0.11)
+	_burst(_small, at, tall, 1.6, 2.8, 48.0, 0.15)
 	_ring(at, tall, 1.0)
 
 
@@ -127,8 +127,8 @@ func _cling(drops: CPUParticles3D, at: Vector3, tall: float) -> void:
 	drops.position = at + Vector3.UP * tall * 0.45
 	drops.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	drops.emission_sphere_radius = tall * 0.26
-	drops.scale_amount_min = 0.04 * sqrt(tall)
-	drops.scale_amount_max = 0.1 * sqrt(tall)
+	drops.scale_amount_min = 0.07 * sqrt(tall)
+	drops.scale_amount_max = 0.13 * sqrt(tall)
 
 
 func _burst(drops: CPUParticles3D, at: Vector3, tall: float, slow: float, fast: float, spread: float, size: float) -> void:

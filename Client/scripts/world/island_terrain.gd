@@ -103,12 +103,12 @@ func at_ring(angle: float, radius: float) -> Vector3:
 	return Vector3(CENTER.x + cos(angle) * far, 0, -CENTER.y + sin(angle) * far)
 
 
-## Độ cao của cỏ, bãi cát hoặc đáy biển ở đây.
+## Độ cao của cỏ, bãi cát hoặc đáy biển ở đây. Ngoài rìa lưới cát thì đáy cứ dốc tiếp, mặt biển che nên không cần vẽ.
 func height_at(point: Vector3) -> float:
 	var away := ring(point)
 	if away <= HALF:
 		return BEACH_START_Y * clampf((away - HALF + 2.0) / 2.0, 0.0, 1.0)
-	return lerpf(BEACH_START_Y, -DEPTH, minf((away - HALF) / SHORE, 1.0))
+	return lerpf(BEACH_START_Y, -DEPTH, (away - HALF) / SHORE)
 
 
 ## Cây, đá, bến và thuyền quanh bờ: x, z và bán kính cần tránh.

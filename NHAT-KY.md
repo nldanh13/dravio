@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Nắm rồng thả xuống biển
+
+- Giữ ngón tay nửa giây lên một con rồng là nhấc được nó, kéo đi thì nó đung đưa và quẫy chân. Thả trên đất thì nó đứng xuống chỗ trống gần nhất.
+- Thả ngoài biển thì nó rơi tõm, ngoi lên, bơi vào bờ, chạy lên bãi cát, rũ khô mình rồi chạy vào đảo làm tiếp việc cũ. Có tiếng nước và tiếng rũ mình. Rồng họ thủy bơi nhanh hơn.
+- Chỉ để vui, không đổi chỉ số và không gửi gì lên máy chủ. Rồng đang nằm trong kén tiến hóa thì không nhấc được. Bật Giảm chuyển động thì rồng hiện thẳng trên bờ.
+- Mã ở `Client/scripts/world/dragon_dip.gd` và `water_fx.gd`, bài kiểm ở `test_dragon_dip.gd`.
+
 ## 26/12/2026 · Bản đồ quần đảo thoáng hơn
 
 - Nhìn **Toàn vùng**, mặt biển phủ kín khung, không còn hai dải màu trơn ở trên và dưới. Tên vùng cuối cách xa mép khung.

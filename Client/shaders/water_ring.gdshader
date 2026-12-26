@@ -12,7 +12,7 @@ void vertex() {
 void fragment() {
 	vec2 spot = UV * 2.0 - 1.0;
 	float angle = atan(spot.y, spot.x);
-	float away = length(spot) * (1.0 + 0.03 * sin(angle * 5.0) + 0.02 * sin(angle * 9.0 + 1.7));
+	float away = length(spot) * (1.0 + 0.012 * sin(angle * 3.0 + 0.8) + 0.008 * sin(angle * 7.0 + 1.7));
 	float edge = mix(0.25, 0.92, 1.0 - (1.0 - age) * (1.0 - age));
 	float wide = mix(0.13, 0.05, age);
 	float rim = 1.0 - smoothstep(0.0, wide, abs(away - edge));
