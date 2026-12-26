@@ -35,6 +35,7 @@ test('chặn tệp test và kiến trúc thừa', () => {
 
 function library(alignments) {
   const elf = Buffer.alloc(64 + 56 * alignments.length);
+  elf.write('\x7fELF\x02\x01', 'latin1');
   elf.writeBigUInt64LE(64n, 32);
   elf.writeUInt16LE(56, 54);
   elf.writeUInt16LE(alignments.length, 56);
@@ -49,6 +50,24 @@ test('đọc căn lề PT_LOAD nhỏ nhất', () => {
   assert.equal(loadAlignment(library([16384n, 4096n])), 4096);
 });
 
+test('không tính thiếu PT_LOAD là đủ căn lề 16 KiB', () => {
+  assert.equal(loadAlignment(library([])), null);
+  const noLoad = library([16384n]);
+  noLoad.writeUInt32LE(2, 64);
+  assert.equal(loadAlignment(noLoad), null);
+});
+
+test('không đọc căn lề từ tệp sai dạng hoặc bảng đoạn bị cắt', () => {
+  const elf = library([16384n]);
+  for (const byte of [0, 4, 5, 32, 54]) {
+    const invalid = Buffer.from(elf);
+    invalid[byte] = 0;
+    assert.equal(loadAlignment(invalid), null);
+  }
+  assert.equal(loadAlignment(elf.subarray(0, 40)), null);
+  assert.equal(loadAlignment(elf.subarray(0, -1)), null);
+});
+
 test('Windows đọc gói Android bằng công cụ hệ thống khi thiếu unzip', { skip: process.platform !== 'win32' }, t => {
   const folder = mkdtempSync(join(tmpdir(), 'Wings test '));
   t.after(() => rmSync(folder, { recursive: true, force: true }));
@@ -61,11 +80,12 @@ test('Windows đọc gói Android bằng công cụ hệ thống khi thiếu unz
   const original = process.env.PATH;
   t.after(() => { process.env.PATH = original; });
   process.env.PATH = system;
-  for (const alignment of [16384n, 4096n]) {
-    writeFileSync(join(folder, lib), library([16384n, alignment]));
+  for (const alignment of [16384n, 4096n, null]) {
+    writeFileSync(join(folder, lib), alignment === null ? Buffer.alloc(64) : library([16384n, alignment]));
     writeFileSync(bundle, execFileSync(join(system, 'tar.exe'), ['--format', 'zip', '-cf', '-', 'base'], { cwd: folder }));
     const errors = checkPackage(bundle);
-    if (alignment === 16384n) assert.deepEqual(errors, []);
+    if (alignment === null) assert.deepEqual(errors, [lib + ': không đọc được căn lề PT_LOAD của ELF 64-bit']);
+    else if (alignment === 16384n) assert.deepEqual(errors, []);
     else assert.deepEqual(errors, [lib + ': căn 4096 byte, Google Play cần 16 KiB']);
   }
 });
