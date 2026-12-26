@@ -90,6 +90,39 @@ static func waterline_radius() -> float:
 	return HALF + SHORE * ((WATER_DEPTH + BEACH_START_Y) / (DEPTH + BEACH_START_Y))
 
 
+## Khoảng cách tới tâm đảo đo theo hình bờ biển, tính bằng mét của đảo lúc chưa mở rộng.
+func ring(point: Vector3) -> float:
+	var x := absf(point.x - CENTER.x)
+	var z := absf(point.z + CENTER.y)
+	return pow(pow(x, 3.0) + pow(z, 3.0), 1.0 / 3.0) / _factor
+
+
+## Điểm ở hướng [param angle], cách tâm [param radius] mét theo cùng thước đo với [method ring].
+func at_ring(angle: float, radius: float) -> Vector3:
+	var far := radius * _factor * reach(angle)
+	return Vector3(CENTER.x + cos(angle) * far, 0, -CENTER.y + sin(angle) * far)
+
+
+## Độ cao của cỏ, bãi cát hoặc đáy biển ở đây.
+func height_at(point: Vector3) -> float:
+	var away := ring(point)
+	if away <= HALF:
+		return BEACH_START_Y * clampf((away - HALF + 2.0) / 2.0, 0.0, 1.0)
+	return lerpf(BEACH_START_Y, -DEPTH, minf((away - HALF) / SHORE, 1.0))
+
+
+## Cây, đá, bến và thuyền quanh bờ: x, z và bán kính cần tránh.
+func shore_things() -> PackedVector3Array:
+	var out: PackedVector3Array = []
+	for child: Node in get_children():
+		if child is MultiMeshInstance3D:
+			var many: MultiMesh = (child as MultiMeshInstance3D).multimesh
+			for i: int in many.instance_count:
+				var place := many.get_instance_transform(i).origin
+				out.append(Vector3(place.x, place.z, 0.8))
+	return out + _shore.things()
+
+
 ## Mép đảo xa gấp mấy lần bán kính theo hướng này (hình vuông bo tròn).
 static func reach(angle: float) -> float:
 	return 1.0 / pow(pow(absf(cos(angle)), 3.0) + pow(absf(sin(angle)), 3.0), 1.0 / 3.0)

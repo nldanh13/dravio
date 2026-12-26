@@ -47,6 +47,10 @@ var step_sound: String = "paw"
 ## Gia đình đang ở trên đảo, và riêng bố mẹ.
 var kin: PackedStringArray = []
 var parents: PackedStringArray = []
+## Đang bị nhấc hoặc đang ở dưới biển, xem [DragonDip]. Lúc đó rồng không tự đi đâu.
+var held: bool = false
+## Độ cao của mặt đất hay mặt nước ngay dưới rồng, cho vệt bóng.
+var floor_y: float = 0.0
 var _age: DragonState.Age
 var _form: String = ""
 var _look: String = ""
@@ -152,7 +156,7 @@ func refresh(state: DragonState, p_mood: MoodRules.Mood, job: String = "", post:
 	_job = job
 	_post = post
 	_bed = _beside_kin() if mood == MoodRules.Mood.ASLEEP and job.is_empty() else Vector3.INF
-	if not is_node_ready():
+	if not is_node_ready() or held:
 		return
 	_halt()
 	if before == MoodRules.Mood.ASLEEP and mood == MoodRules.Mood.FREE:
@@ -203,6 +207,10 @@ func model() -> DragonModel:
 	return _model
 
 
+func age() -> DragonState.Age:
+	return _age
+
+
 func target() -> WorldTarget:
 	return _target
 
@@ -224,11 +232,15 @@ func step_pitch() -> float:
 
 
 func cheer() -> void:
+	if held:
+		return
 	_stand()
 	_model.play(&"happy")
 
 
 func eat() -> void:
+	if held:
+		return
 	_stand()
 	_model.play(&"eat")
 	IslandFx.heart(self, _model.head() + Vector3(0, 0.6, 0))
@@ -237,7 +249,7 @@ func eat() -> void:
 ## Rảnh thì mới diễn; chỉ con điềm tĩnh ngước nhìn trời.
 func can_gesture(clip: StringName) -> bool:
 	# Tới giờ đổi buổi, rồng có thể đang ăn hoặc nhảy mừng lớn lên.
-	if _model._is_acting():
+	if held or _model._is_acting():
 		return false
 	return mood == MoodRules.Mood.FREE and roaming and not _model.rest.begins_with("sleep") and (clip != &"look_sky" or _activity == 0)
 
@@ -275,6 +287,8 @@ func closeness(friend: DragonView) -> float:
 
 ## Có cảnh ở [param spot]: bỏ việc đang chơi mà tới, xong thì gọi [param then].
 func come_to(spot: Vector3, then: Callable) -> void:
+	if held:
+		return
 	_travel(spot, then)
 	if _is_walking():
 		_walk.tween_callback(_rest.start.bind(LINGER))
@@ -317,7 +331,7 @@ func greet(friend: DragonView) -> void:
 
 ## rest là dáng sau khi diễn xong. Chờ hết cử chỉ hiện tại rồi mới chào hoặc được vuốt ve.
 func is_idle() -> bool:
-	return mood == MoodRules.Mood.FREE and roaming and _model.rest.begins_with("idle") and not _is_walking() and not _model._is_acting()
+	return not held and mood == MoodRules.Mood.FREE and roaming and _model.rest.begins_with("idle") and not _is_walking() and not _model._is_acting()
 
 
 func _pick_home(wanted: Vector3) -> Vector3:
@@ -334,6 +348,8 @@ func reroute() -> void:
 		home = _pick_home(home)
 	if _bed != Vector3.INF and not _paths.is_free(IslandPaths.cell_of(_bed)):
 		_bed = Vector3.INF
+	if held:
+		return
 	if _job.is_empty() and not _paths.is_free(IslandPaths.cell_of(position)):
 		_halt()
 		position = _place()
@@ -341,6 +357,23 @@ func reroute() -> void:
 	elif _is_walking():
 		_halt()
 		_next()
+
+
+## Bị nhấc lên: bỏ việc đang làm dở, đứng yên cho [DragonDip] dời đi.
+func take() -> void:
+	held = true
+	_halt()
+	_walk = null
+	if _turn != null:
+		_turn.kill()
+	_model.rest = &"idle"
+
+
+## Đã về lại đất liền: làm tiếp việc của mình, đi từ chỗ đang đứng.
+func free_again() -> void:
+	held = false
+	floor_y = 0.0
+	_next()
 
 
 func _is_walking() -> bool:
@@ -389,6 +422,8 @@ func _is_taken(spot: Vector3, beside: DragonView) -> bool:
 
 ## Việc kế tiếp: về đúng chỗ nếu đang ở xa, không thì đi dạo.
 func _next() -> void:
+	if held:
+		return
 	if _is_walking() and not Settings.reduced_motion:
 		if not _walk.is_running():
 			_walk.play()
