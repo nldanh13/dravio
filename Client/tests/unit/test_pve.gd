@@ -293,6 +293,77 @@ func test_notes_add_up_same_tick_hits() -> void:
 		check(not (note.number() + note.word()).is_empty(), "a note is never blank")
 
 
+func test_camera_fits_adult_dragons_between_the_cutout_and_health_cards() -> void:
+	var battle := _team_battle()
+	battle.team = ["DRG_027", "DRG_028", "DRG_029", "DRG_030", "DRG_026"]
+	for slot: int in battle.team.size():
+		var id := battle.team[slot]
+		battle.hp_max[id] = 100
+		var portrait := BattleState.Portrait.new()
+		portrait.species_id = id
+		portrait.age = DragonState.Age.ADULT
+		portrait.slot = slot
+		battle.portraits[id] = portrait
+	var host := SubViewport.new()
+	host.size = Vector2i(1280, 720)
+	host.own_world_3d = true
+	Session.add_child(host)
+	var free := Rect2(114, 92, 1142, 532)
+	for stage: String in ["PVE_001", "PVE_020"]:
+		battle.stage_id = stage
+		battle.enemy_maxima = []
+		for foe: PveCatalog.Foe in PveCatalog.p1().stage(stage).foes:
+			battle.enemy_maxima.append(100)
+		var arena := BattleArena.new(BattleReplay.new(battle))
+		host.add_child(arena)
+		arena.frame(1280.0 / 720.0, Rect2(free.position / Vector2(host.size), free.size / Vector2(host.size)))
+		for slot: int in battle.team.size():
+			var dragon := arena.actors[slot]._dragon
+			var body := dragon.find_child("Body", true, false) as MeshInstance3D
+			check(_fits_body(arena.camera, body, free), "%s dragon %s fits the visible arena" % [stage, battle.team[slot]])
+			dragon._player.play(&"idle", 0.0)
+			dragon._player.seek(0.0, true)
+			check(_fits_idle(arena.camera, body, free), "%s idle %s clears the cards" % [stage, battle.team[slot]])
+		arena.free()
+	host.free()
+
+
+## Với Hải long, tư thế chờ đã uốn đuôi ra ngoài lưới gốc ngay từ khung đầu.
+func _fits_idle(camera: Camera3D, body: MeshInstance3D, free: Rect2) -> bool:
+	var skeleton := body.get_parent() as Skeleton3D
+	var pose: Array[Transform3D] = []
+	for i: int in body.skin.get_bind_count():
+		var bone := body.skin.get_bind_bone(i)
+		if bone < 0:
+			bone = skeleton.find_bone(body.skin.get_bind_name(i))
+		pose.append(skeleton.get_bone_global_pose(bone) * body.skin.get_bind_pose(i))
+	var safe := free.grow(0.5)
+	var arrays := body.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var joints: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var stride := weights.size() / vertices.size()
+	for i: int in vertices.size():
+		var at := Vector3.ZERO
+		for j: int in stride:
+			var index := i * stride + j
+			if weights[index] > 0.0:
+				at += pose[joints[index]] * vertices[i] * weights[index]
+		if not safe.has_point(camera.unproject_position(body.to_global(at))):
+			return false
+	return true
+
+
+func _fits_body(camera: Camera3D, body: MeshInstance3D, free: Rect2) -> bool:
+	var safe := free.grow(0.5)
+	for surface: int in body.mesh.get_surface_count():
+		var vertices: PackedVector3Array = body.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		for vertex: Vector3 in vertices:
+			if not safe.has_point(camera.unproject_position(body.to_global(vertex))):
+				return false
+	return true
+
+
 func test_camera_keeps_enemy_feet_and_tails_between_hud_and_cutout() -> void:
 	var battle := _team_battle()
 	battle.team = ["A", "B", "C", "D", "E"]
@@ -313,14 +384,7 @@ func test_camera_keeps_enemy_feet_and_tails_between_hud_and_cutout() -> void:
 		arena.frame(1280.0 / 720.0, Rect2(free.position / Vector2(host.size), free.size / Vector2(host.size)))
 		for index: int in range(battle.team.size(), arena.actors.size()):
 			var body := arena.actors[index]._enemy.get_node("Body") as MeshInstance3D
-			var inside := true
-			for surface: int in body.mesh.get_surface_count():
-				var vertices: PackedVector3Array = body.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
-				for vertex: Vector3 in vertices:
-					if not free.grow(0.5).has_point(arena.camera.unproject_position(body.to_global(vertex))):
-						inside = false
-						break
-			check(inside, "%s enemy %d fits the visible arena" % [stage, index])
+			check(_fits_body(arena.camera, body, free), "%s enemy %d fits the visible arena" % [stage, index])
 		host.free()
 
 

@@ -24,8 +24,9 @@ func _init(dragon: DragonState, form: String) -> void:
 	_look = GeneLook.key(dragon.known_genes)
 	var glow: Color = Palette.ELEMENTS.get(dragon.element, Palette.PLANK)
 	var back: StyleBoxFlat = StyleBoxFlat.new()
-	back.bg_color = Palette.PANEL.lerp(glow, 0.3)
-	back.border_color = Palette.RARITY[dragon.rarity]
+	back.bg_color = Palette.WOOD_DARK
+	# Bậc Phổ thông màu xám nên dùng khung gỗ cho ấm.
+	back.border_color = Palette.WOOD if dragon.rarity == "Common" else Palette.RARITY[dragon.rarity]
 	back.set_border_width_all(4)
 	back.border_width_bottom = 8
 	back.set_corner_radius_all(24)
@@ -35,6 +36,7 @@ func _init(dragon: DragonState, form: String) -> void:
 	custom_minimum_size.y = HEIGHT
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	accessibility_name = dragon.display_name(I18n.locale)
+	add_child(Vista.behind(dragon.element, 20))
 	var scene: DragonDiorama = DragonDiorama.new(dragon, form)
 	add_child(scene)
 	_model = scene.model

@@ -35,11 +35,11 @@ var _player: AnimationPlayer
 var _look: ShaderMaterial
 
 
-func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, form: String = "", genes: Dictionary[String, String] = {}) -> void:
+func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, form: String = "", genes: Dictionary[String, String] = {}, size: float = 1.0) -> void:
 	var id: String = species_id if ResourceLoader.exists(FOLDER + species_id + ".scn") else FALLBACK
 	var family: int = (id.trim_prefix("DRG_").to_int() - 1) / 5
 	var model: Node3D = (load(FOLDER + id + ".scn") as PackedScene).instantiate()
-	model.scale = Vector3.ONE * AGE_SIZE[age] * FAMILY_SIZE[family]
+	model.scale = Vector3.ONE * AGE_SIZE[age] * FAMILY_SIZE[family] * size
 	add_child(model)
 	var skeleton: Skeleton3D = model.get_node("Skeleton")
 	skeleton.set_bone_pose_scale(skeleton.find_bone("head"), Vector3.ONE * AGE_HEAD[age])

@@ -220,6 +220,8 @@ func _detail(side: VBoxContainer, state: IslandState, item: Catalog.Item) -> voi
 			side.add_child(UiKit.button(I18n.t("ui.bag.use_on_dragon"), _choose_dragon.bind("skills", item.id), "PrimaryButton"))
 		"gear.enhance", "gear.socket":
 			side.add_child(UiKit.button(I18n.t("ui.gear.open"), _choose_dragon.bind("gear", item.id), "PrimaryButton"))
+		"evolution.extend" when state.branches_enabled:
+			side.add_child(UiKit.button(I18n.t("ui.bag.use_on_dragon"), _choose_dragon.bind("evo", item.id), "PrimaryButton"))
 		"recipe.craft":
 			var recipe: Catalog.Recipe = CraftRules.using_item(item.id, state)
 			if recipe != null:
@@ -241,7 +243,8 @@ static func source_row(source: Catalog.ItemSource, item: Catalog.Item, state: Is
 
 
 func _choose_dragon(tab: String, item_id: String) -> void:
-	pick_dragon(I18n.t("ui.breed.pick"), Session.state.dragons, func(_dragon: DragonState) -> String: return "",
+	pick_dragon(I18n.t("ui.breed.pick"), Session.state.dragons, func(dragon: DragonState) -> String:
+			return I18n.t("ui.evo.tries.full", {"n": str(EvolutionRules.extra_max())}) if tab == "evo" and not EvolutionRules.can_extend(dragon, Session.state) else "",
 		func(dragon: DragonState) -> bool:
 			Router.open("dragon", {"id": dragon.id, "tab": tab, "scroll": item_id})
 			return true)

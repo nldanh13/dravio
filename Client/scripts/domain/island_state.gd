@@ -73,6 +73,7 @@ var second_forms_enabled: bool = false
 var third_forms_enabled: bool = false
 ## Mỗi hình đạt lần đầu trên đảo có quà.
 var form_gifts_enabled: bool = false
+var branches_enabled: bool = false
 ## Rồng có huyết thống để tiến hóa bậc ba; chỉ máy chủ biết tổ tiên đã đạt hình nào.
 var heirs: Dictionary[String, bool] = {}
 ## Các khoản hoàn trả trong 30 ngày, cũ trước mới sau.

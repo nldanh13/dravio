@@ -64,9 +64,9 @@ func _init(replay: BattleReplay) -> void:
 		for side: float in [-1.0, 1.0]:
 			_frame_points.append(actor.position + Vector3(side * maxf(1.25, actor.height * 0.8), 0, 0.5))
 			_frame_points.append(actor.position + Vector3(side * 0.7, actor.height + 0.45, 0))
-		if actor.enemy_bounds.has_volume():
+		if actor.body_bounds.has_volume():
 			for corner: int in 8:
-				_frame_points.append(actor.transform * actor.enemy_bounds.get_endpoint(corner))
+				_frame_points.append(actor.transform * actor.body_bounds.get_endpoint(corner))
 	camera.fov = FOV
 	camera.near = 1.0
 	camera.far = 90.0

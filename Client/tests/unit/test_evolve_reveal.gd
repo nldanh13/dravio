@@ -24,6 +24,16 @@ func test_level_cap_line_matches_the_rules() -> void:
 	equal(last[1], "%d → %d" % [cap, cap + EvolutionRules.cap_bonus()])
 
 
+func test_a_switch_shows_every_stat_and_no_level_cap() -> void:
+	var ways: Array[Catalog.Evolution] = EvolutionRules.branches("DRG_001")
+	var before: DragonState = _dragon(ways[0].id)
+	var after: DragonState = _dragon(ways[1].id)
+	before.stats = _stats(120)
+	after.stats = _stats(110)
+	var lines: Array[PackedStringArray] = EvolveReveal.changes(before, after)
+	equal([lines.size(), lines[0][1]], [3, "120 → 110"], "a stat may drop, the cap stays")
+
+
 static func _dragon(form: String) -> DragonState:
 	var dragon: DragonState = DragonState.new()
 	dragon.id = "D1"

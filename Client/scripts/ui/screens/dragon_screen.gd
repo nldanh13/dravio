@@ -52,7 +52,7 @@ func _title_text() -> String:
 func _chip_text() -> String:
 	if _tab == "evo":
 		var dragon: DragonState = Session.state.dragon(dragon_id())
-		return I18n.t("ui.evo.attempts", {"n": str(EvolutionRules.attempts_left(dragon)), "max": str(EvolutionRules.attempts())}) if dragon != null else ""
+		return I18n.t("ui.evo.attempts", {"n": str(EvolutionRules.attempts_left(dragon)), "max": str(EvolutionRules.attempts(dragon))}) if dragon != null else ""
 	if RosterRules.representative(Session.state) == dragon_id():
 		return I18n.t("ui.represent.chip")
 	return I18n.t("ui.dlist.chip.preserved") if Session.state.preserved_dragon(dragon_id()) != null else ""

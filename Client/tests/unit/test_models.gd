@@ -14,6 +14,13 @@ func test_every_building_has_a_model_within_budget() -> void:
 		check(maxf(box.size.x, box.size.z) <= def.footprint + 0.35, "%s spills out of its plot: %s" % [def.id, box.size])
 
 
+func test_scenery_and_goods_have_models() -> void:
+	for piece: Array in ShoreLife.PIECES + ShoreLife.FOREST:
+		check(ResourceLoader.exists(ShoreLife.FOLDER + (piece[0] as String) + ".res"), str(piece[0]))
+	for type: String in BuildingView.GOODS:
+		check(ResourceLoader.exists(BuildingView.PROPS + (BuildingView.GOODS[type][0] as String) + ".res"), type)
+
+
 func test_every_species_has_its_own_moving_model() -> void:
 	for i: int in range(1, 31):
 		var id: String = "DRG_%03d" % i

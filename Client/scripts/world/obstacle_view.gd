@@ -7,12 +7,14 @@ const BARK: Color = Color("8a6240")
 const CUT: Color = Color("d3ad78")
 const LEAF: Color = Color("6f9a4a")
 const SIGN: String = "sign"
+const FALLEN: String = "OBS_002"
+const FELLED_SIZE: float = 0.62
 ## Loại có model của họa sĩ: tên trong assets/models/props và cỡ so với model.
 const PICTURED: Dictionary[String, Array] = {
 	"OBS_001": ["FlowerBush", 1.0],
-	"OBS_003": ["OakTree", 1.0],
-	"OBS_004": ["MossyRock", 1.0],
-	"OBS_005": ["MossyRock", 1.5],
+	"OBS_003": ["OakTree", 0.95],
+	"OBS_004": ["MossyRock", 0.8],
+	"OBS_005": ["MossyRock", 1.2],
 }
 
 static var _meshes: Dictionary[String, ArrayMesh] = {}
@@ -76,6 +78,8 @@ func _lay(type_id: String, places: Array) -> void:
 static func mesh(type_id: String) -> ArrayMesh:
 	if PICTURED.has(type_id):
 		return load("%s%s.res" % [BuildingView.PROPS, PICTURED[type_id][0]])
+	if type_id == FALLEN and not _meshes.has(type_id):
+		_meshes[type_id] = _felled(load(BuildingView.PROPS + "OakTree.res"))
 	if not _meshes.has(type_id):
 		var parts: Node3D = Node3D.new()
 		_draw(parts, type_id)
@@ -84,15 +88,17 @@ static func mesh(type_id: String) -> ArrayMesh:
 	return _meshes[type_id]
 
 
+## Cây đổ là chính cây cổ thụ, nhỏ hơn, nằm nghiêng với bộ rễ bật lên.
+static func _felled(tree: Mesh) -> ArrayMesh:
+	var lying: Basis = Basis(Vector3.UP, 0.35) * Basis(Vector3.BACK, deg_to_rad(82)) * Basis(Vector3.UP, 0.6)
+	var tool: SurfaceTool = SurfaceTool.new()
+	tool.append_from(tree, 0, Transform3D(lying * FELLED_SIZE, Vector3(0.5, 0.2, 0)))
+	tool.set_material(tree.surface_get_material(0))
+	return tool.commit()
+
+
 static func _draw(parent: Node3D, type_id: String) -> void:
 	match type_id:
 		SIGN:
 			MeshKit.box(parent, BARK, Vector3(0.08, 1.0, 0.08), Vector3.ZERO)
 			MeshKit.box(parent, Palette.HONEY, Vector3(0.62, 0.36, 0.08), Vector3(0, 0.7, 0.05))
-		"OBS_002":
-			# Gốc cây đứng một đầu, thân nằm ngang, tán đổ ở đầu kia.
-			MeshKit.cylinder(parent, BARK, 0.24, 0.2, 0.3, Vector3(0.62, 0, 0))
-			MeshKit.cylinder(parent, CUT, 0.17, 0.17, 0.03, Vector3(0.62, 0.29, 0))
-			MeshKit.cylinder(parent, BARK, 0.17, 0.12, 1.1, Vector3(-0.1, -0.35, 0), Vector3(0, 0, 90))
-			for spot: Vector3 in [Vector3(-0.6, 0.34, 0.12), Vector3(-0.45, 0.3, -0.3), Vector3(-0.85, 0.26, -0.12)]:
-				MeshKit.ball(parent, LEAF, Vector3(0.72, 0.6, 0.72), spot)

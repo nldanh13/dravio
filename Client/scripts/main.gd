@@ -41,6 +41,10 @@ var _wait: Timer = Timer.new()
 
 
 func _ready() -> void:
+	var view: Vista = Vista.new(Color("7cc7ea"), Color("fff1cf"), Palette.GRASS, 0.0, true)
+	UiKit.fill(view)
+	_boot.add_child(view)
+	_boot.move_child(view, 0)
 	Session.link_changed.connect(_on_link)
 	Session.state_changed.connect(_on_state)
 	Session.advanced.connect(_on_advanced)
@@ -180,11 +184,11 @@ func _draw_version() -> void:
 	var uid: String = VisitLog.last_uid()
 	var version: String = str(ProjectSettings.get_setting("application/config/version"))
 	if uid.is_empty():
-		_version.add_child(UiKit.label(I18n.t("ui.boot.version_only", {"v": version}), "SoftLabel"))
+		_version.add_child(UiKit.panel("ChipPanel", UiKit.label(I18n.t("ui.boot.version_only", {"v": version}), "SoftLabel")))
 		return
 	var copy: HoldButton = HoldButton.new(I18n.t("ui.boot.version", {"v": version, "id": LeaderScreen.short_uid(uid)}), _copy_id.bind(uid))
 	copy.theme_type_variation = "GhostButton"
-	_version.add_child(copy)
+	_version.add_child(UiKit.panel("ChipPanel", copy))
 
 
 func _copy_id(uid: String) -> void:

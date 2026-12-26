@@ -5,6 +5,8 @@ extends Node3D
 
 ## Rồng trưởng thành hơi nhỏ lại để năm con đứng vừa sân.
 const DRAGON_SCALE: float = 0.85
+## Đội địch đứng bên phải nhìn sang trái: xoay thân về phía camera thêm chừng này độ cho thấy mặt.
+const FOE_TURN: float = 35.0
 const TURN_SECONDS: float = 0.12
 const FLASH_SECONDS: float = 0.09
 ## Không lóe sáng quá ba lần mỗi giây (D21-Detail §8).
@@ -13,8 +15,8 @@ const FLASH_GAP_MS: int = 350
 static var _flash: StandardMaterial3D
 
 var height: float = 1.0
-## Kích thước thật của hình địch khi đứng yên, tính cả đuôi, chân và cánh.
-var enemy_bounds: AABB
+## Hộp bao thân ở dáng nghỉ trong hệ tọa độ của đơn vị, gồm cả đuôi, chân và cánh.
+var body_bounds: AABB
 var element: String = ""
 ## Đòn thường bắn từ xa thay vì lao tới.
 var ranged: bool = false
@@ -37,19 +39,38 @@ static func dragon(portrait: BattleState.Portrait, form: String = "", genes: Dic
 	actor.height = actor._dragon.height * DRAGON_SCALE
 	actor.element = portrait.element
 	actor._rig.add_child(actor._dragon)
+	# Cùng chiều cao nhưng độ dài đuôi và sải cánh khác nhau. Bỏ qua bóng dưới chân.
+	var body := actor._dragon.find_child("Body", true, false) as MeshInstance3D
+	actor._measure(body)
+	# Đuôi Hải long quét sang trái thêm tới 26% chiều cao trong idle.
+	# Chừa sẵn tầm quét để camera không phải chạy theo từng nhịp đuôi.
+	var species := Catalog.p1().species(portrait.species_id)
+	if species != null and species.family == "FAM_006":
+		actor.body_bounds = actor.body_bounds.expand(actor.body_bounds.position + Vector3.LEFT * actor.height * 0.28)
 	return actor
 
 
 static func foe(enemy: PveCatalog.Enemy) -> BattleActor:
 	var actor: BattleActor = BattleActor.new()
 	actor._enemy = EnemyModel.new(enemy)
+	actor._enemy.rotation_degrees.y = FOE_TURN
 	actor.height = actor._enemy.height
 	var body := actor._enemy.get_node("Body") as MeshInstance3D
-	actor.enemy_bounds = actor._enemy.transform * body.transform * body.get_aabb()
 	actor.element = enemy.element
 	actor.ranged = enemy.ranged
 	actor._rig.add_child(actor._enemy)
+	actor._measure(body)
 	return actor
+
+
+## Sân chưa vào cây nên tính theo biến đổi cục bộ, chỉ một lần khi dựng đội hình.
+func _measure(body: MeshInstance3D) -> void:
+	var local := body.transform
+	var parent := body.get_parent() as Node3D
+	while parent != self:
+		local = parent.transform * local
+		parent = parent.get_parent() as Node3D
+	body_bounds = local * body.get_aabb()
 
 
 func _init() -> void:

@@ -89,6 +89,51 @@ static func queue_error(building: BuildingState, state: IslandState) -> String:
 	return _payable(next.cost, state)
 
 
+## Lúc từng việc trong hàng chờ có thợ nhận nếu không ai đổi gì thêm, theo đúng cách máy chủ chia việc.
+## 0 là chưa biết: công trình đó có việc đang tạm dừng.
+static func queue_starts(state: IslandState, now: int) -> Array[int]:
+	var starts: Array[int] = []
+	starts.resize(state.build_orders.size())
+	# Mỗi công trình đang làm: còn bao nhiêu giây, tính từ bây giờ, và số thợ.
+	var running: Dictionary[String, Vector2i] = {}
+	for job: JobState in state.jobs:
+		if job.is_construction():
+			running[job.target_id] = Vector2i(0, 0) if job.is_paused() else Vector2i(maxi(1, job.end_at - now), state.work_crews.get(job.target_id, 1))
+	if state.land_ends_at > 0:
+		running["land"] = Vector2i(maxi(1, state.land_ends_at - now), 1)
+	var held: int = maxi(0, state.core.tend_ends_at - now)
+	var after: int = 0
+	while true:
+		var ahead: Dictionary[String, bool] = {}
+		for i: int in starts.size():
+			var order: BuildOrder = state.build_orders[i]
+			if starts[i] > 0 or ahead.has(order.building_id):
+				continue
+			ahead[order.building_id] = true
+			var building: BuildingState = state.building(order.building_id)
+			if building == null or running.has(order.building_id) or building.type_id == IslandState.HQ and held > after:
+				continue
+			var busy: int = 0
+			for work: Vector2i in running.values():
+				busy += work.y
+			if busy < state.account.builders_owned:
+				starts[i] = now + after
+				var level: Catalog.BuildingLevel = Catalog.p1().building(building.type_id).level(order.level)
+				running[order.building_id] = Vector2i(after + ResearchRules.build_seconds(level.seconds, state), 1)
+		# Nhảy tới lúc có việc kế tiếp xong. Việc tạm dừng không có thợ nên không bao giờ xong.
+		var next: int = held if held > after else 0
+		for work: Vector2i in running.values():
+			if work.y > 0 and (next == 0 or work.x < next):
+				next = work.x
+		if next == 0:
+			break
+		after = next
+		for id: String in running.keys():
+			if running[id].y > 0 and running[id].x <= after:
+				running.erase(id)
+	return starts
+
+
 static func order_payload(index: int) -> String:
 	return "index=%d" % index
 
