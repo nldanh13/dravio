@@ -153,6 +153,7 @@ func test_holding_still_is_not_a_tap() -> void:
 	# S20 §6. Đã quá thời gian chạm nhanh nhưng chưa đủ nửa giây để nhấc nhà.
 	_touch(camera, point, true)
 	camera._pressed_ms -= 250
+	camera._pressed_frame -= 30
 	_touch(camera, point, false)
 	check(hits.is_empty(), "releasing a slow press must not harvest")
 	check(camera._hold_timer.is_stopped(), "release cancels the pending lift")
@@ -166,6 +167,7 @@ func test_holding_still_is_not_a_tap() -> void:
 	camera.ground_tapped.connect(func(cell: Vector2i) -> void: cells.append(cell))
 	_touch(camera, point, true)
 	camera._pressed_ms -= 500
+	camera._pressed_frame -= 30
 	camera._on_held()
 	_touch(camera, point, false)
 	check(cells.is_empty(), "holding empty ground must not close a panel")
@@ -179,10 +181,27 @@ func test_holding_still_is_not_a_tap() -> void:
 		cells.clear()
 		_touch(camera, point, true)
 		camera._pressed_ms -= 300
+		camera._pressed_frame -= 30
 		_touch(camera, point, false)
 		check(cells.is_empty(), mode + " ignores a stationary hold")
 		_tap(camera, point)
 		equal(cells.size(), 1, mode + " accepts a fresh tap")
+	camera.free()
+
+
+func test_a_quick_tap_survives_a_stalled_frame() -> void:
+	var camera := IslandCamera.new()
+	Session.add_child(camera)
+	var point := camera.get_viewport().get_visible_rect().size / 2
+	var farm := WorldTarget.new(WorldTarget.Kind.BUILDING, "farm", Vector3.ONE)
+	camera.add_child(farm)
+	camera.floating = func(_at: Vector2) -> WorldTarget: return farm
+	var hits: PackedStringArray = []
+	camera.target_tapped.connect(func(target: WorldTarget) -> void: hits.append(target.id))
+	_touch(camera, point, true)
+	camera._pressed_ms -= 900
+	_touch(camera, point, false)
+	equal(hits, PackedStringArray(["farm"]), "one long frame between down and up is the game being slow, not a hold")
 	camera.free()
 
 
