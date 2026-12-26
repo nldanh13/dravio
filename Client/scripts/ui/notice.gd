@@ -11,6 +11,7 @@ var _step: Button
 var _go: Callable
 var _timer: Timer
 var _waiting: PackedStringArray = []
+var _cards: GainCards
 
 
 func _init() -> void:
@@ -46,6 +47,32 @@ func _ready() -> void:
 	Router.emptied.connect(_place)
 
 
+## Thẻ quà và dòng báo cùng một chỗ ở mép trên nên thay phiên nhau: thẻ hiện trước, lời báo chờ thẻ bay đi.
+## Câu trả lời cho cú chạm mới thì không chờ, thẻ cũ nhường chỗ.
+func share_lane(cards: GainCards) -> void:
+	_cards = cards
+	cards.lined_up.connect(_give_way)
+	cards.visibility_changed.connect(func() -> void:
+		if not visible and not cards.visible:
+			_next())
+
+
+func _give_way() -> void:
+	if not visible:
+		return
+	# Lời báo có nút gỡ lỗi thì người chơi cần hơn là thẻ quà.
+	if _step.visible:
+		_cards.hide()
+		return
+	_waiting.insert(0, _label.text)
+	_timer.stop()
+	hide()
+
+
+func _is_lane_taken() -> bool:
+	return _cards != null and _cards.in_lane()
+
+
 func say(text: String, seconds: float = 2.0) -> void:
 	_step.hide()
 	_show(text, seconds)
@@ -70,6 +97,8 @@ func _show(text: String, seconds: float) -> void:
 	_fit_text()
 	_place()
 	show()
+	if _is_lane_taken():
+		_cards.hide()
 	Juice.slide_in(self, -24)
 	_timer.start(seconds)
 
@@ -91,7 +120,7 @@ func _fit_text() -> void:
 
 ## Báo ngay khi rảnh, hoặc sau dòng đang hiện.
 func add(text: String) -> void:
-	if visible:
+	if visible or _is_lane_taken():
 		_waiting.append(text)
 	else:
 		say(text)
@@ -99,7 +128,7 @@ func add(text: String) -> void:
 
 func _next() -> void:
 	hide()
-	if not _waiting.is_empty():
+	if not _waiting.is_empty() and not _is_lane_taken():
 		var text: String = _waiting[0]
 		_waiting.remove_at(0)
 		say(text)
