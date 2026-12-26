@@ -47,6 +47,12 @@ func _ready() -> void:
 				for gene: String in TemperRules.GENES:
 					_check(not dragon.known_genes.has(gene), "P1 dragon has no " + gene + " gene")
 	Session.stop()
+	# Lệnh cuối của _play cố ý bị từ chối. Dừng tiếng báo và chờ Godot nhả luồng âm thanh.
+	AudioManager.stop_effects()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not _failed:
+		print("live_session: OK")
 	get_tree().quit(1 if _failed else 0)
 
 
