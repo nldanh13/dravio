@@ -31,7 +31,7 @@ jobs:
           echo "$sdk"
           [[ "$sdk" == 8.0.* ]]
           dotnet --list-runtimes
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - uses: supabase/setup-cli@v3.2.0
@@ -81,7 +81,7 @@ jobs:
           sdk="$(dotnet --version)"
           echo "$sdk"
           [[ "$sdk" == 8.0.* ]]
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - uses: supabase/setup-cli@v3.2.0
@@ -119,7 +119,7 @@ jobs:
           sdk="$(dotnet --version)"
           echo "$sdk"
           [[ "$sdk" == 8.0.* ]]
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - uses: supabase/setup-cli@v3.2.0
