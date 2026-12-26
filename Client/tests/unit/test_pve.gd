@@ -195,6 +195,26 @@ func test_notes_add_up_same_tick_hits() -> void:
 		check(not (note.number() + note.word()).is_empty(), "a note is never blank")
 
 
+func test_everyone_stands_in_the_middle_of_their_own_tile() -> void:
+	for team: int in [1, 2, 3, 5]:
+		for stage: PveCatalog.Stage in PveCatalog.p1().stages:
+			var battle: BattleState = BattleState.new()
+			battle.stage_id = stage.id
+			for i: int in team:
+				battle.team.append(str(i))
+				battle.hp_max[str(i)] = 100
+			for foe: PveCatalog.Foe in stage.foes:
+				battle.enemy_maxima.append(100)
+			var replay: BattleReplay = BattleReplay.new(battle)
+			var taken: Array[Vector2i] = []
+			for unit: int in replay.hp.size():
+				var tile: Vector2 = replay.place(unit) / BattleReplay.CELL
+				check(tile.is_equal_approx(tile.round()), "%s: unit %d straddles a line at %s" % [stage.id, unit, tile])
+				check(absi(roundi(tile.x)) <= BattleShore.REACH.x and absi(roundi(tile.y)) <= BattleShore.REACH.y, "%s: unit %d leaves the tiles" % [stage.id, unit])
+				check(not taken.has(Vector2i(tile.round())), "%s: two units share a tile" % stage.id)
+				taken.append(Vector2i(tile.round()))
+
+
 func test_camera_keeps_everyone_clear_of_the_hud() -> void:
 	var battle: BattleState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).receipt.battle
 	for id: String in ["PVE_001", "PVE_020"]:

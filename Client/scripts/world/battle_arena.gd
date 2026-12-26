@@ -26,7 +26,10 @@ var _shake: Tween
 func _init(replay: BattleReplay) -> void:
 	position = ORIGIN
 	var place: String = replay.stage.environment if replay.stage != null else "forest"
-	add_child(BattleShore.new(place))
+	var stands: PackedVector2Array = []
+	for unit: int in replay.hp.size():
+		stands.append(replay.place(unit))
+	add_child(BattleShore.new(place, stands))
 	add_child(effects)
 	for unit: int in replay.hp.size():
 		var actor: BattleActor

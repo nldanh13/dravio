@@ -29,6 +29,7 @@
 - Bản đồ ải dùng chính bức tranh quần đảo của chủ dự án (`map.pve.jpg`). Hai mươi ải nằm đúng trên hai mươi bệ đá trong tranh, năm trùm ở năm sân lớn. Tranh to hơn cửa sổ thì kéo để xem.
 - Thẻ của ải đang chọn nổi ở phía đối diện ải đó. Mũi tên trên thẻ, hoặc một chạm ra biển, cất thẻ đi để xem cả bản đồ.
 - Sân đấu 3D là bãi biển: sóng và bọt phía sau, ô cát viền nét đứt, đá lát phủ rêu, cọ, hàng rào, san hô. Năm vùng khác nhau ở màu cát và vật hai bên. Cả khung cảnh chỉ tốn hai lượt vẽ.
+- Mỗi con đứng đúng giữa một ô (`BattleReplay.CELL`), ô đó viền xanh cho đội mình, viền đỏ cho địch.
 - Rồng trong trận nhỏ đi khoảng một phần tư, quái nhỏ đi một chút, camera lùi ra. Chỉ đổi hình, không đổi chỉ số hay kết quả trận.
 - Đổi tranh thì sửa tọa độ các bệ ở `StageMap.SPOTS`.
 

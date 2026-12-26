@@ -8,11 +8,11 @@ uniform vec3 deep : source_color = vec3(0.16, 0.50, 0.70);
 uniform vec3 lagoon : source_color = vec3(0.30, 0.72, 0.76);
 uniform vec3 foam : source_color = vec3(1.0, 1.0, 0.97);
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
-// Mép nước theo trục z, nửa bề rộng bãi cát, và nửa sân có ô.
+// Mép nước theo trục z, nửa bề rộng bãi cát, và số ô mỗi bên tính từ ô giữa sân.
 uniform float shore = -5.6;
 uniform float beach = 7.0;
-uniform vec2 field = vec2(6.9, 3.6);
-uniform vec2 cell = vec2(1.15, 0.9);
+uniform vec2 reach = vec2(4.0, 2.0);
+uniform vec2 cell = vec2(1.5, 1.3);
 uniform float motion = 1.0;
 
 varying vec2 spot;
@@ -28,9 +28,9 @@ vec3 land(float rough, float fine, float blur) {
 	ground = mix(ground, sand * 0.84, smoothstep(-0.35, 0.0, edge) * 0.8);
 	ground = mix(ground, grass * (0.90 + 0.2 * fine), smoothstep(-0.05, 0.06, edge));
 	// Ô sân: ô đậm nhạt xen kẽ và viền nét đứt.
-	vec2 at = spot / cell;
+	vec2 at = spot / cell + 0.5;
 	vec2 id = floor(at);
-	if (abs((id.x + 0.5) * cell.x) > field.x || abs((id.y + 0.5) * cell.y) > field.y) {
+	if (abs(id.x) > reach.x || abs(id.y) > reach.y) {
 		return ground;
 	}
 	vec2 inside = abs(fract(at) - 0.5) * cell;
@@ -45,9 +45,9 @@ vec3 land(float rough, float fine, float blur) {
 	return mix(ground, sand * 0.72, line * dash * 0.75);
 }
 
-vec3 sea(float reach, float time) {
-	vec3 water = mix(mix(sand, lagoon, 0.55), lagoon, smoothstep(0.0, 1.3, reach));
-	water = mix(water, deep, smoothstep(1.6, 8.0, reach));
+vec3 sea(float away, float time) {
+	vec3 water = mix(mix(sand, lagoon, 0.55), lagoon, smoothstep(0.0, 1.3, away));
+	water = mix(water, deep, smoothstep(1.6, 8.0, away));
 	float ripple = textureLod(grain, vec2(spot.x * 0.05 + time * 0.006, spot.y * 0.17 - time * 0.012), 0.0).r;
 	water = mix(water, foam, smoothstep(0.64, 0.70, ripple) * 0.38);
 	return mix(water, deep, (1.0 - smoothstep(0.32, 0.40, ripple)) * 0.22);
@@ -60,17 +60,17 @@ void fragment() {
 	float time = TIME * motion;
 	float bank = shore + sin(spot.x * 0.42) * 0.45 + sin(spot.x * 0.95 + 1.7) * 0.2;
 	// Dương là ngoài biển. Phần lớn điểm ảnh chỉ tính một bên.
-	float reach = bank - spot.y + sin(time * 0.7 + spot.x * 0.12) * 0.16;
+	float away = bank - spot.y + sin(time * 0.7 + spot.x * 0.12) * 0.16;
 	vec3 color = vec3(0.0);
-	if (reach < 0.05) {
+	if (away < 0.05) {
 		color = land(rough, fine, blur);
-		color = mix(color, sand * 0.80, smoothstep(-0.75, -0.25, reach) * 0.85);
+		color = mix(color, sand * 0.80, smoothstep(-0.75, -0.25, away) * 0.85);
 	}
-	if (reach > -0.4) {
-		color = mix(color, sea(reach, time), smoothstep(-0.03, 0.05, reach));
+	if (away > -0.4) {
+		color = mix(color, sea(away, time), smoothstep(-0.03, 0.05, away));
 		float lace = (rough - 0.5) * 0.7;
-		float wash = 1.0 - smoothstep(0.10, 0.16 + blur, abs(reach - 0.08 + lace * 0.2));
-		float second = 1.0 - smoothstep(0.03, 0.08 + blur, abs(reach - 0.95 - lace - 0.12 * sin(time * 0.5 + spot.x)));
+		float wash = 1.0 - smoothstep(0.10, 0.16 + blur, abs(away - 0.08 + lace * 0.2));
+		float second = 1.0 - smoothstep(0.03, 0.08 + blur, abs(away - 0.95 - lace - 0.12 * sin(time * 0.5 + spot.x)));
 		color = mix(color, foam, max(wash * 0.95, second * 0.7));
 	}
 	ALBEDO = color;

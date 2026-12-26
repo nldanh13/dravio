@@ -27,13 +27,17 @@ const SIDES: Dictionary[String, Array] = {
 	"ruins": [["column", 5.7, -4.6, 1.2], ["column", 7.0, -4.2, 0.8], ["crystal", 6.3, -3.2, 1.0], ["palm", 8.3, -3.0, 1.0], ["column", 9.1, -0.2, 1.0], ["crystal", 8.1, 1.4, 0.8], ["bush", 9.7, 1.8, 1.0], ["crystal", 8.1, 3.6, 0.7]],
 }
 
+## Số ô mỗi bên tính từ ô giữa sân.
+const REACH: Vector2i = Vector2i(4, 2)
+
 static var _grain: ImageTexture
 
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 var _toys: ToyMesh = ToyMesh.new()
 
 
-func _init(place: String) -> void:
+## [param stands] là chỗ đứng của từng đơn vị: ô đó được viền màu đội và không lát đá.
+func _init(place: String, stands: PackedVector2Array = []) -> void:
 	_random.seed = place.hash()
 	var ground: PlaneMesh = PlaneMesh.new()
 	ground.size = Vector2(90, 60)
@@ -42,13 +46,17 @@ func _init(place: String) -> void:
 	look.set_shader_parameter("sand", SAND[place])
 	look.set_shader_parameter("grass", GRASS[place])
 	look.set_shader_parameter("grain", _noise())
+	look.set_shader_parameter("cell", BattleReplay.CELL)
+	look.set_shader_parameter("reach", Vector2(REACH))
 	look.set_shader_parameter("motion", 0.0 if Settings.reduced_motion else 1.0)
 	ground.material = look
 	var floor_node: MeshInstance3D = MeshInstance3D.new()
 	floor_node.mesh = ground
 	floor_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(floor_node)
-	_paving(BASALT.lightened(0.12) if place == "cave" else STONE.lightened(0.08), GRASS[place])
+	for at: Vector2 in stands:
+		_stand(at, SAND[place])
+	_paving(stands, BASALT.lightened(0.12) if place == "cave" else STONE.lightened(0.08), GRASS[place])
 	for side: float in [-1.0, 1.0]:
 		for piece: Array in SIDES[place]:
 			_place(piece[0] as String, Vector3(side * ((piece[1] as float) + _random.randf_range(-0.35, 0.35)), 0, (piece[2] as float) + _random.randf_range(-0.35, 0.35)), piece[3] as float)
@@ -97,19 +105,36 @@ func _place(kind: String, at: Vector3, size: float) -> void:
 			_fence(at, size)
 
 
-## Vài ô sân lát đá vụn phủ rêu.
-func _paving(stone: Color, moss: Color) -> void:
-	for column: int in range(-6, 6):
-		for row: int in range(-4, 4):
-			if _random.randf() > 0.17:
+## Ô có người đứng: viền xanh cho đội mình ở bên trái, viền đỏ cho địch.
+func _stand(at: Vector2, sand: Color) -> void:
+	var half: Vector2 = BattleReplay.CELL / 2 - Vector2.ONE * 0.07
+	var tint: Color = Palette.MOSS if at.x < 0.0 else Palette.DANGER
+	for layer: Array in [[0.0, tint.lerp(sand, 0.35)], [0.07, sand.lerp(tint, 0.16)]]:
+		var room: Vector2 = half - Vector2.ONE * (layer[0] as float)
+		const CUT: float = 0.16
+		var edge: PackedVector2Array = []
+		for corner: int in 4:
+			var out: Vector2 = Vector2(1 if corner in [0, 3] else -1, 1 if corner < 2 else -1)
+			for step: int in 4:
+				edge.append(out * (room - Vector2.ONE * CUT) + Vector2.from_angle((corner + step / 3.0) * PI / 2) * CUT)
+		_toys.patch(Vector3(at.x, 0.01 + (layer[0] as float) * 0.1, at.y), edge, layer[1] as Color)
+
+
+## Vài ô sân lát đá vụn phủ rêu, bốn phiến vừa khít trong vạch của ô.
+func _paving(stands: PackedVector2Array, stone: Color, moss: Color) -> void:
+	var room: Vector2 = BattleReplay.CELL - Vector2.ONE * 0.26
+	for column: int in range(-REACH.x, REACH.x + 1):
+		for row: int in range(-REACH.y, REACH.y + 1):
+			if _random.randf() > 0.2 or stands.has(Vector2(column, row) * BattleReplay.CELL):
 				continue
-			var from: Vector2 = Vector2(column * 1.15 + 0.12, row * 0.9 + 0.12)
-			var cut: Vector2 = Vector2(_random.randf_range(0.4, 0.6), _random.randf_range(0.27, 0.38))
-			for part: Rect2 in [Rect2(0, 0, cut.x, cut.y), Rect2(cut.x, 0, 0.91 - cut.x, cut.y + 0.08), Rect2(0, cut.y, cut.x + 0.06, 0.66 - cut.y), Rect2(cut.x + 0.06, cut.y + 0.08, 0.85 - cut.x, 0.58 - cut.y)] as Array[Rect2]:
+			var from: Vector2 = Vector2(column, row) * BattleReplay.CELL - room / 2
+			var cut: Vector2 = room * Vector2(_random.randf_range(0.42, 0.6), _random.randf_range(0.42, 0.58))
+			var jog: float = 0.08
+			for part: Rect2 in [Rect2(0, 0, cut.x, cut.y), Rect2(cut.x, 0, room.x - cut.x, cut.y + jog), Rect2(0, cut.y, cut.x + jog, room.y - cut.y), Rect2(cut.x + jog, cut.y + jog, room.x - cut.x - jog, room.y - cut.y - jog)] as Array[Rect2]:
 				var middle: Vector2 = from + part.get_center()
-				var green: bool = _random.randf() < 0.22
-				_toys.patch(Vector3(middle.x, 0.012, middle.y), _slab(part.size / 2 - Vector2.ONE * 0.012), (moss if green else stone).darkened(0.24))
-				_toys.patch(Vector3(middle.x, 0.022, middle.y - 0.015), _slab(part.size / 2 - Vector2.ONE * 0.04), (moss if green else stone).lightened(_random.randf_range(0.0, 0.12)))
+				var tint: Color = moss if _random.randf() < 0.22 else stone
+				_toys.patch(Vector3(middle.x, 0.012, middle.y), _slab(part.size / 2 - Vector2.ONE * 0.012), tint.darkened(0.24))
+				_toys.patch(Vector3(middle.x, 0.022, middle.y - 0.015), _slab(part.size / 2 - Vector2.ONE * 0.04), tint.lightened(_random.randf_range(0.0, 0.12)))
 
 
 ## Phiến đá chữ nhật vát góc.
