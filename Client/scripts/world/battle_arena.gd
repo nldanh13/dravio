@@ -13,6 +13,8 @@ const SHAKE_LIMIT: float = 0.1
 const SHAKE_SECONDS: float = 0.15
 ## Người đánh gần dừng cách mục tiêu chừng này.
 const MELEE_GAP: float = 1.5
+## Luồng hơi thở còn phun chừng này lần thời gian lấy đà sau khi chạm.
+const STREAM: float = 0.95
 
 var actors: Array[BattleActor] = []
 var camera: Camera3D = Camera3D.new()
@@ -102,6 +104,7 @@ func frame(aspect: float, free: Rect2) -> void:
 		var fill: Vector2 = (high - low) / free.size
 		distance = clampf(distance * maxf(fill.x, fill.y), NEAREST, FARTHEST)
 	_home = focus + turn.z * distance
+	effects.eye = _home
 	if _opening != null:
 		_opening.kill()
 	camera.position = _home
@@ -111,6 +114,8 @@ func frame(aspect: float, free: Rect2) -> void:
 func open(seconds: float) -> void:
 	camera.position = _home + effects.facing.z * 5.0
 	effects.warm_up(Vector3(0, 1, 0))
+	for actor: BattleActor in actors:
+		actor.warm_up()
 	_opening = create_tween()
 	_opening.tween_property(camera, "position", _home, seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 
@@ -141,7 +146,7 @@ func prepare(move: BattleReplay.Move, seconds: float, crit: bool, crowd: int) ->
 		from.face(to.position)
 	var skill: PveCatalog.Skill = PveCatalog.p1().skill(move.skill_id)
 	var close: bool = skill.shape == "strike" if skill != null else not from.ranged
-	from.strike(seconds, maxf(0.6, from.position.distance_to(to.position) - MELEE_GAP) if close else 0.45, 0.04 if crit else 0.0)
+	from.strike(seconds, maxf(0.6, from.position.distance_to(to.position) - MELEE_GAP) if close else 0.45, 0.04 if crit else 0.0, seconds * STREAM if FxLibrary.main().is_breath(move.skill_id) else 0.0)
 	if not Settings.reduced_motion:
 		director.charge(move, seconds, crowd)
 
@@ -181,9 +186,10 @@ func react(actor: int, target: int, event: BattleState.Event, seconds: float) ->
 		if event.amount == 0:
 			director.block(unit, seconds)
 		else:
-			director.impact(unit, actors[actor].element if actor >= 0 else "light", 1.4 if event.crit else 0.9 if not event.skill_id.is_empty() else 0.75, seconds)
+			director.impact(unit, actors[actor].element if actor >= 0 else "light", 1.4 if event.crit else 0.9 if not event.skill_id.is_empty() else 0.75, seconds, actors[actor].position if actor >= 0 else unit.position, PveCatalog.p1().skill(event.skill_id) == null)
 	if event.amount > 0:
-		unit.flinch(seconds, 1.6 if event.crit else 1.0)
+		var blow: FxLibrary.Style = FxLibrary.main().style(actors[actor].element if actor >= 0 else "light")
+		unit.flinch(seconds, 1.6 if event.crit else 1.0, blow, PveCatalog.p1().skill(event.skill_id) != null, seconds * STREAM * 1.25 if FxLibrary.main().is_breath(event.skill_id) else 0.0)
 	if event.crit and event.amount > 0:
 		shake(0.7)
 	if event.defeat:
