@@ -47,3 +47,18 @@ float ease_back(float x) {
 float live(float rise, float fall) {
 	return smoothstep(0.0, rise, t) * smoothstep(1.0, fall, t);
 }
+
+// Vỡ vụn theo ô lưới lệch, từ ngọn xuống.
+float crumble(vec2 uv, float gone) {
+	vec2 at = uv * 9.0;
+	vec2 id = floor(at);
+	float near = 9.0;
+	float pick = 0.0;
+	for (int i = 0; i < 9; i++) {
+		vec2 cell = id + vec2(float(i % 3), float(i / 3)) - 1.0;
+		float d = distance(at, cell + vec2(hash(cell + 3.0), hash(cell + 8.0)));
+		pick = d < near ? hash(cell + 1.0) : pick;
+		near = min(near, d);
+	}
+	return step(gone, pick * 0.6 + uv.y * 0.4);
+}
