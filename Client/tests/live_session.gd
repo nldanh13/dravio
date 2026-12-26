@@ -9,6 +9,9 @@ var _rejected: String = ""
 
 
 func _ready() -> void:
+	# Lượt lệnh mạng không đo âm thanh. Tạm dừng riêng AudioManager để lệnh
+	# cuối (nâng nhà hoặc bị từ chối) không khởi chạy tiếng mới ngay lúc thoát.
+	AudioManager.notification(NOTIFICATION_APPLICATION_PAUSED)
 	get_tree().create_timer(LIMIT_SECONDS).timeout.connect(_timeout)
 	Session.command_rejected.connect(_on_rejected)
 	var config: ServerConfig = ServerConfig.load_config()
@@ -47,6 +50,8 @@ func _ready() -> void:
 				for gene: String in TemperRules.GENES:
 					_check(not dragon.known_genes.has(gene), "P1 dragon has no " + gene + " gene")
 	Session.stop()
+	if not _failed:
+		print("live_session: OK")
 	get_tree().quit(1 if _failed else 0)
 
 
