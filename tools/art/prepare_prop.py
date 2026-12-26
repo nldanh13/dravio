@@ -32,11 +32,17 @@ SIZES = {
     "HeartBlossom": (1.15, 1400, 512),
     "StarLantern": (0.95, 800, 512),
     "BalloonGift": (0.75, 1200, 512),
+    # Vật cảnh hai bên sân đấu, mỗi vùng một món (BattleShore.SIDES).
+    "Arena_forest": (2.5, 1600, 1024),
+    "Arena_shore": (2.4, 1600, 1024),
+    "Arena_cave": (2.5, 1500, 1024),
+    "Arena_ridge": (2.8, 1800, 1024),
+    "Arena_ruins": (2.5, 1700, 1024),
 }
 WRAPPED = {"TetBlossom": 0.012}
 # Trang trí đảo: sáu loại trong mỗi bộ (hoa, cây, đèn, tượng, cờ, đá cảnh). Tượng đứng trên 2 × 2 ô, còn lại một ô.
 DECOR = [(0.95, 900, 512), (1.0, 900, 512), (0.62, 800, 512), (1.9, 1400, 512), (0.62, 700, 512), (0.9, 500, 512)]
-DECOR_SIZES = {"DEC_015": (0.95, 900, 512), "DEC_023": (0.95, 700, 512), "DEC_027": (0.95, 900, 512)}
+DECOR_SIZES = {"DEC_015": (0.95, 900, 512), "DEC_023": (0.95, 700, 512), "DEC_027": (0.8, 1000, 512)}
 EGG = (0.8, 700, 512)
 # Kẻ địch PvE đặt trong art/enemies: chiều cao (m) ngang hình nặn cũ để không đổi khung trận đánh; thân dài thì chặn ở FOE_LONG.
 FOES = {
