@@ -1,6 +1,6 @@
 class_name BattleReplay
 extends RefCounted
-## Đọc nhật ký trận theo nhịp 10 bước mỗi giây: máu, ai đã gục, đóng góp. Không tính lại trận.
+## Đọc nhật ký trận theo nhịp 10 bước mỗi giây: máu, ai đã gục, lượt ra đòn, số nổi, đóng góp. Không tính lại trận.
 
 const TICKS_PER_SECOND: int = 10
 const DODGE: String = "SKL_036"
@@ -11,12 +11,54 @@ class Contribution extends RefCounted:
 	var taken: int = 0
 	var healed: int = 0
 
+## Một lượt ra đòn: mọi sự kiện cùng nhịp, cùng nguồn. Kỹ năng trúng nhiều mục tiêu vẫn chỉ là một lượt.
+class Move extends RefCounted:
+	var tick: int = 0
+	var actor: int = -1
+	var skill_id: String = ""
+	## Hồi máu, khiên hoặc tăng sức; ngược lại là đòn đánh.
+	var support: bool = false
+	## Mục tiêu đầu tiên là mục tiêu chính.
+	var targets: PackedInt32Array = []
+	## Pha của trùm, null với đòn thường và kỹ năng.
+	var phase: PveCatalog.Phase
+
+enum Tone { HIT, CRIT, COUNTER, HEAL, BLOCKED, DODGED, MARK }
+
+## Một số nổi: các sự kiện cùng loại trên cùng đơn vị trong một nhịp được cộng lại.
+class Note extends RefCounted:
+	var unit: int = -1
+	var tone: Tone = Tone.HIT
+	var amount: int = 0
+	## Chữ của trạng thái hoặc phản ứng, đã gồm số máu mất khi bỏng.
+	var mark: String = ""
+
+	func number() -> String:
+		if tone == Tone.BLOCKED or tone == Tone.DODGED or tone == Tone.MARK:
+			return ""
+		return ("+" if tone == Tone.HEAL else "-") + I18n.number(amount)
+
+	func word() -> String:
+		match tone:
+			Tone.CRIT:
+				return I18n.t("ui.replay.crit")
+			Tone.COUNTER:
+				return I18n.t("ui.replay.counter")
+			Tone.BLOCKED:
+				return I18n.t("ui.replay.blocked")
+			Tone.DODGED:
+				return I18n.t("ui.replay.dodged")
+			Tone.MARK:
+				return mark
+		return ""
+
 ## Đơn vị trong trận: đội mình trước theo thứ tự `battle.team`, rồi kẻ địch.
 var battle: BattleState
 var stage: PveCatalog.Stage
 var team_size: int = 0
 var hp: PackedInt32Array = []
 var hp_max: PackedInt32Array = []
+var moves: Array[Move] = []
 var _next: int = 0
 
 
@@ -25,6 +67,7 @@ func _init(p_battle: BattleState) -> void:
 	stage = PveCatalog.p1().stage(battle.stage_id)
 	team_size = battle.team.size()
 	restart()
+	_read_moves()
 
 
 func restart() -> void:
@@ -131,27 +174,79 @@ static func contributions(source: BattleState) -> Dictionary[String, Contributio
 	return out
 
 
-## Chữ nổi của một sự kiện: tên kỹ năng, số và nhãn chí mạng hoặc khắc chế.
-static func caption(event: BattleState.Event) -> String:
-	if StatusRules.is_mark(event):
-		return StatusRules.caption(event)
-	var skill: Text2 = PveCatalog.p1().skill_name(event.skill_id)
-	var parts: PackedStringArray = []
-	if skill != null and event.skill_id != DODGE:
-		parts.append(I18n.name_of(skill))
-	if event.cast:
-		return parts[0] if not parts.is_empty() else I18n.t("ui.replay.phase")
-	if event.skill_id == DODGE and not event.heal:
-		parts.append(I18n.t("ui.replay.dodged"))
-	elif event.amount == 0 and not event.heal:
-		parts.append(I18n.t("ui.replay.blocked"))
-	else:
-		parts.append(("+" if event.heal else "-") + I18n.number(event.amount))
-	if event.crit:
-		parts.append(I18n.t("ui.replay.crit"))
-	elif event.counter:
-		parts.append(I18n.t("ui.replay.counter"))
-	return " ".join(parts)
+## Số nổi của các sự kiện vừa trả về từ [method advance]. Đòn bị khiên đỡ hết chỉ có chữ khi nhịp đó không mất máu.
+func notes(events: Array[BattleState.Event]) -> Array[Note]:
+	var out: Array[Note] = []
+	for event: BattleState.Event in events:
+		var mark: String = StatusRules.caption(event) if StatusRules.is_mark(event) else ""
+		if event.cast and mark.is_empty():
+			continue
+		var tone: Tone = Tone.HIT
+		if not mark.is_empty():
+			tone = Tone.MARK
+		elif event.heal:
+			tone = Tone.HEAL
+		elif event.skill_id == DODGE:
+			tone = Tone.DODGED
+		elif event.amount == 0:
+			tone = Tone.BLOCKED
+		elif event.crit:
+			tone = Tone.CRIT
+		elif event.counter:
+			tone = Tone.COUNTER
+		if tone == Tone.HEAL and event.amount == 0:
+			continue
+		var unit: int = target_of(event)
+		var found: Note = null
+		for note: Note in out:
+			if note.unit == unit and note.tone == tone and note.mark == mark:
+				found = note
+		if found == null:
+			found = Note.new()
+			found.unit = unit
+			found.tone = tone
+			found.mark = mark
+			out.append(found)
+		found.amount += event.amount
+	var hurt: Dictionary[int, bool] = {}
+	for note: Note in out:
+		if note.tone <= Tone.COUNTER:
+			hurt[note.unit] = true
+	return out.filter(func(note: Note) -> bool: return note.tone != Tone.BLOCKED or not hurt.has(note.unit))
+
+
+func _read_moves() -> void:
+	var phases: int = 0
+	for event: BattleState.Event in battle.events:
+		# Trạng thái và phản ứng đi kèm một cú đánh, không phải lượt ra đòn riêng.
+		if StatusRules.is_mark(event):
+			continue
+		var actor: int = actor_of(event)
+		var target: int = target_of(event)
+		if actor < 0 or target < 0:
+			continue
+		var support: bool = event.cast or event.heal
+		var move: Move = null
+		for i: int in range(moves.size() - 1, -1, -1):
+			if moves[i].tick != event.tick:
+				break
+			if moves[i].actor == actor and moves[i].support == support and (moves[i].skill_id == REFLECT) == (event.skill_id == REFLECT):
+				move = moves[i]
+				break
+		if move == null:
+			move = Move.new()
+			move.tick = event.tick
+			move.actor = actor
+			move.support = support
+			moves.append(move)
+			if support and event.skill_id.is_empty() and stage != null and phases < stage.boss_phases.size():
+				move.phase = stage.boss_phases[phases]
+				phases += 1
+		# Đòn bị né ghi tên kỹ năng né của mục tiêu, không phải kỹ năng của người đánh.
+		if event.skill_id != DODGE:
+			move.skill_id = event.skill_id
+		if not move.targets.has(target):
+			move.targets.append(target)
 
 
 func _unit(id: String, enemy_index: int) -> int:

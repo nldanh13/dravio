@@ -18,6 +18,7 @@ var _stage: DragonStage
 var _awaiting_form: String = ""
 ## Con rồng ngay trước khi đổi hình, để cảnh nhận hình mới so sánh.
 var _before: DragonState
+var _gifts: Array[Reward] = []
 
 
 func _init() -> void:
@@ -51,7 +52,7 @@ func _title_text() -> String:
 func _chip_text() -> String:
 	if _tab == "evo":
 		var dragon: DragonState = Session.state.dragon(dragon_id())
-		return I18n.t("ui.evo.attempts", {"n": str(EvolutionRules.attempts_left(dragon)), "max": str(EvolutionRules.attempts())}) if dragon != null else ""
+		return I18n.t("ui.evo.attempts", {"n": str(EvolutionRules.attempts_left(dragon)), "max": str(EvolutionRules.attempts(dragon))}) if dragon != null else ""
 	if RosterRules.representative(Session.state) == dragon_id():
 		return I18n.t("ui.represent.chip")
 	return I18n.t("ui.dlist.chip.preserved") if Session.state.preserved_dragon(dragon_id()) != null else ""
@@ -97,7 +98,7 @@ func _render(state: IslandState) -> void:
 			_evolve.draw(side, main, dragon, state)
 			if not _awaiting_form.is_empty() and dragon.form == _awaiting_form:
 				_awaiting_form = ""
-				Router.open.call_deferred("evolved", {"before": _before, "after": dragon})
+				Router.open.call_deferred("evolved", {"before": _before, "after": dragon, "gifts": _gifts})
 		"genes":
 			draw_portrait(side, dragon)
 			_genes(main, dragon, state, active)
@@ -122,6 +123,7 @@ func _notification(what: int) -> void:
 func celebrate_form(form: String) -> void:
 	_before = Session.state.dragon(dragon_id())
 	_awaiting_form = form
+	_gifts = EvolutionRules.gifts(Catalog.p1().evolution(form), Session.state)
 
 
 func select_tab(tab: String) -> void:

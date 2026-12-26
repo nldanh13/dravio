@@ -16,7 +16,7 @@ internal static class P1Battle
         using var session = new IslandSession(directory, () => now, expeditions: false, survival: false,
             research: false, decorations: false, genetics: false, story: false, evolution: false, achievements: false,
             events: false, forge: false, scrolls: false, weekly: false, festivals: false, layouts: false,
-            mastery: false, statuses: false, secondForms: false, history: false, skillSets: false, memories: false, thirdForms: false);
+            mastery: false, statuses: false, secondForms: false, history: false, skillSets: false, memories: false, thirdForms: false, formRewards: false, branches: false);
         var current = session.Handle(new IslandRequest());
         var state = current.State;
         // Every feature simulated by the launcher needs a check, even when it defaults to off.
@@ -31,7 +31,8 @@ internal static class P1Battle
             ["festivals"] = state.Festival.Enabled, ["layouts"] = state.Layouts.Enabled,
             ["mastery"] = state.Mastery.Enabled, ["statuses"] = state.StatusesEnabled,
             ["evolution_e2"] = state.Evolution.SecondEnabled, ["history"] = state.History.Enabled,
-            ["skill_sets"] = state.SkillSets.Enabled, ["memories"] = state.Memories.Enabled, ["evolution_e3"] = state.Evolution.ThirdEnabled
+            ["skill_sets"] = state.SkillSets.Enabled, ["memories"] = state.Memories.Enabled, ["evolution_e3"] = state.Evolution.ThirdEnabled,
+            ["evolution_rewards"] = state.Evolution.RewardsEnabled, ["evolution_branch"] = state.Evolution.BranchEnabled
         };
         foreach (string name in features)
             if (!enabled.ContainsKey(name))
