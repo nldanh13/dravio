@@ -4,7 +4,7 @@ extends Node
 ## Khớp nhịp hoạt cảnh; camera lùi ra thì nhỏ dần rồi im. Đang mở màn con hoặc vào trận thì không phát.
 
 const FOLDER: String = "res://assets/audio/near/"
-const NAMES: PackedStringArray = ["shoe", "paw", "stomp", "slither", "hammer", "stroke"]
+const NAMES: PackedStringArray = ["shoe", "paw", "stomp", "slither", "hammer", "stroke", "splash", "shake", "puff"]
 ## Camera xa hơn chừng này mét thì không còn nghe gì.
 const SILENT_FROM: float = 66.0
 ## Nghe được tới bao xa quanh tâm nhìn, so với khoảng cách camera.
@@ -16,6 +16,8 @@ const MANY: int = 4
 ## Chọn lại ai đang ở gần, giây.
 const LOOK_EVERY: float = 0.35
 const LOUDEST_DB: float = -7.0
+## Cú rơi xuống biển do người chơi gây ra, nên đứng xa vẫn nghe được chừng này.
+const DIP_VOLUME: float = 0.45
 ## Phần của clip lúc chân chạm đất, búa chạm gỗ hoặc tay miết xuống.
 const BEATS: Dictionary[StringName, PackedFloat32Array] = {
 	&"walk": [0.25, 0.75], &"carry": [0.25, 0.75], &"walk_young": [0.25, 0.75], &"walk_tired": [0.25, 0.75],
@@ -149,6 +151,20 @@ static func sound_of(view: Node3D, clip: StringName) -> String:
 	if clip == &"pet":
 		return "stroke"
 	return "shoe" if view is PersonView else (view as DragonView).step_sound
+
+
+## Tiếng nước của con rồng vừa bị thả xuống biển.
+func play_dip(sound: String, view: DragonView) -> void:
+	if AudioManager.effects_paused() or Router.depth() > 0:
+		return
+	_play(sound, maxf(DIP_VOLUME, _loudness(view)), _pitch(view))
+
+
+## Tiếng của trò rồng tự bày với nhau: ở xa thì không nghe.
+func play_prank(sound: String, view: DragonView) -> void:
+	if AudioManager.effects_paused() or Router.depth() > 0 or _camera.distance() >= SILENT_FROM:
+		return
+	_play(sound, _loudness(view), _pitch(view))
 
 
 static func _pitch(view: Node3D) -> float:

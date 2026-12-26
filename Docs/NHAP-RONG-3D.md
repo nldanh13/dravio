@@ -122,7 +122,19 @@ godot --headless --path Client -s res://tools/preview_dragon.gd -- res://assets/
 
 Để thử bản mới, thay đối số cuối bằng đường dẫn tuyệt đối tới `DRG_XXX.glb` vẽ tay **đã gắn xương**, nằm ngoài `Client/`. Lệnh dùng bộ kiểm tra của trình nhập và thư viện clip của họ, kể cả các clip thay thế hợp lệ trong GLB đại diện. Mỗi lần chạy tạo một thư mục mới trong `Client/.godot/`. Mở đường dẫn in sau chữ `GLB` trong Blender bằng File → Import → glTF 2.0.
 
-Bản `_motion.glb` chỉ hiện LOD0, nhúng ảnh màu, ảnh phát sáng nếu có và bảy chuyển động. Với Rồng Mộc vẽ tay `DRG_001`, công cụ và game cùng căn bàn chân ở 30 Hz cho các clip tạo bằng mã. Khi rồng bước, chân trụ nằm trên đất và chân còn lại nhấc theo góc gối. Lúc ngã hoặc ngủ, hông hạ theo khoảng trống dưới bụng của mẫu. Cả ba độ tuổi trong game dùng chung một bản điều chỉnh trong bộ nhớ. Các loài khác vẫn đọc thư viện gốc. Clip do họa sĩ đưa vào GLB giữ chuyển động gốc, cần kiểm tra lại khi đổi lưới hoặc xương. Không dùng tệp này thay GLB nguồn nhiều LOD. Vẫn cần xem vật liệu vẽ tay, mí mắt, vị trí điểm hiệu ứng và va chạm trong game. Lệnh không ghi cảnh `.scn` hay sửa thư viện dùng chung.
+Bản `_motion.glb` chỉ hiện LOD0, nhúng ảnh màu, ảnh phát sáng nếu có và bảy chuyển động. Bàn chân, dáng nằm và độ cao thân của từng loài được tính sẵn từ chính lưới của loài đó, xem mục dưới. Clip do họa sĩ đưa vào GLB giữ chuyển động gốc, cần kiểm tra lại khi đổi lưới hoặc xương. Không dùng tệp này thay GLB nguồn nhiều LOD. Vẫn cần xem vật liệu vẽ tay, mí mắt, vị trí điểm hiệu ứng và va chạm trong game. Lệnh không ghi cảnh `.scn` hay sửa thư viện dùng chung.
+
+### Chuyển động riêng của từng loài
+
+Mỗi họ có một thư viện chung `clips_*.res` viết trong `tools/models/dragon_clips.gd`. `tools/models/dragon_feet.gd` đọc lưới của từng loài rồi tính phần riêng vào `assets/models/dragons/steps/DRG_xxx.res`: chân trụ đứng yên trên đất khi bước, bụng và cằm chạm đất khi nằm, không phần nào chìm quá sâu. Trong game không tính lại gì.
+
+Chạy lại sau khi đổi clip, lưới, xương hoặc trọng số. Bỏ mã loài thì làm cả 30 loài, khoảng một phút.
+
+```sh
+godot --headless --path Client -s res://tools/build_models.gd -- --steps DRG_006 DRG_021
+```
+
+Phần sống theo hoàn cảnh nằm ở `scripts/world/dragon_spirit.gd`: đầu nhìn theo vật đáng chú ý, đuôi và cánh đung đưa trễ theo thân, người nghiêng khi rẽ. Phần này chỉ chạy cho mười con gần máy quay nhất, và tắt khi chọn chất lượng thấp hoặc giảm chuyển động.
 
 ## 6. Đưa vào repo
 
