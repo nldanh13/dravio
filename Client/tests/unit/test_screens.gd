@@ -343,6 +343,15 @@ func test_every_choice_can_be_picked() -> void:
 	breed.render()
 	check(_texts(breed).has("3–7") and _texts(breed).has(I18n.t("ui.breed.child_looks")), "the forecast shows ranges and looks")
 	_check_window(breed, "gene forecast")
+	# Hai khả năng nằm trên một dòng là dòng dài nhất.
+	Session.state.dragon("DRG_A4").known_genes["base_color"] = "palette_a+palette_a"
+	var scale: float = Settings.text_scale
+	for language: String in ["en", "vi"]:
+		I18n.set_language(language)
+		Settings.set_text_scale(1.5)
+		breed.render()
+		_check_window(breed, "gene forecast in large " + language)
+	Settings.set_text_scale(scale)
 	breed._ask()
 	_check_window(breed, "breed dialog")
 	_close_host()
