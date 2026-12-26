@@ -134,7 +134,7 @@ func _warn(side: VBoxContainer, text: String) -> void:
 
 func _dragon_row(dragon: DragonState, reason: String, detail: String, chosen: bool) -> Control:
 	var line: HBoxContainer = UiKit.row(12)
-	line.add_child(Portraits.image(dragon, 60))
+	line.add_child(UiKit.sticker(Portraits.image(dragon, 60)))
 	line.add_child(UiKit.caption(dragon.display_name(I18n.locale), UiKit.trimmed(UiKit.label(detail if reason.is_empty() else reason, "SoftLabel" if reason.is_empty() else "ErrorLabel"))))
 	var row: Button = _row(line, dragon.display_name(I18n.locale), dragon.id, chosen)
 	row.disabled = not reason.is_empty() and not chosen

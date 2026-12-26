@@ -18,6 +18,7 @@
 - Màn chuẩn bị trận: sân là bãi biển cùng màu với vùng sắp đánh (`BeachBox`), ô đội mình viền xanh, ô địch viền đỏ như trên sân đấu. Chân dung rồng có viền trắng bo góc. Nút Bắt đầu trận luôn ở góc phải.
 - Thẻ ải trên bản đồ PvE: cả 20 ải thấy đủ phần thưởng ở cỡ chữ thường, trước đây hầu hết bị khuất. Gợi ý cấp nằm ngay dưới tên ải.
 - Lời giải thích khái niệm nằm trong thanh tiêu đề cửa sổ, không che nội dung và nút đóng.
+- Màn ấp và lai tạo: trứng nằm trong tổ giữa cảnh đảo (`EggNest`), thay cho biểu tượng trơ trên nền trống. Chân dung rồng ở mọi thẻ có viền trắng bo góc (`UiKit.sticker`).
 
 ## 26/12/2026 · Rồng thở và bước bằng cả đùi, vai
 

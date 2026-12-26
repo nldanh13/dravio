@@ -319,7 +319,7 @@ func _draw_dragon(id: String) -> void:
 	if dragon == null:
 		close()
 		return
-	_content.add_child(Portraits.image(dragon, 130))
+	_content.add_child(UiKit.sticker(Portraits.image(dragon, 130)))
 	var info: VBoxContainer = _info(dragon.display_name(I18n.locale))
 	info.add_child(UiKit.paragraph(dragon_line(dragon), "SoftLabel", 320))
 	info.add_child(satiety_bar(dragon))
@@ -354,7 +354,7 @@ func _draw_sending(id: String) -> void:
 	if dragon == null or dragon.task != null:
 		show_dragon(id) # vừa nhận việc, hoặc không còn trên đảo
 		return
-	_content.add_child(Portraits.image(dragon, 110))
+	_content.add_child(UiKit.sticker(Portraits.image(dragon, 110)))
 	var info: VBoxContainer = _info(dragon.display_name(I18n.locale))
 	info.add_child(UiKit.paragraph(I18n.t("ui.work.tap_site"), "SoftLabel", 300))
 	_actions().add_child(UiKit.button(I18n.t("ui.work.list"), Router.open.bind("job_sites", {"id": id})))

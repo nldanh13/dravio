@@ -72,7 +72,7 @@ func _render(state: IslandState) -> void:
 func _row(dragon: DragonState, now: int) -> Control:
 	var reason: String = ExpeditionRules.dragon_block(dragon, now)
 	var line: HBoxContainer = UiKit.row(12)
-	line.add_child(Portraits.image(dragon, 68))
+	line.add_child(UiKit.sticker(Portraits.image(dragon, 68)))
 	var note: Label = UiKit.label("%s · %s %d%%" % [I18n.t("ui.hud.level", {"n": str(dragon.level)}), I18n.t("ui.bio.energy"), dragon.energy] if reason.is_empty() else reason, "SoftLabel" if reason.is_empty() else "ErrorLabel")
 	line.add_child(UiKit.caption(dragon.display_name(I18n.locale), UiKit.trimmed(note)))
 	if _team.has(dragon.id):

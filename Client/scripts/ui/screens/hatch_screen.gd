@@ -157,7 +157,7 @@ func _egg(egg: EggState) -> Control:
 
 func _detail(side: VBoxContainer, state: IslandState, egg: EggState, primary: bool) -> void:
 	var info: VBoxContainer = UiKit.column(6)
-	info.add_child(UiKit.egg(egg.species_id, 130))
+	info.add_child(EggNest.new(egg.species_id, 200))
 	info.add_child(UiKit.centred(egg_name(egg.species_id), "HeadingLabel"))
 	var species: Catalog.Species = Catalog.p1().species(egg.species_id)
 	info.add_child(UiKit.traits(species.element if species != null else "", egg.rarity))

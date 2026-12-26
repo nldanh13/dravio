@@ -323,7 +323,7 @@ func _build_team() -> void:
 		var id: String = _battle.team[unit]
 		var portrait: BattleState.Portrait = _battle.portraits.get(id, BattleState.Portrait.new())
 		var card: HBoxContainer = UiKit.row(8)
-		card.add_child(UiKit.image(Art.species(portrait.species_id), 56))
+		card.add_child(UiKit.sticker(UiKit.image(Art.species(portrait.species_id), 56)))
 		var info: VBoxContainer = UiKit.column(2)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var name: Label = UiKit.label(I18n.name_of(portrait.name), "NumberLabel")

@@ -487,7 +487,7 @@ static func rewards(list: Array[Reward]) -> HFlowContainer:
 
 ## Phần thưởng thành ô vuông có hình và số, tự xuống dòng. Chạm một ô để xem tên.
 ## Viền trắng bo góc quanh ảnh chân dung vuông, để góc ảnh không lộ ra trên ô bo tròn.
-static func sticker(art: Control) -> void:
+static func sticker(art: Control) -> Control:
 	var ring: Panel = Panel.new()
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var box: StyleBoxFlat = StyleBoxFlat.new()
@@ -497,8 +497,10 @@ static func sticker(art: Control) -> void:
 	box.set_corner_radius_all(15)
 	box.set_expand_margin_all(2)
 	ring.add_theme_stylebox_override("panel", box)
+	art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	art.add_child(ring)
 	ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return art
 
 
 static func reward_flow(list: Array[Reward], least: float = 76.0) -> HFlowContainer:

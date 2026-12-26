@@ -33,7 +33,7 @@ func _row(battle: BattleState) -> Control:
 	for id: String in battle.team:
 		var portrait: BattleState.Portrait = battle.portraits.get(id)
 		if portrait != null:
-			line.add_child(UiKit.image(Art.species(portrait.species_id), 56))
+			line.add_child(UiKit.sticker(UiKit.image(Art.species(portrait.species_id), 56)))
 	if not battle.events.is_empty():
 		line.add_child(UiKit.button(I18n.t("ui.replay.again"), BattleScreen.play.bind(battle, true)))
 	return UiKit.panel("CardPanel", line)

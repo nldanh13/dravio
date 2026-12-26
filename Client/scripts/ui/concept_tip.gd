@@ -71,7 +71,8 @@ func _show(concept: String) -> void:
 	var line: HBoxContainer = UiKit.row(16)
 	var title: Label = UiKit.label(I18n.t("ui.concept.%s.name" % concept), "HeadingLabel")
 	line.add_child(title)
-	var words: Label = UiKit.paragraph(I18n.t("ui.concept.%s.text" % concept), "", 200)
+	# Cỡ này để câu ba dòng ở thứ tiếng dài vẫn vừa thanh tiêu đề.
+	var words: Label = UiKit.sized(UiKit.paragraph(I18n.t("ui.concept.%s.text" % concept), "", 200), 21)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(words)
 	var close: Button = UiKit.button(I18n.t("ui.concept.close"), hide)
@@ -79,6 +80,12 @@ func _show(concept: String) -> void:
 	line.add_child(close)
 	add_child(line)
 	words.minimum_size_changed.connect(reset_size, CONNECT_DEFERRED)
+	# Thẻ mỏng hơn thẻ thường để nằm gọn trong thanh tiêu đề. Lấy lại từ giao diện mỗi lần vì tương phản cao đổi kiểu thẻ.
+	remove_theme_stylebox_override("panel")
+	var thin: StyleBox = get_theme_stylebox("panel").duplicate()
+	thin.content_margin_top = 8
+	thin.content_margin_bottom = 10
+	add_theme_stylebox_override("panel", thin)
 	var room: Rect2 = _screen.title_room()
 	custom_minimum_size = Vector2(room.size.x - GAP, room.size.y)
 	# Chữ xuống dòng cần biết bề ngang thật trước, nếu không nó đòi chiều cao của một cột hẹp.
@@ -91,11 +98,11 @@ func _show(concept: String) -> void:
 	Juice.slide_in(self, -24)
 
 
-## Giữa thanh tiêu đề; cao hơn thanh thì tràn đều lên trên và xuống dưới.
+## Đáy ngang đáy thanh tiêu đề: cao hơn thanh thì tràn lên trên, không che nội dung.
 func _sit() -> void:
 	if is_instance_valid(_screen):
 		var room: Rect2 = _screen.title_room()
-		global_position = Vector2(room.position.x, maxf(4.0, room.get_center().y - size.y / 2.0))
+		global_position = Vector2(room.position.x, maxf(4.0, room.end.y - size.y))
 
 
 ## Chạm ra ngoài thì đóng, cú chạm vẫn tới nút bên dưới.

@@ -274,6 +274,7 @@ func _ages(content: VBoxContainer, state: IslandState, dragon: DragonState, acti
 		var step: VBoxContainer = UiKit.column(0)
 		var face: TextureRect = Portraits.image(look, 72)
 		face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		UiKit.sticker(face)
 		step.add_child(face)
 		var note: Label = UiKit.sized(UiKit.label(I18n.t(look.age_key()), "NumberLabel" if age == dragon.age else "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER), 17)
 		if Settings.is_large_text():
