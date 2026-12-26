@@ -200,7 +200,7 @@ func _fetch(view: DragonView) -> void:
 	var spot: Vector3 = _far_spot(view)
 	view.take()
 	_begin(null, view)
-	var ball: PlayBall = PlayBall.new()
+	var ball: PlayBall = PlayBall.new(view.age())
 	_play.ball = ball
 	add_child(ball)
 	ball.throw(home + Vector3.BACK.rotated(Vector3.UP, deg_to_rad(DragonView.REST_YAW)) * 2.6 + Vector3.UP * 1.6, spot)

@@ -271,6 +271,19 @@ func muzzle() -> Vector3:
 	return transform * ((skeleton.get_parent() as Node3D).transform * (skeleton.get_bone_global_pose(_head_bone) * _snout))
 
 
+## Cho rồng ngậm [param thing] ở chót mũi mà vật vẫn nằm nguyên chỗ trong cây. Trả về móc giữ, xóa móc là nhả.
+func hold(thing: Node3D) -> Node3D:
+	var hook: BoneAttachment3D = BoneAttachment3D.new()
+	hook.bone_name = "head"
+	var grip: RemoteTransform3D = RemoteTransform3D.new()
+	grip.position = _snout
+	grip.update_scale = false
+	hook.add_child(grip)
+	_breather.add_child(hook)
+	grip.remote_path = grip.get_path_to(thing)
+	return hook
+
+
 ## Khi chụp chân dung, tính cả phần sừng cao thêm do tuổi và gen.
 ## Giữ nguyên height dùng cho vùng chạm và chuyển động trên đảo.
 func portrait_height() -> float:
