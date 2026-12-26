@@ -22,12 +22,19 @@ static func _keep(path: String) -> Texture2D:
 
 
 ## Nạp trước chân dung, trứng và ảnh công trình ở luồng phụ, từng ảnh một, để lần đầu mở các màn đông ảnh cũng không khựng.
-static func warm(tree: SceneTree) -> void:
+static func warm(tree: SceneTree, needed: Callable) -> void:
 	for path: String in _early():
+		# Lấy nốt ảnh đã yêu cầu, chỉ bắt đầu ảnh tiếp theo khi đảo cũ còn mở.
+		if not needed.is_valid() or not needed.call():
+			return
 		if _kept.has(path) or not ResourceLoader.exists(path) or ResourceLoader.load_threaded_request(path) != OK:
 			continue
+		# Khi thoát game sẽ không có khung hình kế tiếp để nhận kết quả.
+		var finish := func() -> void: ResourceLoader.load_threaded_get(path)
+		tree.root.tree_exiting.connect(finish, CONNECT_ONE_SHOT)
 		while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			await tree.process_frame
+		tree.root.tree_exiting.disconnect(finish)
 		_kept[path] = ResourceLoader.load_threaded_get(path) as Texture2D
 
 
