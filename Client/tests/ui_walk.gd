@@ -120,6 +120,13 @@ func _ready() -> void:
 		await _gains()
 		await _offline()
 		await _build()
+	# Dừng cả nhạc và tiếng biển trước khi rời đảo. Router.clear() có thể bật chúng lại.
+	AudioManager.notification(NOTIFICATION_APPLICATION_PAUSED)
+	for child: Node in AudioManager.get_children():
+		if child is AudioStreamPlayer:
+			(child as AudioStreamPlayer).stop()
+	await get_tree().process_frame
+	await get_tree().process_frame
 	Session.stop()
 	if _flaws > 0:
 		_fail("%d layout problems" % _flaws)

@@ -22,6 +22,7 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { clientRoot, clockScript, runGodot, startServer } from './local-server.mjs';
 import { roughNetwork } from './rough-network.mjs';
+import { verifyLiveLog } from './live-log.mjs';
 
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
@@ -69,11 +70,11 @@ let attempt = 0;
 async function checkPass(args, env) {
   const log = join(saves, `live-${++attempt}.log`);
   const session = args.includes('res://tests/live_session.tscn');
-  const code = await runGodot(['--log-file', log, ...args], env, { checkCleanup: session });
+  const checkCleanup = session || args.includes('res://tests/p1_walk.tscn');
+  const code = await runGodot(['--log-file', log, ...args], env, { checkCleanup });
   if (code !== 0) return code;
   const expected = session ? 'live_session: OK' : 'ui_walk: OK';
-  if (!readFileSync(log, 'utf8').split(/\r?\n/).includes(expected))
-    throw Error('Godot chưa kiểm xong lượt ' + args[args.indexOf('--') + 1]);
+  verifyLiveLog(readFileSync(log, 'utf8'), expected, args[args.indexOf('--') + 1]);
   return code;
 }
 
