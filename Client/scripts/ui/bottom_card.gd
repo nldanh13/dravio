@@ -396,7 +396,7 @@ func _draw_decorating(kind: Catalog.DecorKind, confirm: Callable) -> void:
 	place.disabled = not error.is_empty() or not blocked.is_empty()
 	var actions: VBoxContainer = _actions()
 	actions.add_child(UiKit.button(I18n.t("ui.place.turn"), turn_wanted.emit))
-	actions.add_child(place)
+	actions.add_child(WriteLock.guard(place))
 	_close_button()
 
 
@@ -415,7 +415,7 @@ func _draw_placement(picture: Texture2D, title: String, confirm: Callable, movin
 	actions.add_child(minor)
 	var place: Button = UiKit.button(I18n.t("ui.place.confirm" if moving else "ui.catalog.build"), confirm, "PrimaryButton")
 	place.disabled = not blocked.is_empty()
-	actions.add_child(place)
+	actions.add_child(WriteLock.guard(place))
 	for button: Control in actions.get_children():
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_content.add_child(actions)
@@ -459,7 +459,7 @@ func _draw_roads(painter: RoadPainter) -> void:
 	var confirm: Button = UiKit.button(I18n.t("ui.road.lift_now" if removing else "ui.journey.pave"),
 		func() -> void: Session.send(RoadRules.LIFT if removing else RoadRules.LAY, "", RoadRules.payload(painter.cells)), "PrimaryButton")
 	confirm.disabled = count == 0 or not error.is_empty()
-	_actions().add_child(confirm)
+	_actions().add_child(WriteLock.guard(confirm))
 	_close_button()
 
 
@@ -500,7 +500,7 @@ static func dragon_line(dragon: DragonState) -> String:
 
 
 static func satiety_bar(dragon: DragonState) -> HBoxContainer:
-	return UiKit.stat_bar("satiety", dragon.satiety / 100.0, "%s %d%%" % [I18n.t("ui.godot.satiety"), dragon.satiety])
+	return UiKit.stat_bar("satiety", dragon.satiety / 100.0, "%d%%" % dragon.satiety)
 
 
 func _draw_obstacle(id: String) -> void:

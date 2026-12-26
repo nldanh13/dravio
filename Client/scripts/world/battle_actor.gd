@@ -3,8 +3,11 @@ extends Node3D
 ## Một đơn vị trên sân: có chỗ đứng cố định, lao tới khi đánh gần rồi về chỗ, giật nhẹ và lóe sáng khi trúng.
 ## Hình bên trong tự lo dáng gục.
 
-## Rồng trưởng thành hơi nhỏ lại để năm con đứng vừa sân.
-const DRAGON_SCALE: float = 0.85
+## Rồng trưởng thành thu nhỏ cho cân với quái và để năm con đứng thoáng trên sân.
+const DRAGON_SCALE: float = 0.64
+const FOE_SCALE: float = 0.88
+## Đội địch đứng bên phải nhìn sang trái: xoay thân về phía camera thêm chừng này độ cho thấy mặt.
+const FOE_TURN: float = 35.0
 const TURN_SECONDS: float = 0.12
 const FLASH_SECONDS: float = 0.09
 ## Không lóe sáng quá ba lần mỗi giây (D21-Detail §8).
@@ -41,7 +44,9 @@ static func dragon(portrait: BattleState.Portrait, form: String = "", genes: Dic
 static func foe(enemy: PveCatalog.Enemy) -> BattleActor:
 	var actor: BattleActor = BattleActor.new()
 	actor._enemy = EnemyModel.new(enemy)
-	actor.height = actor._enemy.height
+	actor._enemy.rotation_degrees.y = FOE_TURN
+	actor._enemy.scale *= FOE_SCALE
+	actor.height = actor._enemy.height * FOE_SCALE
 	actor.element = enemy.element
 	actor.ranged = enemy.ranged
 	actor._rig.add_child(actor._enemy)

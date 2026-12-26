@@ -234,25 +234,32 @@ func test_reward_amount_fits_below_the_icon_at_every_text_size() -> void:
 	Settings.set_text_scale(scale)
 
 
-func test_stage_map_keeps_all_touch_targets_inside_when_text_takes_more_room() -> void:
+func test_stage_map_keeps_all_touch_targets_apart_in_any_window() -> void:
 	var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
 	var map := StageMap.new(state, PveRules.next_stage(state))
 	Session.add_child(map)
-	# 375 × 526 khi thẻ ải dùng chữ 150% với bản dịch dài hơn 40%.
-	for room: Vector2 in [Vector2(574, 526), Vector2(375, 526), Vector2(320, 400), Vector2(400, 320)]:
-		# Số hàng và chiều cao tối thiểu phụ thuộc vào chiều ngang do cửa sổ cấp.
-		map.size.x = room.x
-		map.size.y = room.y
-		equal(map.size, room, "fits the allotted space")
-		var bounds := Rect2(Vector2.ZERO, room)
+	equal(StageMap.SPOTS.size(), PveCatalog.p1().stages.size(), "one plate per stage")
+	for room: Vector2 in [Vector2(1190, 590), Vector2(1500, 590), Vector2(1190, 830), Vector2(600, 400)]:
+		map.fit(room)
+		check(map.size.x >= room.x and map.size.y >= room.y, "the picture covers the window at " + str(room))
+		var bounds := Rect2(Vector2.ZERO, map.size)
 		var taken: Array[Rect2] = []
 		for stage: StageNode in map.get_children():
 			var button := stage.get_rect()
 			check(bounds.encloses(button), stage.name + " clipped at " + str(room))
-			check(button.size.x >= UiKit.TOUCH and button.size.y >= UiKit.TOUCH, "keep the touch area")
+			check(minf(button.size.x, button.size.y) >= 64.0, "keep the touch area")
 			check(not taken.any(func(other: Rect2) -> bool: return button.intersects(other)), stage.name + " overlaps at " + str(room))
 			taken.append(button)
-		equal(taken.size(), PveCatalog.p1().stages.size(), "every stage stays on the map")
+	var misses: Array[int] = [0]
+	map.missed.connect(func() -> void: misses[0] += 1)
+	for at: Vector2 in [map.spot(0), Vector2(map.size.x * 0.4, map.size.y * 0.7)]:
+		for down: bool in [true, false]:
+			var press := InputEventMouseButton.new()
+			press.button_index = MOUSE_BUTTON_LEFT
+			press.pressed = down
+			press.global_position = at
+			map._gui_input(press)
+	equal(misses[0], 1, "only a tap on the sea hides the card")
 	map.free()
 
 
@@ -436,7 +443,7 @@ func test_journey_goal_wraps_in_todo_list() -> void:
 	I18n.set_language(locale)
 
 
-func test_dragon_profile_keeps_work_status_and_skill_close_button_visible() -> void:
+func test_dragon_profile_keeps_the_work_button_and_skill_close_button_visible() -> void:
 	var previous := Session.state
 	var locale := I18n.locale
 	var stretch := I18n.stretch
@@ -458,15 +465,9 @@ func test_dragon_profile_keeps_work_status_and_skill_close_button_visible() -> v
 			var screen := DragonScreen.new()
 			screen.args = {"id": dragon.id}
 			host.add_child(screen)
-			var readable := false
-			for label: Label in screen.find_children("*", "Label", true, false):
-				if label.text == I18n.t("ui.work.idle"):
-					# Ở chữ 150%, cạnh nút giao việc chỉ còn 146 px.
-					label.size.x = 146
-					var font := label.get_theme_font("font")
-					var natural := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size"))
-					readable = natural.x <= 146 or label.get_line_count() > 1
-			check(readable, "%s x%s cuts off the work status" % [lang, size])
+			# Nút nói luôn việc cần làm thay cho dòng "Đang rảnh" bên cạnh.
+			var offers := screen.find_children("*", "Button", true, false).filter(func(button: Button) -> bool: return button.text == I18n.t("ui.work.assign_job"))
+			equal(offers.size(), 1, "%s x%s offers work to a free dragon" % [lang, size])
 			screen.select_tab("skills")
 			var width := screen._window.get_combined_minimum_size().x
 			check(width <= host.size.x * 0.88, "%s x%s skill window needs %d px" % [lang, size, width])

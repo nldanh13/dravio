@@ -5,7 +5,8 @@ extends IslandCamera
 const PLOT_DIAGONAL: float = 3.0 * sqrt(2.0)
 const WIDTH_SHARE: float = 0.1125
 const MIN_SHARE: float = 0.20
-const MAX_SHARE: float = 0.21
+# Ở cự ly mở 58, camera gốc chiếm 20,74% chiều cao. Giới hạn 21% sẽ phóng to trên màn rộng.
+const MAX_SHARE: float = 0.205
 
 var _base_fov: float
 var _start_fov: float

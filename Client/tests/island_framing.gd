@@ -13,14 +13,24 @@ func _ready() -> void:
 	host.add_child(camera)
 	var centre := IslandCamera.CENTER
 	var corner := Vector3(1.5, 0, 1.5)
-	var frames := [Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(2340, 1080), Vector2i(2400, 1080)]
+	var original := IslandCamera.new()
+	host.add_child(original)
+	var frames: Dictionary[Vector2i, float] = {
+		Vector2i(1024, 768): 0.20,
+		Vector2i(1280, 720): 0.20,
+		Vector2i(1440, 720): 0.205,
+		Vector2i(1600, 720): 0.205,
+		Vector2i(2340, 1080): 0.205,
+		Vector2i(2400, 1080): 0.205,
+	}
 	for frame: Vector2i in frames:
 		camera._set_view(centre, IslandCamera.START_DISTANCE)
 		host.size = frame
 		await get_tree().process_frame
 		var width := camera.unproject_position(centre + corner).distance_to(camera.unproject_position(centre - corner))
-		var share := 0.20 if frame.x == 1280 else 0.21
-		_check(absf(width - frame.y * share) < 0.5, "Sai tỉ lệ ở %s" % frame)
+		var initial := original.unproject_position(centre + corner).distance_to(original.unproject_position(centre - corner))
+		_check(width < initial, "Mức mở đảo không nhỏ hơn camera gốc ở %s" % frame)
+		_check(absf(width - frame.y * frames[frame]) < 0.5, "Sai tỉ lệ ở %s" % frame)
 		_check(is_equal_approx(host.scaling_3d_scale, 1.0), "Thay độ phân giải 3D")
 		camera._zoom(1.0, Vector2(frame) * 0.5)
 		_check(camera.distance() == IslandCamera.START_DISTANCE, "Chỉ kéo ngang mà đổi cự ly")
@@ -54,7 +64,7 @@ func _ready() -> void:
 	host.free()
 	await _check_isolated_island()
 	if _failures == 0:
-		print("island_framing: OK 4 khung hình, 24 lần thu phóng, điểm chạm, giới hạn camera và tên công trình")
+		print("island_framing: OK 6 khung hình, 36 lần thu phóng, điểm chạm, giới hạn camera và tên công trình")
 	get_tree().quit(0 if _failures == 0 else 1)
 
 

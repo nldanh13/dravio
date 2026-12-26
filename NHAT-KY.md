@@ -13,6 +13,49 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Cư dân trên đảo dùng model của Duy Anh
+
+- Hai thủ lĩnh, thợ xây, Bà Mây, Cả Đẽo, Thầy Lục và Ngàn thay cho hình dựng từ khối, giữ đủ các động tác cũ. Bà Mây cầm đèn đò, Thầy Lục ôm cuộn sổ, Ngàn chống gậy.
+- Trang phục Tết, Halloween và Giáng sinh nhuộm lại chính quần áo và mũ của thủ lĩnh, không gắn thêm khối. Khăn Xuân và Khăn Len quàng vừa cổ.
+
+## 26/12/2026 · Trang trí, đồ ngày lễ và 15 quái dùng model của Duy Anh
+
+- 24 món trang trí của bốn bộ Mộc, Sông, Núi, Gió thay cho hình dựng từ khối. Ảnh trong cửa hàng chụp từ chính model nên đổi theo. Bộ Sương (DEC_025 đến DEC_030) chưa có model, vẫn dùng hình dựng tạm.
+- Sáu món ngày lễ ở góc Nhà chính và cây đổ hoang trên đảo.
+- 15 kẻ địch PvE: ENM_007, 010, 011, 012, 014, 015, 017 đến 025. Mười loài còn lại vẫn là hình nặn.
+
+## 26/12/2026 · Rồng chớp mắt đúng chỗ, đúng màu da
+
+- Mí mắt của 23 loài được đặt lại sát da, trùng con mắt đã vẽ và lấy màu da quanh mắt (`tools/art/fit_lids.py`). Trước đó lúc nhắm mắt hiện hai lỗ đen, có loài chỉ khép một bên.
+- Mí lúc mở mắt thu hẳn vào trong đầu, nên hết mảng tối trên sống mũi DRG_028 và cạnh mắt DRG_029.
+
+## 26/12/2026 · Hiệu ứng rồng nhẹ nhàng, nhẹ máy
+
+- Vân sét DRG_008, dung nham DRG_013 và đốm sáng DRG_030 sáng lên rồi dịu xuống chậm. Con non sáng yếu, trưởng thành rõ hơn. Mức đồ họa thấp thì bỏ lớp này.
+- Lửa đuôi DRG_006 nhỏ và dịu, viền mềm, một tấm phẳng với một ảnh nhiễu nhỏ dùng chung.
+- Bật Giảm chuyển động thì tất cả đứng yên.
+
+## 26/12/2026 · Rồng lớn dần rõ hơn, rồng lửa có lửa cháy thật ở đuôi
+
+- Cánh, sừng và vật ở chót đuôi (nấm, tia sét, vây, chùy) nhỏ lúc còn non rồi to dần theo ba tuổi, đủ 30 loài. Tính vào xương nên không thêm model nào.
+- Khối lửa dính liền đuôi của DRG_006 đã được cắt khỏi model (`tools/art/cut_flame.py`), thay bằng lửa động: con non chưa có, con đang lớn có lửa nhỏ, trưởng thành lửa to hơn. Bật Giảm chuyển động thì lửa đứng yên.
+
+## 26/12/2026 · Bản đồ PvE là bức tranh quần đảo, sân đấu là bãi biển
+
+- Bản đồ ải dùng chính bức tranh quần đảo của chủ dự án (`map.pve.jpg`). Hai mươi ải nằm đúng trên hai mươi bệ đá trong tranh, năm trùm ở năm sân lớn. Tranh to hơn cửa sổ thì kéo để xem.
+- Thẻ của ải đang chọn nổi ở phía đối diện ải đó. Mũi tên trên thẻ, hoặc một chạm ra biển, cất thẻ đi để xem cả bản đồ.
+- Sân đấu 3D là bãi biển: sóng và bọt phía sau, ô cát viền nét đứt, đá lát phủ rêu, cọ, hàng rào, san hô. Năm vùng khác nhau ở màu cát và vật hai bên. Cả khung cảnh chỉ tốn hai lượt vẽ.
+- Mỗi con đứng đúng giữa một ô (`BattleReplay.CELL`), ô đó viền xanh cho đội mình, viền đỏ cho địch.
+- Rồng trong trận nhỏ đi khoảng một phần tư, quái nhỏ đi một chút, camera lùi ra. Chỉ đổi hình, không đổi chỉ số hay kết quả trận.
+- Đổi tranh thì sửa tọa độ các bệ ở `StageMap.SPOTS`.
+
+## 26/12/2026 · Hàng chờ xây không mất giờ, báo khi nào bắt đầu
+
+- Sửa ở máy chủ: xếp hàng nâng Nhà chính trong lúc chăm sóc Lõi Đảo rồi thoát game thì thợ đứng không cho tới khi mở lại. Giờ việc bắt đầu đúng lúc chăm sóc xong, kể cả lúc vắng mặt.
+- Màn Hàng chờ xây ghi mỗi việc còn khoảng bao lâu nữa có thợ nhận, tính theo thợ đang bận, mở đất, chăm Lõi Đảo và thứ tự các cấp. Việc chờ một công trình đang tạm dừng thì ghi rõ như vậy.
+- Cùng màn: tên dài không còn mất số cấp ở cuối, nút không bị kéo cao khi chữ to.
+- `BuildRules.queue_starts` theo đúng cách chia việc của `BuildQueue.Advance`: sửa bên này thì sửa cả bên kia.
+
 ## 26/12/2026 · Học viện không còn co nhỏ khi chữ to
 
 - Ở chữ 130%, dòng giải thích thời gian nhanh hơn nhờ đâu đẩy cả màn Học viện thu còn 82%. Nay dòng đó nằm trong phần chi tiết cuộn được, cạnh nút chỉ còn thời gian.
@@ -20,6 +63,14 @@
 ## 26/12/2026 · Màn xếp đội PvE không còn co nhỏ khi có câu báo lỗi dài
 
 - Ở chữ từ 115%, câu báo lỗi chen giữa hàng nút xuống tới bảy tám dòng nên cả cửa sổ bị thu, có lúc còn 76%, và không nở lại. Nay câu đó đứng riêng một hàng phía trên.
+
+## 26/12/2026 · Giao diện gọn hơn, bản đồ có biển và bờ cát
+
+- Hồ sơ rồng: cảnh rồng cao hết cột trái, bên phải một thẻ chỉ còn thanh XP, ba nhu cầu, bốn chỉ số và ba kỹ năng bằng ký hiệu và số. Tên chỉ số, chí mạng, kháng và nguồn chỉ số hiện khi chạm. Rồng chưa lớn thì có hàng ba tuổi kèm giờ còn lại. Con số đáng lo mới nói thành lời.
+- Bản đồ PvE thành quần đảo: mỗi vùng cảnh một đảo với mốc riêng sau ải trùm, cầu gỗ nối các đảo. Bản đồ thám hiểm dùng cùng loại biển.
+- `shaders/isles.gdshader` vẽ nước sâu, nước nông, bọt sóng, cát ướt và cát khô theo khoảng cách tới đường đi. `IsleChart` dựng một lần thành ảnh nên không tốn GPU mỗi khung hình.
+- Trận: một nút đổi tốc độ thay ba nút, dấu nguyên tố ở đầu thanh máu. Bỏ câu mục tiêu lặp ở màn xếp đội, dòng thành thạo ở kết quả, chữ "Thợ" và "Độ no" cạnh ký hiệu.
+- Đảo 3D ở màn chính không đổi, phần đó thuộc PR 392. Chỉ đổi cách trình bày: không đổi luật chơi, API hay GameData.
 
 ## 26/12/2026 · Rồng đổi được nhánh tiến hóa và mở thêm lượt, tắt sẵn trên máy chủ thật
 
@@ -33,6 +84,24 @@
 - Trên đảo, rồng còn 62% cỡ cũ và người còn khoảng 54%, nên thấp hơn hoặc ngang mái nhà. Trong trận, chân dung và các màn khác rồng giữ nguyên cỡ.
 - Đá nhỏ lại một chút. Đảo mở ra ở góc nhìn xa hơn khoảng 12%; ai đã tự thu phóng thì game vẫn giữ mức cũ.
 - Giàn giáo quanh Nhà chính được làm lại với nhiều chi tiết hơn, thanh gỗ không còn rách thành mảnh nhọn.
+
+## 26/12/2026 · Thêm 10 loài rồng dùng model của chủ dự án
+
+- 10 loài (013, 014, 015, 023, 024, 025, 027, 028, 029, 030) trước chỉ có model thô chưa có xương. Nay đã giảm lưới, gắn xương và dùng trong game với đủ động tác của họ. Tổng cộng 26 trên 30 loài dùng model của chủ dự án.
+- Còn 018, 019, 020 và 022 giữ hình tự dựng vì mới có ảnh mẫu.
+
+## 26/12/2026 · Rồng, công trình và bến thuyền dùng model của chủ dự án
+
+- 16 loài rồng (001 đến 012, 016, 017, 021, 026) dùng model có sẵn của chủ dự án thay cho hình tự dựng, giữ đủ động tác của họ. 14 loài còn lại chưa có model nhẹ nên giữ hình cũ.
+- Nhà thợ xây, Tháp canh, Tháp hộ vệ, Trạm hỗ trợ, Bến viễn chinh và Chợ có hình riêng, sẵn cho lúc mở khóa. Trước đây sáu công trình này mượn hình nhà kho.
+- Quanh đảo có bến thuyền, thuyền buồm, hàng rào đèn, rương và rừng sồi, thông. Nông trại, xưởng gỗ, mỏ đá và mỏ vàng bày hàng ở góc sân khi có thể thu hoạch.
+- Rồng họ Xà long có khung riêng được đổi khung bằng `tools/art/prepare_serpent.py`.
+
+## 26/12/2026 · 25 kẻ địch có hình riêng
+
+- Mọi kẻ địch và trùm PvE được nặn lại theo ảnh mẫu của chủ dự án: bọ, cua, nhện, sói, dơi, chim, người đá, linh hồn, rắn và thằn lằn. Trùm đội vương miện. Trước đây chúng là vài khối ghép thô. Chỉ số không đổi.
+- Trong trận, kẻ địch hơi quay về phía người xem nên thấy rõ mặt.
+- Cây đổ là cây sồi nằm thật, có gốc rễ. Trụ đá và cổng đá trang trí có bệ dưới chân. Miệng của người trên đảo nhỏ và nhạt hơn, không còn như bị lem.
 
 ## 26/12/2026 · Bốn màn không còn vỡ bố cục khi chữ to hoặc tên dài
 

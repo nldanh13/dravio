@@ -10,6 +10,7 @@ const SIGN: String = "sign"
 ## Loại có model của họa sĩ: tên trong assets/models/props và cỡ so với model.
 const PICTURED: Dictionary[String, Array] = {
 	"OBS_001": ["FlowerBush", 1.0],
+	"OBS_002": ["FallenTree", 0.53],
 	"OBS_003": ["OakTree", 0.95],
 	"OBS_004": ["MossyRock", 0.8],
 	"OBS_005": ["MossyRock", 1.2],
@@ -62,9 +63,7 @@ func _lay(type_id: String, places: Array) -> void:
 		_batches[type_id] = made
 		var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
 		node.multimesh = made
-		# Model của họa sĩ mang ảnh màu riêng.
-		if made.mesh.surface_get_material(0) == null:
-			node.material_override = DecorModel.paint()
+		node.material_override = DecorModel.cover(made.mesh)
 		add_child(node)
 	var batch: MultiMesh = _batches[type_id]
 	batch.instance_count = places.size()
@@ -89,10 +88,3 @@ static func _draw(parent: Node3D, type_id: String) -> void:
 		SIGN:
 			MeshKit.box(parent, BARK, Vector3(0.08, 1.0, 0.08), Vector3.ZERO)
 			MeshKit.box(parent, Palette.HONEY, Vector3(0.62, 0.36, 0.08), Vector3(0, 0.7, 0.05))
-		"OBS_002":
-			# Gốc cây đứng một đầu, thân nằm ngang, tán đổ ở đầu kia.
-			MeshKit.cylinder(parent, BARK, 0.24, 0.2, 0.3, Vector3(0.62, 0, 0))
-			MeshKit.cylinder(parent, CUT, 0.17, 0.17, 0.03, Vector3(0.62, 0.29, 0))
-			MeshKit.cylinder(parent, BARK, 0.17, 0.12, 1.1, Vector3(-0.1, -0.35, 0), Vector3(0, 0, 90))
-			for spot: Vector3 in [Vector3(-0.6, 0.34, 0.12), Vector3(-0.45, 0.3, -0.3), Vector3(-0.85, 0.26, -0.12)]:
-				MeshKit.ball(parent, LEAF, Vector3(0.72, 0.6, 0.72), spot)

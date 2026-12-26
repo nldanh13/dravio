@@ -170,7 +170,7 @@ func _refresh_builders() -> void:
 			left = job.seconds_left(now) if left == 0 else mini(left, job.seconds_left(now))
 	if state.land_ends_at > now:
 		left = state.land_ends_at - now if left == 0 else mini(left, state.land_ends_at - now)
-	_builders.text = "%s %d/%d" % [I18n.t("ui.hud.builders"), state.free_builders(), state.account.builders_owned]
+	_builders.text = "%d/%d" % [state.free_builders(), state.account.builders_owned]
 	if left == 0:
 		_tick.stop()
 	else:
@@ -182,7 +182,7 @@ func _refresh_builders() -> void:
 	_fit_top()
 
 
-## Màn hẹp hoặc chữ lớn: các tài nguyên đứng sát lại, còn thiếu chỗ nữa thì bớt chữ "Thợ" rồi số việc đang chờ,
+## Màn hẹp hoặc chữ lớn: các tài nguyên đứng sát lại, còn thiếu chỗ nữa thì bớt số việc đang chờ,
 ## sau cùng rút gọn số tài nguyên, để nút Cài đặt không ra ngoài màn.
 func _fit_top() -> void:
 	_write_counts()
@@ -191,8 +191,6 @@ func _fit_top() -> void:
 	if _top_fits():
 		return
 	_resources.add_theme_constant_override("separation", 8)
-	if not _top_fits():
-		_builders.text = _builders.text.trim_prefix(I18n.t("ui.hud.builders") + " ")
 	# Số việc đang chờ vẫn xem được khi chạm vào dải này.
 	var parts: PackedStringArray = _builders.text.split(" · ")
 	if parts.size() > 2 and not _top_fits():
@@ -375,7 +373,10 @@ func _build_top() -> void:
 	_builders = UiKit.label("", "NumberLabel")
 	_builder_strip = UiKit.button("", _open_queue, "GhostButton")
 	_builder_strip.accessibility_name = I18n.t("ui.queue.title")
-	_wrap(_builder_strip, _strip(_builders))
+	var crew: HBoxContainer = UiKit.row(6)
+	crew.add_child(UiKit.image(Art.hud("build"), 34))
+	crew.add_child(_builders)
+	_wrap(_builder_strip, _strip(crew))
 	line.add_child(_builder_strip)
 	line.add_child(UiKit.spacer())
 	_settings = UiKit.round_button(Art.hud("settings"), I18n.t("ui.hud.side.settings"), Router.open.bind("settings"), 80)
