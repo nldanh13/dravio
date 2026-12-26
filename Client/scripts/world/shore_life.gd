@@ -3,7 +3,7 @@ extends Node3D
 ## Bến thuyền, hàng rào đèn, rương và rừng quanh mép đảo, dùng model của chủ dự án. Chỉ để ngắm, không chạm được.
 
 const FOLDER: String = "res://assets/models/props/"
-## Vật bày riêng: tên, góc quanh tâm đảo (độ, 90 là phía trước), khoảng cách tới mép cỏ, độ cao, hướng mặt, cỡ.
+## Mỗi vật có tên, góc quanh tâm đảo (độ, 90 là phía trước), khoảng cách tới mép cỏ ban đầu, độ cao, hướng mặt và cỡ.
 const PIECES: Array[Array] = [
 	["ShoreDock", 58.0, 3.0, -0.85, 32.0, 1.25],
 	["TreasureChest", 50.0, 0.3, -0.12, 20.0, 0.9],
@@ -37,7 +37,11 @@ func grow(factor: float) -> void:
 func _spread() -> void:
 	for i: int in get_child_count():
 		var angle: float = deg_to_rad(PIECES[i][1] as float)
-		var radius: float = (IslandTerrain.HALF * IslandTerrain.reach(angle)) * _factor + (PIECES[i][2] as float)
+		# Bãi cát rộng ra khi mở đất. Bến và tàu dời theo mép nước, rương và đèn theo mép cỏ.
+		var edge := IslandTerrain.HALF
+		if PIECES[i][0] in ["ShoreDock", "Sailboat"]:
+			edge = IslandTerrain.waterline_radius()
+		var radius := (IslandTerrain.HALF + edge * (_factor - 1.0)) * IslandTerrain.reach(angle) + (PIECES[i][2] as float)
 		(get_child(i) as Node3D).position = Vector3(IslandTerrain.CENTER.x + cos(angle) * radius, PIECES[i][3], -IslandTerrain.CENTER.y + sin(angle) * radius)
 
 
