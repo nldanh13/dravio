@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { androidTrial, checkIslandFrames, checkResume, flatShare, installTrial, stopCount, trialLog, typeTrialField } from '../android-trial.mjs';
+import { TrialError, adbError, androidTrial, checkIslandFrames, checkResume, flatShare, installTrial, launchTrial, stopCount, trialLog, typeTrialField } from '../android-trial.mjs';
 
 function trialSaves(t) {
   const root = mkdtempSync(join(tmpdir(), 'android-trial-'));
@@ -25,6 +25,55 @@ test('lỗi cài APK hoặc lỗi đặt lại điện thoại giữ nguyên đ�
   assert.throws(() => installTrial(p1, 'test.apk', command => command === 'install' ? 'Success' : 'Failed'),
     /Chưa đặt lại/);
   assert.equal(progress(), 'before');
+});
+
+test('điện thoại chặn pm clear hoặc bản cũ khác khóa thì gỡ rồi cài lại, chỉ sau đó mới xóa đảo cũ', t => {
+  const blocked = { stderr: 'java.lang.SecurityException: CLEAR_APP_USER_DATA' };
+  const otherKey = { stderr: 'Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: signatures do not match]' };
+  for (const [refused, error] of [['shell pm clear com.dravio.game', blocked], ['install -r test.apk', otherKey]]) {
+    const { normal, p1 } = trialSaves(t);
+    const calls = [];
+    const adb = (...args) => {
+      assert.ok(existsSync(p1.saves));
+      calls.push(args.join(' '));
+      if (calls.at(-1) === refused) throw adbError(error);
+      return Buffer.from('Success\n');
+    };
+    installTrial(p1, 'test.apk', adb);
+    assert.deepEqual(calls.slice(-2), ['uninstall com.dravio.game', 'install test.apk']);
+    assert.equal(existsSync(p1.saves), false);
+    if (error === otherKey) assert.throws(() => installTrial(normal, 'test.apk', () => { throw adbError(error); }), /khóa khác/);
+    assert.ok(existsSync(normal.saves));
+  }
+});
+
+test('lỗi adb thường gặp báo ngắn, không kèm lệnh đã chạy', () => {
+  const failed = stderr => adbError(Object.assign(Error('Command failed: adb shell input text invite-123'), { stderr: Buffer.from(stderr) }));
+  for (const [stderr, message] of [
+    ['adb.exe: no devices/emulators found', /Chưa thấy điện thoại/],
+    ['adb: device unauthorized.', /bấm Cho phép/],
+    ['adb: more than one device/emulator', /ANDROID_SERIAL/],
+    ['java.lang.SecurityException: INJECT_EVENTS', /Tắt giám sát quyền/],
+  ]) {
+    const error = failed(stderr);
+    assert.ok(error instanceof TrialError);
+    assert.match(error.message, message);
+  }
+  assert.match(adbError(Object.assign(Error(), { code: 'ENOENT' })).message, /platform-tools/);
+  const unknown = failed('lạ');
+  assert.ok(!(unknown instanceof TrialError) && !unknown.stack.includes('invite-123'));
+});
+
+test('máy chặn monkey thì mở game bằng am start, không mở được thì báo lại', () => {
+  const calls = [];
+  const phone = answer => (...args) => {
+    calls.push(args.slice(1, 3).join(' '));
+    if (args[1] === 'monkey') throw Error('SecurityException');
+    return Buffer.from(args[1] === 'cmd' ? answer : 'Starting: Intent');
+  };
+  assert.equal(launchTrial(phone('priority=0\ncom.dravio.game/com.godot.game.GodotAppLauncher\n')), true);
+  assert.deepEqual(calls, ['monkey -p', 'cmd package', 'am start']);
+  assert.equal(launchTrial(phone('No activity found')), false);
 });
 
 test('chơi tiếp giữ cả hai đảo, tạo mới chỉ đặt lại đảo đã chọn sau khi điện thoại xác nhận', t => {
