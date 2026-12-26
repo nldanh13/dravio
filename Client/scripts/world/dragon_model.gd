@@ -23,6 +23,7 @@ const AGE_TIP: PackedFloat32Array = [0.58, 0.82, 1.15]
 ## Đo sẵn ở ba tuổi với sừng thường và sừng dài, chừa ít nhất 4 px trên ảnh 200×200.
 ## Loài đã vừa khung mặc định không cần bù. Không đọc lưới từ GPU khi chụp.
 const FACE_FRAME: Dictionary[String, Vector3] = {
+	"DRG_001": Vector3(-0.01, 0.0, 0.0),
 	"DRG_002": Vector3(-0.12, 0.0, 0.0),
 	"DRG_003": Vector3(-0.04, 0.01, 0.0),
 	"DRG_004": Vector3(-0.04, 0.015, 0.91),
@@ -53,8 +54,8 @@ const FACE_FRAME: Dictionary[String, Vector3] = {
 ## Tỷ lệ hiển thị theo họ trên đảo (ART_BIBLE §9), đã thu hẹp để rồng lớn không tràn ô.
 const FAMILY_SIZE: PackedFloat32Array = [1.0, 1.1, 1.25, 1.12, 1.02, 1.12]
 
-## Ba độ tuổi dùng chung khóa chân. Chỉ tính một lần khi nạp Rồng Mộc đầu tiên.
-static var _wood_clips: AnimationLibrary
+## Clip của họ thay bằng bản đã đặt chân đúng khớp từng loài (tools/models/dragon_feet.gd). Ba độ tuổi dùng chung.
+static var _books: Dictionary[String, AnimationLibrary] = {}
 static var _paints: Dictionary[String, WeakRef] = {}
 
 ## Chiều cao tới đỉnh đầu, tính cả cỡ theo tuổi.
@@ -89,6 +90,10 @@ var _look: ShaderMaterial
 var _contact: MeshInstance3D
 var _fire: TailFire
 var _living: ShaderMaterial
+var _spirit: DragonSpirit
+## Từ mét trong clip ra mét trên đảo hoặc sân đấu.
+var _stride_scale: float
+var _pace_scale: float
 var _breather: Skeleton3D
 var _head_bone: int
 ## Từ khớp đầu tới chót mũi ở dáng nghỉ.
@@ -102,7 +107,10 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	var family: int = (id.trim_prefix("DRG_").to_int() - 1) / 5
 	var model: Node3D = (load(FOLDER + id + ".scn") as PackedScene).instantiate()
 	model.scale = Vector3.ONE * AGE_SIZE[age] * FAMILY_SIZE[family] * size
+	_stride_scale = model.scale.z
+	_pace_scale = size
 	add_child(model)
+	_species = Catalog.p1().species(species_id)
 	var skeleton: Skeleton3D = model.get_node("Skeleton")
 	var head_bone := skeleton.find_bone("head")
 	skeleton.set_bone_pose_scale(head_bone, Vector3.ONE * AGE_HEAD[age])
@@ -112,7 +120,6 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	# AABB là dáng nghỉ. Đầu rồng nhỏ phóng quanh khớp head, chỉ phần từ khớp tới mũi dài thêm.
 	var front := body.mesh.get_aabb().end.z
 	var snout := maxf(0.0, front - skeleton.get_bone_global_rest(head_bone).origin.z)
-	_species = Catalog.p1().species(species_id)
 	_age = age
 	_breather = skeleton
 	_head_bone = head_bone
@@ -132,7 +139,7 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	_look = GeneLook.dress(skeleton, body, id, genes, paint)
 	if _look == null and paint != null:
 		body.material_override = paint
-	if not body.has_meta("hand_painted") and FACE_FRAME.has(id):
+	if FACE_FRAME.has(id):
 		face_frame = FACE_FRAME[id] * height * AGE_HEAD[age]
 	elif id == "DRG_023" and age == DragonState.Age.ADULT:
 		# Cánh đã bung ở tuổi cuối. Chừa lề cả hai bên trong chân dung 200 px.
@@ -151,16 +158,62 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	if pilot:
 		_contact = WoodPaws.shadow(skeleton, body, id)
 	_player = model.get_node("Clips")
-	if id == "DRG_001" and body.has_meta("hand_painted"):
-		if _wood_clips == null:
-			_wood_clips = WoodPaws.fit(skeleton, load(FOLDER + CLIPS[family]) as AnimationLibrary)
-		_player.add_animation_library("", _wood_clips)
-	else:
-		_player.add_animation_library("", load(FOLDER + CLIPS[family]) as AnimationLibrary)
+	# Clip không ghi khớp nào thì khớp ấy về dáng nghỉ, để bàn chân đã dời trong bước đi trở lại chỗ cũ.
+	_player.deterministic = true
+	_player.add_animation_library("", _book(id, family))
 	_player.playback_default_blend_time = 0.2
-	_player.set_blend_time(&"idle", &"sleep", 0.5)
-	_player.set_blend_time(&"sleep", &"idle", 0.5)
+	for clip: StringName in [&"sleep", &"idle_sit", &"idle_lazy"]:
+		# Ngồi xuống, nằm xuống và đứng dậy đều phải từ từ.
+		for other: StringName in [&"idle", &"idle_restless", &"idle_sit", &"idle_lazy", &"walk", &"walk_young", &"walk_tired"]:
+			if other != clip:
+				_player.set_blend_time(clip, other, 0.5)
+				_player.set_blend_time(other, clip, 0.6)
+	if _player.has_animation(&"fly"):
+		# Xổ vòng cuộn, cất mình và hạ xuống cần thời gian hơn đổi bước chân.
+		for clip: StringName in [&"walk", &"walk_young", &"walk_tired", &"fly"]:
+			_player.set_blend_time(&"idle", clip, 0.5)
+			_player.set_blend_time(clip, &"idle", 0.6)
 	_player.current_animation_changed.connect(_on_clip)
+	_spirit = DragonSpirit.new(self, skeleton, _player)
+	skeleton.add_child(_spirit)
+
+
+static func _book(id: String, family: int) -> AnimationLibrary:
+	if _books.has(id):
+		return _books[id]
+	var book: AnimationLibrary = load(FOLDER + CLIPS[family])
+	var steps: String = FOLDER + "steps/" + id + ".res"
+	if ResourceLoader.exists(steps):
+		var own: AnimationLibrary = load(steps)
+		var shared: AnimationLibrary = book
+		book = AnimationLibrary.new()
+		for clip: StringName in shared.get_animation_list():
+			book.add_animation(clip, _fitted(shared.get_animation(clip), own.get_animation(clip)) if own.has_animation(clip) else shared.get_animation(clip))
+	_books[id] = book
+	return book
+
+
+## Clip của họ, riêng những khớp có trong [param feet] thì lấy theo loài.
+static func _fitted(shared: Animation, feet: Animation) -> Animation:
+	var made: Animation = shared.duplicate()
+	made.set_meta("ground_speed", feet.get_meta("ground_speed", 0.0))
+	for track: int in feet.get_track_count():
+		var old: int = made.find_track(feet.track_get_path(track), feet.track_get_type(track))
+		if old >= 0:
+			made.remove_track(old)
+		feet.copy_track(track, made)
+	return made
+
+
+## Lớp nhìn quanh và đong đưa chồng lên clip.
+func spirit() -> DragonSpirit:
+	return _spirit
+
+
+## Tốc độ phát để bàn chân của clip đi [param clip] không trượt khi thân đi [param pace] mét mỗi giây.
+func step_rate(clip: StringName, pace: float) -> float:
+	var ground: float = _player.get_animation(clip).get_meta("ground_speed", 0.0)
+	return pace / (ground * _stride_scale) if ground > 0.0 else pace / _pace_scale
 
 
 ## Dùng chung vật liệu theo loài, nhả ảnh khi con cuối cùng rời cảnh.
@@ -191,7 +244,12 @@ static func _grow(skeleton: Skeleton3D, title: String, share: float) -> void:
 ## Giữa đầu, trong không gian của model này khi đứng yên.
 func head() -> Vector3:
 	var skeleton: Skeleton3D = find_child("Skeleton", true, false)
-	return transform * ((skeleton.get_parent() as Node3D).transform * skeleton.get_bone_global_rest(skeleton.find_bone("eyes")).origin)
+	var eyes: Vector3 = skeleton.get_bone_global_rest(skeleton.find_bone("eyes")).origin
+	# Đứng yên thì gối hơi chùng, nên cả thân thấp hơn dáng gốc của lưới một chút.
+	var base: int = maxi(skeleton.find_bone("pelvis"), skeleton.find_bone("spine_04"))
+	var idle: Animation = _player.get_animation(&"idle")
+	eyes.y += idle.position_track_interpolate(idle.find_track("Skeleton:" + skeleton.get_bone_name(base), Animation.TYPE_POSITION_3D), 0.0).y - skeleton.get_bone_global_rest(base).origin.y
+	return transform * ((skeleton.get_parent() as Node3D).transform * eyes)
 
 
 func element() -> String:
@@ -232,6 +290,9 @@ func portrait_height() -> float:
 func _ready() -> void:
 	Settings.reduced_motion_changed.connect(_apply_motion)
 	_apply_motion()
+	if _player.is_playing():
+		# Mỗi con thở và ngó nghiêng lệch nhịp nhau, khỏi như một đội đồng diễn.
+		_player.seek(randf() * _player.current_animation_length)
 	if _contact != null and _contact.get_parent().has_node(^"Evolved"):
 		Settings.changed.connect(_adjust_shadow)
 		_adjust_shadow()
@@ -277,13 +338,14 @@ func play(clip: StringName, rate: float = 1.0) -> void:
 
 ## Gen hiệu ứng chỉ sáng lúc rồng thong thả (species_phenotypes: idle_signature_only).
 func _on_clip(clip: String) -> void:
-	var idle: bool = clip.begins_with("idle") or clip.is_empty()
+	var idle: bool = clip.begins_with("idle") or clip == "guard" or clip.is_empty()
 	_player.speed_scale = calm if idle else 1.0
 	if _look != null:
 		_look.set_shader_parameter(&"glowing", idle)
 
 
 func _apply_motion() -> void:
+	_spirit.set_alive(not Settings.reduced_motion and not still)
 	if _living != null:
 		_living.set_shader_parameter(&"speed", 0.0 if Settings.reduced_motion or still else 1.0)
 	if _fire != null:

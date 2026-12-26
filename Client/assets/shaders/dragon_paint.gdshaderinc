@@ -7,6 +7,8 @@ uniform vec3 eye_left = vec3(0.0);
 uniform vec3 eye_right = vec3(0.0);
 // Hướng liếc của từng con, mỗi trục từ -1 đến 1: x sang phải của người xem, y lên trên.
 instance uniform vec2 gaze = vec2(0.0);
+// Hơi trong lồng ngực: 0 là dáng nghỉ, 1 là hít căng, âm là hóp lại. CUSTOM0.x là mỗi đỉnh nở ra bao nhiêu mét.
+instance uniform float breath = 0.0;
 uniform vec4 albedo_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 
 group_uniforms HandPainted_Shading;
@@ -53,12 +55,20 @@ vec2 look(vec2 at, vec3 tile) {
 	return at - vec2(gaze.x * 0.3, -gaze.y * 0.2) * inside * tile.z;
 }
 
+// Da ngực và bụng nở theo hơi thở. Không kéo giãn xương, nên cổ, chân và cánh giữ nguyên cỡ.
+void vertex() {
+	VERTEX += NORMAL * (CUSTOM0.x * breath);
+}
+
 void fragment() {
 	// Hai ô rời nhau, nên mỗi điểm chỉ bị nhiều nhất một ô dời.
 	vec3 paint = vertex_paint ? COLOR.rgb : texture(albedo_tex, look(look(UV, eye_left), eye_right)).rgb;
 	// Màu đỉnh gốc dùng alpha 0,25 ở tròng mắt.
 	float vertex_finish = abs(COLOR.a - 0.25) < 0.05 ? 0.15 : 0.94;
 	vec2 surface = vertex_paint ? vec2(1.0, vertex_finish) : texture(orm_tex, UV).rg;
+	// Khoang miệng đắp thêm (tools/models/dragon_face.gd): UV.x từ 1 là họng, từ 2 là lưỡi, không ăn theo ảnh da và gen.
+	float mouth = vertex_paint ? 0.0 : step(1.001, UV.x);
+	surface = mix(surface, vec2(1.0, 0.62), mouth);
 	// R giữ độ sâu ở kẽ, G tách tròng mắt khỏi mi khép và các mặt lì.
 	wet_eye = 1.0 - smoothstep(0.20, 0.48, surface.g);
 	ROUGHNESS = surface.g;
@@ -70,6 +80,7 @@ void fragment() {
 	srgb = gene_color(srgb, COLOR.a, vertex_paint ? UV : UV2, !vertex_paint);
 	paint = OUTPUT_IS_SRGB ? srgb : to_linear(srgb);
 #endif
+	paint = mix(paint, mix(vec3(0.115, 0.020, 0.026), vec3(0.58, 0.150, 0.150), step(2.0, UV.x)), mouth);
 	ALBEDO = mix(paint * albedo_tint.rgb, vec3(1.0), hit_flash * 0.72);
 
 	EMISSION = vec3(hit_flash * 0.42);

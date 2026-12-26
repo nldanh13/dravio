@@ -11,6 +11,13 @@ const SIZE: float = 0.62
 const TOUCH: Vector3 = Vector3(1.3, 1.5, 1.3)
 const SPEED: PackedFloat32Array = [0.6, 0.72, 0.85]
 const TURN_TIME: float = 0.3
+## Xoay tại chỗ: độ mỗi giây (AN03 §1.4 cho tối đa 180) và lâu nhất bao nhiêu giây.
+const TURN_SPEED: float = 260.0
+const TURN_LONGEST: float = 0.7
+## Phải rẽ gắt hơn mức này (độ) khi khởi hành thì xoay người trước rồi mới bước.
+const SHARP: float = 60.0
+## Để ý tới bạn hoặc thủ lĩnh ở gần chừng này.
+const NOTICE: float = 6.0
 ## Đi dạo cách chỗ ở tối đa chừng này ô.
 const WANDER: int = 5
 const TALK_DISTANCE: float = 1.36
@@ -29,6 +36,12 @@ const SAME_HEIGHT: float = 1.3
 const LINGER: float = 8.0
 ## Họ không có chân.
 const SERPENT: String = "FAM_004"
+## Đường dài hơn chừng này (mét) thì rồng không chân bay thay vì trườn, và bay nhanh hơn trườn.
+const SOAR_FROM: float = 5.0
+const SOAR_PACE: float = 1.5
+## Lúc rảnh đứng ngó quanh: dỏng đầu nghe ngóng, đánh hơi, rũ mình. Lúc phô diễn thì tùy tính.
+const OBSERVES: Array[StringName] = [&"alert", &"hungry_sniff", &"shake_dry"]
+const SIGNATURES: Array[Array] = [[&"stretch", &"shake_dry"], [&"happy", &"stretch", &"reveal_roar"], [&"happy", &"reveal_roar", &"happy"]]
 ## Rượt tới gần chừng này thì vồ; vồ tới và né sang bao xa ở cỡ trưởng thành.
 const POUNCE_FROM: float = 2.6
 const POUNCE: float = 1.0
@@ -47,6 +60,10 @@ var step_sound: String = "paw"
 ## Gia đình đang ở trên đảo, và riêng bố mẹ.
 var kin: PackedStringArray = []
 var parents: PackedStringArray = []
+## Đang bị nhấc hoặc đang ở dưới biển, xem [DragonDip]. Lúc đó rồng không tự đi đâu.
+var held: bool = false
+## Độ cao của mặt đất hay mặt nước ngay dưới rồng, cho vệt bóng.
+var floor_y: float = 0.0
 var _age: DragonState.Age
 var _form: String = ""
 var _look: String = ""
@@ -105,7 +122,7 @@ func _ready() -> void:
 func _on_motion_changed() -> void:
 	if Settings.reduced_motion:
 		if _turn != null and _turn.is_running():
-			_turn.custom_step(TURN_TIME)
+			_turn.custom_step(TURN_LONGEST)
 		if _growth != null and _growth.is_running():
 			_growth.custom_step(GROW_TIME)
 	_next()
@@ -152,7 +169,7 @@ func refresh(state: DragonState, p_mood: MoodRules.Mood, job: String = "", post:
 	_job = job
 	_post = post
 	_bed = _beside_kin() if mood == MoodRules.Mood.ASLEEP and job.is_empty() else Vector3.INF
-	if not is_node_ready():
+	if not is_node_ready() or held:
 		return
 	_halt()
 	if before == MoodRules.Mood.ASLEEP and mood == MoodRules.Mood.FREE:
@@ -203,6 +220,10 @@ func model() -> DragonModel:
 	return _model
 
 
+func age() -> DragonState.Age:
+	return _age
+
+
 func target() -> WorldTarget:
 	return _target
 
@@ -224,11 +245,15 @@ func step_pitch() -> float:
 
 
 func cheer() -> void:
+	if held:
+		return
 	_stand()
 	_model.play(&"happy")
 
 
 func eat() -> void:
+	if held:
+		return
 	_stand()
 	_model.play(&"eat")
 	IslandFx.heart(self, _model.head() + Vector3(0, 0.6, 0))
@@ -237,7 +262,7 @@ func eat() -> void:
 ## Rảnh thì mới diễn; chỉ con điềm tĩnh ngước nhìn trời.
 func can_gesture(clip: StringName) -> bool:
 	# Tới giờ đổi buổi, rồng có thể đang ăn hoặc nhảy mừng lớn lên.
-	if _model._is_acting():
+	if held or _model._is_acting():
 		return false
 	return mood == MoodRules.Mood.FREE and roaming and not _model.rest.begins_with("sleep") and (clip != &"look_sky" or _activity == 0)
 
@@ -264,6 +289,7 @@ func arm_length() -> float:
 func be_petted(from: Vector3) -> void:
 	_halt()
 	_face(from)
+	_model.spirit().look_at_point(_in_world(from) + Vector3.UP * 1.1, PersonModel.LENGTHS[&"pet"] + 0.5)
 	_model.play(&"happy")
 	_rest.start(PersonModel.LENGTHS[&"pet"] + 1.0)
 
@@ -275,6 +301,8 @@ func closeness(friend: DragonView) -> float:
 
 ## Có cảnh ở [param spot]: bỏ việc đang chơi mà tới, xong thì gọi [param then].
 func come_to(spot: Vector3, then: Callable) -> void:
+	if held:
+		return
 	_travel(spot, then)
 	if _is_walking():
 		_walk.tween_callback(_rest.start.bind(LINGER))
@@ -286,6 +314,8 @@ func bond(friend: DragonView) -> void:
 	var clip: StringName = &"nose_touch" if tall < minf(_model.height, friend._model.height) * SAME_HEIGHT else &"greet_bow"
 	_face(friend.position)
 	friend._face(position)
+	watch(friend, friend._model.height * 0.8, 2.5)
+	friend.watch(self, _model.height * 0.8, 2.5)
 	gesture(clip)
 	friend.gesture(clip)
 
@@ -298,6 +328,7 @@ func gesture_at(yaw: float, clip: StringName) -> void:
 
 func greet_child(child: DragonView) -> void:
 	_face(child.position)
+	watch(child, child._model.height * 0.7, 3.0)
 	gesture(&"parent_greet")
 
 
@@ -306,6 +337,7 @@ func greet(friend: DragonView) -> void:
 	if not is_idle():
 		return
 	_face(friend.position)
+	watch(friend, friend._model.height * 0.8, 3.0)
 	if _sociability == 0 and not kin.has(friend.dragon_id):
 		# Nhút nhát gặp bạn lạ thì quay mặt đi rồi lảng ra chỗ khác.
 		_model.play(&"shy_turn")
@@ -317,7 +349,7 @@ func greet(friend: DragonView) -> void:
 
 ## rest là dáng sau khi diễn xong. Chờ hết cử chỉ hiện tại rồi mới chào hoặc được vuốt ve.
 func is_idle() -> bool:
-	return mood == MoodRules.Mood.FREE and roaming and _model.rest.begins_with("idle") and not _is_walking() and not _model._is_acting()
+	return not held and mood == MoodRules.Mood.FREE and roaming and _model.rest.begins_with("idle") and not _is_walking() and not _model._is_acting()
 
 
 func _pick_home(wanted: Vector3) -> Vector3:
@@ -334,6 +366,8 @@ func reroute() -> void:
 		home = _pick_home(home)
 	if _bed != Vector3.INF and not _paths.is_free(IslandPaths.cell_of(_bed)):
 		_bed = Vector3.INF
+	if held:
+		return
 	if _job.is_empty() and not _paths.is_free(IslandPaths.cell_of(position)):
 		_halt()
 		position = _place()
@@ -341,6 +375,62 @@ func reroute() -> void:
 	elif _is_walking():
 		_halt()
 		_next()
+
+
+## Bị nhấc lên: bỏ việc đang làm dở, đứng yên cho [DragonDip] dời đi.
+func take() -> void:
+	held = true
+	_halt()
+	_walk = null
+	if _turn != null:
+		_turn.kill()
+	_model.rest = &"idle"
+
+
+## Con đang bị giữ chạy một mạch theo [param way], dùng khi hoảng hốt. Bị nhấc lên giữa chừng thì [param then] không được gọi.
+func dash(way: PackedVector3Array, pace: float, then: Callable) -> void:
+	# Cử chỉ còn dở sẽ làm bước đầu tiên phải chờ.
+	_model.play(&"idle")
+	_go(way, pace, then)
+	_gait = &"walk"
+
+
+func look_towards(point: Vector3) -> void:
+	_face(point)
+
+
+## Đang thong thả trên đảo nên nhận lời chơi được, kể cả khi đang đi dạo.
+func is_playful() -> bool:
+	return not held and mood == MoodRules.Mood.FREE and roaming and _model.rest.begins_with("idle")
+
+
+## Người chơi đang chọn trò: đứng lại chờ chừng [param seconds] giây.
+func attend(seconds: float) -> void:
+	if not is_playful():
+		return
+	if _is_walking():
+		_halt()
+		_walk = null
+		_model.play(&"idle")
+	_rest.start(seconds)
+
+
+## Bị chọc thì vồ lại một cái cho bõ ghét.
+func pay_back(friend: DragonView) -> void:
+	if is_idle() and friend.is_idle() and position.distance_to(friend.position) < POUNCE_FROM and _paths.clear_segment(position, friend.position):
+		_pounce(friend)
+
+
+## Con hiếu động hay bày trò, con điềm tĩnh thì không.
+func is_naughty() -> bool:
+	return _activity > 0
+
+
+## Đã về lại đất liền: làm tiếp việc của mình, đi từ chỗ đang đứng.
+func free_again() -> void:
+	held = false
+	floor_y = 0.0
+	_next()
 
 
 func _is_walking() -> bool:
@@ -389,6 +479,8 @@ func _is_taken(spot: Vector3, beside: DragonView) -> bool:
 
 ## Việc kế tiếp: về đúng chỗ nếu đang ở xa, không thì đi dạo.
 func _next() -> void:
+	if held:
+		return
 	if _is_walking() and not Settings.reduced_motion:
 		if not _walk.is_running():
 			_walk.play()
@@ -451,6 +543,33 @@ func _lean(other: DragonView) -> void:
 func _wait() -> void:
 	var pause: Vector2 = TemperRules.PAUSE[_activity]
 	_rest.start(_random.randf_range(pause.x, pause.y))
+	_notice()
+
+
+## Có bạn ở gần thì ngoái nhìn bạn một lúc, con càng thân thiện nhìn càng lâu.
+func _notice() -> void:
+	var best: DragonView = null
+	var least: float = NOTICE
+	for id: String in _herd:
+		var friend: DragonView = _herd[id]
+		var far: float = position.distance_to(friend.position)
+		if friend != self and far < least:
+			least = far
+			best = friend
+	if best != null and _random.randf() < 0.6:
+		watch(best, best._model.height * 0.8, 1.5 + _sociability)
+
+
+## Nhìn theo [param other], kể cả khi nó đang đi.
+func watch(other: Node3D, tall: float, seconds: float) -> void:
+	_model.spirit().look_at_node(other, Vector3.UP * tall, seconds)
+
+
+## Người chơi chạm vào: ngẩng lên nhìn thẳng ra màn hình.
+func notice_player() -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	if camera != null:
+		watch(camera, 0.0, 3.0)
 
 
 ## Rảnh thì tìm bạn hoặc tự chơi, nhiều hay ít tùy tính cách. Con nhỏ hay tìm về bố mẹ.
@@ -475,10 +594,13 @@ func _amble() -> void:
 			_turn_to(deg_to_rad(REST_YAW + _random.randf_range(-70.0, 70.0)))
 			if _activity == 0 and MoodRules.is_night(Session.server_now()):
 				_model.play(&"look_sky")
+			else:
+				_model.play(OBSERVES[_random.randi() % OBSERVES.size()])
 			_wait()
 			return
 		TemperRules.Act.SIGNATURE:
-			_model.play(&"happy")
+			var acts: Array = SIGNATURES[_activity]
+			_model.play(acts[_random.randi() % acts.size()])
 			_wait()
 			return
 	var near: Vector2i = IslandPaths.cell_of(home) + Vector2i(_random.randi_range(-WANDER, WANDER), _random.randi_range(-WANDER, WANDER))
@@ -691,6 +813,7 @@ func _meet(friend: DragonView) -> void:
 		return
 	_face(friend.position)
 	if not _is_close_to(friend) or not friend._is_close_to(self):
+		watch(friend, friend._model.height * 0.8, 3.0)
 		_model.play(&"greet_bow")
 		friend.greet(self)
 		return
@@ -739,22 +862,57 @@ func _travel(goal: Vector3, then: Callable) -> void:
 func _go(way: PackedVector3Array, pace: float, then: Callable, delay: float = 0.0) -> void:
 	_halt()
 	_gait = &"walk_tired" if _tired else &"walk"
+	if _soars(way):
+		_gait = &"fly"
+		pace *= SOAR_PACE
 	_pace = pace
 	_walk = create_tween()
 	_walk.tween_callback(_first_step).set_delay(delay)
 	var from: Vector3 = position
 	var yaw: float = rotation.y
+	_look_ahead(way)
 	for stop: Vector3 in way:
 		var step: Vector3 = stop - from
 		if step.length() < 0.05:
 			continue
 		var facing: float = yaw + angle_difference(yaw, atan2(step.x, step.z))
 		var seconds: float = step.length() / pace
+		if from == position and absf(angle_difference(yaw, facing)) > deg_to_rad(SHARP):
+			# Quay lưng lại đích: xoay người trước, khỏi trượt lùi.
+			_walk.tween_property(self, "rotation:y", facing, _turning(yaw, facing)).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+			yaw = facing
 		_walk.tween_property(self, "position", stop, seconds)
 		_walk.parallel().tween_property(self, "rotation:y", facing, minf(TURN_TIME, seconds))
 		from = stop
 		yaw = facing
 	_walk.tween_callback(_finish.bind(then))
+
+
+## Rồng không chân trườn những quãng ngắn, còn đường xa thì nhấc mình bay lượn. Con non và con mệt chưa bay được.
+func _soars(way: PackedVector3Array) -> bool:
+	if _tired or _age == DragonState.Age.BABY or not _clips.has_animation(&"fly"):
+		return false
+	var far: float = 0.0
+	var from: Vector3 = position
+	for stop: Vector3 in way:
+		far += from.distance_to(stop)
+		from = stop
+	return far > SOAR_FROM
+
+
+## Mắt và đầu tìm tới đích trước khi chân bước.
+func _look_ahead(way: PackedVector3Array) -> void:
+	if not way.is_empty():
+		_model.spirit().look_at_point(_in_world(way[-1]) + Vector3.UP * _model.height * 0.6, 1.2)
+
+
+func _in_world(spot: Vector3) -> Vector3:
+	var parent: Node3D = get_parent() as Node3D
+	return parent.global_transform * spot if parent != null and is_inside_tree() else spot
+
+
+static func _turning(from: float, to: float) -> float:
+	return clampf(absf(rad_to_deg(angle_difference(from, to))) / TURN_SPEED, TURN_TIME, TURN_LONGEST)
 
 
 func _first_step() -> void:
@@ -770,7 +928,7 @@ func _first_step() -> void:
 ## Gọi qua đây vì model có thể đã thay lúc rồng lớn lên.
 func _step_out(pace: float) -> void:
 	# Chân ngắn hơn thì bước nhanh hơn, khỏi trượt trên cỏ.
-	_model.play(_gait, pace / SIZE)
+	_model.play(_gait, _model.step_rate(_gait, pace))
 
 
 func _finish(then: Callable) -> void:
@@ -778,7 +936,7 @@ func _finish(then: Callable) -> void:
 	_model.play(&"idle")
 	# Người bạn đang tìm tới có thể đã rời đảo giữa đường.
 	for bound: Variant in then.get_bound_arguments():
-		if not is_instance_valid(bound):
+		if typeof(bound) == TYPE_OBJECT and not is_instance_valid(bound):
 			_wait()
 			return
 	then.call()
@@ -795,4 +953,4 @@ func _turn_to(yaw: float) -> void:
 		rotation.y = yaw
 		return
 	_turn = create_tween()
-	_turn.tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, yaw), TURN_TIME)
+	_turn.tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, yaw), _turning(rotation.y, yaw)).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)

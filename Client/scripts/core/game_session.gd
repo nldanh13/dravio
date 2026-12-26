@@ -74,6 +74,10 @@ func _notification(what: int) -> void:
 				_socket.close()
 			_retry.stop()
 		NOTIFICATION_APPLICATION_RESUMED:
+			# Nếu đang gửi lại lệnh, một lần nối lại thừa sẽ kẹt ở RECONNECTING
+			# vì biên nhận chỉ hoàn tất lệnh chứ không đổi trạng thái kết nối.
+			if not _paused:
+				return
 			_paused = false
 			var deferred_retry := _retry_on_resume and link_code in TRANSIENT_ERRORS
 			_retry_on_resume = false

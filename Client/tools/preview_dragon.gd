@@ -48,8 +48,12 @@ func _initialize() -> void:
 		push_error(line)
 	if ok:
 		var clips := made.library if made.library != null else shared
-		if id == "DRG_001":
-			clips = preload("res://scripts/world/wood_paws.gd").fit(made.root.get_node("Skeleton"), clips)
+		var own: AnimationLibrary = preload("models/dragon_feet.gd").new().bake(made.root, Import.family_of(id), clips)
+		if own != null:
+			var shared_clips := clips
+			clips = AnimationLibrary.new()
+			for clip: String in shared_clips.get_animation_list():
+				clips.add_animation(clip, _fitted(shared_clips.get_animation(clip), own.get_animation(clip)) if own.has_animation(clip) else shared_clips.get_animation(clip))
 		ok = _prepare(made.root, source, clips) and _write(made.root, id)
 		made.root.free()
 	source.free()
@@ -149,3 +153,14 @@ func _write(model: Node3D, id: String) -> bool:
 		return false
 	print("GLB ", path)
 	return true
+
+
+## Như DragonModel._fitted; công cụ này mở trước các autoload nên không nạp lớp ấy được.
+static func _fitted(shared: Animation, feet: Animation) -> Animation:
+	var made: Animation = shared.duplicate()
+	for track: int in feet.get_track_count():
+		var old: int = made.find_track(feet.track_get_path(track), feet.track_get_type(track))
+		if old >= 0:
+			made.remove_track(old)
+		feet.copy_track(track, made)
+	return made

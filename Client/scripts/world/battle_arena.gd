@@ -118,6 +118,8 @@ func open(seconds: float) -> void:
 		actor.warm_up()
 	_opening = create_tween()
 	_opening.tween_property(camera, "position", _home, seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	for i: int in actors.size():
+		actors[i].challenge(0.12 * (i % 5))
 
 
 func shake(strength: float) -> void:
@@ -145,6 +147,10 @@ func prepare(move: BattleReplay.Move, seconds: float, crit: bool, crowd: int) ->
 	if from != to:
 		from.face(to.position)
 	var skill: PveCatalog.Skill = PveCatalog.p1().skill(move.skill_id)
+	# Cả đội dõi theo kẻ ra đòn lúc lấy đà.
+	for i: int in actors.size():
+		if i != move.actor:
+			actors[i].watch(from.position, seconds + 0.5)
 	var close: bool = skill.shape == "strike" if skill != null else not from.ranged
 	from.strike(seconds, maxf(0.6, from.position.distance_to(to.position) - MELEE_GAP) if close else 0.45, 0.04 if crit else 0.0, seconds * STREAM if FxLibrary.main().is_breath(move.skill_id) else 0.0)
 	if not Settings.reduced_motion:
