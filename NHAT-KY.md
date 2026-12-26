@@ -13,6 +13,16 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Bộ trang trí Sương và vật cảnh sân đấu dùng model của Duy Anh
+
+- Sáu món Sương (DEC_025 đến DEC_030) thay hình dựng từ khối, nên cả 30 món trang trí đều là model của Duy Anh. Đoạn code dựng tạm đã bỏ.
+- Năm sân đấu PvE mỗi nơi có vật cảnh riêng ở hai bên: gốc cây rêu, đá san hô, tinh thể hang, vách đá có thông và cột đổ. Nền cát, lưới ô và cọ giữ như cũ.
+
+## 26/12/2026 · Đủ 30 loài rồng và thêm 8 quái dùng model của Duy Anh
+
+- Rồng Tinh Vân (018), Nguyệt (019), Hắc Xà (020) và Tuyết (022) thay cho hình dựng tạm, nên cả 30 loài đều là model của Duy Anh. Ba Xà long được dựng thẳng, nay uốn theo dáng cuộn chung của họ và dùng lại toàn bộ động tác cũ.
+- Tám quái PvE: bọ giáp, sói, dơi, rắn, cú, thằn lằn giáp, người đá, linh hồn (ENM_001, 002, 003, 005, 006, 009, 013, 016). Dơi và linh hồn lơ lửng trên mặt đất. Chỉ còn cua (ENM_004) và nhện (ENM_008) là hình nặn.
+
 ## 26/12/2026 · Vắng mặt không còn mất phần
 
 - Việc xây hoặc lai xong hôm trước, lúc vắng mặt, giờ được tính vào nhiệm vụ ngày và tuần của đúng hôm đó. Trước đây mở lại vào hôm sau thì mất phần thưởng.
