@@ -3,10 +3,10 @@
 **Trạng thái:** đề xuất, cần duyệt. Lời giải của bí ẩn (§2.2) đã được chủ dự án chọn ngày 2026-12-23. Viết để khớp luật đã chốt: thủ lĩnh mang huyết thống rồng nhưng là người (D01.06), bắt đầu từ đảo hoang với trứng cổ, Rồng Mộc là bạn đồng hành đầu tiên (D02), quần đảo có đảo NPC và di tích (D15). Tên riêng là đề xuất, cần tra trùng nhãn hiệu trước khi dùng.
 
 ## 1. Ý tưởng một câu
-Khi những người cuối cùng còn mang huyết thống rồng trở lại quần đảo Dravio, trứng rồng ngủ suốt nhiều thế hệ bắt đầu thức dậy.
+Khi những người cuối cùng còn mang huyết thống rồng trở lại quần đảo Ánh Sáng, trứng rồng ngủ suốt nhiều thế hệ bắt đầu thức dậy.
 
 ## 2. Bối cảnh
-- **Quần đảo Dravio:** chuỗi đảo giữa biển ấm, từng là nơi người và rồng sống chung. Mỗi đảo có hệ sinh thái riêng: rừng, bờ đá, hang sương, đỉnh gió, di tích (khớp `world_locations.json`).
+- **Quần đảo Ánh Sáng:** chuỗi đảo giữa biển ấm, từng là nơi người và rồng sống chung. Mỗi đảo có hệ sinh thái riêng: rừng, bờ đá, hang sương, đỉnh gió, di tích (khớp `world_locations.json`).
 - **Thời Hòa Ước:** người mang huyết thống rồng (gọi là **Huyết Long**) không cai trị rồng mà sống cạnh chúng. Rồng có tên, có gia phả, được chăm như thành viên gia đình. Đây là lý do rồng trong game không chết, không là quân tiêu hao.
 - **Hiện tại:** sương vẫn phủ quanh đảo và mỏng dần theo tiến trình. Thủ lĩnh (người chơi) là hậu duệ Huyết Long, cập một đảo hoang có sẵn nhà chính và tổ rồng, tìm thấy đúng một quả trứng cổ.
 
