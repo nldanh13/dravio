@@ -38,6 +38,19 @@ func test_origins_must_be_https_or_loopback() -> void:
 	check(ServerConfig.valid_token("0a".repeat(32)) and not ServerConfig.valid_token("0A".repeat(32)), "token alphabet")
 
 
+func test_room_greeting_of_both_server_versions() -> void:
+	var old: PackedByteArray = [10, 3, 97, 98, 99, 4, 110, 111, 110, 101]
+	var with_length: PackedByteArray = old + PackedByteArray([0])
+	check(IslandSocket.is_greeting(old), "Colyseus 0.17")
+	check(IslandSocket.is_greeting(with_length), "Colyseus 0.18, no room state")
+	for size: int in old.size():
+		check(not IslandSocket.is_greeting(old.slice(0, size)), "cut at %d bytes" % size)
+	check(not IslandSocket.is_greeting(old + PackedByteArray([5])), "a room with state")
+	check(not IslandSocket.is_greeting(with_length + PackedByteArray([0])), "trailing bytes")
+	check(not IslandSocket.is_greeting([10, 3, 97, 98, 99, 4, 102, 111, 115, 115]), "another serializer")
+	check(not IslandSocket.is_greeting([11, 3, 97, 98, 99, 4, 110, 111, 110, 101]), "another message")
+
+
 func test_admission_errors() -> void:
 	equal(IslandSocket.admission_error(426, 0, ""), "CLIENT_UPDATE_REQUIRED")
 	equal(IslandSocket.admission_error(500, 409, "Island in use"), "SESSION_IN_USE")
