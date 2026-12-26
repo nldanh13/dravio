@@ -106,12 +106,16 @@ func test_notice_and_concept_tip_share_the_safe_area() -> void:
 			tip = child
 	check(tip != null, "keep the concept explanation above screens")
 	if tip != null:
-		tip._show("level")
 		notice.say("+50")
-		for panel: Control in [notice, tip]:
-			var bounds := panel.get_global_rect()
-			check(bounds.position.x >= 90.0 and bounds.end.x <= 1280.0, "inside the safe width")
-			check(absf(bounds.get_center().x - 685.0) < 1.0, "center over the usable width")
+		var bounds := notice.get_global_rect()
+		check(bounds.position.x >= 90.0 and bounds.end.x <= 1280.0, "inside the safe width")
+		check(absf(bounds.get_center().x - 685.0) < 1.0, "center over the usable width")
+		var screen := SettingsScreen.new()
+		screen.size = Vector2(1190, 720)
+		host.add_child(screen)
+		tip._screen = screen
+		tip._show("level")
+		check(tip.visible and is_equal_approx(tip.global_position.x, screen.title_room().position.x), "the explanation starts at the title bar")
 	host.free()
 	SafeArea.simulated_left = previous
 

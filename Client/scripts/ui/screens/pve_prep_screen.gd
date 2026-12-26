@@ -153,8 +153,12 @@ func _field(state: IslandState, now: int) -> Control:
 	var crowded: bool = _stage.foes.size() > 4
 	if crowded:
 		grid.add_theme_constant_override("v_separation", 4)
+	var sand: Color = BattleArena.ground_color(_stage.environment)
 	for foe: PveCatalog.Foe in _stage.foes:
-		grid.add_child(PveScreen.foe_chip(foe, 150 if _stage.foes.size() == 1 else 64 if crowded else 96, "SceneLabel"))
+		var stand: PanelContainer = PanelContainer.new()
+		stand.add_theme_stylebox_override("panel", BeachBox.tile(sand, Palette.DANGER.lerp(sand, 0.3), true))
+		stand.add_child(PveScreen.foe_chip(foe, 150 if _stage.foes.size() == 1 else 64 if crowded else 96, "NumberLabel"))
+		grid.add_child(stand)
 	foes.add_child(grid)
 	line.add_child(foes)
 	var layout: VBoxContainer = UiKit.column(8)
@@ -177,16 +181,8 @@ func _field(state: IslandState, now: int) -> Control:
 		(back if large else layout).add_child(perks)
 	else:
 		perks.free()
-	# Nền cùng màu đất của vùng sắp đánh.
-	var soil: Color = BattleArena.ground_color(_stage.environment)
-	var ground: StyleBoxFlat = StyleBoxFlat.new()
-	ground.bg_color = soil.lightened(0.12)
-	ground.border_color = soil.darkened(0.2)
-	ground.set_border_width_all(4)
-	ground.border_width_bottom = 8
-	ground.set_corner_radius_all(20)
-	ground.set_content_margin_all(16)
-	panel.add_theme_stylebox_override("panel", ground)
+	# Nền là bãi biển của vùng sắp đánh.
+	panel.add_theme_stylebox_override("panel", BeachBox.new(_stage.environment))
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return panel
 
@@ -271,13 +267,17 @@ func _slot(slot: int, dragon: DragonState, now: int) -> Control:
 	button.set_pressed_no_signal(slot == _held)
 	button.accessibility_name = I18n.t("ui.result.report.slot", {"n": str(slot + 1)})
 	button.set_drag_forwarding(_lift.bind(slot, dragon), _can_land, _land_on.bind(slot))
+	var sand: Color = BattleArena.ground_color(_stage.environment)
+	for look: String in ["normal", "hover"]:
+		button.add_theme_stylebox_override(look, BeachBox.tile(sand, Palette.MOSS, dragon != null))
 	if dragon == null:
 		return button
 	button.accessibility_name += " " + dragon.display_name(I18n.locale)
-	var art: TextureRect = Portraits.image(dragon, 70)
+	var art: TextureRect = Portraits.image(dragon, 66)
 	art.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	art.position.y -= 14
+	art.position.y -= 15
 	button.add_child(art)
+	UiKit.sticker(art)
 	var blocked: bool = not PveRules.blocked_key(dragon, now).is_empty()
 	art.modulate.a = 0.45 if blocked else 1.0
 	var against: int = PveRules.matchup(dragon, _stage.main_enemy())
@@ -295,8 +295,9 @@ func _slot(slot: int, dragon: DragonState, now: int) -> Control:
 		button.add_child(health)
 	var level: Label = UiKit.label(I18n.t("ui.arena.level", {"n": str(dragon.level)}), "ErrorLabel" if blocked else "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	level.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	level.offset_top = -30
-	level.offset_bottom = -4
+	level.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	level.offset_top = -7
+	level.offset_bottom = -7
 	UiKit.sized(level, 20)
 	button.add_child(level)
 	return button
@@ -413,6 +414,7 @@ func _roster_row(dragon: DragonState, now: int) -> Control:
 	var art: TextureRect = Portraits.image(dragon, 76)
 	art.modulate.a = 1.0 if reason.is_empty() else 0.45
 	line.add_child(art)
+	UiKit.sticker(art)
 	var names: VBoxContainer = UiKit.column(-4)
 	names.alignment = BoxContainer.ALIGNMENT_CENTER
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -506,6 +508,7 @@ func _footer(state: IslandState, now: int) -> Control:
 	if above:
 		# Rộng sẵn, để lần đo đầu không tưởng câu này xuống bảy tám dòng.
 		note.custom_minimum_size.x = 700
+		line.add_child(UiKit.spacer())
 	else:
 		if line.get_child_count() == 1:
 			note.custom_minimum_size.x = 300
