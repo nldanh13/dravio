@@ -14,7 +14,7 @@ signal carried(cell: Vector2i)
 const PITCH: float = -50.0
 const YAW: float = -45.0
 const NEAR_DISTANCE: float = 28.0
-const START_DISTANCE: float = 52.0
+const START_DISTANCE: float = 58.0
 const FAR_DISTANCE: float = 110.0
 ## Xa hơn mốc đầu là đang nhìn cả đảo, gần hơn mốc sau mới thôi; hai mốc khác nhau để không đổi qua lại (UX10 §2).
 const OVERVIEW_FROM: float = 84.0

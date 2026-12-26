@@ -5,20 +5,24 @@ extends Node3D
 
 ## Nửa quay về phía camera để thấy cả mặt lẫn lưng.
 const REST_YAW: float = -27.0
-const SPEED: PackedFloat32Array = [0.8, 0.95, 1.1]
+## Cỡ trên đảo so với sân đấu và khung chân dung: rồng trưởng thành thấp hơn hoặc ngang mái nhà, không che công trình.
+const SIZE: float = 0.62
+## Ô chạm giữ cỡ tối thiểu này dù rồng nhỏ, để ngón tay vẫn trúng.
+const TOUCH: Vector3 = Vector3(1.3, 1.5, 1.3)
+const SPEED: PackedFloat32Array = [0.6, 0.72, 0.85]
 const TURN_TIME: float = 0.3
 ## Đi dạo cách chỗ ở tối đa chừng này ô.
 const WANDER: int = 5
-const TALK_DISTANCE: float = 2.2
+const TALK_DISTANCE: float = 1.36
 ## Khoảng trống quanh chỗ định tới.
 const ROOM: float = 2.6
 ## Con đi sau bố mẹ chừng này, và chỉ theo khi đang ở gần.
-const BEHIND: float = 1.5
+const BEHIND: float = 1.1
 const FOLLOW_FROM: float = 6.0
 ## Lúc rượt nhau thì chạy nhanh hơn đi dạo.
 const CHASE: float = 1.25
 ## Chỗ mỗi con cần khi nằm ngủ cạnh nhau, theo tuổi.
-const CUDDLE: PackedFloat32Array = [0.65, 0.85, 1.1]
+const CUDDLE: PackedFloat32Array = [0.42, 0.55, 0.7]
 ## Đầu chênh nhau quá chừng này thì cúi chào thay vì cụng mũi (AN12 §1).
 const SAME_HEIGHT: float = 1.3
 ## Tới nơi hẹn thì đứng đợi chừng này giây trước khi lại đi chơi.
@@ -169,7 +173,7 @@ func _dress(state: DragonState) -> void:
 	_form = state.form
 	_look = GeneLook.key(state.known_genes)
 	var pose: StringName = _model.rest if _model != null else &"idle"
-	_model = DragonModel.new(state.species_id, state.age, state.form, state.known_genes)
+	_model = DragonModel.new(state.species_id, state.age, state.form, state.known_genes, SIZE)
 	_model.rest = pose
 	_model.calm = TemperRules.IDLE[_activity]
 	RarityGlow.dress(_model, state)
@@ -177,7 +181,7 @@ func _dress(state: DragonState) -> void:
 	add_child(_model)
 	step_sound = footfall(Catalog.p1().species(state.species_id), _age)
 	_clips = _model.find_child("Clips", true, false)
-	_target = WorldTarget.new(WorldTarget.Kind.DRAGON, dragon_id, Vector3(1.3, _model.height * 0.9, 1.3))
+	_target = WorldTarget.new(WorldTarget.Kind.DRAGON, dragon_id, Vector3(TOUCH.x, maxf(_model.height * 0.9, TOUCH.y), TOUCH.z))
 	add_child(_target)
 
 
@@ -253,7 +257,7 @@ func can_be_petted() -> bool:
 
 ## Thủ lĩnh đứng cách tâm con rồng chừng này để tay vừa tới đầu nó.
 func arm_length() -> float:
-	return _model.reach + 0.6
+	return _model.reach + 0.35
 
 
 ## Thủ lĩnh ở [param from] vuốt ve: quay lại và lim dim thích thú.
@@ -765,7 +769,8 @@ func _step_after_delay() -> void:
 
 ## Gọi qua đây vì model có thể đã thay lúc rồng lớn lên.
 func _step_out(pace: float) -> void:
-	_model.play(_gait, pace)
+	# Chân ngắn hơn thì bước nhanh hơn, khỏi trượt trên cỏ.
+	_model.play(_gait, pace / SIZE)
 
 
 func _finish(then: Callable) -> void:

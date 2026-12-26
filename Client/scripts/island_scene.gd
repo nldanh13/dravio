@@ -3,7 +3,7 @@ extends Node3D
 ## Đảo đang chơi: dựng công trình và rồng theo ảnh chụp của máy chủ, biến cú chạm thành lệnh.
 ## Không có _process: mọi thay đổi đến từ signal của Session, camera hoặc một Timer.
 
-const LABEL_DISTANCE: float = 58.0
+const LABEL_DISTANCE: float = 64.0
 ## Bán kính chạm nhỏ nhất quanh một công trình đang sáng, px.
 const TOUCH_REACH: float = 40.0
 ## Để người chơi thấy đảo trước khi hộp chào hiện lên.

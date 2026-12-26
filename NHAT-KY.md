@@ -13,6 +13,10 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Học viện không còn co nhỏ khi chữ to
+
+- Ở chữ 130%, dòng giải thích thời gian nhanh hơn nhờ đâu đẩy cả màn Học viện thu còn 82%. Nay dòng đó nằm trong phần chi tiết cuộn được, cạnh nút chỉ còn thời gian.
+
 ## 26/12/2026 · Màn xếp đội PvE không còn co nhỏ khi có câu báo lỗi dài
 
 - Ở chữ từ 115%, câu báo lỗi chen giữa hàng nút xuống tới bảy tám dòng nên cả cửa sổ bị thu, có lúc còn 76%, và không nở lại. Nay câu đó đứng riêng một hàng phía trên.
@@ -23,6 +27,12 @@
 - Mỗi rồng có 3 lượt cả đời, thêm được tối đa 3 lượt, mỗi lượt 1 Tinh hoa tiến hóa. Chưa có mua lượt bằng kim cương và chưa có hoàn nguyên.
 - Đổi nhánh không xếp hàng chờ, không tính vào thành tựu tiến hóa. Hình chưa từng có vẫn được quà lần đầu, đổi qua đổi lại thì không.
 - Cờ `DRAVIO_EVOLUTION_BRANCH`. Bản lưu lên 44 khi có rồng đã mở lượt hoặc đổi nhánh.
+
+## 26/12/2026 · Rồng và người trên đảo không còn che nhà
+
+- Trên đảo, rồng còn 62% cỡ cũ và người còn khoảng 54%, nên thấp hơn hoặc ngang mái nhà. Trong trận, chân dung và các màn khác rồng giữ nguyên cỡ.
+- Đá nhỏ lại một chút. Đảo mở ra ở góc nhìn xa hơn khoảng 12%; ai đã tự thu phóng thì game vẫn giữ mức cũ.
+- Giàn giáo quanh Nhà chính được làm lại với nhiều chi tiết hơn, thanh gỗ không còn rách thành mảnh nhọn.
 
 ## 26/12/2026 · Bốn màn không còn vỡ bố cục khi chữ to hoặc tên dài
 

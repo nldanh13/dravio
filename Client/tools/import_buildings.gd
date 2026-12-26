@@ -8,6 +8,8 @@ const FOLDERS: PackedStringArray = ["buildings/", "props/"]
 ## Đã làm nhẹ nhưng game chưa có chỗ đặt, nên chưa đưa vào bản cài.
 const SPARE: PackedStringArray = ["PineTree", "FenceLantern", "ShoreDock", "TreasureChest"]
 const MAX_TRIANGLES: int = 3000
+## Giàn giáo Nhà chính nhiều thanh mảnh, và cả đảo chỉ có một.
+const MORE_TRIANGLES: Dictionary[String, int] = {"props/Scaffold_5": 7200}
 const MAX_PICTURE: int = 1024
 ## Đáy được lệch mặt đất từng này mét.
 const GROUND_SLACK: float = 0.02
@@ -114,8 +116,9 @@ func _write(id: String, parts: Array) -> void:
 	made.generate_lods(25.0, 60.0, [])
 	var mesh: ArrayMesh = made.get_mesh()
 	var low: float = mesh.get_aabb().position.y
-	if triangles > MAX_TRIANGLES or absf(low) > GROUND_SLACK:
-		_fail("%s: %d tam giác (tối đa %d), đáy ở %.3f m" % [id, triangles, MAX_TRIANGLES, low])
+	var most: int = MORE_TRIANGLES.get(id, MAX_TRIANGLES)
+	if triangles > most or absf(low) > GROUND_SLACK:
+		_fail("%s: %d tam giác (tối đa %d), đáy ở %.3f m" % [id, triangles, most, low])
 		return
 	var error: Error = ResourceSaver.save(mesh, TARGET + id + ".res", ResourceSaver.FLAG_COMPRESS)
 	if error != OK:
