@@ -115,7 +115,7 @@ Hướng dẫn 11 bước, tạo thủ lĩnh, đảo 3D, model riêng cho từng
 - Đổi tên thủ lĩnh: chưa có lệnh trong hợp đồng P1.
 - Trạng thái Trói, Nặng nề, Đẩy lùi và phản ứng Bùn lầy: cần di chuyển trong trận.
 - Chế độ vương quốc (Realm) và ký gói tin phiên.
-- Model 3D của họa sĩ: rồng và công trình đang dùng model tự dựng từ `tools/models`, chưa qua duyệt mỹ thuật; kẻ địch còn là khối dựng bằng mã.
+- Model 3D của họa sĩ: rồng, công trình và 25 kẻ địch đang dùng model tự dựng từ `tools/models`, chưa qua duyệt mỹ thuật. Chụp soát cả loạt bằng `tools/shoot_models.gd`.
 - Chưa thử trên điện thoại Android thật.
 
 Bản Unity trước đây nằm ở nhánh `archive/unity-client`. Lý do chuyển ghi ở [ADR 0014](../Docs/adr/0014-client-godot-4-standard.md).
