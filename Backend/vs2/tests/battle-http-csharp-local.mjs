@@ -12,12 +12,12 @@ import { battleFixturePlan } from '../lib/battle-http-fixture.mjs';
 let step='guard';
 try {
  const root=realpathSync(process.cwd());
- assert.equal(root,process.env.DRAVIO_VS1_DISPOSABLE);
- assert.match(root,/\/dravio-vs1\.[A-Za-z0-9]+$/);
+ assert.equal(root,process.env.WINGS_VS1_DISPOSABLE);
+ assert.match(root,/\/wings-vs1\.[A-Za-z0-9]+$/);
  assert.equal(statSync(root).mode&0o077,0);
- assert.ok(existsSync(resolve(root,'.dravio-vs1-disposable')));
+ assert.ok(existsSync(resolve(root,'.wings-vs1-disposable')));
  assert.ok(!existsSync(resolve(root,'supabase/.temp/project-ref')));
- const dll=process.env.DRAVIO_E2E_DLL;
+ const dll=process.env.WINGS_E2E_DLL;
  assert.ok(dll?.endsWith('/TutorialE2E.dll')&&existsSync(dll));
  const db=await disposableDatabase();
  step='provision';

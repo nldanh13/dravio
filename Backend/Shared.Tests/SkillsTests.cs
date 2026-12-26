@@ -1,18 +1,18 @@
 using System.Linq;
-using Dravio.Core.Text;
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     public class SkillsTests
     {
         const long Now = 1_800_000_000;
         static readonly P1Rules R = P1Rules.Default;
 
-        static FakeReceipt Send(FakeServer server, IslandState s, string req, Dravio.Domain.ViewModels.ActionVM a)
+        static FakeReceipt Send(FakeServer server, IslandState s, string req, WingsToLight.Domain.ViewModels.ActionVM a)
         {
             var r = server.Resolve(req, a.Endpoint, a.TargetId, a.Payload);
             FakeServer.Apply(s, r);

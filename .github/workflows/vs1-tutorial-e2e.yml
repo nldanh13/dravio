@@ -101,7 +101,7 @@ jobs:
       - name: Current checkout battle lifecycle C# / Node / DB
         shell: bash
         run: |
-          export DRAVIO_E2E_DLL="$GITHUB_WORKSPACE/Backend/vs1/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll"
+          export WINGS_E2E_DLL="$GITHUB_WORKSPACE/Backend/vs1/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll"
           bash Backend/vs1/run-local.sh --battle-e2e
       - run: node GameData/check-all.mjs
       - run: node GameData/GCD-1.0/validate-p1-freeze.mjs
@@ -141,5 +141,5 @@ jobs:
           node --check Backend/vs1/Integration/TutorialE2E/orchestrate-care.mjs
       - name: Current checkout P1 inventory and manual care C# / HTTP / DB
         env:
-          DRAVIO_E2E_DLL: ${{ github.workspace }}/Backend/vs1/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll
+          WINGS_E2E_DLL: ${{ github.workspace }}/Backend/vs1/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll
         run: bash Backend/vs1/run-local.sh --p1-e2e

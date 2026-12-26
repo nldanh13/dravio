@@ -5,13 +5,13 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, r
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-if (process.env.DRAVIO_DEPLOYMENT === 'alpha-p1') {
+if (process.env.WINGS_DEPLOYMENT === 'alpha-p1') {
   process.stderr.write('Closed P1 Alpha must use Realtime.\n');
   process.exit(1);
 }
 
 const [command, name, path, ...args] = process.argv.slice(2);
-const root = join(homedir(), '.dravio', 'realm-local');
+const root = join(homedir(), '.wings', 'realm-local');
 const settings = join(root, 'database.json');
 const cwd = import.meta.dirname;
 const random = () => randomBytes(32).toString('hex');
@@ -42,15 +42,15 @@ function credentials() {
 
 function compose(params, stdio = 'inherit') {
   const { pg, redis } = credentials();
-  const env = { ...process.env, DRAVIO_LOCAL_PG: pg, DRAVIO_LOCAL_REDIS: redis };
-  return run('docker', ['compose', '-p', 'dravio-local', '-f', 'compose.yaml', ...params], { env, stdio });
+  const env = { ...process.env, WINGS_LOCAL_PG: pg, WINGS_LOCAL_REDIS: redis };
+  return run('docker', ['compose', '-p', 'wings-local', '-f', 'compose.yaml', ...params], { env, stdio });
 }
 
 function hostEnv() {
   const { pg, redis } = credentials();
   return {
-    ...process.env, DRAVIO_REALM_ID: 'home', DRAVIO_REALM_PORT: '2567', DRAVIO_REALM_SOCIAL_PORT: '2568',
-    DATABASE_URL: 'postgresql://dravio:' + pg + '@127.0.0.1:55432/dravio',
+    ...process.env, WINGS_REALM_ID: 'home', WINGS_REALM_PORT: '2567', WINGS_REALM_SOCIAL_PORT: '2568',
+    DATABASE_URL: 'postgresql://wings:' + pg + '@127.0.0.1:55432/wings',
     REDIS_URL: 'redis://:' + redis + '@127.0.0.1:56379',
   };
 }
@@ -77,10 +77,10 @@ function provision() {
 // Launch either an existing invited account or the explicit in-game prompt.
 function playEnv(token) {
   const env = { ...process.env,
-    DRAVIO_REALTIME_URL: 'http://127.0.0.1:2567/', DRAVIO_REALM_SOCIAL_URL: 'ws://127.0.0.1:2568/' };
-  for (const key of ['DATABASE_URL', 'REDIS_URL', 'DRAVIO_LOCAL_PG', 'DRAVIO_LOCAL_REDIS',
-    'DRAVIO_REALTIME_TOKEN', 'DRAVIO_EDITOR_MODE', 'DRAVIO_EDITOR_CONNECTION']) delete env[key];
-  if (token) env.DRAVIO_REALTIME_TOKEN = token;
+    WINGS_REALTIME_URL: 'http://127.0.0.1:2567/', WINGS_REALM_SOCIAL_URL: 'ws://127.0.0.1:2568/' };
+  for (const key of ['DATABASE_URL', 'REDIS_URL', 'WINGS_LOCAL_PG', 'WINGS_LOCAL_REDIS',
+    'WINGS_REALTIME_TOKEN', 'WINGS_EDITOR_MODE', 'WINGS_EDITOR_CONNECTION']) delete env[key];
+  if (token) env.WINGS_REALTIME_TOKEN = token;
   return env;
 }
 
@@ -102,7 +102,7 @@ function backup() {
   const file = join(root, 'realm-' + Date.now() + '.dump');
   const fd = openSync(file + '.partial', 'wx', 0o600);
   try {
-    compose(['exec', '-T', 'postgres', 'pg_dump', '-Fc', '-U', 'dravio', '-d', 'dravio'],
+    compose(['exec', '-T', 'postgres', 'pg_dump', '-Fc', '-U', 'wings', '-d', 'wings'],
       ['ignore', fd, 'inherit']);
   } finally { closeSync(fd); }
   renameSync(file + '.partial', file);
@@ -115,7 +115,7 @@ function basebackup() {
   const file = join(root, 'base-' + Date.now() + '.tar');
   const fd = openSync(file + '.partial', 'wx', 0o600);
   try {
-    compose(['exec', '-T', 'postgres', 'pg_basebackup', '-U', 'dravio', '-D', '-', '-Ft', '-X', 'none',
+    compose(['exec', '-T', 'postgres', 'pg_basebackup', '-U', 'wings', '-D', '-', '-Ft', '-X', 'none',
       '-c', 'fast', '--no-sync'], ['ignore', fd, 'inherit']);
   } finally { closeSync(fd); }
   renameSync(file + '.partial', file);
@@ -136,15 +136,15 @@ function verify() {
   const file = openSync(resolve(name), 'r');
   const env = { ...process.env, POSTGRES_PASSWORD: random() };
   const id = run('docker', ['run', '--rm', '-d', '--network', 'none', '-e', 'POSTGRES_PASSWORD',
-    '-e', 'POSTGRES_USER=dravio', 'postgres:17-alpine'], { env, stdio: ['ignore', 'pipe', 'inherit'] }).toString().trim();
+    '-e', 'POSTGRES_USER=wings', 'postgres:17-alpine'], { env, stdio: ['ignore', 'pipe', 'inherit'] }).toString().trim();
   if (!/^[a-f0-9]{64}$/.test(id)) fail('Missing temporary container.');
   try {
     run('docker', ['exec', id, 'sh', '-ec',
-      'for i in $(seq 1 60); do pg_isready -qh 127.0.0.1 -U dravio && exit 0; sleep 1; done; exit 1']);
-    run('docker', ['exec', '-i', id, 'pg_restore', '-e', '-1', '-U', 'dravio', '-d', 'dravio'],
+      'for i in $(seq 1 60); do pg_isready -qh 127.0.0.1 -U wings && exit 0; sleep 1; done; exit 1']);
+    run('docker', ['exec', '-i', id, 'pg_restore', '-e', '-1', '-U', 'wings', '-d', 'wings'],
       { stdio: [file, 'inherit', 'inherit'] });
-    run('docker', ['exec', id, 'psql', '-U', 'dravio', '-d', 'dravio', '-c',
-      'SELECT realm_id, count(*) AS profiles, count(snapshot) AS islands FROM dravio_profiles GROUP BY realm_id']);
+    run('docker', ['exec', id, 'psql', '-U', 'wings', '-d', 'wings', '-c',
+      'SELECT realm_id, count(*) AS profiles, count(snapshot) AS islands FROM wings_profiles GROUP BY realm_id']);
   } finally {
     closeSync(file);
     run('docker', ['stop', id]);
@@ -167,10 +167,10 @@ async function main() {
     case 'play-prompt': return playPrompt();
     case 'standby':
     case 'host': {
-      const app = process.platform === 'win32' ? 'Dravio.IslandServer.exe' : 'Dravio.IslandServer';
+      const app = process.platform === 'win32' ? 'WingsToLight.IslandServer.exe' : 'WingsToLight.IslandServer';
       const binary = resolve(cwd, '../IslandServer/bin/Release/net8.0', app);
       if (!existsSync(binary)) fail('Build the island worker first.');
-      Object.assign(process.env, hostEnv(), { DRAVIO_ISLAND_SERVER: binary });
+      Object.assign(process.env, hostEnv(), { WINGS_ISLAND_SERVER: binary });
       process.argv = [process.execPath, join(cwd, 'host.mjs')];
       if (command === 'standby') process.argv.push('--standby');
       return import('./host.mjs');

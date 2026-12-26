@@ -2,10 +2,10 @@ using System;
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
-using Dravio.Core.Network;
-using Dravio.Integration.SliceWire;
+using WingsToLight.Core.Network;
+using WingsToLight.Integration.SliceWire;
 
-namespace Dravio.Integration.PendingStorage;
+namespace WingsToLight.Integration.PendingStorage;
 
 // Local .NET candidate. The platform implementation MUST own an account-bound
 // key, return a fresh disposable copy, and never persist it beside ciphertext.
@@ -51,7 +51,7 @@ public sealed class EncryptedPendingStore : IPendingCommandStore
         if(!Guid.TryParseExact(uid,"D",out var id)||id==Guid.Empty||id.ToString("D")!=uid)
             throw new ArgumentException("Verified canonical UID required");
     }
-    static byte[] Aad(string uid)=>Utf8.GetBytes("dravio:local-pending:DPC1:"+uid);
+    static byte[] Aad(string uid)=>Utf8.GetBytes("wings:local-pending:DPC1:"+uid);
     byte[] Key(string uid)
     {
         var key=keys.CopyExistingKey(uid);

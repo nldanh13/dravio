@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using Dravio.Core.Text;
-using Dravio.Domain.State;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.State;
 
-namespace Dravio.Domain.Presenters
+namespace WingsToLight.Domain.Presenters
 {
     /// <summary>Read-only projection of the server's cycle. Recheck commands against the latest snapshot on release.</summary>
     public static class IslandCorePresenter

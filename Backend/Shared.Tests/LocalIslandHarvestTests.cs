@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
 using System.Text;
-using Dravio.Core.Network;
-using Dravio.Core.Text;
-using Dravio.Domain.Presenters;
+using WingsToLight.Core.Network;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.Presenters;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     public sealed class LocalIslandHarvestTests
     {

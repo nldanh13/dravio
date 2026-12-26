@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
 using System.Text.Json;
-using Dravio.Core.Network;
+using WingsToLight.Core.Network;
 
-namespace Dravio.Integration.SliceWire;
+namespace WingsToLight.Integration.SliceWire;
 
 // Main-thread-only coordination candidate, not a transport or Auth provider.
 // The caller independently verifies binding and delivers authenticated raw

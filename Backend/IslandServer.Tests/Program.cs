@@ -1,14 +1,14 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
-using Dravio.Core.Text;
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
-using Dravio.Domain.ViewModels;
-using Dravio.UI.Navigation;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
+using WingsToLight.Domain.ViewModels;
+using WingsToLight.UI.Navigation;
 
-namespace Dravio.IslandServer.Tests;
+namespace WingsToLight.IslandServer.Tests;
 
 internal static class Program
 {
@@ -372,33 +372,33 @@ internal static class Program
     static async Task AlphaLaunchScope(string directory)
     {
         string executable = Path.Combine(AppContext.BaseDirectory,
-            OperatingSystem.IsWindows() ? "Dravio.IslandServer.exe" : "Dravio.IslandServer");
+            OperatingSystem.IsWindows() ? "WingsToLight.IslandServer.exe" : "WingsToLight.IslandServer");
         // Use the same cases for inherited flags and individual leaks in a reply.
         var flags = new Dictionary<string, Action<IslandState, bool>>
         {
-            ["DRAVIO_SURVIVAL"] = (s, on) => s.Core.Enabled = on,
-            ["DRAVIO_EXPEDITIONS"] = (s, on) => s.World.Enabled = on,
-            ["DRAVIO_RESEARCH"] = (s, on) => s.Research.Enabled = on,
-            ["DRAVIO_DECORATIONS"] = (s, on) => s.Decor.Enabled = on,
-            ["DRAVIO_GENETICS"] = (s, on) => s.Genome.Enabled = on,
-            ["DRAVIO_STORY"] = (s, on) => s.StoryEnabled = on,
-            ["DRAVIO_EVOLUTION"] = (s, on) => s.Evolution.Enabled = on,
-            ["DRAVIO_EVOLUTION_E2"] = (s, on) => s.Evolution.SecondEnabled = on,
-            ["DRAVIO_EVOLUTION_E3"] = (s, on) => s.Evolution.ThirdEnabled = on,
-            ["DRAVIO_EVOLUTION_REWARDS"] = (s, on) => s.Evolution.RewardsEnabled = on,
-            ["DRAVIO_EVOLUTION_BRANCH"] = (s, on) => s.Evolution.BranchEnabled = on,
-            ["DRAVIO_ACHIEVEMENTS"] = (s, on) => s.AchievementsEnabled = on,
-            ["DRAVIO_EVENTS"] = (s, on) => s.EventsEnabled = on,
-            ["DRAVIO_FORGE"] = (s, on) => s.Forge.Enabled = on,
-            ["DRAVIO_SCROLLS"] = (s, on) => s.ScrollsEnabled = on,
-            ["DRAVIO_WEEKLY"] = (s, on) => s.MoreWeekly = on,
-            ["DRAVIO_FESTIVALS"] = (s, on) => s.Festival.Enabled = on,
-            ["DRAVIO_LAYOUTS"] = (s, on) => s.Layouts.Enabled = on,
-            ["DRAVIO_MASTERY"] = (s, on) => s.Mastery.Enabled = on,
-            ["DRAVIO_STATUSES"] = (s, on) => s.StatusesEnabled = on,
-            ["DRAVIO_HISTORY"] = (s, on) => s.History.Enabled = on,
-            ["DRAVIO_SKILL_SETS"] = (s, on) => s.SkillSets.Enabled = on,
-            ["DRAVIO_MEMORIES"] = (s, on) => s.Memories.Enabled = on
+            ["WINGS_SURVIVAL"] = (s, on) => s.Core.Enabled = on,
+            ["WINGS_EXPEDITIONS"] = (s, on) => s.World.Enabled = on,
+            ["WINGS_RESEARCH"] = (s, on) => s.Research.Enabled = on,
+            ["WINGS_DECORATIONS"] = (s, on) => s.Decor.Enabled = on,
+            ["WINGS_GENETICS"] = (s, on) => s.Genome.Enabled = on,
+            ["WINGS_STORY"] = (s, on) => s.StoryEnabled = on,
+            ["WINGS_EVOLUTION"] = (s, on) => s.Evolution.Enabled = on,
+            ["WINGS_EVOLUTION_E2"] = (s, on) => s.Evolution.SecondEnabled = on,
+            ["WINGS_EVOLUTION_E3"] = (s, on) => s.Evolution.ThirdEnabled = on,
+            ["WINGS_EVOLUTION_REWARDS"] = (s, on) => s.Evolution.RewardsEnabled = on,
+            ["WINGS_EVOLUTION_BRANCH"] = (s, on) => s.Evolution.BranchEnabled = on,
+            ["WINGS_ACHIEVEMENTS"] = (s, on) => s.AchievementsEnabled = on,
+            ["WINGS_EVENTS"] = (s, on) => s.EventsEnabled = on,
+            ["WINGS_FORGE"] = (s, on) => s.Forge.Enabled = on,
+            ["WINGS_SCROLLS"] = (s, on) => s.ScrollsEnabled = on,
+            ["WINGS_WEEKLY"] = (s, on) => s.MoreWeekly = on,
+            ["WINGS_FESTIVALS"] = (s, on) => s.Festival.Enabled = on,
+            ["WINGS_LAYOUTS"] = (s, on) => s.Layouts.Enabled = on,
+            ["WINGS_MASTERY"] = (s, on) => s.Mastery.Enabled = on,
+            ["WINGS_STATUSES"] = (s, on) => s.StatusesEnabled = on,
+            ["WINGS_HISTORY"] = (s, on) => s.History.Enabled = on,
+            ["WINGS_SKILL_SETS"] = (s, on) => s.SkillSets.Enabled = on,
+            ["WINGS_MEMORIES"] = (s, on) => s.Memories.Enabled = on
         };
         var previous = flags.Keys.ToDictionary(name => name, name => Environment.GetEnvironmentVariable(name));
         try
@@ -886,7 +886,7 @@ internal static class Program
         var runtime = RuntimeEnvironment.GetRuntimeDirectory();
         Environment.SetEnvironmentVariable("DOTNET_ROOT", Path.GetFullPath(Path.Combine(runtime, "..", "..", "..")));
         string executable = Path.Combine(AppContext.BaseDirectory,
-            OperatingSystem.IsWindows() ? "Dravio.IslandServer.exe" : "Dravio.IslandServer");
+            OperatingSystem.IsWindows() ? "WingsToLight.IslandServer.exe" : "WingsToLight.IslandServer");
         using (var missing = new IslandConnection(executable + ".missing", directory))
             Require((await missing.Exchange(new IslandRequest())).Error == "SERVER_MISSING" &&
                     !Directory.Exists(directory), "Missing server started a replacement island");
@@ -925,7 +925,7 @@ internal static class Program
     static async Task RealtimePlayer(string realtime, string directory)
     {
         string executable = Path.Combine(AppContext.BaseDirectory,
-            OperatingSystem.IsWindows() ? "Dravio.IslandServer.exe" : "Dravio.IslandServer");
+            OperatingSystem.IsWindows() ? "WingsToLight.IslandServer.exe" : "WingsToLight.IslandServer");
         Require(Path.IsPathFullyQualified(realtime), "Use the absolute path of a staged gateway");
         var read = new IslandRequest();
         IslandRequest intro;
@@ -1085,7 +1085,7 @@ internal static class Program
         Require(!retry.CanRetry(105.99) && retry.CanRetry(106), "Staging 4s");
         retry.Failed(106, .5, stagingP1: true);
         Require(!retry.CanRetry(113.99) && retry.CanRetry(114), "Staging 8s");
-        var endpoints = Dravio.Core.Net.RealmInvitePolicy.StagingEndpoints("https://alpha.example.com/,https://alpha-v4.example.com/");
+        var endpoints = WingsToLight.Core.Net.RealmInvitePolicy.StagingEndpoints("https://alpha.example.com/,https://alpha-v4.example.com/");
         var initial = endpoints.Ordered().First();
         endpoints.MarkFailed(initial);
         Require(endpoints.Ordered().First() != initial, "Staging fallback on next attempt");
@@ -1093,7 +1093,7 @@ internal static class Program
             "https://user@alpha.example.com", "https://localhost", "https://alpha.example.com:8443" })
         {
             bool blocked = false;
-            try { Dravio.Core.Net.RealmInvitePolicy.StagingEndpoints(invalid); } catch (ArgumentException) { blocked = true; }
+            try { WingsToLight.Core.Net.RealmInvitePolicy.StagingEndpoints(invalid); } catch (ArgumentException) { blocked = true; }
             Require(blocked, "Unsafe staging origin");
         }
         Console.WriteLine("PASS staging origin restrictions, fallback and 2/4/8s retry schedule");
@@ -1103,7 +1103,7 @@ internal static class Program
     static async Task Main(string[] args)
     {
         if (args.Length == 1 && args[0] == "--realm-test") { await RealmJourney.Run(); return; }
-        var root = Directory.CreateTempSubdirectory("Dravio-");
+        var root = Directory.CreateTempSubdirectory("Wings-");
         try
         {
             if (args.Length == 1 && args[0] == "--snapshot-test")
@@ -1136,12 +1136,12 @@ internal static class Program
             await AlphaLaunchScope(Path.Combine(root.FullName, "alpha-child"));
             AlphaFirstThirtyMinutes(Path.Combine(root.FullName, "alpha-ftue"));
             AlphaFourStageReplay(Path.Combine(root.FullName, "alpha-pve"));
-            string realtime = Environment.GetEnvironmentVariable("DRAVIO_TEST_REALTIME");
+            string realtime = Environment.GetEnvironmentVariable("WINGS_TEST_REALTIME");
             if (!string.IsNullOrEmpty(realtime))
                 await RealtimePlayer(realtime, Path.Combine(root.FullName, "Đảo thời gian thực"));
             CheckSnapshotPublication(Path.Combine(root.FullName, "publication"));
             ProcessRestarts(Path.Combine(root.FullName, "Hồ sơ đảo"));
-            Environment.SetEnvironmentVariable("DRAVIO_BATTLE_CAPTURE", "1");
+            Environment.SetEnvironmentVariable("WINGS_BATTLE_CAPTURE", "1");
             PlayThrough(Path.Combine(root.FullName, "journey"));
         }
         finally { root.Delete(true); }

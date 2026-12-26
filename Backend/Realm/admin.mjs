@@ -1,6 +1,6 @@
 // Operator actions with maker-checker approval and an append-only audit log.
 // There is no admin HTTP route: operators run this file on a bastion with
-// their own token (DRAVIO_OPERATOR_TOKEN_FILE). PostgreSQL triggers, not this
+// their own token (WINGS_OPERATOR_TOKEN_FILE). PostgreSQL triggers, not this
 // script, enforce the rules, so a hand-written SQL session obeys them too.
 //
 // P1 scope: CURRENT §2 forbids adding resource sources, so an approved grant
@@ -32,39 +32,39 @@ async function transaction(pool, fn) {
 export async function ensureAdmin(pool) {
   await schemaTransaction(pool, async db => {
     await applySchema(db, `
-      CREATE TABLE IF NOT EXISTS dravio_operators (
+      CREATE TABLE IF NOT EXISTS wings_operators (
         operator_id text PRIMARY KEY CHECK (operator_id ~ '^[a-z][a-z0-9_.-]{1,31}$'),
         token_digest bytea NOT NULL UNIQUE CHECK (octet_length(token_digest) = 32),
         can_make boolean NOT NULL, can_check boolean NOT NULL,
         disabled boolean NOT NULL DEFAULT false,
         created_at timestamptz NOT NULL DEFAULT now()
       );
-      CREATE TABLE IF NOT EXISTS dravio_admin_audit_logs (
+      CREATE TABLE IF NOT EXISTS wings_admin_audit_logs (
         seq bigint PRIMARY KEY,
         at timestamptz NOT NULL DEFAULT clock_timestamp(),
         operator_id text NOT NULL, action text NOT NULL, subject text NOT NULL,
         detail jsonb NOT NULL DEFAULT '{}'::jsonb,
         prev_hash bytea, hash bytea NOT NULL
       );
-      CREATE TABLE IF NOT EXISTS dravio_admin_grants (
+      CREATE TABLE IF NOT EXISTS wings_admin_grants (
         grant_id uuid PRIMARY KEY,
         realm_id text NOT NULL, account_id uuid NOT NULL,
         items jsonb NOT NULL, value bigint NOT NULL CHECK (value >= 0),
         reason text NOT NULL CHECK (char_length(reason) BETWEEN 4 AND 200),
         needs_checker boolean NOT NULL,
-        maker text NOT NULL REFERENCES dravio_operators, checker text REFERENCES dravio_operators,
+        maker text NOT NULL REFERENCES wings_operators, checker text REFERENCES wings_operators,
         state text NOT NULL DEFAULT 'pending' CHECK (state IN ('pending','approved','rejected','expired')),
         created_at timestamptz NOT NULL DEFAULT clock_timestamp(), decided_at timestamptz,
-        FOREIGN KEY (realm_id, account_id) REFERENCES dravio_profiles
+        FOREIGN KEY (realm_id, account_id) REFERENCES wings_profiles
       );
 
       -- Hash chain: each row commits to the previous one, so an edit made by
       -- someone able to bypass the triggers is still detected by verify.
-      CREATE OR REPLACE FUNCTION dravio_audit_chain() RETURNS trigger LANGUAGE plpgsql AS $$
+      CREATE OR REPLACE FUNCTION wings_audit_chain() RETURNS trigger LANGUAGE plpgsql AS $$
       DECLARE last record;
       BEGIN
         PERFORM pg_advisory_xact_lock(93421, 8);
-        SELECT seq, hash INTO last FROM dravio_admin_audit_logs ORDER BY seq DESC LIMIT 1;
+        SELECT seq, hash INTO last FROM wings_admin_audit_logs ORDER BY seq DESC LIMIT 1;
         NEW.seq := COALESCE(last.seq, 0) + 1;
         NEW.at := clock_timestamp();
         NEW.prev_hash := last.hash;
@@ -73,17 +73,17 @@ export async function ensureAdmin(pool) {
           NEW.operator_id || '|' || NEW.action || '|' || NEW.subject || '|' || NEW.detail::text, 'UTF8'));
         RETURN NEW;
       END $$;
-      CREATE OR REPLACE FUNCTION dravio_audit_frozen() RETURNS trigger LANGUAGE plpgsql AS $$
-      BEGIN RAISE EXCEPTION 'dravio_admin_audit_logs is append-only' USING ERRCODE = 'insufficient_privilege'; END $$;
+      CREATE OR REPLACE FUNCTION wings_audit_frozen() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN RAISE EXCEPTION 'wings_admin_audit_logs is append-only' USING ERRCODE = 'insufficient_privilege'; END $$;
 
       -- Grants move only pending -> approved/rejected/expired; their content
       -- never changes; above the threshold the checker is a different person.
-      CREATE OR REPLACE FUNCTION dravio_grant_rules() RETURNS trigger LANGUAGE plpgsql AS $$
+      CREATE OR REPLACE FUNCTION wings_grant_rules() RETURNS trigger LANGUAGE plpgsql AS $$
       BEGIN
         IF TG_OP = 'DELETE' THEN RAISE EXCEPTION 'grants are never deleted' USING ERRCODE = 'insufficient_privilege'; END IF;
         IF TG_OP = 'INSERT' THEN
           IF NEW.state <> 'pending' OR NEW.checker IS NOT NULL THEN RAISE EXCEPTION 'grant must start pending'; END IF;
-          IF NOT EXISTS (SELECT 1 FROM dravio_operators WHERE operator_id = NEW.maker AND can_make AND NOT disabled)
+          IF NOT EXISTS (SELECT 1 FROM wings_operators WHERE operator_id = NEW.maker AND can_make AND NOT disabled)
             THEN RAISE EXCEPTION 'maker not allowed'; END IF;
           RETURN NEW;
         END IF;
@@ -94,7 +94,7 @@ export async function ensureAdmin(pool) {
           THEN RAISE EXCEPTION 'grant is immutable once decided'; END IF;
         IF NEW.state = 'approved' THEN
           IF NEW.needs_checker AND (NEW.checker IS NULL OR NEW.checker = NEW.maker OR NOT EXISTS (
-               SELECT 1 FROM dravio_operators WHERE operator_id = NEW.checker AND can_check AND NOT disabled))
+               SELECT 1 FROM wings_operators WHERE operator_id = NEW.checker AND can_check AND NOT disabled))
             THEN RAISE EXCEPTION 'grant needs a second, authorised checker'; END IF;
           IF NOT NEW.needs_checker AND NEW.checker IS DISTINCT FROM NEW.maker THEN RAISE EXCEPTION 'self-approval only'; END IF;
         END IF;
@@ -102,11 +102,11 @@ export async function ensureAdmin(pool) {
         RETURN NEW;
       END $$;`);
     for (const sql of [
-      `CREATE TRIGGER dravio_audit_chain BEFORE INSERT ON dravio_admin_audit_logs FOR EACH ROW EXECUTE FUNCTION dravio_audit_chain()`,
-      `CREATE TRIGGER dravio_audit_frozen BEFORE UPDATE OR DELETE ON dravio_admin_audit_logs FOR EACH ROW EXECUTE FUNCTION dravio_audit_frozen()`,
-      `CREATE TRIGGER dravio_audit_truncate BEFORE TRUNCATE ON dravio_admin_audit_logs FOR EACH STATEMENT EXECUTE FUNCTION dravio_audit_frozen()`,
-      `CREATE TRIGGER dravio_grant_rules BEFORE INSERT OR UPDATE OR DELETE ON dravio_admin_grants FOR EACH ROW EXECUTE FUNCTION dravio_grant_rules()`,
-      `CREATE TRIGGER dravio_grant_truncate BEFORE TRUNCATE ON dravio_admin_grants FOR EACH STATEMENT EXECUTE FUNCTION dravio_audit_frozen()`,
+      `CREATE TRIGGER wings_audit_chain BEFORE INSERT ON wings_admin_audit_logs FOR EACH ROW EXECUTE FUNCTION wings_audit_chain()`,
+      `CREATE TRIGGER wings_audit_frozen BEFORE UPDATE OR DELETE ON wings_admin_audit_logs FOR EACH ROW EXECUTE FUNCTION wings_audit_frozen()`,
+      `CREATE TRIGGER wings_audit_truncate BEFORE TRUNCATE ON wings_admin_audit_logs FOR EACH STATEMENT EXECUTE FUNCTION wings_audit_frozen()`,
+      `CREATE TRIGGER wings_grant_rules BEFORE INSERT OR UPDATE OR DELETE ON wings_admin_grants FOR EACH ROW EXECUTE FUNCTION wings_grant_rules()`,
+      `CREATE TRIGGER wings_grant_truncate BEFORE TRUNCATE ON wings_admin_grants FOR EACH STATEMENT EXECUTE FUNCTION wings_audit_frozen()`,
     ]) {
       const trigger = /TRIGGER (\w+)/.exec(sql)[1];
       const exists = await db.query('SELECT 1 FROM pg_trigger WHERE tgname=$1 AND tgrelid=$2::regclass',
@@ -115,13 +115,13 @@ export async function ensureAdmin(pool) {
     }
   });
   // Foreign-key indexes (ddl-lint.mjs), built without blocking grants.
-  await createIndexConcurrently(pool, 'dravio_admin_grants_maker', 'ON dravio_admin_grants (maker)');
-  await createIndexConcurrently(pool, 'dravio_admin_grants_checker', 'ON dravio_admin_grants (checker)');
-  await createIndexConcurrently(pool, 'dravio_admin_grants_account', 'ON dravio_admin_grants (realm_id,account_id)');
+  await createIndexConcurrently(pool, 'wings_admin_grants_maker', 'ON wings_admin_grants (maker)');
+  await createIndexConcurrently(pool, 'wings_admin_grants_checker', 'ON wings_admin_grants (checker)');
+  await createIndexConcurrently(pool, 'wings_admin_grants_account', 'ON wings_admin_grants (realm_id,account_id)');
 }
 
 const audit = (db, operator, action, subject, detail = {}) =>
-  db.query('INSERT INTO dravio_admin_audit_logs(operator_id,action,subject,detail) VALUES($1,$2,$3,$4)',
+  db.query('INSERT INTO wings_admin_audit_logs(operator_id,action,subject,detail) VALUES($1,$2,$3,$4)',
     [operator, action, subject, JSON.stringify(detail)]);
 
 // Bootstrap is a database-owner action and is itself audited.
@@ -129,7 +129,7 @@ export async function addOperator(pool, operatorId, role, by = 'bootstrap') {
   if (!name.test(operatorId) || !['maker', 'checker', 'both'].includes(role)) throw Error('Invalid operator');
   const token = randomBytes(32).toString('hex');
   await transaction(pool, async db => {
-    await db.query(`INSERT INTO dravio_operators(operator_id,token_digest,can_make,can_check) VALUES($1,$2,$3,$4)`,
+    await db.query(`INSERT INTO wings_operators(operator_id,token_digest,can_make,can_check) VALUES($1,$2,$3,$4)`,
       [operatorId, digest(token), role !== 'checker', role !== 'maker']);
     await audit(db, by, 'operator.add', operatorId, { role });
   });
@@ -138,7 +138,7 @@ export async function addOperator(pool, operatorId, role, by = 'bootstrap') {
 
 export async function disableOperator(pool, operatorId, by = 'bootstrap') {
   await transaction(pool, async db => {
-    const r = await db.query('UPDATE dravio_operators SET disabled=true WHERE operator_id=$1 AND NOT disabled', [operatorId]);
+    const r = await db.query('UPDATE wings_operators SET disabled=true WHERE operator_id=$1 AND NOT disabled', [operatorId]);
     if (!r.rowCount) throw Error('Unknown operator');
     await audit(db, by, 'operator.disable', operatorId);
   });
@@ -146,7 +146,7 @@ export async function disableOperator(pool, operatorId, by = 'bootstrap') {
 
 async function operator(db, token) {
   if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) throw Error('Invalid operator token');
-  const { rows } = await db.query('SELECT operator_id,can_make,can_check FROM dravio_operators WHERE token_digest=$1 AND NOT disabled',
+  const { rows } = await db.query('SELECT operator_id,can_make,can_check FROM wings_operators WHERE token_digest=$1 AND NOT disabled',
     [digest(token)]);
   if (!rows.length) throw Error('Invalid operator token');
   return rows[0];
@@ -175,11 +175,11 @@ export async function proposeGrant(pool, token, { realmId, accountId, items, rea
     const who = await operator(db, token);
     if (!who.can_make) throw Error('Operator cannot propose');
     const grantId = randomUUID(), needsChecker = value >= policy.threshold;
-    await db.query(`INSERT INTO dravio_admin_grants(grant_id,realm_id,account_id,items,value,reason,needs_checker,maker)
+    await db.query(`INSERT INTO wings_admin_grants(grant_id,realm_id,account_id,items,value,reason,needs_checker,maker)
       VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, [grantId, realmId, accountId, JSON.stringify(items), value, reason.trim(), needsChecker, who.operator_id]);
     await audit(db, who.operator_id, 'grant.propose', grantId, { realmId, accountId, items, value, needsChecker });
     if (!needsChecker) {
-      await db.query(`UPDATE dravio_admin_grants SET state='approved', checker=maker WHERE grant_id=$1`, [grantId]);
+      await db.query(`UPDATE wings_admin_grants SET state='approved', checker=maker WHERE grant_id=$1`, [grantId]);
       await audit(db, who.operator_id, 'grant.approve', grantId, { value, self: true });
     }
     return { grantId, value, state: needsChecker ? 'pending' : 'approved' };
@@ -192,11 +192,11 @@ export async function decideGrant(pool, token, grantId, approve) {
     const who = await operator(db, token);
     if (!who.can_check) throw Error('Operator cannot check');
     const { rows } = await db.query(`SELECT maker,state,value,created_at < now() - make_interval(hours => $2) AS stale
-      FROM dravio_admin_grants WHERE grant_id=$1 FOR UPDATE`, [grantId, PENDING_HOURS]);
+      FROM wings_admin_grants WHERE grant_id=$1 FOR UPDATE`, [grantId, PENDING_HOURS]);
     if (!rows.length || rows[0].state !== 'pending') throw Error('Grant not pending');
     if (rows[0].maker === who.operator_id) throw Error('Maker cannot check own grant');
     const state = rows[0].stale ? 'expired' : approve ? 'approved' : 'rejected';
-    await db.query('UPDATE dravio_admin_grants SET state=$2, checker=$3 WHERE grant_id=$1', [grantId, state, who.operator_id]);
+    await db.query('UPDATE wings_admin_grants SET state=$2, checker=$3 WHERE grant_id=$1', [grantId, state, who.operator_id]);
     await audit(db, who.operator_id, 'grant.' + (state === 'approved' ? 'approve' : state === 'rejected' ? 'reject' : 'expire'),
       grantId, { value: Number(rows[0].value) });
     return { grantId, state };
@@ -210,7 +210,7 @@ export async function verifyAudit(pool) {
       seq::text || '|' || to_char(at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') || '|' ||
       operator_id || '|' || action || '|' || subject || '|' || detail::text, 'UTF8')) AS expected,
       lag(hash) OVER (ORDER BY seq) AS previous, lag(seq) OVER (ORDER BY seq) AS before
-    FROM dravio_admin_audit_logs ORDER BY seq`);
+    FROM wings_admin_audit_logs ORDER BY seq`);
   for (const row of rows) {
     const linked = row.before === null ? Number(row.seq) === 1 && row.prev_hash === null
       : Number(row.before) + 1 === Number(row.seq) && row.prev_hash?.equals(row.previous);
@@ -223,8 +223,8 @@ async function main() {
   const [command, ...args] = process.argv.slice(2);
   const { default: pg } = await import('pg');
   const pool = new pg.Pool({ connectionString: await secret('DATABASE_URL'), max: 2, statement_timeout: 8000 });
-  const token = async () => secret('DRAVIO_OPERATOR_TOKEN');
-  const policy = async () => JSON.parse(await readFile(process.env.DRAVIO_ADMIN_POLICY_FILE, 'utf8'));
+  const token = async () => secret('WINGS_OPERATOR_TOKEN');
+  const policy = async () => JSON.parse(await readFile(process.env.WINGS_ADMIN_POLICY_FILE, 'utf8'));
   const print = value => process.stdout.write(JSON.stringify(value) + '\n');
   try {
     await ensureAdmin(pool);
@@ -235,7 +235,7 @@ async function main() {
     else if ((command === 'approve' || command === 'reject') && args.length === 1)
       print(await decideGrant(pool, await token(), args[0], command === 'approve'));
     else if (command === 'pending' && !args.length) print((await pool.query(`SELECT grant_id,realm_id,account_id,items,value,maker,created_at
-      FROM dravio_admin_grants WHERE state='pending' ORDER BY created_at LIMIT 100`)).rows);
+      FROM wings_admin_grants WHERE state='pending' ORDER BY created_at LIMIT 100`)).rows);
     else if (command === 'verify' && !args.length) print(await verifyAudit(pool));
     else throw Error('Usage: admin.mjs add-operator|disable-operator|propose|approve|reject|pending|verify');
   } finally { await pool.end(); }

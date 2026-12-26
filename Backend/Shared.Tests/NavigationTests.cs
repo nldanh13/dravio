@@ -1,7 +1,7 @@
-using Dravio.Core.Navigation;
+using WingsToLight.Core.Navigation;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     public class NavigationTests
     {

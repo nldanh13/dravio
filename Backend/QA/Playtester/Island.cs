@@ -1,13 +1,13 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Dravio.Core.Text;
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
-using Dravio.IslandServer;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
+using WingsToLight.IslandServer;
 
-namespace Dravio.QA.Playtester;
+namespace WingsToLight.QA.Playtester;
 
 /// <summary>Where commands go: the server class with a virtual clock, or the real server process.</summary>
 internal interface ILink : IDisposable
@@ -48,15 +48,15 @@ internal sealed class ProcessLink : ILink
             ArgumentList = { typeof(IslandSession).Assembly.Location, "--island", directory },
             UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true, CreateNoWindow = true
         };
-        start.Environment.Remove("DRAVIO_EXPEDITIONS");
-        start.Environment.Remove("DRAVIO_SURVIVAL");
-        start.Environment["DRAVIO_DECORATIONS"] = "1";
-        start.Environment["DRAVIO_GENETICS"] = "1";
-        start.Environment["DRAVIO_EVOLUTION"] = "1";
-        start.Environment["DRAVIO_EVOLUTION_E2"] = "1";
-        start.Environment["DRAVIO_EVOLUTION_E3"] = "1";
-        start.Environment["DRAVIO_EVOLUTION_REWARDS"] = "1";
-        start.Environment["DRAVIO_EVOLUTION_BRANCH"] = "1";
+        start.Environment.Remove("WINGS_EXPEDITIONS");
+        start.Environment.Remove("WINGS_SURVIVAL");
+        start.Environment["WINGS_DECORATIONS"] = "1";
+        start.Environment["WINGS_GENETICS"] = "1";
+        start.Environment["WINGS_EVOLUTION"] = "1";
+        start.Environment["WINGS_EVOLUTION_E2"] = "1";
+        start.Environment["WINGS_EVOLUTION_E3"] = "1";
+        start.Environment["WINGS_EVOLUTION_REWARDS"] = "1";
+        start.Environment["WINGS_EVOLUTION_BRANCH"] = "1";
         _process = Process.Start(start);
     }
 
@@ -167,7 +167,7 @@ internal sealed class Island : IDisposable
 
     public FakeReceipt Do(string endpoint, string target = null, string payload = null) => Send(Next(endpoint, target, payload));
 
-    public FakeReceipt Do(Dravio.Domain.ViewModels.ActionVM action) => Do(action.Endpoint, action.TargetId, action.Payload);
+    public FakeReceipt Do(WingsToLight.Domain.ViewModels.ActionVM action) => Do(action.Endpoint, action.TargetId, action.Payload);
 
     public FakeReceipt Send(IslandRequest request)
     {
@@ -397,7 +397,7 @@ internal static class Repo
         foreach (string start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
             for (var d = new DirectoryInfo(start); d != null; d = d.Parent)
                 if (File.Exists(Path.Combine(d.FullName, "GameData", "implementation-profile.json"))) return d.FullName;
-        throw new DirectoryNotFoundException("Hãy chạy trong thư mục dự án Dravio.");
+        throw new DirectoryNotFoundException("Hãy chạy trong thư mục dự án Wings to Light.");
     }
 
     /// <summary>The save file header written by IslandStore: magic, length, SHA-256, payload.</summary>

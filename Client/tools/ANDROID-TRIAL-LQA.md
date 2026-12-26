@@ -10,7 +10,7 @@ Máy OPPO, realme và OnePlus có thể chặn lệnh điền mã mời. Bật *
 
 Thêm `--shots <thư mục>` để kiểm tra ảnh trước và sau khi chuyển ứng dụng. Công cụ đợi máy chủ thử trả trạng thái lần đầu, kiểm tra game xuống nền, rồi đợi phản hồi đầu tiên của một phiên mới khi ứng dụng trở lại với cùng PID. Thư mục đảo có sẵn và lần đọc thứ hai trên kết nối cũ đều không được tính. Kênh nội bộ giữa hai tiến trình chỉ báo có phiên mới.
 
-Khi dùng `--shots`, công cụ đánh dấu đầu lượt thử bằng thẻ `DravioTrial` trong logcat và giữ nguyên nhật ký có sẵn. Tệp `logcat.txt` chỉ lưu dòng của tiến trình game trong lượt này, với mã mời đã được che. Nếu nhật ký mất mốc hoặc thiếu dòng khởi động của game, công cụ báo lỗi. Kiểm tra ảnh và nhật ký trước khi chia sẻ vì chúng có thể chứa thông tin cá nhân.
+Khi dùng `--shots`, công cụ đánh dấu đầu lượt thử bằng thẻ `WingsToLightTrial` trong logcat và giữ nguyên nhật ký có sẵn. Tệp `logcat.txt` chỉ lưu dòng của tiến trình game trong lượt này, với mã mời đã được che. Nếu nhật ký mất mốc hoặc thiếu dòng khởi động của game, công cụ báo lỗi. Kiểm tra ảnh và nhật ký trước khi chia sẻ vì chúng có thể chứa thông tin cá nhân.
 
 Để xác minh phiên chơi trên điện thoại, đối chiếu tên thủ lĩnh, tiến độ, số dư và lệnh đang chờ khi vào lại, rồi thử một thao tác có biên nhận. Ghi bản dựng, mẫu máy, Android, ngôn ngữ và kết quả từng bước. Giữ mã mời và nhật ký cá nhân ngoài PR.
 
@@ -27,17 +27,17 @@ Khi dùng `--shots`, công cụ đánh dấu đầu lượt thử bằng thẻ `
 
 ## Khóa ký
 
-`build-android.mjs` tự tạo khóa thử ở `~/.android/dravio-trial.keystore` cho APK. APK ký bằng khóa khác thì phải gỡ bản cũ trước khi cài.
+`build-android.mjs` tự tạo khóa thử ở `~/.android/wings-trial.keystore` cho APK. APK ký bằng khóa khác thì phải gỡ bản cũ trước khi cài.
 
 Muốn APK từ GitHub Actions cài đè được và giữ đảo thử, làm một lần:
 
 1. Chạy `node Client/tools/trial-key.mjs --copy` trên máy tính. Lệnh tạo khóa nếu chưa có và chép vào bộ nhớ tạm, không in ra màn hình.
-2. Trên GitHub, mở **Settings → Secrets and variables → Actions → New repository secret**, đặt tên `DRAVIO_TRIAL_KEYSTORE` rồi dán vào ô giá trị.
+2. Trên GitHub, mở **Settings → Secrets and variables → Actions → New repository secret**, đặt tên `WINGS_TRIAL_KEYSTORE` rồi dán vào ô giá trị.
 
-Từ đó mỗi lượt **Bản Android** chạy tay trên `main` dùng khóa này. APK của PR vẫn ký bằng khóa tạm. Giữ lại tệp `dravio-trial.keystore`: mất tệp thì vẫn dựng tiếp được trên GitHub, nhưng APK dựng ở máy tính sẽ khác khóa.
+Từ đó mỗi lượt **Bản Android** chạy tay trên `main` dùng khóa này. APK của PR vẫn ký bằng khóa tạm. Giữ lại tệp `wings-trial.keystore`: mất tệp thì vẫn dựng tiếp được trên GitHub, nhưng APK dựng ở máy tính sẽ khác khóa.
 
 Khóa thử không dùng để phát hành. Bản gửi Google Play cần khóa riêng qua `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER`, `_PASSWORD`; không đưa khóa hay mật khẩu vào repo.
 
-Đặt `DRAVIO_ANDROID_STAGING_ORIGINS` khi xuất để APK mang sẵn địa chỉ https của máy chủ. Tăng `version/code` trong `Client/export_presets.cfg` mỗi lần gửi Google Play.
+Đặt `WINGS_ANDROID_STAGING_ORIGINS` khi xuất để APK mang sẵn địa chỉ https của máy chủ. Tăng `version/code` trong `Client/export_presets.cfg` mỗi lần gửi Google Play.
 
-Điều kiện phát hành nằm ở [Google Play Alpha](../../Docs/GOOGLE-PLAY-ALPHA-CHECKLIST.md). Quy trình của bản Unity cũ còn xem được ở [nhánh lưu trữ](https://github.com/nldanh13/dravio/blob/archive/unity-client/Client/tools/ANDROID-TRIAL-LQA.md).
+Điều kiện phát hành nằm ở [Google Play Alpha](../../Docs/GOOGLE-PLAY-ALPHA-CHECKLIST.md). Quy trình của bản Unity cũ còn xem được ở [nhánh lưu trữ](https://github.com/nldanh13/wingstolight/blob/archive/unity-client/Client/tools/ANDROID-TRIAL-LQA.md).

@@ -1,11 +1,11 @@
 using System.Linq;
-using Dravio.Core.Text;
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     public class ReplayTests
     {
@@ -175,7 +175,7 @@ namespace Dravio.Tests
             var vm = new ReplayFrameVM();
             ReplayPresenter.Warm(s, o, Lang.Vi, R, vm);
             var play = DemoReplay.Playback(o, R);
-            var events = new System.Collections.Generic.List<Dravio.Core.Network.BattleReplayV1.Event>(64);
+            var events = new System.Collections.Generic.List<WingsToLight.Core.Network.BattleReplayV1.Event>(64);
             int end = ReplayPresenter.EndTick(o), shown = 0;
             long before = System.GC.GetAllocatedBytesForCurrentThread();
             for (int t = 0; t <= end; t++)

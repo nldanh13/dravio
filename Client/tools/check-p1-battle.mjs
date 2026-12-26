@@ -11,7 +11,7 @@ try {
   mkdirSync(home);
   // Chỉ mô phỏng môi trường máy phát triển trong tiến trình tạo đảo thử.
   // Bước chuẩn bị P1 phải từ chối mọi cờ kế thừa trước cả lệnh hướng dẫn đầu tiên.
-  const inherited = Object.fromEntries(FEATURES.map(name => ['DRAVIO_' + name.toUpperCase(), '1']));
+  const inherited = Object.fromEntries(FEATURES.map(name => ['WINGS_' + name.toUpperCase(), '1']));
   execFileSync('dotnet', ['run', '--project', resolve(clientRoot, '../Backend/QA/Playtester'),
     '-c', 'Release', '--', 'prepare-p1-battle', join(saves, 'island'), ...FEATURES],
     { stdio: 'inherit', env: { ...process.env, ...inherited } });

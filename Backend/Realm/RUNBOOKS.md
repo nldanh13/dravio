@@ -2,12 +2,12 @@
 
 Mục tiêu: bất kỳ kỹ sư nào trong nhóm, không cần hỏi trưởng nhóm, đưa vương quốc về trạng thái chơi được trong **dưới 15 phút**. Mỗi kịch bản có: dấu hiệu, lệnh kiểm chứng, cách xử lý, cách xác nhận đã ổn và việc **không được làm**.
 
-Repo chưa có hạ tầng production (xem [OPERATIONS.md](OPERATIONS.md)); các lệnh dưới đây đúng với host Node trong `Backend/Realm`, PostgreSQL và Redis hiện có. Chạy từ `Backend/Realm`, với `DATABASE_URL`, `REDIS_URL` và `DRAVIO_OPERATOR` đã cấp riêng. Không dán URL, mật khẩu, token hay UID người chơi vào chat, GitHub hay ảnh chụp.
+Repo chưa có hạ tầng production (xem [OPERATIONS.md](OPERATIONS.md)); các lệnh dưới đây đúng với host Node trong `Backend/Realm`, PostgreSQL và Redis hiện có. Chạy từ `Backend/Realm`, với `DATABASE_URL`, `REDIS_URL` và `WINGS_OPERATOR` đã cấp riêng. Không dán URL, mật khẩu, token hay UID người chơi vào chat, GitHub hay ảnh chụp.
 
 ## Quy tắc chung khi trực
 
 1. Ghi giờ bắt đầu, người trực và mã vương quốc vào kênh sự cố trước khi làm gì.
-2. Ưu tiên **công tắc ngắt** (`ops.mjs pause`) hơn sửa dữ liệu. Công tắc được ghi vào `dravio_ops_audit` và có thể mở lại.
+2. Ưu tiên **công tắc ngắt** (`ops.mjs pause`) hơn sửa dữ liệu. Công tắc được ghi vào `wings_ops_audit` và có thể mở lại.
 3. Không sửa tài sản người chơi bằng SQL tay. Bồi thường đi qua `admin.mjs` (maker–checker, kịch bản 10).
 4. Mọi lệnh đọc hồ sơ, hóa đơn hay phiếu hỗ trợ đọc từ **nút chính** PostgreSQL. Repo hiện không dùng bản sao đọc; khi thêm, xem mục "Đọc bản sao" ở cuối.
 5. Kết thúc: ghi mốc giờ phục hồi, lệnh đã chạy và việc cần làm tiếp vào biên bản. Diễn tập theo lịch ở cuối tệp.
@@ -66,9 +66,9 @@ SELECT pg_is_in_recovery() AS replica, now() - pg_last_xact_replay_timestamp() A
 - **Dấu hiệu:** `/healthz` `ready:false` vì `redis.isReady`; analytics `dropped` tăng.
 - **Kiểm chứng:** `redis-cli -u "$REDIS_URL" PING`; `redis-cli -u "$REDIS_URL" INFO memory | grep used_memory_human`.
 - **Xử lý:** Redis không phải nguồn sự thật. Khôi phục dịch vụ Redis; host giữ trạng thái công tắc đã biết, không tự mở lại. Sau khi Redis trống (mất dữ liệu), bật lại các công tắc còn hiệu lực theo nhật ký:
-  `SELECT DISTINCT ON (feature) feature, action, reason FROM dravio_ops_audit WHERE realm_id='<realm>' ORDER BY feature, at DESC;` rồi `node ops.mjs pause <realm> <feature> "<lý do cũ>"` cho mỗi dòng `pause`.
+  `SELECT DISTINCT ON (feature) feature, action, reason FROM wings_ops_audit WHERE realm_id='<realm>' ORDER BY feature, at DESC;` rồi `node ops.mjs pause <realm> <feature> "<lý do cũ>"` cho mỗi dòng `pause`.
 - **Xác nhận:** `node ops.mjs status <realm>` khớp nhật ký; `/healthz` `ready:true`.
-- **Không:** chạy `FLUSHALL` hoặc xóa khóa `dravio:{<realm>}:*` để "làm sạch".
+- **Không:** chạy `FLUSHALL` hoặc xóa khóa `wings:{<realm>}:*` để "làm sạch".
 
 ## 6. Cảnh báo khai thác kinh tế
 
@@ -81,14 +81,14 @@ SELECT pg_is_in_recovery() AS replica, now() - pg_last_xact_replay_timestamp() A
 ## 7. Bản client lỗi đang lan
 
 - **Dấu hiệu:** lỗi chỉ xuất hiện ở một phiên bản app; phiếu hỗ trợ cùng triệu chứng.
-- **Xử lý:** nếu lỗi gắn với một tính năng, `ops.mjs pause` tính năng đó (kịch bản 6). Nếu cần buộc cập nhật đường social, đặt `DRAVIO_REALM_MIN_CLIENT=2` cho host chính và standby rồi khởi động lại; client cũ nhận màn cập nhật. Tạm dừng phát hành theo tỷ lệ trên Google Play Console.
+- **Xử lý:** nếu lỗi gắn với một tính năng, `ops.mjs pause` tính năng đó (kịch bản 6). Nếu cần buộc cập nhật đường social, đặt `WINGS_REALM_MIN_CLIENT=2` cho host chính và standby rồi khởi động lại; client cũ nhận màn cập nhật. Tạm dừng phát hành theo tỷ lệ trên Google Play Console.
 - **Xác nhận:** phiếu mới cùng triệu chứng dừng tăng.
 - **Không:** tải mã C# hoặc Lua từ máy chủ để "vá nóng" ngoài quy trình review ([OPERATIONS.md](OPERATIONS.md)).
 
 ## 8. Lệnh đảo chậm (người chơi báo "đơ")
 
 - **Kiểm chứng:** tìm dòng `slow island command` có `trace_id`; với collector OTLP, mở trace đó. Bốn chặng `worker.compute`, `pg.commit`, `realm.publish`, `client.send` cho biết chậm ở đâu.
-- **Xử lý:** `pg.commit` cao → kịch bản 2. `worker.compute` cao trên mọi lệnh → CPU host; giảm `DRAVIO_REALM_WORKERS` hoặc chuyển realm sang máy khác. Chỉ một endpoint → `ops.mjs pause` tính năng đó.
+- **Xử lý:** `pg.commit` cao → kịch bản 2. `worker.compute` cao trên mọi lệnh → CPU host; giảm `WINGS_REALM_WORKERS` hoặc chuyển realm sang máy khác. Chỉ một endpoint → `ops.mjs pause` tính năng đó.
 - **Không:** gắn UID hay mã liên minh làm nhãn metric/span để "dễ lọc". Nhãn chỉ nhận tập hữu hạn (`trace.mjs` `SPAN_ATTRIBUTES`); tra theo người chơi bằng log hoặc trace id.
 
 ## 9. Mất dữ liệu: khôi phục tới một thời điểm
@@ -102,7 +102,7 @@ SELECT pg_is_in_recovery() AS replica, now() - pg_last_xact_replay_timestamp() A
 
 - **Xử lý:** người lập: `node admin.mjs propose <realm> <account> '<items json>' "<lý do>"`; người duyệt khác: `node admin.mjs pending`, `node admin.mjs approve <grant_id>`. Kiểm chuỗi kiểm toán: `node admin.mjs verify`.
 - **Xác nhận:** `verify` báo chuỗi nguyên vẹn; người chơi nhận đúng một lần.
-- **Không:** một người vừa lập vừa duyệt khoản trên ngưỡng; sửa `dravio_admin_audit_logs` (trigger từ chối).
+- **Không:** một người vừa lập vừa duyệt khoản trên ngưỡng; sửa `wings_admin_audit_logs` (trigger từ chối).
 
 ## Đọc bản sao (khi thêm Read Replica)
 

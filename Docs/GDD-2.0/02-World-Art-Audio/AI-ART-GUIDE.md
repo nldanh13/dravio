@@ -11,7 +11,7 @@
 ## 0. Đối chiếu với repo
 
 ### 0.1 Vì sao cần ngay
-Bộ chân dung `Skins/dravio_v2` đang dùng mắc đúng lỗi ở mục 1: cả 30 loài nhìn thẳng, cùng kiểu mắt tròn và gần như cùng khuôn mặt; các loài cùng họ khác nhau chủ yếu ở màu, sừng và chi tiết nhỏ. Rồng Nấm và Rồng Tuyết là hai con tách biệt rõ nhất. Ảnh Tổ rồng trong bộ này là nhà mái vỏ ốc, khác hẳn vòng đá và ổ rơm lộ thiên trong ART-BRIEF và mục 5.2.
+Bộ chân dung `Skins/wings_v2` đang dùng mắc đúng lỗi ở mục 1: cả 30 loài nhìn thẳng, cùng kiểu mắt tròn và gần như cùng khuôn mặt; các loài cùng họ khác nhau chủ yếu ở màu, sừng và chi tiết nhỏ. Rồng Nấm và Rồng Tuyết là hai con tách biệt rõ nhất. Ảnh Tổ rồng trong bộ này là nhà mái vỏ ốc, khác hẳn vòng đá và ổ rơm lộ thiên trong ART-BRIEF và mục 5.2.
 
 ### 0.2 Đã sửa so với bản gốc để khớp nguồn
 

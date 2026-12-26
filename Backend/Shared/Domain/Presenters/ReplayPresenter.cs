@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Dravio.Core.Text;
-using Dravio.Domain.State;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.State;
 
-namespace Dravio.Domain.Presenters
+namespace WingsToLight.Domain.Presenters
 {
     public sealed class ReplayCardVM
     {

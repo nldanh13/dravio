@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Dravio.Core.Text;
+using WingsToLight.Core.Text;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     /// <summary>INTERNATIONAL-MARKETS-V1: hồ sơ locale, định dạng tách khỏi bộ chữ, RTL và trợ năng không phụ thuộc màu.</summary>
     public class InternationalTests

@@ -2,9 +2,9 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
-using Dravio.Core.Network;
-using Dravio.Integration.PendingStorage;
-using Dravio.Integration.SliceWire;
+using WingsToLight.Core.Network;
+using WingsToLight.Integration.PendingStorage;
+using WingsToLight.Integration.SliceWire;
 
 // Disposable .NET subprocess test, not a production filesystem/key vault.
 // The parent keeps an ephemeral key and passes it only through redirected stdin.
@@ -36,7 +36,7 @@ static class ProcessRecoveryProbe
     }
     public static async Task Run()
     {
-        var root=Directory.CreateTempSubdirectory("dravio-pending-process-");
+        var root=Directory.CreateTempSubdirectory("wings-pending-process-");
         var key=RandomNumberGenerator.GetBytes(32);
         try
         {
@@ -86,7 +86,7 @@ static class ProcessRecoveryProbe
         Check(args.Length==3&&args[0]=="--process-recovery"&&
             (args[1]=="save"||args[1]=="recover"),"fixture mode");
         var root=Path.GetFullPath(args[2]);
-        Check(Path.GetFileName(root).StartsWith("dravio-pending-process-",StringComparison.Ordinal)&&Directory.Exists(root),"fixture directory");
+        Check(Path.GetFileName(root).StartsWith("wings-pending-process-",StringComparison.Ordinal)&&Directory.Exists(root),"fixture directory");
         var raw=Convert.FromBase64String(await Console.In.ReadLineAsync()??throw new InvalidOperationException("Missing fixture key"));
         try
         {

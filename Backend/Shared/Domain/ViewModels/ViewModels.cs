@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Dravio.Domain.State;
+using WingsToLight.Domain.State;
 
-namespace Dravio.Domain.ViewModels
+namespace WingsToLight.Domain.ViewModels
 {
     // View-model phẳng đã định dạng (H02 §5). Thành phần UI chỉ đọc các lớp này.
 

@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { authCall,verifyLocalAccessToken } from '../lib/local-auth.mjs';
 import { openingWallet } from '../lib/opening-wallet.mjs';
 import { disposableDatabase,literal,startLocalHttp } from './local-http-fixture.mjs';
-const dll=process.env.DRAVIO_E2E_DLL;
+const dll=process.env.WINGS_E2E_DLL;
 assert.ok(dll?.endsWith('/TutorialE2E.dll'));
 const db=await disposableDatabase();
 const credentials={email:'csharp-'+randomUUID()+'@example.invalid',password:randomBytes(24).toString('base64url')+'Aa1!'};

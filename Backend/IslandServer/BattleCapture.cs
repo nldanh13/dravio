@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 using System.Security.Cryptography;
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.State;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.State;
 
-namespace Dravio.IslandServer
+namespace WingsToLight.IslandServer
 {
     // Immutable input of one PvE battle: the island exactly as the engine saw
     // it (already settled to the battle time), the request, time and server seed. The
@@ -17,10 +17,10 @@ namespace Dravio.IslandServer
         // The island route and the future BATTLE_TX_V1 route. Keep in sync with
         // CAPTURED_ENDPOINTS in Backend/Realm/battle-inputs.mjs.
         internal static bool Captures(string endpoint) =>
-            endpoint == Dravio.Domain.Presenters.PvePresenter.ResolveEndpoint || endpoint == "battle.resolve";
+            endpoint == WingsToLight.Domain.Presenters.PvePresenter.ResolveEndpoint || endpoint == "battle.resolve";
         const int Magic = 0x01494244, Format = 2;
 
-        internal static bool Enabled => Environment.GetEnvironmentVariable("DRAVIO_BATTLE_CAPTURE") == "1";
+        internal static bool Enabled => Environment.GetEnvironmentVariable("WINGS_BATTLE_CAPTURE") == "1";
 
         internal static byte[] Hash(FakeReceipt receipt) =>
             SHA256.HashData(IslandSnapshotCodec.EncodeReceipt(receipt));
@@ -97,7 +97,7 @@ namespace Dravio.IslandServer
             return CryptographicOperations.FixedTimeEquals(Hash(receipt), input.ReceiptHash);
         }
 
-        // dotnet Dravio.IslandServer.dll --replay-battle /abs/battle-input.bin
+        // dotnet WingsToLight.IslandServer.dll --replay-battle /abs/battle-input.bin
         // Exit 0 = identical result, 3 = different result (engine or data changed).
         internal static int RunReplay(string file, TextWriter output)
         {

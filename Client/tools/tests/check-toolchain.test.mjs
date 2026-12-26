@@ -6,7 +6,7 @@ import test from 'node:test';
 import { checkToolchain } from '../check-toolchain.mjs';
 
 test('báo lệch phiên bản, bước Unity, C# trong client và tệp Unity', t => {
-  const root = mkdtempSync(join(tmpdir(), 'dravio-toolchain-'));
+  const root = mkdtempSync(join(tmpdir(), 'wings-toolchain-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const write = (path, text) => { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); };
   write('toolchain.json', '{"godot":"4.8-stable","godotEdition":"standard","node":"22","dotnet":"8.0.x","dotnetSdkFloor":"8.0.100"}');

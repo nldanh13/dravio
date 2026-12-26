@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>One stat a node raises. Values are cumulative per level; Cap is the limit of the whole stack (D24.15), 0 when none.</summary>
     public sealed class ResearchEffect

@@ -61,7 +61,7 @@ function generate(spec){
   const name=names(endpoint);type(e.request,name+"Request");type(e.response,name+"Response");
  }
  const header="// GENERATED from vertical-slice-wire-v1 + pinned V4. DO NOT EDIT.\n// Local integration DTO shape only; validate raw JSON, enums, ranges and semantics before use.\n";
- return {"dravio-slice-dtos.ts":header+ts.join("\n\n")+"\n","DravioSliceDtos.cs":header+"#nullable enable\nusing System.Collections.Generic;\nusing System.Text.Json;\nusing System.Text.Json.Serialization;\nnamespace Dravio.Contracts.SliceV1\n{\n"+cs.join("\n\n")+"\n}\n","schema.json":JSON.stringify(spec,null,2)+"\n"};
+ return {"wings-slice-dtos.ts":header+ts.join("\n\n")+"\n","WingsToLightSliceDtos.cs":header+"#nullable enable\nusing System.Collections.Generic;\nusing System.Text.Json;\nusing System.Text.Json.Serialization;\nnamespace WingsToLight.Contracts.SliceV1\n{\n"+cs.join("\n\n")+"\n}\n","schema.json":JSON.stringify(spec,null,2)+"\n"};
 }
 const root=dirname(fileURLToPath(import.meta.url));
 export function loadSlice(){

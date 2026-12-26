@@ -3,9 +3,9 @@ using System.IO;
 using System.Net.WebSockets;
 using System.Threading;
 using System.Threading.Tasks;
-using Dravio.Domain.State;
+using WingsToLight.Domain.State;
 
-namespace Dravio.UI.Navigation
+namespace WingsToLight.UI.Navigation
 {
     // Colyseus 0.17: invitation/seat over HTTP, then JOIN_ROOM + ROOM_DATA_BYTES.
     // There is no state serializer or arbitrary command dispatcher on the client.

@@ -1,8 +1,8 @@
 class_name Art
 extends RefCounted
-## Đường tới ảnh trong skin dravio_v2. Ảnh thiếu trả về null, nơi dùng phải tự có phương án chữ.
+## Đường tới ảnh trong skin wings_v2. Ảnh thiếu trả về null, nơi dùng phải tự có phương án chữ.
 
-const SKIN: String = "res://assets/skins/dravio_v2/"
+const SKIN: String = "res://assets/skins/wings_v2/"
 ## Sinh bằng tools/generate-icons.mjs.
 const ICONS: String = "res://assets/icons/"
 

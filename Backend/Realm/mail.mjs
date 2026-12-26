@@ -22,21 +22,21 @@ export class MailError extends Error {
 
 export async function ensureMail(pool) {
   await ensureSchema(pool, `
-    CREATE TABLE IF NOT EXISTS dravio_mail_campaigns (
-      realm_id text NOT NULL REFERENCES dravio_realms, campaign_id uuid NOT NULL,
+    CREATE TABLE IF NOT EXISTS wings_mail_campaigns (
+      realm_id text NOT NULL REFERENCES wings_realms, campaign_id uuid NOT NULL,
       template text NOT NULL, segment jsonb NOT NULL, recipients integer NOT NULL,
       created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
       PRIMARY KEY(realm_id,campaign_id)
     );
-    CREATE TABLE IF NOT EXISTS dravio_mail (
+    CREATE TABLE IF NOT EXISTS wings_mail (
       realm_id text NOT NULL, campaign_id uuid NOT NULL, account_id uuid NOT NULL,
       body jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
       read_at timestamptz,
       PRIMARY KEY(realm_id,campaign_id,account_id),
-      FOREIGN KEY(realm_id,campaign_id) REFERENCES dravio_mail_campaigns ON DELETE CASCADE,
-      FOREIGN KEY(realm_id,account_id) REFERENCES dravio_profiles
+      FOREIGN KEY(realm_id,campaign_id) REFERENCES wings_mail_campaigns ON DELETE CASCADE,
+      FOREIGN KEY(realm_id,account_id) REFERENCES wings_profiles
     );
-    CREATE INDEX IF NOT EXISTS dravio_mail_inbox ON dravio_mail(realm_id,account_id,created_at DESC)`,
+    CREATE INDEX IF NOT EXISTS wings_mail_inbox ON wings_mail(realm_id,account_id,created_at DESC)`,
     { advisory: [93421, 10] });
 }
 
@@ -67,9 +67,9 @@ export function parseSegment(segment) {
 }
 
 function selectSql(segment) {
-  if (segment.accounts) return ['SELECT account_id FROM dravio_profiles WHERE realm_id=$1 AND account_id = ANY($2::uuid[])', [segment.accounts]];
-  if (segment.restore_id) return ['SELECT account_id FROM dravio_restore_items WHERE realm_id=$1 AND restore_id=$2 AND undone_at IS NULL', [segment.restore_id]];
-  return ['SELECT account_id FROM dravio_profiles WHERE realm_id=$1 AND updated_at >= $2 AND updated_at < $3', [segment.updated_from, segment.updated_to]];
+  if (segment.accounts) return ['SELECT account_id FROM wings_profiles WHERE realm_id=$1 AND account_id = ANY($2::uuid[])', [segment.accounts]];
+  if (segment.restore_id) return ['SELECT account_id FROM wings_restore_items WHERE realm_id=$1 AND restore_id=$2 AND undone_at IS NULL', [segment.restore_id]];
+  return ['SELECT account_id FROM wings_profiles WHERE realm_id=$1 AND updated_at >= $2 AND updated_at < $3', [segment.updated_from, segment.updated_to]];
 }
 
 export function mailBody(template, params = {}) {
@@ -96,16 +96,16 @@ export async function sendCampaign(pool, realmId, { template, params, segment, c
     const { rows } = await db.query(sql, [realmId, ...args]);
     if (rows.length > SEGMENT_LIMIT) throw new MailError('Segment too large');
     if (dryRun) { await db.query('ROLLBACK'); return { dryRun: true, segment: parsed, recipients: rows.length }; }
-    const created = await db.query(`INSERT INTO dravio_mail_campaigns (realm_id,campaign_id,template,segment,recipients)
+    const created = await db.query(`INSERT INTO wings_mail_campaigns (realm_id,campaign_id,template,segment,recipients)
       VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING`, [realmId, campaignId, template, parsed, rows.length]);
     if (!created.rowCount) {
-      const prior = await db.query('SELECT template, segment, recipients FROM dravio_mail_campaigns WHERE realm_id=$1 AND campaign_id=$2', [realmId, campaignId]);
+      const prior = await db.query('SELECT template, segment, recipients FROM wings_mail_campaigns WHERE realm_id=$1 AND campaign_id=$2', [realmId, campaignId]);
       await db.query('ROLLBACK');
       const p = prior.rows[0];
       if (p.template !== template || JSON.stringify(p.segment) !== JSON.stringify(parsed)) throw new MailError('Campaign id already used');
       return { dryRun: false, campaignId, segment: parsed, recipients: p.recipients, retried: true };
     }
-    await db.query(`INSERT INTO dravio_mail (realm_id,campaign_id,account_id,body)
+    await db.query(`INSERT INTO wings_mail (realm_id,campaign_id,account_id,body)
       SELECT $1, $2, a, $4::jsonb FROM unnest($3::uuid[]) AS a`, [realmId, campaignId, rows.map(r => r.account_id), body]);
     await db.query('COMMIT');
     return { dryRun: false, campaignId, segment: parsed, recipients: rows.length };
@@ -120,7 +120,7 @@ export function createMailbox({ pool, realmId, fence }) {
   return {
     async list(accountId) {
       const { rows } = await pool.query(`SELECT campaign_id, body, extract(epoch FROM created_at)::bigint AS at, read_at IS NOT NULL AS read
-        FROM dravio_mail WHERE realm_id=$1 AND account_id=$2 AND created_at > clock_timestamp() - make_interval(days => $3)
+        FROM wings_mail WHERE realm_id=$1 AND account_id=$2 AND created_at > clock_timestamp() - make_interval(days => $3)
         ORDER BY created_at DESC LIMIT $4`, [realmId, accountId, MAIL_DAYS, LIST_LIMIT]);
       const out = [];
       for (const r of rows) {
@@ -133,8 +133,8 @@ export function createMailbox({ pool, realmId, fence }) {
     },
     async read(accountId, id) {
       if (typeof id !== 'string' || !uuid.test(id)) throw new MailError('Invalid mail id');
-      const { rowCount } = await pool.query(`WITH host AS (SELECT realm_id FROM dravio_realms WHERE realm_id=$1 AND fence=$2 FOR SHARE)
-        UPDATE dravio_mail m SET read_at=coalesce(read_at, clock_timestamp()) FROM host
+      const { rowCount } = await pool.query(`WITH host AS (SELECT realm_id FROM wings_realms WHERE realm_id=$1 AND fence=$2 FOR SHARE)
+        UPDATE wings_mail m SET read_at=coalesce(read_at, clock_timestamp()) FROM host
         WHERE m.realm_id=host.realm_id AND m.account_id=$3 AND m.campaign_id=$4`, [realmId, fence, accountId, id]);
       if (!rowCount) throw new MailError('Mail unavailable');
     },

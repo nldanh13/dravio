@@ -9,7 +9,7 @@ Người chơi không cập nhật app cùng lúc. Máy chủ mới từ chối 
 
 ## Quyết định
 - Client gửi `client_version`. Không có trường này nghĩa là bản cũ (1). Máy chủ không bao giờ nhận số lớn hơn `CURRENT`.
-- Thứ tự nâng cấp: mọi máy chủ chính và dự phòng trước, client sau. Chỉ khi đó mới đặt `DRAVIO_REALM_MIN_CLIENT=2`, trả 426 hoặc thông báo cập nhật.
+- Thứ tự nâng cấp: mọi máy chủ chính và dự phòng trước, client sau. Chỉ khi đó mới đặt `WINGS_REALM_MIN_CLIENT=2`, trả 426 hoặc thông báo cập nhật.
 - Đây là phiên bản giao thức, không phải kiểm tra bản build trên Store.
 
 ## Đừng gỡ nếu chưa

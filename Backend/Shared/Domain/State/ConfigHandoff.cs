@@ -1,7 +1,7 @@
 using System;
 using System.Security.Cryptography;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>
     /// Client half of the realm balance config hand-off (Backend/Realm/config.mjs).

@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Dravio.QA.Playtester;
+namespace WingsToLight.QA.Playtester;
 
 internal enum Severity { Critical, Medium, Minor }
 

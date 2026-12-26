@@ -1,8 +1,8 @@
-using Dravio.Core.Text;
-using Dravio.Domain.State;
-using Dravio.Domain.ViewModels;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.State;
+using WingsToLight.Domain.ViewModels;
 
-namespace Dravio.Domain.Presenters
+namespace WingsToLight.Domain.Presenters
 {
     /// <summary>
     /// Tài khoản (S56–S59, H06 §10, D01-Account-Detail §2). Khách: "Chưa liên kết" vàng + Liên kết tài khoản (64);

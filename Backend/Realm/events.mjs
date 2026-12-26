@@ -5,7 +5,7 @@
 // disk, or Cloudflare R2/S3 once synced). Nothing here queries PostgreSQL.
 //
 // Players appear only as a keyed pseudonym (HMAC-SHA256 of the account id
-// with DRAVIO_ANALYTICS_SALT), so the lake can be joined per player without
+// with WINGS_ANALYTICS_SALT), so the lake can be joined per player without
 // holding real account ids. No names, tokens, chat, payloads or devices.
 import { createHmac } from 'node:crypto';
 import { realmKey } from './redis-keys.mjs';
@@ -18,7 +18,7 @@ export function pseudonym(salt, accountId) {
 }
 
 export function createEvents({ redis, realmId, salt, maxLen = 1000000, inflight = 2000 }) {
-  if (!/^[0-9a-f]{64}$/.test(salt ?? '')) throw Error('DRAVIO_ANALYTICS_SALT');
+  if (!/^[0-9a-f]{64}$/.test(salt ?? '')) throw Error('WINGS_ANALYTICS_SALT');
   const stats = { emitted: 0, dropped: 0 };
   let pending = 0;
   const key = streamKey(realmId);

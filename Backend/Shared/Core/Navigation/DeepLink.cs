@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Dravio.Core.Navigation
+namespace WingsToLight.Core.Navigation
 {
     /// <summary>Chuỗi điều hướng nội bộ <c>screen_id?k=v&amp;k2=v2</c> (UX01 §3.2, H01 §6).</summary>
     public sealed class DeepLink
