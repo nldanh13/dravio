@@ -8,6 +8,10 @@ const CLIPS: PackedStringArray = ["clips_forest.res", "clips_winged.res", "clips
 ## Con non đầu to hơn (stage_offsets); cỡ được nâng so với tỷ lệ sinh học 35/65/100 để còn nhìn rõ và chạm được.
 const AGE_SIZE: PackedFloat32Array = [0.95, 1.2, 1.45]
 const AGE_HEAD: PackedFloat32Array = [1.22, 1.1, 1.0]
+## Cánh, sừng và vật ở chót đuôi lớn dần theo tuổi.
+const AGE_WING: PackedFloat32Array = [0.42, 0.72, 1.12]
+const AGE_HORN: PackedFloat32Array = [0.5, 0.78, 1.0]
+const AGE_TIP: PackedFloat32Array = [0.55, 0.8, 1.0]
 ## Tỷ lệ hiển thị theo họ trên đảo (ART_BIBLE §9), đã thu hẹp để rồng lớn không tràn ô.
 const FAMILY_SIZE: PackedFloat32Array = [1.0, 1.1, 1.25, 1.12, 1.02, 1.12]
 
@@ -33,6 +37,8 @@ var calm: float = 1.0
 var still: bool = false
 var _player: AnimationPlayer
 var _look: ShaderMaterial
+var _fire: TailFire
+var _living: ShaderMaterial
 
 
 func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, form: String = "", genes: Dictionary[String, String] = {}, size: float = 1.0) -> void:
@@ -46,14 +52,28 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	var body: MeshInstance3D = skeleton.get_node("Body")
 	height = body.mesh.get_aabb().end.y * model.scale.y
 	reach = body.mesh.get_aabb().end.z * model.scale.z
+	_living = LivingSkin.dress(body, id, age)
 	EvolvedLook.dress(skeleton, body, Catalog.p1().evolution(form))
 	_look = GeneLook.dress(skeleton, body, id, genes)
+	_grow(skeleton, "wing_l_upper", AGE_WING[age])
+	_grow(skeleton, "wing_r_upper", AGE_WING[age])
+	_grow(skeleton, "horns", AGE_HORN[age])
+	_fire = TailFire.light(skeleton, id, age)
+	if not TailFire.SPECIES.has(id):
+		_grow(skeleton, "tip", AGE_TIP[age])
 	_player = model.get_node("Clips")
 	_player.add_animation_library("", load(FOLDER + CLIPS[family]) as AnimationLibrary)
 	_player.playback_default_blend_time = 0.2
 	_player.set_blend_time(&"idle", &"sleep", 0.5)
 	_player.set_blend_time(&"sleep", &"idle", 0.5)
 	_player.current_animation_changed.connect(_on_clip)
+
+
+## Nhân thêm vào cỡ gen đã đặt cho xương.
+static func _grow(skeleton: Skeleton3D, title: String, share: float) -> void:
+	var bone: int = skeleton.find_bone(title)
+	if bone >= 0:
+		skeleton.set_bone_pose_scale(bone, skeleton.get_bone_pose_scale(bone) * share)
 
 
 ## Giữa đầu, trong không gian của model này khi đứng yên.
@@ -101,6 +121,10 @@ func _on_clip(clip: String) -> void:
 
 
 func _apply_motion() -> void:
+	if _living != null:
+		_living.set_shader_parameter(&"speed", 0.0 if Settings.reduced_motion or still else 1.0)
+	if _fire != null:
+		_fire.set_moving(not Settings.reduced_motion and not still)
 	if _look != null:
 		_look.set_shader_parameter(&"pulse", 0.0 if Settings.reduced_motion else 1.0)
 	if _player.assigned_animation == &"defeat":

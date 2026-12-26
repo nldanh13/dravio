@@ -43,6 +43,7 @@ Xà long dựng với khung `pelvis`, `neck_xx`, `tail_07`…`tail_21` thì đ�
 
 - **Clip chung cả họ:** chỉ clip trong tệp của sáu đại diện được dùng, và thay cho cả năm loài. Tệp của 24 loài còn lại không cần clip. Các cử chỉ khác (ngủ, làm việc, chào, ngáp...) vẫn dùng clip viết bằng code.
 - **Thời điểm chạm đòn** và **bóng của mắt** không kiểm tự động được, hãy xem bằng mắt. Khi bake AO nhớ ẩn mắt và mí, nếu không quanh mắt sẽ có quầng đen lúc rồng ngủ.
+- **Mắt vẽ thẳng lên da:** đo tâm và cỡ hai mắt vào bảng `EYES` của `tools/art/fit_lids.py` rồi chạy `python tools/art/fit_lids.py DRG_xxx`, mí sẽ áp sát da và lấy đúng màu quanh mắt.
 - **ORM:** kênh G là độ nhám, khoảng 0,15 cho mắt và tinh thể, 0,75 cho da. AO bake thẳng vào ảnh màu; kênh R và B không dùng.
 
 Xuất từ Blender: File → Export → glTF 2.0, định dạng glTF Binary, bật +Y Up và Animation, tắt Compression. Trước khi xuất chọn Object → Apply → All Transforms.

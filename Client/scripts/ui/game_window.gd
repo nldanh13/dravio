@@ -16,6 +16,8 @@ const STEP: float = 0.05
 static var _grain: ImageTexture
 
 var title_key: String = ""
+## Cửa sổ gần kín màn, lề mỏng: cho màn lấy tranh làm nền. Đặt trước khi vào cây.
+var broad: bool = false
 ## Tham số từ [method Router.open], có sẵn trước lần dựng đầu.
 var args: Dictionary = {}
 var body: VBoxContainer
@@ -57,10 +59,11 @@ func _ready() -> void:
 	add_child(scrim)
 	var content: VBoxContainer = UiKit.column(0)
 	_window = UiKit.panel("ScreenPanel", _paper())
-	_window.anchor_left = 0.06
-	_window.anchor_right = 0.94
-	_window.anchor_top = 0.04
-	_window.anchor_bottom = 0.96
+	var edge: Vector2 = Vector2(0.03, 0.02) if broad else Vector2(0.06, 0.04)
+	_window.anchor_left = edge.x
+	_window.anchor_right = 1.0 - edge.x
+	_window.anchor_top = edge.y
+	_window.anchor_bottom = 1.0 - edge.y
 	_window.add_child(content)
 	_frame = Control.new()
 	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -88,7 +91,7 @@ func _ready() -> void:
 	var inner: MarginContainer = MarginContainer.new()
 	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for side: String in ["left", "top", "right", "bottom"]:
-		inner.add_theme_constant_override("margin_" + side, 16)
+		inner.add_theme_constant_override("margin_" + side, 4 if broad else 16)
 	_fit = FitScroll.new(body)
 	inner.add_child(_fit)
 	content.add_child(inner)

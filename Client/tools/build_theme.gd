@@ -56,6 +56,16 @@ func _initialize() -> void:
 	theme.set_stylebox("panel", "CardPanel", _card(Palette.CARD, Palette.PLANK))
 	theme.set_type_variation("ReadyPanel", "PanelContainer")
 	theme.set_stylebox("panel", "ReadyPanel", _card(Palette.SELECTED, Palette.HONEY_EDGE.lerp(Palette.HONEY, 0.5)))
+	# Ba bước tuổi của rồng: bước đang có được viền mật, hai bước kia để trần nhưng cùng lề.
+	theme.set_type_variation("AgePanel", "PanelContainer")
+	var stage: PaintedBox = _painted(Palette.SELECTED.lightened(0.35), Palette.SELECTED, 18, 6)
+	stage.edge = Palette.HONEY_EDGE.lerp(Palette.HONEY, 0.5)
+	stage.line = 2
+	theme.set_stylebox("panel", "AgePanel", stage)
+	theme.set_type_variation("PlainPanel", "PanelContainer")
+	var plain: StyleBoxEmpty = StyleBoxEmpty.new()
+	plain.set_content_margin_all(6)
+	theme.set_stylebox("panel", "PlainPanel", plain)
 	theme.set_type_variation("ToastPanel", "PanelContainer")
 	var toast: PaintedBox = _painted(Color(Palette.TOAST.lightened(0.08), 0.95), Color(Palette.TOAST, 0.95), 24, 10)
 	toast.rim = Color(Palette.HONEY, 0.3)

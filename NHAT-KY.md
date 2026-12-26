@@ -13,6 +13,37 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Trang trí, đồ ngày lễ và 15 quái dùng model của Duy Anh
+
+- 24 món trang trí của bốn bộ Mộc, Sông, Núi, Gió thay cho hình dựng từ khối. Ảnh trong cửa hàng chụp từ chính model nên đổi theo. Bộ Sương (DEC_025 đến DEC_030) chưa có model, vẫn dùng hình dựng tạm.
+- Sáu món ngày lễ ở góc Nhà chính và cây đổ hoang trên đảo.
+- 15 kẻ địch PvE: ENM_007, 010, 011, 012, 014, 015, 017 đến 025. Mười loài còn lại vẫn là hình nặn.
+
+## 26/12/2026 · Rồng chớp mắt đúng chỗ, đúng màu da
+
+- Mí mắt của 23 loài được đặt lại sát da, trùng con mắt đã vẽ và lấy màu da quanh mắt (`tools/art/fit_lids.py`). Trước đó lúc nhắm mắt hiện hai lỗ đen, có loài chỉ khép một bên.
+- Mí lúc mở mắt thu hẳn vào trong đầu, nên hết mảng tối trên sống mũi DRG_028 và cạnh mắt DRG_029.
+
+## 26/12/2026 · Hiệu ứng rồng nhẹ nhàng, nhẹ máy
+
+- Vân sét DRG_008, dung nham DRG_013 và đốm sáng DRG_030 sáng lên rồi dịu xuống chậm. Con non sáng yếu, trưởng thành rõ hơn. Mức đồ họa thấp thì bỏ lớp này.
+- Lửa đuôi DRG_006 nhỏ và dịu, viền mềm, một tấm phẳng với một ảnh nhiễu nhỏ dùng chung.
+- Bật Giảm chuyển động thì tất cả đứng yên.
+
+## 26/12/2026 · Rồng lớn dần rõ hơn, rồng lửa có lửa cháy thật ở đuôi
+
+- Cánh, sừng và vật ở chót đuôi (nấm, tia sét, vây, chùy) nhỏ lúc còn non rồi to dần theo ba tuổi, đủ 30 loài. Tính vào xương nên không thêm model nào.
+- Khối lửa dính liền đuôi của DRG_006 đã được cắt khỏi model (`tools/art/cut_flame.py`), thay bằng lửa động: con non chưa có, con đang lớn có lửa nhỏ, trưởng thành lửa to hơn. Bật Giảm chuyển động thì lửa đứng yên.
+
+## 26/12/2026 · Bản đồ PvE là bức tranh quần đảo, sân đấu là bãi biển
+
+- Bản đồ ải dùng chính bức tranh quần đảo của chủ dự án (`map.pve.jpg`). Hai mươi ải nằm đúng trên hai mươi bệ đá trong tranh, năm trùm ở năm sân lớn. Tranh to hơn cửa sổ thì kéo để xem.
+- Thẻ của ải đang chọn nổi ở phía đối diện ải đó. Mũi tên trên thẻ, hoặc một chạm ra biển, cất thẻ đi để xem cả bản đồ.
+- Sân đấu 3D là bãi biển: sóng và bọt phía sau, ô cát viền nét đứt, đá lát phủ rêu, cọ, hàng rào, san hô. Năm vùng khác nhau ở màu cát và vật hai bên. Cả khung cảnh chỉ tốn hai lượt vẽ.
+- Mỗi con đứng đúng giữa một ô (`BattleReplay.CELL`), ô đó viền xanh cho đội mình, viền đỏ cho địch.
+- Rồng trong trận nhỏ đi khoảng một phần tư, quái nhỏ đi một chút, camera lùi ra. Chỉ đổi hình, không đổi chỉ số hay kết quả trận.
+- Đổi tranh thì sửa tọa độ các bệ ở `StageMap.SPOTS`.
+
 ## 26/12/2026 · Hàng chờ xây không mất giờ, báo khi nào bắt đầu
 
 - Sửa ở máy chủ: xếp hàng nâng Nhà chính trong lúc chăm sóc Lõi Đảo rồi thoát game thì thợ đứng không cho tới khi mở lại. Giờ việc bắt đầu đúng lúc chăm sóc xong, kể cả lúc vắng mặt.
@@ -27,6 +58,14 @@
 ## 26/12/2026 · Màn xếp đội PvE không còn co nhỏ khi có câu báo lỗi dài
 
 - Ở chữ từ 115%, câu báo lỗi chen giữa hàng nút xuống tới bảy tám dòng nên cả cửa sổ bị thu, có lúc còn 76%, và không nở lại. Nay câu đó đứng riêng một hàng phía trên.
+
+## 26/12/2026 · Giao diện gọn hơn, bản đồ có biển và bờ cát
+
+- Hồ sơ rồng: cảnh rồng cao hết cột trái, bên phải một thẻ chỉ còn thanh XP, ba nhu cầu, bốn chỉ số và ba kỹ năng bằng ký hiệu và số. Tên chỉ số, chí mạng, kháng và nguồn chỉ số hiện khi chạm. Rồng chưa lớn thì có hàng ba tuổi kèm giờ còn lại. Con số đáng lo mới nói thành lời.
+- Bản đồ PvE thành quần đảo: mỗi vùng cảnh một đảo với mốc riêng sau ải trùm, cầu gỗ nối các đảo. Bản đồ thám hiểm dùng cùng loại biển.
+- `shaders/isles.gdshader` vẽ nước sâu, nước nông, bọt sóng, cát ướt và cát khô theo khoảng cách tới đường đi. `IsleChart` dựng một lần thành ảnh nên không tốn GPU mỗi khung hình.
+- Trận: một nút đổi tốc độ thay ba nút, dấu nguyên tố ở đầu thanh máu. Bỏ câu mục tiêu lặp ở màn xếp đội, dòng thành thạo ở kết quả, chữ "Thợ" và "Độ no" cạnh ký hiệu.
+- Đảo 3D ở màn chính không đổi, phần đó thuộc PR 392. Chỉ đổi cách trình bày: không đổi luật chơi, API hay GameData.
 
 ## 26/12/2026 · Rồng đổi được nhánh tiến hóa và mở thêm lượt, tắt sẵn trên máy chủ thật
 
