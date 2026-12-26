@@ -43,6 +43,8 @@ Xà long dựng với khung `pelvis`, `neck_xx`, `tail_07`…`tail_21` thì đ�
 
 - **Clip chung cả họ:** chỉ clip trong tệp của sáu đại diện được dùng, và thay cho cả năm loài. Tệp của 24 loài còn lại không cần clip. Các cử chỉ khác (ngủ, làm việc, chào, ngáp...) vẫn dùng clip viết bằng code.
 - Xem **thời điểm chạm đòn** và **bóng của mắt** trong game. Kiểm thử Rồng Mộc đo tầm vươn của hông ở giây 0,5. Điểm tiếp xúc với đối thủ còn tùy góc máy và vị trí trên sân. Khi bake AO nhớ ẩn mắt và mí để tránh quầng đen lúc ngủ.
+- **Mắt vẽ thẳng lên da:** đo tâm và cỡ hai mắt vào bảng `EYES` của `tools/art/fit_lids.py` rồi chạy `python tools/art/fit_lids.py DRG_xxx`, mí sẽ áp sát da và lấy đúng màu quanh mắt.
+- **ORM thông thường** dùng kênh G cho độ nhám, khoảng 0,15 cho mắt và tinh thể, 0,75 cho da. Bake AO vào ảnh màu và để trống kênh R và B.
 - **ORM của Rồng Mộc** dùng R cho AO cục bộ ở kẽ lá, G cho độ nhám và B bằng 0. Tròng mắt mở 0,15, mí khép và da 0,94, lá khoảng 0,86, sừng gỗ khoảng 0,98 và móng khoảng 0,81. Ảnh màu có sẵn sắc chàm ở vùng khuất và vàng ở vùng nhận nắng. Tránh nhân thêm bóng đen toàn thân khi nhập.
 - **Ánh sáng theo cá thể** lấy bậc của rồng đang mặc da gốc. Common tắt emission kể cả khi GLB có ảnh mask. Từ Uncommon và Rare, nếu có mask thì chỉ vùng do họa sĩ tô được sáng nhẹ. Viền theo bậc từ Epic và các hiệu ứng bậc cao tiếp tục theo `RarityGlow`. Không suy bậc từ mã loài.
 
