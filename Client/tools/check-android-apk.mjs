@@ -27,15 +27,17 @@ export function fileErrors(names, abi = 'arm64-v8a') {
   return errors;
 }
 
-/** Đoạn PT_LOAD nhỏ nhất của ELF 64-bit; Google Play cần từ 16384. */
+/** Căn lề PT_LOAD nhỏ nhất, hoặc null nếu không đo được trong ELF 64-bit little-endian. */
 export function loadAlignment(elf) {
+  if (elf.length < 64 || elf.toString('latin1', 0, 6) !== '\x7fELF\x02\x01') return null;
   const table = Number(elf.readBigUInt64LE(32)), size = elf.readUInt16LE(54), count = elf.readUInt16LE(56);
+  if (table < 64 || size < 56 || table + count * size > elf.length) return null;
   let smallest = Infinity;
   for (let i = 0; i < count; i++) {
     const at = table + i * size;
     if (elf.readUInt32LE(at) === 1) smallest = Math.min(smallest, Number(elf.readBigUInt64LE(at + 48)));
   }
-  return smallest;
+  return smallest === Infinity ? null : smallest;
 }
 
 function aapt2() {
@@ -71,7 +73,8 @@ export function checkPackage(path, abi) {
   const errors = fileErrors(names, abi);
   for (const name of names.filter(n => n.endsWith('.so'))) {
     const alignment = loadAlignment(readArchive(name));
-    if (alignment < 16384) errors.push(`${name}: căn ${alignment} byte, Google Play cần 16 KiB`);
+    if (alignment === null) errors.push(`${name}: không đọc được căn lề PT_LOAD của ELF 64-bit`);
+    else if (alignment < 16384) errors.push(`${name}: căn ${alignment} byte, Google Play cần 16 KiB`);
   }
   if (path.endsWith('.apk')) {
     const permissions = parsePermissions(run(aapt2(), ['dump', 'permissions', path]));
