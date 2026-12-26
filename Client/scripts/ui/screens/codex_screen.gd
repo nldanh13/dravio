@@ -236,7 +236,9 @@ func _render_forms(state: IslandState) -> void:
 		if _form.is_empty():
 			_form = branches[0].id
 		var line: HBoxContainer = UiKit.row(10)
-		line.add_child(UiKit.portrait(species.id, species.rarity, 72))
+		# Chữ từ 130% thì ảnh nhường chỗ cho tên hình; tên loài đã có ở tiêu đề ngay trên.
+		if Settings.text_scale < 1.3:
+			line.add_child(UiKit.portrait(species.id, species.rarity, 72))
 		# Mỗi nhánh một cột, bậc sau nằm dưới bậc trước.
 		var grid: GridContainer = GridContainer.new()
 		grid.columns = 2
@@ -259,7 +261,7 @@ func _render_forms(state: IslandState) -> void:
 func _form_cell(node: Catalog.Evolution, state: IslandState) -> Control:
 	var reached: bool = CodexRules.is_reached(node.id, state)
 	var line: HBoxContainer = UiKit.row(10)
-	line.add_child(_form_art(node, reached, 64))
+	line.add_child(_form_art(node, reached, 64 if Settings.text_scale < 1.3 else 52))
 	var words: VBoxContainer = UiKit.column(0)
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL

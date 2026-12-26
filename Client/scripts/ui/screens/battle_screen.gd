@@ -264,7 +264,8 @@ func _build_top() -> void:
 	line.offset_left = 20
 	line.offset_right = -20
 	line.offset_top = 14
-	line.add_child(UiKit.panel("StripPanel", UiKit.label(_stage_title(), "NumberLabel")))
+	var title: Label = UiKit.trimmed(UiKit.label(_stage_title(), "NumberLabel"), 0)
+	line.add_child(UiKit.panel("StripPanel", title))
 	line.add_child(UiKit.spacer())
 	var state: HBoxContainer = UiKit.row(14)
 	_timer = UiKit.label("", "NumberLabel")
@@ -286,6 +287,8 @@ func _build_top() -> void:
 	line.add_child(speeds)
 	line.add_child(UiKit.button(I18n.t("ui.replay.skip"), _finish))
 	_controls.add_child(line)
+	_controls.resized.connect(_fit_title.bind(title, line))
+	_fit_title.call_deferred(title, line)
 	_warning = UiKit.panel("StripPanel", UiKit.label("", "ErrorLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	_warning.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_warning.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -293,6 +296,14 @@ func _build_top() -> void:
 	_warning.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_warning.hide()
 	_controls.add_child(_warning)
+
+
+## Tên màn dài thì cắt bớt đúng phần không còn chỗ, để nút Bỏ qua không bị đẩy ra mép.
+func _fit_title(title: Label, line: Control) -> void:
+	var whole: float = title.get_theme_font("font").get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, title.get_theme_font_size("font_size")).x
+	title.custom_minimum_size.x = 0.0
+	var room: float = _controls.size.x - line.offset_left + line.offset_right - line.get_combined_minimum_size().x
+	title.custom_minimum_size.x = clampf(room, 0.0, ceilf(whole) + 1.0)
 
 
 func _build_team() -> void:
