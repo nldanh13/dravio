@@ -1,21 +1,22 @@
 {
  "_comment": "Công thức hiệu ứng trận, sửa tay. Cách sửa: scripts/world/fx/README.md. Chỉ là hình: không đổi sát thương hay nhịp trận.",
  "figures": {
-  "ring": "ground", "fan": "ground", "warning": "ground", "rune": "ground", "crack": "ground", "vortex": "ground",
-  "flame": "standing", "lightning": "standing", "shard": "standing", "wave": "standing", "whirl": "standing", "pillar": "standing",
+  "ring": "ground", "bloom": "ground", "warning": "ground", "rune": "ground", "crack": "ground", "vortex": "ground", "residue": "ground",
+  "flame": "standing", "blast": "standing", "lightning": "standing", "shard": "standing", "wave": "standing", "whirl": "standing", "pillar": "standing", "vine": "standing", "rocks": "standing",
   "claw": "floating", "slash": "floating", "star": "floating", "shield": "floating", "glow": "floating", "void": "floating",
-  "beam": "line"
+  "beam": "line", "breath": "line",
+  "muzzle": "line", "roar": "line", "comet": "line"
  },
  "styles": {
-  "fire": {"color": "f0531f", "core": "ffe27a", "bit": "drop", "pull": 3.0, "rough": 0.45, "signature": "flame", "mark": "crack"},
-  "wood": {"color": "3f9a35", "core": "dcf59a", "bit": "leaf", "pull": -2.0, "rough": 0.2, "signature": "shard", "mark": "vortex"},
-  "earth": {"color": "96602c", "core": "f0cf95", "bit": "shard", "pull": -9.0, "rough": 0.7, "signature": "shard", "mark": "crack"},
-  "lightning": {"color": "7b45f2", "core": "fdf6ff", "bit": "shard", "pull": 0.0, "rough": 1.0, "signature": "lightning", "mark": "crack"},
-  "water": {"color": "1f7ae0", "core": "c9f1ff", "bit": "dot", "pull": -7.0, "rough": 0.0, "signature": "wave", "mark": "ring"},
-  "ice": {"color": "55b9e8", "core": "ffffff", "bit": "shard", "pull": -3.0, "rough": 0.9, "signature": "shard", "mark": "crack"},
-  "wind": {"color": "3fb98a", "core": "e6fff2", "bit": "leaf", "pull": 1.0, "rough": 0.0, "signature": "whirl", "mark": "vortex"},
-  "light": {"color": "f5a81c", "core": "fffbe0", "bit": "dot", "pull": 1.5, "rough": 0.3, "signature": "pillar", "mark": "rune"},
-  "dark": {"color": "46308a", "core": "d9b8ff", "bit": "dot", "pull": 1.5, "rough": 0.5, "signature": "void", "mark": "vortex"},
+  "fire": {"color": "f0531f", "core": "ffe27a", "heat": 1.0, "bit": "drop", "pull": 3.0, "rough": 0.45, "form": "fire", "signature": "blast", "mark": "residue"},
+  "wood": {"color": "3f9a35", "core": "dcf59a", "heat": 0.5, "bit": "leaf", "pull": -2.0, "rough": 0.2, "form": "wood", "signature": "vine", "mark": "residue"},
+  "earth": {"color": "96602c", "core": "f0cf95", "heat": 0.3, "bit": "shard", "pull": -9.0, "rough": 0.7, "form": "earth", "signature": "rocks", "mark": "residue"},
+  "lightning": {"color": "7b45f2", "core": "fdf6ff", "heat": 1.0, "bit": "shard", "pull": 0.0, "rough": 1.0, "form": "lightning", "signature": "lightning", "mark": "residue"},
+  "water": {"color": "1f7ae0", "core": "c9f1ff", "heat": 0.45, "bit": "dot", "pull": -7.0, "rough": 0.0, "form": "water", "signature": "wave", "mark": "residue"},
+  "ice": {"color": "55b9e8", "core": "ffffff", "heat": 0.35, "bit": "shard", "pull": -3.0, "rough": 0.9, "form": "ice", "signature": "shard", "mark": "residue"},
+  "wind": {"color": "3fb98a", "core": "e6fff2", "heat": 0.4, "bit": "leaf", "pull": 1.0, "rough": 0.0, "form": "wind", "signature": "whirl", "mark": "residue"},
+  "light": {"color": "f5a81c", "core": "fffbe0", "heat": 0.95, "bit": "dot", "pull": 1.5, "rough": 0.3, "form": "light", "signature": "pillar", "mark": "residue"},
+  "dark": {"color": "46308a", "core": "c49bf5", "heat": 0.85, "bit": "dot", "pull": 1.5, "rough": 0.5, "form": "dark", "signature": "void", "mark": "residue"},
   "heal": {"color": "35a84a", "core": "d8ffc4", "bit": "plus", "pull": 1.5, "rough": 0.0, "signature": "pillar", "mark": "ring"},
   "shield": {"color": "2f9fe0", "core": "e2f8ff", "bit": "dot", "pull": 0.5, "rough": 0.0, "signature": "shield", "mark": "ring"},
   "power": {"color": "ef6a1a", "core": "ffe9a8", "bit": "arrow", "pull": 1.5, "rough": 0.3, "signature": "pillar", "mark": "ring"},
@@ -28,72 +29,102 @@
    "hit": []
   },
   "shot": {
-   "charge": [{"draw": "bolt", "size": 0.38}],
+   "charge": [{"draw": "bolt", "size": 0.42}],
    "hit": []
   },
   "strike": {
    "charge": [{"draw": "gather", "at": "caster", "size": 0.9, "extra": true}],
    "hit": [
     {"draw": "claw", "at": "target", "size": 1.3},
+    {"draw": "blast", "at": "target", "size": 1.7, "seconds": 1.0},
     {"draw": "signature", "at": "target", "size": 1.1, "seconds": 1.3, "delay": 0.1},
-    {"draw": "mark", "at": "target", "size": 1.2, "seconds": 2.4, "extra": true}
+    {"draw": "mark", "at": "target", "size": 1.2, "seconds": 2.5, "extra": true}
    ]
   },
   "blow": {
    "charge": [{"draw": "gather", "at": "caster", "size": 0.9, "extra": true}],
    "hit": [
     {"draw": "slash", "at": "target", "size": 1.5},
+    {"draw": "blast", "at": "target", "size": 2.0, "seconds": 1.1},
     {"draw": "signature", "at": "target", "size": 1.2, "seconds": 1.3, "delay": 0.15},
-    {"draw": "ring", "at": "target", "size": 1.6, "extra": true},
-    {"draw": "mark", "at": "target", "size": 1.4, "seconds": 2.4, "extra": true}
+    {"draw": "bloom", "at": "target", "size": 1.3, "seconds": 1.0},
+    {"draw": "mark", "at": "target", "size": 1.4, "seconds": 2.5, "extra": true}
    ]
   },
   "projectile": {
    "charge": [
-    {"draw": "gather", "at": "caster", "size": 0.8, "extra": true},
-    {"draw": "bolt", "size": 0.6}
+    {"draw": "gather", "at": "mouth", "size": 0.6, "seconds": 0.5, "extra": true},
+    {"draw": "glow", "at": "mouth", "size": 0.3, "seconds": 0.5},
+    {"draw": "bolt", "size": 0.62}
    ],
    "hit": [
-    {"draw": "signature", "at": "target", "size": 1.3, "seconds": 1.4},
-    {"draw": "ring", "at": "target", "size": 1.5, "extra": true}
+    {"draw": "blast", "at": "target", "size": 2.3, "seconds": 1.2},
+    {"draw": "signature", "at": "target", "size": 1.15, "seconds": 1.8},
+    {"draw": "bloom", "at": "target", "size": 1.6, "seconds": 1.0},
+    {"draw": "mark", "at": "target", "size": 1.3, "seconds": 2.5, "extra": true}
    ]
   },
   "cone": {
    "charge": [
-    {"draw": "rune", "at": "caster", "size": 1.5, "extra": true},
-    {"draw": "fan", "delay": 0.6, "seconds": 1.1},
-    {"draw": "stream", "delay": 0.6, "seconds": 0.8}
+    {"draw": "gather", "at": "mouth", "size": 0.7, "seconds": 0.7, "extra": true},
+    {"draw": "glow", "at": "mouth", "size": 0.34, "seconds": 0.9},
+    {"draw": "breath", "delay": 0.62, "seconds": 2.2}
    ],
    "hit": [
-    {"draw": "signature", "at": "each", "size": 1.1, "seconds": 1.4, "stagger": 0.12},
-    {"draw": "mark", "at": "each", "size": 1.0, "seconds": 2.4, "extra": true}
+    {"draw": "signature", "at": "each", "size": 0.95, "seconds": 1.4, "stagger": 0.12},
+    {"draw": "mark", "at": "each", "size": 1.0, "seconds": 2.5, "extra": true}
+   ]
+  },
+  "sweep": {
+   "charge": [
+    {"draw": "gather", "at": "caster", "size": 1.1, "extra": true},
+    {"draw": "roll", "size": 0.8, "delay": 0.55, "stagger": 0.14, "seconds": 1.2}
+   ],
+   "hit": [
+    {"draw": "blast", "at": "each", "size": 1.7, "seconds": 1.1, "stagger": 0.12},
+    {"draw": "slash", "at": "each", "size": 1.2, "stagger": 0.12},
+    {"draw": "signature", "at": "each", "size": 0.9, "seconds": 1.4, "delay": 0.1, "stagger": 0.12}
+   ]
+  },
+  "roar": {
+   "charge": [
+    {"draw": "gather", "at": "mouth", "size": 0.6, "seconds": 0.8, "extra": true},
+    {"draw": "roar", "delay": 0.7, "seconds": 1.6}
+   ],
+   "hit": [
+    {"draw": "ring", "at": "each", "size": 1.1, "seconds": 1.4, "stagger": 0.1},
+    {"draw": "dust", "at": "each", "size": 0.5, "seconds": 1.2, "extra": true}
    ]
   },
   "nova": {
    "charge": [
     {"draw": "rune", "at": "caster", "size": 1.9, "extra": true},
-    {"draw": "gather", "at": "caster", "size": 1.3, "extra": true}
+    {"draw": "gather", "at": "caster", "size": 1.3, "extra": true},
+    {"draw": "march", "size": 0.9, "delay": 0.55, "stagger": 0.15, "seconds": 1.2}
    ],
    "hit": [
     {"draw": "ring", "at": "caster", "size": 0.6, "reach": true, "seconds": 1.4},
-    {"draw": "ring", "at": "caster", "size": 0.0, "reach": true, "seconds": 1.4, "delay": 0.2, "extra": true},
     {"draw": "dust", "at": "caster", "size": 1.1, "seconds": 1.4},
-    {"draw": "signature", "at": "each", "size": 1.0, "seconds": 1.4, "delay": 0.15, "stagger": 0.1}
+    {"draw": "signature", "at": "each", "size": 1.0, "seconds": 1.4, "delay": 0.0, "stagger": 0.1}
    ]
   },
   "slam": {
-   "charge": [{"draw": "gather", "at": "caster", "size": 1.3, "extra": true}],
+   "charge": [
+    {"draw": "gather", "at": "caster", "size": 1.3, "extra": true},
+    {"draw": "march", "size": 1.1, "delay": 0.55, "stagger": 0.15, "seconds": 1.6}
+   ],
    "hit": [
-    {"draw": "crack", "at": "caster", "size": 0.4, "reach": true, "seconds": 3.0},
-    {"draw": "ring", "at": "caster", "size": 0.6, "reach": true, "seconds": 1.2},
+    {"draw": "crack", "at": "caster", "size": 2.3, "seconds": 3.0},
+    {"draw": "bloom", "at": "caster", "size": 2.3, "seconds": 1.4},
     {"draw": "dust", "at": "caster", "size": 1.2, "seconds": 1.6},
-    {"draw": "signature", "at": "each", "size": 1.2, "seconds": 1.6, "delay": 0.15, "stagger": 0.1}
+    {"draw": "signature", "at": "each", "size": 1.2, "seconds": 1.6, "delay": 0.0, "stagger": 0.1}
    ]
   },
   "dance": {
    "charge": [{"draw": "gather", "at": "caster", "size": 1.2, "extra": true}],
    "hit": [
-    {"draw": "ring", "at": "caster", "size": 0.4, "reach": true, "seconds": 1.2},
+    {"draw": "ring", "at": "caster", "size": 2.2, "seconds": 1.2},
+    {"draw": "blast", "at": "each", "size": 1.6, "seconds": 1.0, "stagger": 0.18},
     {"draw": "claw", "at": "each", "size": 1.2, "stagger": 0.18},
     {"draw": "slash", "at": "each", "size": 1.3, "delay": 0.25, "stagger": 0.18, "extra": true}
    ]
@@ -104,9 +135,11 @@
     {"draw": "vortex", "at": "middle", "size": 1.8}
    ],
    "hit": [
+    {"draw": "blast", "at": "middle", "size": 2.8, "seconds": 1.3},
     {"draw": "vortex", "at": "middle", "size": 2.6, "seconds": 2.0},
     {"draw": "signature", "at": "middle", "size": 1.7, "seconds": 1.8},
-    {"draw": "ring", "at": "middle", "size": 2.8, "seconds": 1.3},
+    {"draw": "bloom", "at": "middle", "size": 3.0, "seconds": 1.3},
+    {"draw": "mark", "at": "middle", "size": 2.2, "seconds": 2.5, "extra": true},
     {"draw": "signature", "at": "each", "size": 0.8, "seconds": 1.3, "delay": 0.25, "stagger": 0.1, "extra": true}
    ]
   },
@@ -149,6 +182,8 @@
   }
  },
  "skills": {
+  "SKL_003": "roar", "SKL_051": "roar",
+  "SKL_019": "sweep", "SKL_021": "sweep",
   "SKL_011": "blow", "SKL_013": "blow", "SKL_016": "blow",
   "SKL_018": "slam",
   "SKL_022": "dance"

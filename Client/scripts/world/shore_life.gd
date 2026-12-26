@@ -45,6 +45,15 @@ func _spread() -> void:
 		(get_child(i) as Node3D).position = Vector3(IslandTerrain.CENTER.x + cos(angle) * radius, PIECES[i][3], -IslandTerrain.CENTER.y + sin(angle) * radius)
 
 
+## Chỗ đứng của từng vật: x, z và bán kính cần tránh.
+func things() -> PackedVector3Array:
+	var out: PackedVector3Array = []
+	for i: int in get_child_count():
+		var place := (get_child(i) as Node3D).position
+		out.append(Vector3(place.x, place.z, 2.4 if PIECES[i][0] in ["ShoreDock", "Sailboat"] else 0.9))
+	return out
+
+
 ## Nhân màu nhẹ lên ảnh gốc. Không rút số ngẫu nhiên nên giữ nguyên vị trí và hướng.
 static func tint(index: int) -> Color:
 	match index % 4:

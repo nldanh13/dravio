@@ -1,30 +1,17 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_premul_alpha, shadows_disabled;
 #include "fx_common.gdshaderinc"
-// Cụm gai đá, băng hoặc dây gai đâm lên.
+#include "fx_book.gdshaderinc"
+// Cụm tinh thể băng trồi lên, vệt sáng quét qua, rồi vỡ vụn.
 void fragment() {
-	vec2 p = UV * 2.0 - 1.0;
-	float h = 1.0 - UV.y;
-	float body = 0.0;
-	float hot = 0.0;
-	for (int i = 0; i < 5; i++) {
-		float side = float(i) - 2.0;
-		float late = abs(side) * 0.05;
-		float grow = ease_back(clamp((t - late) * 5.0, 0.0, 1.0)) * smoothstep(1.0, 0.7, t);
-		float tall = mix(0.72, 0.4, abs(side) / 2.0) * mix(0.8, 1.0, hash(vec2(side, floor(seed * 40.0)))) * grow;
-		vec2 q = vec2(p.x - side * 0.24, h);
-		q.x -= q.y * side * 0.26;
-		float wide = 0.2 * (1.0 - q.y / max(tall, 0.01)) * smoothstep(-0.1, 0.15, q.y + 0.1);
-		float inside = smoothstep(0.0, 0.02, wide - abs(q.x)) * step(q.y, tall);
-		if (inside > 0.0) {
-			body = max(body, inside);
-			hot = mix(hot, q.x < 0.0 ? 0.85 : 0.12 + 0.3 * q.y, inside);
-		}
-	}
-	body *= smoothstep(1.0, 0.75, t) * smoothstep(0.0, 0.03 + 0.12 * p.x * p.x, h);
-	body = clamp(body, 0.0, 1.0) * color.a;
-	hot = clamp(hot, 0.0, 1.0);
-	// Màu đã nhân độ đục: phần nóng cộng thêm ánh sáng, phần còn lại che nền như thường.
-	ALBEDO = mix(color.rgb, core.rgb, hot) * body;
-	ALPHA = body * (1.0 - hot * 0.15);
+	vec4 ice = book_at(UV, vec2(3.0), min(t * 7.0, 1.0) * 8.0);
+	float light = smoothstep(0.3, 0.95, ice.g);
+	float body = ice.r * crumble(UV, smoothstep(0.68, 1.0, t)) * color.a;
+	vec3 paint = mix(color.rgb * vec3(0.55, 0.72, 0.95), color.rgb * 1.15, smoothstep(0.0, 0.55, light));
+	paint = mix(paint, core.rgb, smoothstep(0.5, 1.0, light) * 0.85);
+	float sweep = smoothstep(0.1, 0.0, abs(UV.x * 0.8 + UV.y - 1.75 + t * 2.6));
+	paint = mix(paint, vec3(1.0), clamp(ice.b * 0.75 + sweep * 0.7, 0.0, 1.0));
+	ALBEDO = paint * body;
+	// Thân băng hơi trong.
+	ALPHA = body * mix(0.82, 1.0, light);
 }
