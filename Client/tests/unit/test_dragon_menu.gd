@@ -115,6 +115,9 @@ func test_a_dragon_fetches_the_ball_and_brings_it_home() -> void:
 	scene.pranks.ask(one, "fetch")
 	ball = scene.pranks._play.ball
 	ball.carry(one)
+	var grip: RemoteTransform3D = ball._hook.get_child(0)
+	one.rotation.y += 1.0
+	check(grip.get_node(grip.remote_path) == ball and grip.global_position.distance_to(DragonPranks.mouth(one)) < 0.1, "held at the tip of its nose")
 	scene.pranks._stop()
 	check(ball._carrier == null and not one.held, "stopping lets the ball go")
 	scene.host.free()

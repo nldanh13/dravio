@@ -49,6 +49,7 @@
 - Mã ở `Client/scripts/world/play_ball.gd` và `dragon_pranks.gd`, bài kiểm ở `test_dragon_menu.gd`.
 - Sửa lỗi: rồng đang bị chọc mà tới lúc lai trứng thì không về tổ gặp bạn. Giờ trò chọc dừng lại, rồng đi về tổ ngay; con đang trên đường về tổ thì không bị rủ chơi.
 - Sửa lỗi: một con rồng rời đảo giữa lúc đang bị chọc thì trò dừng hẳn, không còn báo lỗi script.
+- Bóng dính chặt vào mũi rồng khi nó quay đầu chạy về, không còn trễ một nhịp. Rồng con được ném quả bóng nhỏ vừa miệng. Đã xem trên cả sáu dáng rồng, con và trưởng thành.
 
 ## 26/12/2026 · Rồng chọc phá nhau
 
