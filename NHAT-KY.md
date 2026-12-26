@@ -19,6 +19,14 @@
 - Ở chữ từ 130%, tên hình tiến hóa trong Sách rồng bị bẻ đôi giữa từ. Nay ảnh nhỏ lại để nhường chỗ cho tên.
 - Tên màn dài trong trận PvE tự rút gọn thay vì đẩy nút Bỏ qua ra mép màn. Tên nghiên cứu trong các ô của Học viện luôn xuống hàng thay vì bị cắt cụt.
 
+## 26/12/2026 · Giao diện đẹp và có chiều sâu hơn
+
+- Mọi cửa sổ có khung gỗ vân thật, thẻ sáng nổi trên nền giấy có cành lá chìm. Trước đây khung, thẻ và nút gần như cùng một màu be phẳng.
+- Nút có ánh sáng, chân nổi và bóng đổ; nút vàng chính đậm hơn hẳn các nút khác. Thanh chỉ số có rãnh và chuyển sắc.
+- Thanh tiêu đề của từng màn có huy hiệu tròn riêng. Sau lưng rồng trong hồ sơ là trời, mây và đồi ngả theo nguyên tố.
+- Màn khởi động có phong cảnh trời và đảo bay thay cho nền trơn.
+- Chế độ tương phản cao vẫn dùng nền phẳng có viền sẫm như trước.
+
 ## 26/12/2026 · Giàn giáo, trứng và cây đá có hình 3D thật
 
 - Công trình đang xây hoặc nâng cấp được bọc trong giàn giáo gỗ theo đúng cỡ ô đất 2×2, 3×3 hoặc 5×5, dựng từ ảnh mẫu của chủ dự án.

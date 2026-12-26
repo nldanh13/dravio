@@ -689,7 +689,7 @@ func test_quest_periods_end_at_utc_midnight() -> void:
 
 ## Tỷ lệ tương phản WCAG: 4,5 cho chữ thường, 3 cho chữ lớn và chữ trên nút khóa.
 func test_text_stands_out_from_its_background() -> void:
-	for ground: Color in [Palette.PANEL, Palette.RAISED, Palette.SELECTED] as Array[Color]:
+	for ground: Color in [Palette.PANEL, Palette.RAISED, Palette.SELECTED, Palette.PAPER, Palette.CARD, Palette.CELL] as Array[Color]:
 		for ink: Color in [Palette.TEXT, Palette.TEXT_SOFT, Palette.DANGER_TEXT, Palette.SUCCESS_TEXT] as Array[Color]:
 			_contrast(ink, ground, 4.5)
 		for rarity: String in Palette.RARITY:
