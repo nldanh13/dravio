@@ -6,6 +6,12 @@ extends RefCounted
 const TRIANGLES: PackedInt32Array = [4500, 1800, 450]
 const TEXTURE_SIZE: int = 1024
 const FPS: float = 30.0
+const BREATH_FORMAT: int = Mesh.ARRAY_CUSTOM_R_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+## Da nở nhiều nhất chừng này (mét) khi hít căng, và phần của mỗi xương quanh lồng ngực.
+const BREATH: float = 0.035
+const LUNGS: Dictionary[String, float] = {
+	"chest": 1.0, "pelvis": 0.5, "spine_02": 0.5, "spine_03": 1.0, "spine_04": 1.0, "spine_05": 0.8, "spine_06": 0.4,
+}
 ## Sai số cho phép của LOD1 và LOD2, tính bằng mét ở cỡ gốc. Godot đổi mức khi sai số ấy nhỏ hơn một điểm ảnh.
 ## LOD2 làm nhòe mặt và sừng, nên chỉ được hiện khi con rồng còn rất nhỏ trên màn hình.
 const LOD_ERRORS: PackedFloat32Array = [0.012, 0.12]
@@ -555,6 +561,26 @@ func _note_eyes(body: MeshInstance3D) -> void:
 			body.set_meta(title, tile)
 
 
+## Mỗi đỉnh nở ra bao nhiêu mét khi rồng hít căng: ngực nhiều nhất, bụng vừa, lưng và mai rất ít; đầu, chân, cánh, đuôi không nở.
+func _breath() -> PackedFloat32Array:
+	var room: PackedFloat32Array = []
+	for title: String in _names:
+		room.append(LUNGS.get(title, 0.0) as float)
+	var chest: int = _source.find_bone("chest")
+	# Thân rắn uốn cao thấp tùy chỗ nên không tính theo độ cao.
+	var ridge: float = (_place * _source.get_bone_global_rest(chest).origin).y if chest >= 0 else INF
+	var swell: PackedFloat32Array = []
+	for i: int in _points.size():
+		var share: float = 0.0
+		for k: int in 4:
+			share += room[_bones[i * 4 + k]] * _weights[i * 4 + k]
+		var down: float = acos(clampf(_normals[i].y, -1, 1)) / PI
+		# Gai, lá và mai trên lưng đứng yên; ức nhô ra trước thì vẫn nở dù ở cao.
+		var soft: float = maxf(1.0 - smoothstep(0.05, 0.28, _points[i].y - ridge), smoothstep(0.1, 0.7, _normals[i].z))
+		swell.append(BREATH * share * lerpf(0.15, 1.0, smoothstep(0.2, 0.55, down) * soft))
+	return swell
+
+
 func _mesh() -> ArrayMesh:
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -565,20 +591,21 @@ func _mesh() -> ArrayMesh:
 	arrays[Mesh.ARRAY_TEX_UV2] = _guides
 	arrays[Mesh.ARRAY_BONES] = _bones
 	arrays[Mesh.ARRAY_WEIGHTS] = _weights
+	arrays[Mesh.ARRAY_CUSTOM0] = _breath()
 	arrays[Mesh.ARRAY_INDEX] = _levels[0]
 	var levels: Dictionary = {}
 	for i: int in 2:
 		if not _levels[i + 1].is_empty():
 			levels[LOD_ERRORS[i]] = _levels[i + 1]
 	var importer: ImporterMesh = ImporterMesh.new()
-	importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
+	importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels, null, "", BREATH_FORMAT)
 	if levels.is_empty():
 		importer.generate_lods(25.0, 60.0, [])
 		for i: int in mini(importer.get_surface_lod_count(0), MADE_ERRORS.size()):
 			levels[MADE_ERRORS[i]] = importer.get_surface_lod_indices(0, i)
 			triangles[i + 1] = importer.get_surface_lod_indices(0, i).size() / 3
 		importer = ImporterMesh.new()
-		importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
+		importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels, null, "", BREATH_FORMAT)
 		if DRAWN_LEVELS.has(_id):
 			warnings.append("Tệp không có _LOD1, _LOD2: Godot tự tạo mức chi tiết")
 	return importer.get_mesh()

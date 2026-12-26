@@ -366,7 +366,8 @@ func _bend_knee(leg: Leg, parent: Transform3D, hip: Vector3, ankle: Vector3, foo
 	var thigh_way: Vector3 = way.rotated(hinge, open)
 	var knee: Vector3 = hip + thigh_way * a
 	# Thân hạ thấp thì khuỷu, gối ngả ra ngoài và tì lên đất chứ không xuyên xuống.
-	for i: int in 9:
+	# Ngả tối đa 84 độ: quá nữa thì gối vòng ra phía ngược lại.
+	for i: int in 7:
 		if knee.y >= KNEE_THICK:
 			break
 		hinge = hinge.rotated(way, deg_to_rad(12.0 if leg.left == leg.front else -12.0))
