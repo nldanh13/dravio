@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>Luật lai tạo P1 (D07-Detail §4): điều kiện, giá, thời gian, hồi phục, bảng loài con.</summary>
     public sealed class BreedCatalog

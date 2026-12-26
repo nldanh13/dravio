@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Dravio.Domain.Fixtures;
+using WingsToLight.Domain.Fixtures;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>
     /// P2 skill scrolls (D10-Detail §2, S34): eight expedition skills given once by stages already won, and one scroll of the

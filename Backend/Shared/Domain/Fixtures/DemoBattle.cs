@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
-using Catalog = Dravio.Domain.Fixtures.DemoCombatCatalog;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
+using Catalog = WingsToLight.Domain.Fixtures.DemoCombatCatalog;
 
-namespace Dravio.Domain.Fixtures
+namespace WingsToLight.Domain.Fixtures
 {
     // Actors occupy ordered formation slots. This compact model does not
     // infer paths, range, movement speed, reactions, crowd control or status procs.

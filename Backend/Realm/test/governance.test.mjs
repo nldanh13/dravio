@@ -6,7 +6,7 @@ import {createClient} from 'redis';
 import {ensureAccounts,leaseRealm,provision} from '../accounts.mjs';
 import {createAllianceService} from '../alliance.mjs';
 
-const connectionString=process.env.DRAVIO_TEST_DATABASE_URL, redisUrl=process.env.DRAVIO_TEST_REDIS_URL;
+const connectionString=process.env.WINGS_TEST_DATABASE_URL, redisUrl=process.env.WINGS_TEST_REDIS_URL;
 const request=(op,fields={})=>({op,requestId:randomUUID().replaceAll('-',''),...fields});
 const kick=id=>request('kick',{id,confirmed:true});
 const code=expected=>e=>e.publicCode===expected;
@@ -69,7 +69,7 @@ test('closed governance atomically enforces ranks, rolling quotas, replay, leade
     await action(leader,request('set_mask',{id:officers[0],mask:0}));
     await assert.rejects(action(officers[0],{op:'rally'}),/quyền phát động/);
     await action(leader,request('set_mask',{id:officers[0],mask:3}));
-    await pool.query("UPDATE dravio_members SET promoted_at=now()-interval '49 hours' WHERE realm_id=$1 AND rank=4",[realm]);
+    await pool.query("UPDATE wings_members SET promoted_at=now()-interval '49 hours' WHERE realm_id=$1 AND rank=4",[realm]);
     await assert.rejects(action(officers[0],kick(officers[1])),code('ERR_ALLIANCE_PERMISSION'));
 
     const commands=targets.slice(0,20).map(kick);
@@ -88,7 +88,7 @@ test('closed governance atomically enforces ranks, rolling quotas, replay, leade
     assert.equal((await snapshot(officers[0])).governance.kicksLeft,0);
     assert.equal((await snapshot(targets[24])).governanceAudit.length,0);
     assert.ok((await snapshot(officers[0])).governanceAudit.some(x=>x.action==='kick'));
-    const counts=await pool.query("SELECT actor_id,count(*)::int AS n FROM dravio_gov_audit WHERE realm_id=$1 AND action='kick' AND detail=4 GROUP BY actor_id",[realm]);
+    const counts=await pool.query("SELECT actor_id,count(*)::int AS n FROM wings_gov_audit WHERE realm_id=$1 AND action='kick' AND detail=4 GROUP BY actor_id",[realm]);
     assert.equal(counts.rows.reduce((sum,x)=>sum+x.n,0),10);
     assert.ok(counts.rows.every(x=>x.n<=3));
     await assert.rejects(action(succeeded.id,{op:'join',id:gid}),/24 giờ/);
@@ -97,7 +97,7 @@ test('closed governance atomically enforces ranks, rolling quotas, replay, leade
     await action(leader,{op:'rally'});
     const raid=(await snapshot(leader)).rally;
     await action(officers[0],{op:'support',id:raid.id});
-    await pool.query("UPDATE dravio_rallies SET ends_at=now()-interval '1 second' WHERE realm_id=$1 AND raid_id=$2",[realm,raid.id]);
+    await pool.query("UPDATE wings_rallies SET ends_at=now()-interval '1 second' WHERE realm_id=$1 AND raid_id=$2",[realm,raid.id]);
     await action(leader,{op:'resolve',id:raid.id});
 
     const restarted=await createAllianceService(svc.args);
@@ -105,11 +105,11 @@ test('closed governance atomically enforces ranks, rolling quotas, replay, leade
     await restarted.action(officers[0],succeeded);
     assert.equal((await restarted.snapshot(leader)).members.length,19);
     assert.equal((await restarted.snapshot(officers[0])).governance.kicksLeft,0);
-    await pool.query("UPDATE dravio_gov_audit SET at=now()-interval '25 hours' WHERE realm_id=$1 AND actor_id=$2 AND action='kick'",[realm,officers[0]]);
+    await pool.query("UPDATE wings_gov_audit SET at=now()-interval '25 hours' WHERE realm_id=$1 AND actor_id=$2 AND action='kick'",[realm,officers[0]]);
     await restarted.action(officers[0],kick(targets[23]));
     assert.equal((await restarted.snapshot(officers[0])).governance.kicksLeft,2);
     await assert.rejects(action(leader,request('transfer',{id:officers[0],confirmed:true})),code('ERR_ALLIANCE_PERMISSION'));
-    await pool.query("UPDATE dravio_members SET joined_at=now()-interval '8 days' WHERE realm_id=$1 AND rank=4",[realm]);
+    await pool.query("UPDATE wings_members SET joined_at=now()-interval '8 days' WHERE realm_id=$1 AND rank=4",[realm]);
     const transfers=await Promise.allSettled(officers.slice(1,3).map(id=>action(leader,request('transfer',{id,confirmed:true}))));
     assert.equal(transfers.filter(x=>x.status==='fulfilled').length,1);
     const newLeader=officers[1+transfers.findIndex(x=>x.status==='fulfilled')];
@@ -117,7 +117,7 @@ test('closed governance atomically enforces ranks, rolling quotas, replay, leade
     assert.equal((await snapshot(leader)).governance.rank,4);
     assert.equal((await snapshot(newLeader)).members.filter(x=>x.rank===5).length,1);
 
-    const age=async(id,interval)=>pool.query('UPDATE dravio_gov_presence SET seen_at=now()-$3::interval WHERE realm_id=$1 AND account_id=$2',[realm,id,interval]);
+    const age=async(id,interval)=>pool.query('UPDATE wings_gov_presence SET seen_at=now()-$3::interval WHERE realm_id=$1 AND account_id=$2',[realm,id,interval]);
     await age(newLeader,'5 days 1 hour');
     assert.equal((await snapshot(officers[0])).governance.leaderAway,true);
     await svc.governanceTick();
@@ -127,14 +127,14 @@ test('closed governance atomically enforces ranks, rolling quotas, replay, leade
     await svc.governanceTick();
     assert.equal((await snapshot(newLeader)).governance.rank,5);
     // Officer 0 has a resolved raid since joining and is active.
-    await pool.query("UPDATE dravio_gov_presence SET seen_at=now()-interval '8 days' WHERE realm_id=$1",[realm]);
+    await pool.query("UPDATE wings_gov_presence SET seen_at=now()-interval '8 days' WHERE realm_id=$1",[realm]);
     await svc.observe(officers[0],240);
     await svc.observe(officers[3],240);
     await Promise.all([svc.governanceTick(),restarted.governanceTick()]);
     const successor=officers[0];
     assert.equal((await snapshot(successor)).governance.rank,5);
-    assert.equal((await pool.query("SELECT 1 FROM dravio_gov_audit WHERE realm_id=$1 AND action='auto_successor'",[realm])).rowCount,1);
-    await pool.query("UPDATE dravio_gov_presence SET seen_at=now()-interval '31 days' WHERE realm_id=$1",[realm]);
+    assert.equal((await pool.query("SELECT 1 FROM wings_gov_audit WHERE realm_id=$1 AND action='auto_successor'",[realm])).rowCount,1);
+    await pool.query("UPDATE wings_gov_presence SET seen_at=now()-interval '31 days' WHERE realm_id=$1",[realm]);
     await svc.governanceTick();
     assert.equal((await snapshot(successor)).governance.dormant,true);
     const outsider=await account(realm,100);
@@ -152,13 +152,13 @@ test('closed governance atomically enforces ranks, rolling quotas, replay, leade
     await action(successor,request('cancel_disband'));
     assert.equal((await snapshot(successor)).governance.disbandAt,0);
     await action(successor,request('disband',{confirmed:true}));
-    await pool.query("UPDATE dravio_guilds SET disband_at=now()-interval '1 second' WHERE realm_id=$1 AND guild_id=$2",[realm,gid]);
+    await pool.query("UPDATE wings_guilds SET disband_at=now()-interval '1 second' WHERE realm_id=$1 AND guild_id=$2",[realm,gid]);
     await svc.governanceTick();
     assert.equal((await snapshot(successor)).guildId,'');
     assert.equal((await snapshot(successor)).rallyReports[0].id,raid.id);
-    assert.equal((await pool.query("SELECT 1 FROM dravio_gov_audit WHERE realm_id=$1 AND action='disband_done'",[realm])).rowCount,1);
+    assert.equal((await pool.query("SELECT 1 FROM wings_gov_audit WHERE realm_id=$1 AND action='disband_done'",[realm])).rowCount,1);
     assert.equal((await legacy.snapshot(stranger)).guildName,'Bình Minh');
-    await pool.query("UPDATE dravio_gov_audit SET at=now()-interval '31 days' WHERE realm_id=$1",[realm]);
+    await pool.query("UPDATE wings_gov_audit SET at=now()-interval '31 days' WHERE realm_id=$1",[realm]);
     await svc.governanceTick();
-    assert.equal((await pool.query('SELECT 1 FROM dravio_gov_audit WHERE realm_id=$1',[realm])).rowCount,0);
+    assert.equal((await pool.query('SELECT 1 FROM wings_gov_audit WHERE realm_id=$1',[realm])).rowCount,0);
   });

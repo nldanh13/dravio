@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Dravio.Domain.Presenters;
+using WingsToLight.Domain.Presenters;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>
     /// Two saved skill loadouts for each dragon, combat and work (D10.29, S34). Only the slots in use have any effect:

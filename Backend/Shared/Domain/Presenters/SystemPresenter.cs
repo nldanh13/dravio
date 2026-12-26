@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Dravio.Core.Text;
-using Dravio.Domain.State;
-using Dravio.Domain.ViewModels;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.State;
+using WingsToLight.Domain.ViewModels;
 
-namespace Dravio.Domain.Presenters
+namespace WingsToLight.Domain.Presenters
 {
     /// <summary>Màn hệ thống L5 trong P1 (S01-system §2). <c>playtime_limit</c> (S12) chưa làm: PLAYTIME_LIMIT là P3.</summary>
     public enum SystemKind { ForceUpdate, Maintenance, SessionReplaced, OfflineFull, TakeoverRequired, SessionInUse, AuthRequired, SyncBlocked, PendingStorage, Reconnecting }
@@ -233,7 +233,7 @@ namespace Dravio.Domain.Presenters
         /// </summary>
         // Only fields available in the verified slice: ready jobs with a known
         // end time, and actual active dragon satiety. Buffer capacity is absent.
-        public static string[] SnapshotWelcome(Dravio.Core.Network.SliceSnapshot snapshot, long lastSeen, Lang lang, int hungerNormalMin)
+        public static string[] SnapshotWelcome(WingsToLight.Core.Network.SliceSnapshot snapshot, long lastSeen, Lang lang, int hungerNormalMin)
         {
             if (snapshot == null || !snapshot.ServerReady || lastSeen <= 0 ||
                 snapshot.AsOfMilliseconds / 1000 - lastSeen <= WelcomeBackAwaySeconds)

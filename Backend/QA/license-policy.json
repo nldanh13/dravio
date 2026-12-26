@@ -1,5 +1,5 @@
 {
-  "about": "Danh sách trắng giấy phép của Dravio. Đọc Docs/LICENSING.md trước khi sửa. Mọi thay đổi phải qua PR và được chủ dự án duyệt.",
+  "about": "Danh sách trắng giấy phép của Wings to Light. Đọc Docs/LICENSING.md trước khi sửa. Mọi thay đổi phải qua PR và được chủ dự án duyệt.",
   "code": {
     "allowed": [
       "MIT",
@@ -54,248 +54,248 @@
   },
   "audio": {
     "Client/assets/audio/music/battle.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/music/explore.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/music/island_day.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/music/island_night.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/music/night.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/music/sea.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/music/storm.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/near/hammer.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/near/paw.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/near/shoe.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/near/slither.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/near/stomp.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/near/stroke.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/battle_start.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/build_done.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/build_start.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/chirp.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/denied.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/down.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/egg_start.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/evolve.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/feed.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/harvest.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/hatch.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/hatch_rare.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/heal.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/hit.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/level_up.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/loss.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/panel_close.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/panel_open.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/primary.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/reaction.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/research_done.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/research_start.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/shield.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/skill.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/tap.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/voice_dark.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/voice_earth.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/voice_fire.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/voice_ice.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/voice_light.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/voice_lightning.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/voice_water.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/voice_wind.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/voice_wood.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
     "Client/assets/audio/sfx/win.ogg": {
-      "source": "Dravio, tổng hợp bằng Client/tools/build-audio.mjs",
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     }
   },
   "art_packs": {
-    "Client/assets/skins/dravio_v2": {
+    "Client/assets/skins/wings_v2": {
       "status": "pending",
       "source": "Ảnh tạo bằng AI theo yêu cầu của chủ dự án, một số hình được dựng tiếp sang 3D bằng AI (chủ dự án xác nhận ngày 2026-12-23).",
       "note": "Còn thiếu tên công cụ AI (vẽ 2D và dựng 3D), gói tài khoản dùng lúc tạo, và điều khoản cho phép dùng thương mại của từng công cụ. Điền license khi có rồi đổi status thành cleared."

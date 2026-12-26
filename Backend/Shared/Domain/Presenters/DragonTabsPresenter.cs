@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using Dravio.Core.Navigation;
-using Dravio.Core.Text;
-using Dravio.Domain.State;
-using Dravio.Domain.ViewModels;
+using WingsToLight.Core.Navigation;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.State;
+using WingsToLight.Domain.ViewModels;
 
-namespace Dravio.Domain.Presenters
+namespace WingsToLight.Domain.Presenters
 {
     /// <summary>
     /// Các tab chi tiết của hồ sơ rồng (S32 §2.3–2.5, H04 §3) và phả hệ <c>genetics_view</c> (S32 §3, H04 §4).

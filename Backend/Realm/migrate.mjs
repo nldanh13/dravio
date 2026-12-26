@@ -10,7 +10,7 @@
 // A blob from a NEWER schema than this host knows is refused (fail closed):
 // a rolled-back host must not truncate data written by the release after it.
 //
-// The island snapshot (dravio_profiles.snapshot) is not JSON. It is the binary
+// The island snapshot (wings_profiles.snapshot) is not JSON. It is the binary
 // IslandSnapshotCodec with its own version byte per record (v1–v4) and a reader
 // for every older version; it follows the same rule without this module.
 
@@ -18,9 +18,9 @@ export class SchemaError extends Error {}
 
 // kind -> ordered upgraders; upgraders[i] turns v(i+1) into v(i+2).
 export const UPGRADERS = Object.freeze({
-  // dravio_last_duel.replay: { id, enemy, win, rounds:[{left,right}], at }
+  // wings_last_duel.replay: { id, enemy, win, rounds:[{left,right}], at }
   duel_replay: Object.freeze([]),
-  // dravio_mail.body: { template, params }
+  // wings_mail.body: { template, params }
   mail_body: Object.freeze([]),
 });
 

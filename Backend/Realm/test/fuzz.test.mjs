@@ -5,15 +5,15 @@
 // so they must only ever return a value or throw a player-facing refusal.
 //
 // Seeds are fixed for CI. Run longer locally:
-//   DRAVIO_FUZZ_ITERATIONS=1000000 DRAVIO_FUZZ_SEED=7 node --test test/fuzz.test.mjs
+//   WINGS_FUZZ_ITERATIONS=1000000 WINGS_FUZZ_SEED=7 node --test test/fuzz.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanText } from '../alliance.mjs';
 import { openSeal, sealKey, sealFrame } from '../seal.mjs';
 import { compatible } from '../version.mjs';
 
-const ITERATIONS = Number(process.env.DRAVIO_FUZZ_ITERATIONS ?? 20000);
-const SEED = Number(process.env.DRAVIO_FUZZ_SEED ?? 20261221);
+const ITERATIONS = Number(process.env.WINGS_FUZZ_ITERATIONS ?? 20000);
+const SEED = Number(process.env.WINGS_FUZZ_SEED ?? 20261221);
 
 function prng(seed) {
   let a = seed >>> 0;

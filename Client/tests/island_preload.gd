@@ -4,7 +4,7 @@ extends Node
 
 func _ready() -> void:
 	# Cảnh đảo tự lưu góc nhìn. Chỉ dùng một hồ sơ thử mới, tách khỏi đảo đang chơi.
-	var profile := OS.get_environment("DRAVIO_PRELOAD_PROFILE")
+	var profile := OS.get_environment("WINGS_PRELOAD_PROFILE")
 	if profile.is_empty() or ProjectSettings.globalize_path("user://").trim_suffix("/") != profile:
 		push_error("Chạy bằng check-island-preload.mjs để tách hồ sơ thử đảo")
 		get_tree().quit(1)

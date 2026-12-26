@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Dravio.Domain.Presenters;
-using Rules = Dravio.Domain.State.DemoGrowthCatalog;
+using WingsToLight.Domain.Presenters;
+using Rules = WingsToLight.Domain.State.DemoGrowthCatalog;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>
     /// The herd eats by itself (D06-Detail §2.4, S32 §2.7), also while the player is away. It never touches the reserve

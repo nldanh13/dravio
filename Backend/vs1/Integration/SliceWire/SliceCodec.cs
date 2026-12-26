@@ -6,9 +6,9 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Dravio.Core.Network;
+using WingsToLight.Core.Network;
 
-namespace Dravio.Integration.SliceWire;
+namespace WingsToLight.Integration.SliceWire;
 
 // Local-review codec. Uses the existing generated schema, not a second DTO spec.
 // This .NET 8 candidate is intentionally outside Assets until STJ/AOT support is reviewed.

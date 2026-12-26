@@ -2,7 +2,7 @@ import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
-export const APP = 'com.dravio.game';
+export const APP = 'com.wingstolight.game';
 
 export function androidTrial(clientRoot, args) {
   const { values } = parseArgs({ args, options: {
@@ -47,7 +47,7 @@ export function trialLog(log, marker, token, pid) {
     if (!entry) continue;
     const [, source, text] = entry;
     if (!started) {
-      started = text.match(/^DravioTrial\s*:\s*(\S+)\s*$/)?.[1] === marker;
+      started = text.match(/^WingsToLightTrial\s*:\s*(\S+)\s*$/)?.[1] === marker;
       continue;
     }
     const start = text.match(/^ActivityManager\s*:\s*Start proc (\d+):(\S+?)\//);

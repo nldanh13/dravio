@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Dravio.Domain.Presenters;
+using WingsToLight.Domain.Presenters;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>
     /// PVE_DAILY_SCALE (reward_tables.json): the first rewarded repeat win of a day on stage 15 or later adds one Ancient Scale.

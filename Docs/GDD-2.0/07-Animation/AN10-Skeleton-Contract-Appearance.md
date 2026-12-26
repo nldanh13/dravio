@@ -41,7 +41,7 @@
 | R7 | Không thêm xương ngoài bảng, kể cả cho mô-đun tiến hóa | Xương lạ làm lệch thứ tự và hash |
 | R8 | Socket `sk_*` là đối tượng con (empty), **không** phải xương, không tham gia skin | Socket đổi vị trí theo hình thái mà không đụng hợp đồng |
 | R9 | Bind pose của mọi loài là cùng một tư thế đứng chuẩn (P0 của AN07), mặt hướng +Y thế giới Blender (= +Z Unity) | Chuyển tiếp giữa clip và tư thế nghỉ khớp nhau |
-| R10 | File xuất ghi thuộc tính tùy chỉnh `dravio_rig` = mã rig và `dravio_contract` = hash; script nhập Unity từ chối file sai hash | Bắt lỗi ngay khi nhập thay vì thấy rồng méo lúc chơi |
+| R10 | File xuất ghi thuộc tính tùy chỉnh `wings_rig` = mã rig và `wings_contract` = hash; script nhập Unity từ chối file sai hash | Bắt lỗi ngay khi nhập thay vì thấy rồng méo lúc chơi |
 
 ### 2.2 Hash hợp đồng
 `contract_hash` = 12 ký tự đầu SHA-1 của chuỗi `name|parent;name|parent;...` theo đúng thứ tự xương (parent rỗng với `root`). Script Blender và Unity cùng tính lại và so với `animation_specs.json`.
@@ -492,7 +492,7 @@ def build_form(form):                           # form: công thức §5.1
     assert_bone_order(mesh, contract(form.rig))  # R3: thứ tự vertex group = thứ tự hợp đồng
     lods = make_lods(mesh, tris=[4500, 1800, 450],
                      collapse=lambda bone: nearest_kept_ancestor(bone, lod))  # §2.3
-    set_custom_props(mesh, dravio_rig=form.rig, dravio_contract=contract_hash(form.rig))
+    set_custom_props(mesh, wings_rig=form.rig, wings_contract=contract_hash(form.rig))
     return lods
 ```
 Lưu ý thứ tự xương (R3): Blender xuất xương theo thứ tự trong armature. Script bước 1 tạo xương đúng thứ tự cột "#", các bước sau không thêm/xóa xương nên thứ tự giữ nguyên.
@@ -632,8 +632,8 @@ Chỉ hình thái đang có trên đảo được nạp. 40 rồng thường dù
 | E-ANI-01 | Clip có curve vị trí ở xương không được phép, hoặc có curve scale | `E-ANI-01 <clip>: kênh <kênh> ở <xương> bị cấm` |
 | E-ANI-02 | Đường dẫn curve không có trong hợp đồng | |
 
-### 9.2 Khi nhập vào Unity (`AssetPostprocessor` `DravioRigImporter`)
-- Đọc `dravio_rig`, `dravio_contract` từ thuộc tính người dùng của FBX (`OnPostprocessGameObjectWithUserProperties`); sai hash thì `LogError` và không tạo asset.
+### 9.2 Khi nhập vào Unity (`AssetPostprocessor` `WingsToLightRigImporter`)
+- Đọc `wings_rig`, `wings_contract` từ thuộc tính người dùng của FBX (`OnPostprocessGameObjectWithUserProperties`); sai hash thì `LogError` và không tạo asset.
 - Với mỗi FBX/LOD, lưu đường dẫn rig tương đối theo thứ tự bones thực tế sau import, cùng rootBone, bindposes và phiên bản rig. Mỗi chỉ số weight phải trỏ vào palette hợp lệ và số bindposes phải bằng độ dài palette của mesh đó. ResolveAll ánh xạ từng đường dẫn vào Transform của đúng instance lúc khởi tạo/pool. Cache theo instance, mesh/LOD và phiên bản rig; hủy khi skeleton đổi. Kiểm tra ma trận bind trong cùng hệ tọa độ ở tư thế nghỉ với sai số nhập đã duyệt. Sai đường dẫn, trùng đường dẫn hoặc khác bind pose thì giữ toàn bộ form cũ và báo asset cần rebind/re-export theo đúng tỷ lệ loài. Remap chỉ số không sửa được bind pose sai.
 - Với clip: `AnimationUtility.GetCurveBindings` chỉ được chứa đường dẫn có trong hợp đồng, kênh `m_LocalRotation` cho mọi xương, `m_LocalPosition` chỉ cho xương được phép, không `m_LocalScale`.
 - Áp preset AN05 §3 (Generic, nén Optimal, ngưỡng theo AN09 AN-D07).
@@ -647,7 +647,7 @@ Chỉ hình thái đang có trên đảo được nạp. 40 rồng thường dù
 2. Chạy `build_skeleton.py <DRG>`; mở GIF thử 3 clip `walk`, `attack`, `sleep` trên armature loài (script `preview_clips.py`).
 3. Dựng mesh thân, skin, chạy `build_form.py <DRG>` với công thức hình thái gốc.
 4. `export_form.py` → `check_export.py` phải đạt.
-5. Unity: tạo prefab `Dragon_<DRG>` từ mẫu của rig (menu `Dravio/Create Dragon Prefab`), gán controller `AC_<RIG>`.
+5. Unity: tạo prefab `Dragon_<DRG>` từ mẫu của rig (menu `WingsToLight/Create Dragon Prefab`), gán controller `AC_<RIG>`.
 6. Thêm dòng loài vào dữ liệu; chạy `node GameData/check-all.mjs`.
 **Không** tạo clip mới, không sửa controller.
 

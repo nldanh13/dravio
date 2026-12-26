@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using Dravio.QA.Playtester;
+using WingsToLight.QA.Playtester;
 
 // dotnet run --project Backend/QA/Playtester -c Release [-- all|newbie|grinder|chaos] [--seed N] [--commands N] [--out DIR]
 Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -26,7 +26,7 @@ var report = new Report();
 report.Line("# Wings to Light Automated Playtester · Backend");
 report.Line();
 report.Line($"Chạy {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC trên Backend/IslandServer, seed {seed}.");
-var saves = Directory.CreateTempSubdirectory("Dravio-playtest-");
+var saves = Directory.CreateTempSubdirectory("Wings-playtest-");
 var clock = Stopwatch.StartNew();
 
 void Play(string name, Action run)

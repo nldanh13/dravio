@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Dravio.Integration.SliceWire;
+using WingsToLight.Integration.SliceWire;
 
 // Test-only P1 shapes over real local Auth/HTTP. Inventory remains outside the
 // default tutorial pending-command codec and the production allowlists.

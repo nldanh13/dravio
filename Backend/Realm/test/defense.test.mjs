@@ -21,7 +21,7 @@ import { ensureAccounts, leaseRealm, provision } from '../accounts.mjs';
 const sha = (...p) => { const h = createHash('sha256'); for (const x of p) h.update(x); return h.digest(); };
 // Shared with Backend/Shared.Tests/SessionSealTests.cs.
 const sealVector = '4ce2601ad41dce1196532165135d60df.{"seq":1,"op":"refresh"}';
-const database = process.env.DRAVIO_TEST_DATABASE_URL, redisUrl = process.env.DRAVIO_TEST_REDIS_URL;
+const database = process.env.WINGS_TEST_DATABASE_URL, redisUrl = process.env.WINGS_TEST_REDIS_URL;
 
 async function isolated(t, prefix) {
   const schema = prefix + randomUUID().replaceAll('-', '');
@@ -61,8 +61,8 @@ test('edge groups clients by /24 and /48 and trusts only a loopback proxy', () =
   assert.ok(cap.admit('a'));
   assert.equal(cap.size, 3);
   assert.deepEqual(edgePolicy({}), { trustProxy: false, perPrefix: 64 });
-  assert.throws(() => edgePolicy({ DRAVIO_REALM_TRUST_PROXY: 'yes' }));
-  assert.throws(() => edgePolicy({ DRAVIO_REALM_PREFIX_CONNECTIONS: '0' }));
+  assert.throws(() => edgePolicy({ WINGS_REALM_TRUST_PROXY: 'yes' }));
+  assert.throws(() => edgePolicy({ WINGS_REALM_PREFIX_CONNECTIONS: '0' }));
 });
 
 test('upgrade cap rejects excess sockets before the WebSocket handler and frees on close', async t => {
@@ -117,13 +117,13 @@ test('session seal rejects replay, reorder, tamper and frames from another sessi
 });
 
 test('secrets come from owner-only files and file mode refuses plain environment values', async t => {
-  const dir = mkdtempSync(join(tmpdir(), 'dravio-secret-'));
+  const dir = mkdtempSync(join(tmpdir(), 'wings-secret-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const file = join(dir, 'db');
   writeFileSync(file, 'postgres://u:p@h/db\n', { mode: 0o600 });
   assert.equal(await secret('DATABASE_URL', { DATABASE_URL_FILE: file }), 'postgres://u:p@h/db');
   assert.equal(await secret('DATABASE_URL', { DATABASE_URL: 'x' }), 'x');
-  await assert.rejects(secret('DATABASE_URL', { DATABASE_URL: 'x', DRAVIO_REALM_SECRETS: 'file' }));
+  await assert.rejects(secret('DATABASE_URL', { DATABASE_URL: 'x', WINGS_REALM_SECRETS: 'file' }));
   await assert.rejects(secret('DATABASE_URL', { DATABASE_URL: 'x', DATABASE_URL_FILE: file }));
   await assert.rejects(secret('DATABASE_URL', { DATABASE_URL_FILE: 'db' }));
   if (process.platform !== 'win32') {
@@ -132,11 +132,11 @@ test('secrets come from owner-only files and file mode refuses plain environment
   }
 });
 
-const policy = { packageName: 'vn.dravio.game', certificateDigests: ['cert-digest'], strongIntegrity: false };
+const policy = { packageName: 'com.wingstolight.game', certificateDigests: ['cert-digest'], strongIntegrity: false };
 function verdict(over = {}) {
   return {
-    requestDetails: { requestPackageName: 'vn.dravio.game', timestampMillis: String(1_000_000), ...over.request },
-    appIntegrity: { appRecognitionVerdict: 'PLAY_RECOGNIZED', packageName: 'vn.dravio.game', certificateSha256Digest: ['cert-digest'], ...over.app },
+    requestDetails: { requestPackageName: 'com.wingstolight.game', timestampMillis: String(1_000_000), ...over.request },
+    appIntegrity: { appRecognitionVerdict: 'PLAY_RECOGNIZED', packageName: 'com.wingstolight.game', certificateSha256Digest: ['cert-digest'], ...over.app },
     deviceIntegrity: { deviceRecognitionVerdict: ['MEETS_DEVICE_INTEGRITY'], ...over.device },
   };
 }
@@ -216,11 +216,11 @@ function authData(appId, counter, credential) {
 
 test('App Attest registration checks chain, nonce, key id and environment; assertions need a rising counter',
   { timeout: 20000 }, t => {
-    const dir = mkdtempSync(join(tmpdir(), 'dravio-attest-'));
+    const dir = mkdtempSync(join(tmpdir(), 'wings-attest-'));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     execFileSync('openssl', ['ecparam', '-name', 'prime256v1', '-genkey', '-noout', '-out', 'leaf.key'], { cwd: dir });
     const { point, key } = leafPoint(dir);
-    const keyId = sha(point), appId = 'TEAMID1234.vn.dravio.game';
+    const keyId = sha(point), appId = 'TEAMID1234.com.wingstolight.game';
     const challenge = clientData('acc', 'guest_create', 'N1');
     const data = authData(appId, 0, keyId);
     const nonce = sha(data, sha(challenge));
@@ -300,27 +300,27 @@ test('admin grants need a second checker above threshold and the audit log is ap
     const own = await proposeGrant(pool, both.token, { realmId: 'r', accountId, items: [{ kind: 'gem', qty: 900 }], reason: 'self dealing' }, rules);
     await assert.rejects(decideGrant(pool, both.token, own.grantId, true), /own grant/);
     // Even raw SQL cannot self-approve, edit, delete or rewrite the log.
-    await assert.rejects(pool.query(`UPDATE dravio_admin_grants SET state='approved', checker=maker WHERE grant_id=$1`, [own.grantId]), /second/);
-    await assert.rejects(pool.query(`INSERT INTO dravio_admin_grants(grant_id,realm_id,account_id,items,value,reason,needs_checker,maker,state)
+    await assert.rejects(pool.query(`UPDATE wings_admin_grants SET state='approved', checker=maker WHERE grant_id=$1`, [own.grantId]), /second/);
+    await assert.rejects(pool.query(`INSERT INTO wings_admin_grants(grant_id,realm_id,account_id,items,value,reason,needs_checker,maker,state)
       VALUES($1,'r',$2,'[]',1,'raw sql',false,'cs.an','approved')`, [randomUUID(), accountId]), /pending/);
     assert.deepEqual(await decideGrant(pool, checker.token, big.grantId, true), { grantId: big.grantId, state: 'approved' });
     await assert.rejects(decideGrant(pool, both.token, big.grantId, false), /not pending/);
-    await assert.rejects(pool.query(`UPDATE dravio_admin_grants SET items='[{"kind":"gem","qty":99999}]' WHERE grant_id=$1`, [big.grantId]), /immutable/);
-    await assert.rejects(pool.query('DELETE FROM dravio_admin_grants WHERE grant_id=$1', [big.grantId]), /never deleted/);
-    await assert.rejects(pool.query(`UPDATE dravio_admin_audit_logs SET operator_id='nobody'`), /append-only/);
-    await assert.rejects(pool.query('DELETE FROM dravio_admin_audit_logs'), /append-only/);
-    await assert.rejects(pool.query('TRUNCATE dravio_admin_audit_logs'), /append-only/);
+    await assert.rejects(pool.query(`UPDATE wings_admin_grants SET items='[{"kind":"gem","qty":99999}]' WHERE grant_id=$1`, [big.grantId]), /immutable/);
+    await assert.rejects(pool.query('DELETE FROM wings_admin_grants WHERE grant_id=$1', [big.grantId]), /never deleted/);
+    await assert.rejects(pool.query(`UPDATE wings_admin_audit_logs SET operator_id='nobody'`), /append-only/);
+    await assert.rejects(pool.query('DELETE FROM wings_admin_audit_logs'), /append-only/);
+    await assert.rejects(pool.query('TRUNCATE wings_admin_audit_logs'), /append-only/);
     await disableOperator(pool, 'ops.binh');
     const late = await proposeGrant(pool, maker.token, { realmId: 'r', accountId, items: [{ kind: 'gem', qty: 200 }], reason: 'after leave' }, rules);
     await assert.rejects(decideGrant(pool, checker.token, late.grantId, true), /Invalid operator/);
     const audit = await verifyAudit(pool);
     assert.equal(audit.ok, true);
     assert.ok(audit.rows >= 9);
-    const actions = (await pool.query('SELECT action FROM dravio_admin_audit_logs ORDER BY seq')).rows.map(r => r.action);
+    const actions = (await pool.query('SELECT action FROM wings_admin_audit_logs ORDER BY seq')).rows.map(r => r.action);
     assert.deepEqual(actions.slice(0, 4), ['operator.add', 'operator.add', 'operator.add', 'grant.propose']);
     // Someone who drops the trigger and edits a row is detected by the chain.
-    await pool.query('ALTER TABLE dravio_admin_audit_logs DISABLE TRIGGER dravio_audit_frozen');
-    await pool.query(`UPDATE dravio_admin_audit_logs SET detail='{"value":1}' WHERE action='grant.approve' AND seq=(SELECT max(seq) FROM dravio_admin_audit_logs WHERE action='grant.approve')`);
+    await pool.query('ALTER TABLE wings_admin_audit_logs DISABLE TRIGGER wings_audit_frozen');
+    await pool.query(`UPDATE wings_admin_audit_logs SET detail='{"value":1}' WHERE action='grant.approve' AND seq=(SELECT max(seq) FROM wings_admin_audit_logs WHERE action='grant.approve')`);
     assert.equal((await verifyAudit(pool)).ok, false);
   });
 
@@ -337,12 +337,12 @@ test('social socket: sealed sessions accept only signed, ordered frames; require
     cleanup.push(() => lease.release());
     const { startSocial } = await import('../social.mjs');
     async function start(mode) {
-      process.env.DRAVIO_REALM_SOCIAL_PORT = '0';
-      process.env.DRAVIO_REALM_SEAL = mode;
+      process.env.WINGS_REALM_SOCIAL_PORT = '0';
+      process.env.WINGS_REALM_SEAL = mode;
       const social = await startSocial({ pool, redis, realmId, fence: lease.fence,
         authenticate: async tk => tk === token ? accountId : null,
         meter: () => ({ ready: true, workers: 1, limit: 4 }) });
-      delete process.env.DRAVIO_REALM_SEAL;
+      delete process.env.WINGS_REALM_SEAL;
       social.onProfile(accountId, JSON.stringify({ ready: true, hq: 3, name: 'Thủ lĩnh An', team: [], flights: [], sites: [] }));
       return social;
     }

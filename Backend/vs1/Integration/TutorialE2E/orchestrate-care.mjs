@@ -6,7 +6,7 @@ import { careExpectations } from './care-expectations.mjs';
 import { disposableDatabase, literal, startLocalHttp } from '../../tests/local-http-fixture.mjs';
 import { provisionLocalTutorial } from '../../tests/local-tutorial-account.mjs';
 
-const dll = process.env.DRAVIO_E2E_DLL;
+const dll = process.env.WINGS_E2E_DLL;
 assert.ok(dll?.endsWith('/TutorialE2E.dll'));
 const expected = careExpectations();
 const db = await disposableDatabase();

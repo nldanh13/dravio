@@ -1,4 +1,4 @@
-# Dravio — GDD 2.0 | Checkpoint 2026-12-04
+# Wings to Light — GDD 2.0 | Checkpoint 2026-12-04
 
 **Trạng thái: bản thiết kế đang xây dựng, chưa phải GDD phát hành.**
 267 quyết định đã chốt theo sổ theo dõi hội thoại: D01–D07 hoàn thành (253), D08.01–D08.14 (14). D08.15 đang chờ lựa chọn. 7/24 nhóm hoàn thành (29,17% theo nhóm, không phải theo tổng số câu). Bản này là bản tóm lược khôi phục từ nội dung hội thoại hiện có, không phải bản chép nguyên văn toàn bộ câu hỏi cũ. Các số liệu ví dụ, tên nhánh, hệ số, ngưỡng, biểu đồ minh họa không được coi là đã duyệt. Các lựa chọn mới nhất thay thế lựa chọn cũ. Chưa đối chiếu đầy đủ với mã nguồn, chưa triển khai hay kiểm thử.

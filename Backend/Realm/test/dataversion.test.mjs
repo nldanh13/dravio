@@ -62,7 +62,7 @@ test('config descriptor is closed and pinned to the P1 freeze lock', () => {
 });
 
 test('config channel hot-reloads an atomically replaced descriptor and keeps the live one on error', async t => {
-  const dir = await mkdtemp(join(tmpdir(), 'dravio-config-'));
+  const dir = await mkdtemp(join(tmpdir(), 'wings-config-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const path = join(dir, 'config.json'), errors = [], changes = [];
   let clock = 1_800_000_000;
@@ -131,7 +131,7 @@ function archive(marker) {
   return out;
 }
 
-const database = process.env.DRAVIO_TEST_DATABASE_URL;
+const database = process.env.WINGS_TEST_DATABASE_URL;
 test('selective restore, undo, segment mail and duel write-back on PostgreSQL', { skip: !database, timeout: 30000 }, async t => {
   const id = randomUUID().replaceAll('-', '');
   const liveSchema = 'restore_live_' + id, stagingSchema = 'restore_stage_' + id;
@@ -153,10 +153,10 @@ test('selective restore, undo, segment mail and duel write-back on PostgreSQL', 
   const late = (await provision(live, realm, archive('late'))).accountId;
   // "Backup" = staging copy taken before the incident (late account did not exist yet).
   await ensureAccounts(stagingWriter, realm, 5000);
-  const { rows } = await live.query('SELECT * FROM dravio_profiles WHERE account_id <> $1', [late]);
-  for (const r of rows) await stagingWriter.query(`INSERT INTO dravio_profiles (realm_id,account_id,token_digest,snapshot,version,updated_at)
+  const { rows } = await live.query('SELECT * FROM wings_profiles WHERE account_id <> $1', [late]);
+  for (const r of rows) await stagingWriter.query(`INSERT INTO wings_profiles (realm_id,account_id,token_digest,snapshot,version,updated_at)
     VALUES ($1,$2,$3,$4,$5,$6)`, [r.realm_id, r.account_id, r.token_digest, r.snapshot, r.version, r.updated_at]);
-  await assert.rejects(staging.query("UPDATE dravio_profiles SET version=0"), /read-only/);
+  await assert.rejects(staging.query("UPDATE wings_profiles SET version=0"), /read-only/);
 
   // Incident: accounts 0 and 1 are corrupted while a live session for account 0 is open.
   const lease = await leaseRealm(live, realm, assert.fail); leases.push(lease);
@@ -165,7 +165,7 @@ test('selective restore, undo, segment mail and duel write-back on PostgreSQL', 
   await (await openProfile(live, realm, lease.fence, accounts[1])).commit(archive('corrupt-1'));
   await (await openProfile(live, realm, lease.fence, accounts[3])).commit(archive('new-progress-3'));
   // Rotated credential after the backup must survive the restore.
-  await live.query('UPDATE dravio_profiles SET token_digest=$2 WHERE account_id=$1', [accounts[1], createHash('sha256').update('rotated').digest()]);
+  await live.query('UPDATE wings_profiles SET token_digest=$2 WHERE account_id=$1', [accounts[1], createHash('sha256').update('rotated').digest()]);
 
   const targets = [accounts[0], accounts[1], accounts[2], late];
   const plan = await planRestore({ live, source: staging, realmId: realm, accounts: targets });
@@ -176,7 +176,7 @@ test('selective restore, undo, segment mail and duel write-back on PostgreSQL', 
 
   const applied = await applyRestore({ live, source: staging, realmId: realm, accounts: targets, reason: 's1_dragon_vault' });
   assert.ok(applied.restoreId);
-  const snap = async a => (await live.query('SELECT snapshot, token_digest FROM dravio_profiles WHERE account_id=$1', [a])).rows[0];
+  const snap = async a => (await live.query('SELECT snapshot, token_digest FROM wings_profiles WHERE account_id=$1', [a])).rows[0];
   assert.equal((await snap(accounts[0])).snapshot.subarray(40).toString(), 'good-0');
   assert.equal((await snap(accounts[1])).snapshot.subarray(40).toString(), 'good-1');
   assert.ok((await snap(accounts[1])).token_digest.equals(createHash('sha256').update('rotated').digest()));
@@ -192,12 +192,12 @@ test('selective restore, undo, segment mail and duel write-back on PostgreSQL', 
   const params = { restored_to: '2026-12-21T10:00:00Z' };
   const dry = await sendCampaign(live, realm, { template: 'restore_notice', params, segment: { restore_id: applied.restoreId }, campaignId: applied.restoreId });
   assert.deepEqual([dry.dryRun, dry.recipients], [true, 2]);
-  assert.equal((await live.query('SELECT count(*)::int AS n FROM dravio_mail')).rows[0].n, 0);
+  assert.equal((await live.query('SELECT count(*)::int AS n FROM wings_mail')).rows[0].n, 0);
   const sent = await sendCampaign(live, realm, { template: 'restore_notice', params, segment: { restore_id: applied.restoreId }, campaignId: applied.restoreId, dryRun: false });
   assert.equal(sent.recipients, 2);
   const again = await sendCampaign(live, realm, { template: 'restore_notice', params, segment: { restore_id: applied.restoreId }, campaignId: applied.restoreId, dryRun: false });
   assert.equal(again.retried, true);
-  assert.equal((await live.query('SELECT count(*)::int AS n FROM dravio_mail')).rows[0].n, 2);
+  assert.equal((await live.query('SELECT count(*)::int AS n FROM wings_mail')).rows[0].n, 2);
   await assert.rejects(sendCampaign(live, realm, { template: 'maintenance_notice', params: {}, segment: { restore_id: applied.restoreId }, campaignId: applied.restoreId, dryRun: false }), /already used/);
   const box = createMailbox({ pool: live, realmId: realm, fence: lease.fence });
   const inbox = await box.list(accounts[0]);
@@ -218,15 +218,15 @@ test('selective restore, undo, segment mail and duel write-back on PostgreSQL', 
 
   // Duel replay saved by Realm 1.0 (no schema_ver) is upgraded and written back once.
   const duels = await createDuels({ pool: live, realmId: realm, fence: lease.fence, profile: () => null, online: () => false });
-  await live.query('INSERT INTO dravio_last_duel (realm_id,account_id,replay) VALUES ($1,$2,$3)',
+  await live.query('INSERT INTO wings_last_duel (realm_id,account_id,replay) VALUES ($1,$2,$3)',
     [realm, accounts[2], { id: 'm1', enemy: 'Bảo An', win: true, rounds: [], at: 1 }]);
   const loaded = await duels.load(accounts[2]);
   assert.equal(loaded.schema_ver, 1);
   assert.equal(loaded.enemy, 'Bảo An');
-  const stored = (await live.query('SELECT replay FROM dravio_last_duel WHERE account_id=$1', [accounts[2]])).rows[0].replay;
+  const stored = (await live.query('SELECT replay FROM wings_last_duel WHERE account_id=$1', [accounts[2]])).rows[0].replay;
   assert.equal(stored.schema_ver, 1);
   // A replay from a newer release is refused instead of being truncated.
-  await live.query('UPDATE dravio_last_duel SET replay=$2 WHERE account_id=$1', [accounts[2], { ...stored, schema_ver: 9 }]);
+  await live.query('UPDATE wings_last_duel SET replay=$2 WHERE account_id=$1', [accounts[2], { ...stored, schema_ver: 9 }]);
   await assert.rejects(duels.load(accounts[2]), SchemaError);
-  assert.equal((await live.query('SELECT replay FROM dravio_last_duel WHERE account_id=$1', [accounts[2]])).rows[0].replay.schema_ver, 9);
+  assert.equal((await live.query('SELECT replay FROM wings_last_duel WHERE account_id=$1', [accounts[2]])).rows[0].replay.schema_ver, 9);
 });

@@ -2,11 +2,11 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
 
-namespace Dravio.IslandServer
+namespace WingsToLight.IslandServer
 {
     // The host's side of the pipe. Never forward the file verbatim to peers.
     // No save, login, inventory, genes, request ids or player-chosen stats here.
@@ -18,7 +18,7 @@ namespace Dravio.IslandServer
         internal RealmProjection(string directory) => _path = Path.Combine(directory, "realm-public.json");
 
         internal static RealmProjection ForWorker(string directory) =>
-            Guid.TryParse(Environment.GetEnvironmentVariable("DRAVIO_REALM_ACCOUNT_ID"), out _)
+            Guid.TryParse(Environment.GetEnvironmentVariable("WINGS_REALM_ACCOUNT_ID"), out _)
                 ? new RealmProjection(directory) : null;
 
         internal void Publish(IslandReply reply)

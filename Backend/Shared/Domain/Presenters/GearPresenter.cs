@@ -1,10 +1,10 @@
 using System;
 using System.Globalization;
-using Dravio.Core.Text;
-using Dravio.Domain.State;
-using Dravio.Domain.ViewModels;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.State;
+using WingsToLight.Domain.ViewModels;
 
-namespace Dravio.Domain.Presenters
+namespace WingsToLight.Domain.Presenters
 {
     /// <summary>
     /// Trang bị của một rồng (S35, H04 §6, D05-Detail §9). Ba ô mở theo cấp; một món chỉ ở một rồng; 3 bộ mỗi rồng.

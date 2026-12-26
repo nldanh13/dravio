@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Dravio canonical record shapes (select $defs per record)",
+  "title": "Wings to Light canonical record shapes (select $defs per record)",
   "$defs": {
     "effect": {
       "type": "object",

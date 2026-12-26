@@ -549,7 +549,7 @@
       "name_vi": "Khóa theo phase",
       "items": [
         "EVT_RESEARCH_WEEKEND",
-        "DRAVIO_LEAGUE_V1 season",
+        "WINGS_LEAGUE_V1 season",
         "alliance boss events"
       ],
       "trigger": "P2/P3 gates",

@@ -1,9 +1,9 @@
 extends SceneTree
-## Sinh theme/dravio_theme.tres. Chạy: godot --headless --path <thư mục client> -s res://tools/build_theme.gd
+## Sinh theme/wings_theme.tres. Chạy: godot --headless --path <thư mục client> -s res://tools/build_theme.gd
 
-const SKIN: String = "res://assets/skins/dravio_v2/"
+const SKIN: String = "res://assets/skins/wings_v2/"
 const FONTS: String = "res://assets/fonts/"
-const OUT: String = "res://theme/dravio_theme.tres"
+const OUT: String = "res://theme/wings_theme.tres"
 
 
 func _initialize() -> void:

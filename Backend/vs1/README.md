@@ -35,7 +35,7 @@ bash Backend/vs1/run-local.sh --pve-e2e    # disposable end-to-end check, then e
 bash Backend/vs1/run-local.sh --serve-pve  # Editor bridge with battle.resolve enabled
 ```
 
-These modes install the private VS2 battle and Stage 2 schema after the baseline tests, then enable two loopback-only routes: `battle.resolve` (transaction A answers `pending`; an in-process worker claims, runs ENGINE_V1 and finalizes; the same request returns the stored receipt once settled) and the fixture-only `battle.replay` (`{battle_id}` → stored `replay_v1` as base64 for the same UID). `battle.replay` is not part of the slice contract. The founder must be juvenile (4860 s after birth) before PVE_001 admits it. `--serve-pve` therefore uses a controlled birth time, the same fixture technique as `pve-http-local.mjs`: inside the `tutorial.hatch_complete` transaction it backdates the starter hatch by 4900 s, so the tutorial dragon is battle-eligible right away. Its descriptor adds `"pve_engine": "ENGINE_V1"`; only then does the Editor bridge enable battle (see [Editor bridge PvE](https://github.com/nldanh13/dravio/blob/archive/unity-client/Client/tools/EditorBridge/README.md#pve-engine_v1-on-the-shared-gate)).
+These modes install the private VS2 battle and Stage 2 schema after the baseline tests, then enable two loopback-only routes: `battle.resolve` (transaction A answers `pending`; an in-process worker claims, runs ENGINE_V1 and finalizes; the same request returns the stored receipt once settled) and the fixture-only `battle.replay` (`{battle_id}` → stored `replay_v1` as base64 for the same UID). `battle.replay` is not part of the slice contract. The founder must be juvenile (4860 s after birth) before PVE_001 admits it. `--serve-pve` therefore uses a controlled birth time, the same fixture technique as `pve-http-local.mjs`: inside the `tutorial.hatch_complete` transaction it backdates the starter hatch by 4900 s, so the tutorial dragon is battle-eligible right away. Its descriptor adds `"pve_engine": "ENGINE_V1"`; only then does the Editor bridge enable battle (see [Editor bridge PvE](https://github.com/nldanh13/wingstolight/blob/archive/unity-client/Client/tools/EditorBridge/README.md#pve-engine_v1-on-the-shared-gate)).
 
 The client performs local Auth password login and verifies UID before game bootstrap. A second session must explicitly take over. New gameplay commands wait for a coherent read; a retry keeps its original request ID, payload, config and optional expected revision. Only transport epoch changes after verified rebinding. The bridge has no plaintext/PlayerPrefs fallback and no Android login or platform keystore implementation.
 
@@ -83,7 +83,7 @@ Inventory HTTP shapes come from the existing `design_candidate_not_runtime` P1 s
 
 ```sh
 dotnet build Backend/vs1/Integration/TutorialE2E/TutorialE2E.csproj --configuration Release
-export DRAVIO_E2E_DLL="$PWD/Backend/vs1/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll"
+export WINGS_E2E_DLL="$PWD/Backend/vs1/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll"
 bash Backend/vs1/run-local.sh --p1-e2e
 ```
 
@@ -91,7 +91,7 @@ This mode first completes the actual tutorial with the C# client. A private test
 
 The real level-2 founder must first receive `LEVEL_INVALID` on equip. For the positive equip/unequip probe, the private parent records a clearly labeled synthetic food input in the ledger, then calls the actual manual-feed handler to reach the resolver-derived level/XP required for its test gear. It preserves all founder constraints and immutable feed history; no direct level/XP write, temporary CHECK exception or level reset is used. This validates the positive equip path using synthetic input, not the availability of enough ordinarily earned food for level 5.
 
-After that inventory probe, `--p1-e2e` invokes the separate fresh-account C# care scenario in `Backend/vs1/Integration/TutorialE2E/orchestrate-care.mjs`. To target just that scenario, use the same build and `DRAVIO_E2E_DLL` setup followed by `bash Backend/vs1/run-local.sh --care-e2e`. This path uses the tutorial, harvest and existing reward flow, the pinned XP gap to level 3, durable pending/replay and independent database reconciliation. It adds no public grant endpoint.
+After that inventory probe, `--p1-e2e` invokes the separate fresh-account C# care scenario in `Backend/vs1/Integration/TutorialE2E/orchestrate-care.mjs`. To target just that scenario, use the same build and `WINGS_E2E_DLL` setup followed by `bash Backend/vs1/run-local.sh --care-e2e`. This path uses the tutorial, harvest and existing reward flow, the pinned XP gap to level 3, durable pending/replay and independent database reconciliation. It adds no public grant endpoint.
 
 ## Logical restore coverage
 
@@ -118,7 +118,7 @@ Record the tested source/checkout SHA and raw output for new DB/C# runs in EVIDE
 From the terminal/environment that owns that disposable backend, the fixture doctor is read-only by default and requires both explicit identities:
 
 ```sh
-node Backend/vs1/dev/fixture-doctor.mjs --project /absolute/dravio-vs1.ID --container supabase_db_PROJECT
+node Backend/vs1/dev/fixture-doctor.mjs --project /absolute/wings-vs1.ID --container supabase_db_PROJECT
 ```
 
 It reports schema (`current_015`, `current_014`, `current_013`, `legacy_012`, or `incompatible`), founder/manual-care migration readiness, enrollment state/counts, pending counts and the manual-feed row count without credentials, UIDs or SQL. Read-only inspection checks resolver rules, function fingerprints, RLS and exact care-trigger table/event/function bindings. `legacy_012` with `migration: available` can explicitly add `--apply-founder-catchup` for 012→013. An exact `current_013` with `manual_care_migration: available` can explicitly add `--apply-manual-care` for 013→014. Each command performs only its selected upgrade; the flags cannot be combined. An already applied upgrade is a no-op. Remote Docker contexts, mismatched marker/project/container and hosted links are rejected. An expired enrollment or unsupported history is a separate recovery issue; the doctor does not renew it, reset an account or clear pending. A UI `FIXTURE_DENIED` alone cannot determine which enrollment condition failed. Use EVIDENCE.md for the tested revision of the doctor.

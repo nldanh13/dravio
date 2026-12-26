@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Dravio.Core.Network
+namespace WingsToLight.Core.Network
 {
     // ENGINE_V1 replay_v1 decoder (D13 Detail §11, Backend/vs2/lib/battle-replay.mjs).
     // Presentation only: the replay is what the server already settled. Nothing

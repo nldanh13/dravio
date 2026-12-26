@@ -1,6 +1,6 @@
 # GAME_FEEL_SPECS — Cảm giác chơi và phản hồi UI
 
-Nguồn: gói bổ sung dravio-bo-sung-tai-lieu-v1.zip; candidate P1, chỉ presentation. CURRENT, D21, AN04 và receipt/replay là authority; tên màn đọc ui_screens, không hardcode route từ wireframe.
+Nguồn: gói bổ sung wings-bo-sung-tai-lieu-v1.zip; candidate P1, chỉ presentation. CURRENT, D21, AN04 và receipt/replay là authority; tên màn đọc ui_screens, không hardcode route từ wireframe.
 
 ## 1. Battle replay 10Hz
 

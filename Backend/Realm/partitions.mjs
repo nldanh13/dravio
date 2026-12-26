@@ -9,8 +9,8 @@
 // Reads keep their own `> now() - interval 'N days'` filter, so a day that
 // waits a little longer for its DROP is never shown to players.
 export const PARTITIONED = Object.freeze({
-  dravio_messages: { column: 'sent_at', retentionDays: 30 },
-  dravio_guild_log: { column: 'at', retentionDays: 30 },
+  wings_messages: { column: 'sent_at', retentionDays: 30 },
+  wings_guild_log: { column: 'at', retentionDays: 30 },
 });
 
 const DAY = 86_400_000;

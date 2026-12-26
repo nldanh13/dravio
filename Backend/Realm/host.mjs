@@ -63,7 +63,7 @@ function guard(http, accepting) {
 }
 
 async function main() {
-  if (env.DRAVIO_DEPLOYMENT === 'alpha-p1') throw Error('Closed P1 Alpha must use Realtime');
+  if (env.WINGS_DEPLOYMENT === 'alpha-p1') throw Error('Closed P1 Alpha must use Realtime');
   const args = process.argv.slice(2);
   const standby = args.length === 1 && args[0] === '--standby';
   const rotate = args.length === 2 && args[0] === '--rotate-token';
@@ -71,13 +71,13 @@ async function main() {
   const invited = args[0] === '--provision' && args[1] === '--invite';
   if (!standby && !rotate && args.length && (args[0] !== '--provision' ||
       (invited ? args.length < 3 || args.length > 4 : args.length > 2))) throw Error('Invalid command');
-  const realmId = env.DRAVIO_REALM_ID ?? 'home';
-  const capacity = integer('DRAVIO_REALM_CAPACITY', 5000, 5000, 10000);
+  const realmId = env.WINGS_REALM_ID ?? 'home';
+  const capacity = integer('WINGS_REALM_CAPACITY', 5000, 5000, 10000);
   const databaseUrl = await secret('DATABASE_URL');
   if (!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(realmId) || !databaseUrl) throw Error('Invalid realm');
   const pool = evictStale(new pg.Pool(poolOptions({
     connectionString: databaseUrl, max: 16, connectionTimeoutMillis: 4000,
-    statement_timeout: 8000, query_timeout: 10000, application_name: 'dravio-realm',
+    statement_timeout: 8000, query_timeout: 10000, application_name: 'wings-realm',
   })), () => process.stderr.write('Realm database connection evicted (read-only or shutdown).\n'));
   pool.on('error', () => process.stderr.write('Realm database connection interrupted.\n'));
   if (rotate) {
@@ -99,9 +99,9 @@ async function main() {
   }
 
   const minimum = minimumVersion();
-  const executable = env.DRAVIO_ISLAND_SERVER;
-  const port = integer('DRAVIO_REALM_PORT', 2567, 0, 65535);
-  const workers = integer('DRAVIO_REALM_WORKERS', 32, 1, 1000);
+  const executable = env.WINGS_ISLAND_SERVER;
+  const port = integer('WINGS_REALM_PORT', 2567, 0, 65535);
+  const workers = integer('WINGS_REALM_WORKERS', 32, 1, 1000);
   const redisUrl = await secret('REDIS_URL');
   const edge = edgePolicy();
   if (!executable || !isAbsolute(executable) || !redisUrl) throw Error('Missing configuration');
@@ -126,8 +126,8 @@ async function main() {
   await redis.connect();
   const movedKeys = await migrateLegacyKeys(redis, realmId);
   if (movedKeys.length) process.stderr.write(JSON.stringify({ msg: 'redis keys moved to hash-tag form', realmId, keys: movedKeys }) + '\n');
-  const telemetry = env.DRAVIO_REALM_FTUE === '1';
-  const behaviorAudit = env.DRAVIO_REALM_BEHAVIOR_AUDIT === '1';
+  const telemetry = env.WINGS_REALM_FTUE === '1';
+  const behaviorAudit = env.WINGS_REALM_BEHAVIOR_AUDIT === '1';
   if (telemetry) await ensureFtue(pool);
   // Outbound services sit behind ports with ordered fallback (ADR 0012).
   // Never log the cause: vendor errors can carry credentials.
@@ -143,27 +143,27 @@ async function main() {
     }
   } });
   const tracer = createTracer({ endpoint: env.OTEL_EXPORTER_OTLP_ENDPOINT ?? '', realmId,
-    slowMs: integer('DRAVIO_TRACE_SLOW_MS', 1000, 1, 600000) });
-  const events = env.DRAVIO_REALM_ANALYTICS === '1'
-    ? createEvents({ redis, realmId, salt: await secret('DRAVIO_ANALYTICS_SALT'),
-      maxLen: integer('DRAVIO_ANALYTICS_STREAM_MAX', 1000000, 10000, 50000000) }) : noEvents;
+    slowMs: integer('WINGS_TRACE_SLOW_MS', 1000, 1, 600000) });
+  const events = env.WINGS_REALM_ANALYTICS === '1'
+    ? createEvents({ redis, realmId, salt: await secret('WINGS_ANALYTICS_SALT'),
+      maxLen: integer('WINGS_ANALYTICS_STREAM_MAX', 1000000, 10000, 50000000) }) : noEvents;
   const progress = hqProgress();
   let economy = null, economyTimer = null;
-  if (env.DRAVIO_REALM_ECONOMY === '1') {
+  if (env.WINGS_REALM_ECONOMY === '1') {
     await ensureEconomy(pool);
     economy = createEconomy({ pool, realmId, fence: lease.fence, alerts: createAlerts({
-      DRAVIO_ALERT_SLACK_WEBHOOK: await secret('DRAVIO_ALERT_SLACK_WEBHOOK'),
-      DRAVIO_ALERT_TELEGRAM_TOKEN: await secret('DRAVIO_ALERT_TELEGRAM_TOKEN'),
-      DRAVIO_ALERT_TELEGRAM_CHAT: env.DRAVIO_ALERT_TELEGRAM_CHAT,
-      DRAVIO_ALERT_TEST_WEBHOOK: env.DRAVIO_ALERT_TEST_WEBHOOK }),
-      rules: loadRules(env.DRAVIO_ECONOMY_RULES),
-      bucketSeconds: integer('DRAVIO_ECONOMY_BUCKET_SECONDS', BUCKET_SECONDS, 10, 3600) });
+      WINGS_ALERT_SLACK_WEBHOOK: await secret('WINGS_ALERT_SLACK_WEBHOOK'),
+      WINGS_ALERT_TELEGRAM_TOKEN: await secret('WINGS_ALERT_TELEGRAM_TOKEN'),
+      WINGS_ALERT_TELEGRAM_CHAT: env.WINGS_ALERT_TELEGRAM_CHAT,
+      WINGS_ALERT_TEST_WEBHOOK: env.WINGS_ALERT_TEST_WEBHOOK }),
+      rules: loadRules(env.WINGS_ECONOMY_RULES),
+      bucketSeconds: integer('WINGS_ECONOMY_BUCKET_SECONDS', BUCKET_SECONDS, 10, 3600) });
     // A pass slower than the period skips the next tick instead of
     // overlapping it. Shutdown awaits the pass in flight.
     economyTimer = everyExclusive(async () => {
       try { await economy.flush(); await economy.check(); }
       catch { process.stderr.write('Realm economy check deferred.\n'); }
-    }, integer('DRAVIO_ECONOMY_FLUSH_SECONDS', 30, 1, 300) * 1000);
+    }, integer('WINGS_ECONOMY_FLUSH_SECONDS', 30, 1, 300) * 1000);
   }
   const meter = () => ({
     ready: ready && !stopping && redis.isReady,
@@ -175,7 +175,7 @@ async function main() {
     ...(economy ? { economyPending: economy.pendingBuckets } : {}),
   });
   // Battle inputs for exact replays (tools/replay-battle.mjs). 0 hours turns capture off.
-  const battleHours = integer('DRAVIO_BATTLE_INPUT_HOURS', RETENTION_HOURS, 0, 168);
+  const battleHours = integer('WINGS_BATTLE_INPUT_HOURS', RETENTION_HOURS, 0, 168);
   const battleInputs = battleHours ? await createBattleInputs({ pool, realmId, hours: battleHours,
     onError: () => process.stderr.write('Realm battle input capture skipped.\n') }) : null;
   const battleInputTimer = battleInputs ? everyExclusive(async () => {
@@ -186,7 +186,7 @@ async function main() {
   const http = createServer({ headersTimeout: 5000, requestTimeout: 10000 });
   http.maxConnections = workers * 2 + 32;
   const transport = new WebSocketTransport({ server: http, maxPayload: REQUEST_LIMIT + 2,
-    ...keepalive(integer('DRAVIO_PING_SECONDS', PING_SECONDS, 10, 55)) });
+    ...keepalive(integer('WINGS_PING_SECONDS', PING_SECONDS, 10, 55)) });
   const game = new Server({
     transport, greet: false, gracefullyShutdown: false,
     logger: {

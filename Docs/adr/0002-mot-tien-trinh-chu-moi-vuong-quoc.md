@@ -9,7 +9,7 @@ Hai tiến trình cùng phục vụ một vương quốc sẽ ghi đè snapshot 
 
 ## Quyết định
 - Một kết nối riêng giữ advisory lock phiên của vương quốc. Tiến trình `--standby` chờ lock rồi mới mở cổng.
-- Khi lấy được lock, tiến trình đổi `fence` (UUID mới) trong `dravio_realms` trước khi mở phòng. Mọi lệnh ghi kèm `fence`; tiến trình cũ còn kết nối khác trong pool cũng không ghi được.
+- Khi lấy được lock, tiến trình đổi `fence` (UUID mới) trong `wings_realms` trước khi mở phòng. Mọi lệnh ghi kèm `fence`; tiến trình cũ còn kết nối khác trong pool cũng không ghi được.
 - Mất kết nối giữ lock thì thoát ngay (`process.exit(1)`), không phục vụ phiên cũ.
 - Các thao tác liên minh còn khóa thêm `pg_advisory_xact_lock` theo realm (realm nhỏ, kín).
 

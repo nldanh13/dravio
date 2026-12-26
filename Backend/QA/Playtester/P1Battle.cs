@@ -1,9 +1,9 @@
-using Dravio.Core.Text;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
-using Dravio.IslandServer;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
+using WingsToLight.IslandServer;
 
-namespace Dravio.QA.Playtester;
+namespace WingsToLight.QA.Playtester;
 
 // Exercise the normal tutorial on a new QA island. Only this test process has a virtual clock.
 internal static class P1Battle

@@ -8,8 +8,8 @@
 
    ```sh
    umask 077
-   export DRAVIO_ALPHA_ROOT=/srv/dravio-alpha
-   mkdir -m 700 "$DRAVIO_ALPHA_ROOT"
+   export WINGS_ALPHA_ROOT=/srv/wings-alpha
+   mkdir -m 700 "$WINGS_ALPHA_ROOT"
    node --input-type=module <<'JS'
    import {randomBytes,createHash} from 'node:crypto';
    import {writeFileSync} from 'node:fs';
@@ -17,10 +17,10 @@
      const token=randomBytes(32).toString('hex');
      return {id:'tester-'+(i+1),token,sha256:createHash('sha256').update(token).digest('hex')};
    });
-   writeFileSync(process.env.DRAVIO_ALPHA_ROOT+'/invites.json',
+   writeFileSync(process.env.WINGS_ALPHA_ROOT+'/invites.json',
      JSON.stringify(rows.map(({id,sha256})=>({id,sha256}))),{mode:0o600,flag:'wx'});
    // Operator privately distributes, then securely removes this handout.
-   writeFileSync(process.env.DRAVIO_ALPHA_ROOT+'/alpha-handout.json',
+   writeFileSync(process.env.WINGS_ALPHA_ROOT+'/alpha-handout.json',
      JSON.stringify(rows.map(({id,token})=>({id,token}))),{mode:0o600,flag:'wx'});
    JS
    ```
@@ -28,11 +28,11 @@
 2. Dịch vụ (systemd, user không root, restart có kiểm soát):
 
    ```sh
-   export DRAVIO_DEPLOYMENT=alpha-p1 DRAVIO_REALTIME_P1=1
-   export DRAVIO_ALPHA_ROOT=/srv/dravio-alpha
-   export DRAVIO_ISLAND_SERVER=/abs/publish/Dravio.IslandServer
-   export DRAVIO_REALTIME_PORT=2567
-   unset DRAVIO_REALTIME_TOKEN DRAVIO_ISLAND_DIR DEBUG
+   export WINGS_DEPLOYMENT=alpha-p1 WINGS_REALTIME_P1=1
+   export WINGS_ALPHA_ROOT=/srv/wings-alpha
+   export WINGS_ISLAND_SERVER=/abs/publish/WingsToLight.IslandServer
+   export WINGS_REALTIME_PORT=2567
+   unset WINGS_REALTIME_TOKEN WINGS_ISLAND_DIR DEBUG
    node server.mjs
    ```
 
@@ -44,9 +44,9 @@
 
 - Báo bảo trì, chặn POST/upgrade ở proxy, SIGTERM host, chờ exit 0 và kiểm không còn worker. Không copy live. Root backup và restore riêng tư, cùng OS user, đường dẫn tuyệt đối, đích mới **chưa tồn tại**, parent mode 700.
   ```sh
-  node staging-backup.mjs backup /srv/dravio-alpha /private/archive/day1
+  node staging-backup.mjs backup /srv/wings-alpha /private/archive/day1
   node staging-backup.mjs restore /private/archive/day1 /private/recovery/day1
   ```
   Lưu `invites.json` (hash), sav, bak, lock marker; kiểm SHA-256 header và manifest. Bỏ bản tmp chưa commit; primary mất/corrupt thì fail chứ không tự reset. Giữ profile đã cấp kể cả mã bị thu hồi. Copy xong có manifest; bản thiếu manifest không restore. Archive được sao lưu mã hóa ngoài máy, hạn lưu đề xuất 14 ngày trong đợt thử, xác nhận với chủ dự án; manifest chống hỏng vô tình, không thay xác thực/backup bất biến.
 - Mở máy chủ thử với root restore, đọc đúng UID/sequence, retry cùng receipt, kiểm không tạo UID mới. Khi cutover, dừng cả hai, đổi service root; không mở song song origin và không hồi sinh mã đã thu hồi: đối chiếu roster hiện tại, danh sách yêu cầu xóa và snapshot trước mở. Bản backup chỉ giữ tiến trình đến mốc copy, không PITR file; RPO theo lịch backup, RTO cần đo thật. Nếu một restore bị lỗi giữ nguyên live/backup. Thử lại thật trước mời tester.
-- CI: `DRAVIO_ISLAND_SERVER=/abs/publish/Dravio.IslandServer node test/staging-load.mjs 20 180` (Linux, npm ci dev deps), chỉ tạo root synthetic. Đo p50/p95/p99, RSS host + worker, drain 0 room/socket/worker, backup+restore, reopen UID/receipt. Tăng 50 trên máy staging tương đương trước khi mời đủ 50. Realm PostgreSQL/Redis test riêng `node load.mjs 20 10 --drain-live --soak-seconds=180` với DB/schema disposable loopback; `dr.mjs`/dataops PITR fixture không phải backup cho P1. Không chạy soak vào hồ sơ thật.
+- CI: `WINGS_ISLAND_SERVER=/abs/publish/WingsToLight.IslandServer node test/staging-load.mjs 20 180` (Linux, npm ci dev deps), chỉ tạo root synthetic. Đo p50/p95/p99, RSS host + worker, drain 0 room/socket/worker, backup+restore, reopen UID/receipt. Tăng 50 trên máy staging tương đương trước khi mời đủ 50. Realm PostgreSQL/Redis test riêng `node load.mjs 20 10 --drain-live --soak-seconds=180` với DB/schema disposable loopback; `dr.mjs`/dataops PITR fixture không phải backup cho P1. Không chạy soak vào hồ sơ thật.

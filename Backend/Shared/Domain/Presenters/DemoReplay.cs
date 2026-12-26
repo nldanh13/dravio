@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using Dravio.Core.Network;
-using Dravio.Core.Text;
-using Dravio.Domain.State;
+using WingsToLight.Core.Network;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.State;
 
-namespace Dravio.Domain.Presenters
+namespace WingsToLight.Domain.Presenters
 {
     /// <summary>Visuals at the instant of a Demo battle, independent of later growth or roster changes.</summary>
     public sealed partial class DemoReplay

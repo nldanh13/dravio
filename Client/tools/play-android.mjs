@@ -22,9 +22,7 @@ const key = async code => {
   await wait(400);
 };
 
-// Dravio.apk là tên trước khi đổi; máy nào còn tệp cũ thì vẫn cài được.
-const apks = ['WingsToLight.apk', 'Dravio.apk'].map(name => join(clientRoot, 'build', name));
-const apk = apks.find(existsSync) ?? apks[0];
+const apk = join(clientRoot, 'build/WingsToLight.apk');
 if (!existsSync(apk)) throw Error('Chưa có APK. Chạy: node Client/tools/build-android.mjs');
 const { saves } = options;
 installTrial(options, apk, adb);
@@ -35,7 +33,7 @@ try {
   const marker = randomUUID();
   if (options.shots) {
     await waitForSettledPhone();
-    shell('log', '-t', 'DravioTrial', marker);
+    shell('log', '-t', 'WingsToLightTrial', marker);
   }
   shell('monkey', '-p', APP, '-c', 'android.intent.category.LAUNCHER', '1');
   if (options.new) {

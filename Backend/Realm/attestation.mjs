@@ -91,7 +91,7 @@ export function challenges({ now = Date.now, ttl = CHALLENGE_MS, perAccount = 4 
 
 // Play Integrity standard requests carry `requestHash`; the client must set it
 // to bindingHash(). Classic requests carry the nonce itself.
-export const bindingHash = (accountId, action, nonce) => b64url(sha256(`dravio-attest-v1|${accountId}|${action}|${nonce}`));
+export const bindingHash = (accountId, action, nonce) => b64url(sha256(`wings-attest-v1|${accountId}|${action}|${nonce}`));
 
 // `payload` is the decoded tokenPayloadExternal from decodeIntegrityToken.
 export function checkPlayIntegrity(payload, { accountId, action, nonce }, policy, now = Date.now()) {
@@ -198,15 +198,15 @@ export function verifyAppAssertion({ assertion, clientData, publicKey, counter, 
 
 // The challenge text the client signs (App Attest clientData) or hashes into
 // requestHash (Play Integrity). Account and action are inside the signature.
-export const clientData = (accountId, action, nonce) => Buffer.from(`dravio-attest-v1|${accountId}|${action}|${nonce}`);
+export const clientData = (accountId, action, nonce) => Buffer.from(`wings-attest-v1|${accountId}|${action}|${nonce}`);
 
 export async function ensureDeviceKeys(pool) {
-  await ensureSchema(pool, `CREATE TABLE IF NOT EXISTS dravio_device_keys (
+  await ensureSchema(pool, `CREATE TABLE IF NOT EXISTS wings_device_keys (
     realm_id text NOT NULL, account_id uuid NOT NULL, key_id text NOT NULL,
     public_key text NOT NULL, counter bigint NOT NULL CHECK (counter >= 0),
     created_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (realm_id, account_id, key_id),
-    FOREIGN KEY (realm_id, account_id) REFERENCES dravio_profiles)`);
+    FOREIGN KEY (realm_id, account_id) REFERENCES wings_profiles)`);
 }
 
 // One gate for all sensitive actions. `mode` off|monitor|enforce: monitor
@@ -225,17 +225,17 @@ export function attestationGate({ pool, realmId, mode = 'off', android, ios, sto
       if (evidence.attestation) {
         const key = verifyAppAttestation({ attestation: Buffer.from(evidence.attestation, 'base64'),
           keyId: evidence.keyId, challenge: data, appId: ios.appId, root: ios.root, development: ios.development });
-        const added = await pool.query(`INSERT INTO dravio_device_keys(realm_id,account_id,key_id,public_key,counter)
+        const added = await pool.query(`INSERT INTO wings_device_keys(realm_id,account_id,key_id,public_key,counter)
           VALUES($1,$2,$3,$4,0) ON CONFLICT DO NOTHING`, [realmId, accountId, evidence.keyId, key.publicKey]);
         return added.rowCount ? null : 'key reused';
       }
-      const { rows } = await pool.query(`SELECT public_key,counter FROM dravio_device_keys
+      const { rows } = await pool.query(`SELECT public_key,counter FROM wings_device_keys
         WHERE realm_id=$1 AND account_id=$2 AND key_id=$3`, [realmId, accountId, evidence.keyId]);
       if (!rows.length) return 'unknown key';
       const { counter } = verifyAppAssertion({ assertion: Buffer.from(evidence.assertion ?? '', 'base64'),
         clientData: data, publicKey: rows[0].public_key, counter: Number(rows[0].counter), appId: ios.appId });
       // Compare-and-set: two concurrent assertions cannot both advance.
-      const moved = await pool.query(`UPDATE dravio_device_keys SET counter=$4
+      const moved = await pool.query(`UPDATE wings_device_keys SET counter=$4
         WHERE realm_id=$1 AND account_id=$2 AND key_id=$3 AND counter<$4`, [realmId, accountId, evidence.keyId, counter]);
       return moved.rowCount ? null : 'counter';
     }

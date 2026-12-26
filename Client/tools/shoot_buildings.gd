@@ -4,7 +4,7 @@ extends SceneTree
 ##   godot --rendering-driver opengl3 --path Client -s res://tools/shoot_buildings.gd -- [BLD_001 ...]
 
 const SOURCES: String = "res://art/buildings"
-const OUTPUT: String = "res://assets/skins/dravio_v2/portrait.building.%s.png"
+const OUTPUT: String = "res://assets/skins/wings_v2/portrait.building.%s.png"
 const SIZE: int = 336
 const MARGIN: int = 8
 

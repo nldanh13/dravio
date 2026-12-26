@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {diagnose,parseArguments} from '../dev/fixture-doctor.mjs';
 const [project,container]=process.argv.slice(2);
-assert.equal(project,process.env.DRAVIO_VS1_DISPOSABLE);
+assert.equal(project,process.env.WINGS_VS1_DISPOSABLE);
 let result,stage='inspect';
 try{
  result=await diagnose(parseArguments(['--project',project,'--container',container]));

@@ -6,7 +6,7 @@
 // staging into the live database. Every other account, table and row,
 // including anything a future purchase ledger records, is untouched.
 //
-//   DATABASE_URL=<live> DRAVIO_RESTORE_SOURCE_URL=<staging> DRAVIO_REALM_ID=s1 \
+//   DATABASE_URL=<live> WINGS_RESTORE_SOURCE_URL=<staging> WINGS_REALM_ID=s1 \
 //     node restore.mjs plan  accounts.txt
 //     node restore.mjs apply accounts.txt <reason_code>
 //     node restore.mjs undo  <restore_id>
@@ -17,7 +17,7 @@
 // longer commit it (accounts.mjs compare-and-set fails with "Stale profile");
 // its client reconnects and opens the restored island. Credentials
 // (token_digest) are never copied from staging. The previous live snapshot is
-// kept in dravio_restore_items so a job can be undone.
+// kept in wings_restore_items so a job can be undone.
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -38,27 +38,27 @@ export function parseAccounts(text) {
 
 export async function ensureRestore(pool) {
   await ensureSchema(pool, `
-    CREATE TABLE IF NOT EXISTS dravio_restore_jobs (
-      realm_id text NOT NULL REFERENCES dravio_realms, restore_id uuid NOT NULL DEFAULT gen_random_uuid(),
+    CREATE TABLE IF NOT EXISTS wings_restore_jobs (
+      realm_id text NOT NULL REFERENCES wings_realms, restore_id uuid NOT NULL DEFAULT gen_random_uuid(),
       reason text NOT NULL CHECK (reason ~ '^[a-z0-9_-]{1,40}$'),
       accounts integer NOT NULL, created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
       PRIMARY KEY (realm_id, restore_id)
     );
-    CREATE TABLE IF NOT EXISTS dravio_restore_items (
+    CREATE TABLE IF NOT EXISTS wings_restore_items (
       realm_id text NOT NULL, restore_id uuid NOT NULL, account_id uuid NOT NULL,
       previous_snapshot bytea, previous_version bigint NOT NULL,
       restored_version bigint NOT NULL, staging_updated_at timestamptz NOT NULL,
       undone_at timestamptz,
       PRIMARY KEY (realm_id, restore_id, account_id),
-      FOREIGN KEY (realm_id, restore_id) REFERENCES dravio_restore_jobs,
-      FOREIGN KEY (realm_id, account_id) REFERENCES dravio_profiles
+      FOREIGN KEY (realm_id, restore_id) REFERENCES wings_restore_jobs,
+      FOREIGN KEY (realm_id, account_id) REFERENCES wings_profiles
     );
-    CREATE INDEX IF NOT EXISTS dravio_restore_items_account ON dravio_restore_items (realm_id, account_id)`,
+    CREATE INDEX IF NOT EXISTS wings_restore_items_account ON wings_restore_items (realm_id, account_id)`,
     { advisory: [93421, 11] });
 }
 
 async function stagingRows(source, realmId, accounts) {
-  const { rows } = await source.query(`SELECT account_id, snapshot, updated_at FROM dravio_profiles
+  const { rows } = await source.query(`SELECT account_id, snapshot, updated_at FROM wings_profiles
     WHERE realm_id=$1 AND account_id = ANY($2::uuid[])`, [realmId, accounts]);
   const found = new Map();
   for (const r of rows) {
@@ -71,7 +71,7 @@ async function stagingRows(source, realmId, accounts) {
 // Read-only report. `restore` holds accounts whose staging snapshot differs.
 export async function planRestore({ live, source, realmId, accounts }) {
   const staged = await stagingRows(source, realmId, accounts);
-  const { rows } = await live.query(`SELECT account_id, snapshot, version FROM dravio_profiles
+  const { rows } = await live.query(`SELECT account_id, snapshot, version FROM wings_profiles
     WHERE realm_id=$1 AND account_id = ANY($2::uuid[])`, [realmId, accounts]);
   const current = new Map(rows.map(r => [r.account_id, r]));
   const plan = { restore: [], unchanged: [], missingInStaging: [], missingLive: [], emptyInStaging: [] };
@@ -95,17 +95,17 @@ export async function applyRestore({ live, source, realmId, accounts, reason }) 
   const db = await live.connect();
   try {
     await db.query('BEGIN');
-    const job = await db.query(`INSERT INTO dravio_restore_jobs (realm_id, reason, accounts)
+    const job = await db.query(`INSERT INTO wings_restore_jobs (realm_id, reason, accounts)
       VALUES ($1,$2,$3) RETURNING restore_id`, [realmId, reason, plan.restore.length]);
     const restoreId = job.rows[0].restore_id;
     // Lock in a stable order so two operators cannot interleave.
-    const locked = await db.query(`SELECT account_id, snapshot, version FROM dravio_profiles
+    const locked = await db.query(`SELECT account_id, snapshot, version FROM wings_profiles
       WHERE realm_id=$1 AND account_id = ANY($2::uuid[]) ORDER BY account_id FOR UPDATE`, [realmId, plan.restore]);
     for (const row of locked.rows) {
       const s = staged.get(row.account_id);
-      const updated = await db.query(`UPDATE dravio_profiles SET snapshot=$3, version=version+1, updated_at=now()
+      const updated = await db.query(`UPDATE wings_profiles SET snapshot=$3, version=version+1, updated_at=now()
         WHERE realm_id=$1 AND account_id=$2 RETURNING version`, [realmId, row.account_id, s.snapshot]);
-      await db.query(`INSERT INTO dravio_restore_items (realm_id, restore_id, account_id, previous_snapshot,
+      await db.query(`INSERT INTO wings_restore_items (realm_id, restore_id, account_id, previous_snapshot,
         previous_version, restored_version, staging_updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
         [realmId, restoreId, row.account_id, row.snapshot, row.version, updated.rows[0].version, s.updated_at]);
     }
@@ -125,15 +125,15 @@ export async function undoRestore({ live, realmId, restoreId }) {
   try {
     await db.query('BEGIN');
     const { rows } = await db.query(`SELECT i.account_id, i.previous_snapshot, i.restored_version, p.version
-      FROM dravio_restore_items i JOIN dravio_profiles p USING (realm_id, account_id)
+      FROM wings_restore_items i JOIN wings_profiles p USING (realm_id, account_id)
       WHERE i.realm_id=$1 AND i.restore_id=$2 AND i.undone_at IS NULL ORDER BY i.account_id FOR UPDATE OF p, i`,
       [realmId, restoreId]);
     const undone = [], playedSince = [];
     for (const r of rows) {
       if (String(r.version) !== String(r.restored_version)) { playedSince.push(r.account_id); continue; }
-      await db.query(`UPDATE dravio_profiles SET snapshot=$3, version=version+1, updated_at=now()
+      await db.query(`UPDATE wings_profiles SET snapshot=$3, version=version+1, updated_at=now()
         WHERE realm_id=$1 AND account_id=$2`, [realmId, r.account_id, r.previous_snapshot]);
-      await db.query(`UPDATE dravio_restore_items SET undone_at=clock_timestamp()
+      await db.query(`UPDATE wings_restore_items SET undone_at=clock_timestamp()
         WHERE realm_id=$1 AND restore_id=$2 AND account_id=$3`, [realmId, restoreId, r.account_id]);
       undone.push(r.account_id);
     }
@@ -147,19 +147,19 @@ export async function undoRestore({ live, realmId, restoreId }) {
 
 async function main() {
   const [op, arg, extra, flag] = process.argv.slice(2);
-  const env = process.env, realmId = env.DRAVIO_REALM_ID ?? 'home';
-  if (!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(realmId) || !env.DATABASE_URL) throw Error('Set DRAVIO_REALM_ID and DATABASE_URL');
+  const env = process.env, realmId = env.WINGS_REALM_ID ?? 'home';
+  if (!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(realmId) || !env.DATABASE_URL) throw Error('Set WINGS_REALM_ID and DATABASE_URL');
   const { default: pg } = await import('pg');
-  const live = new pg.Pool({ connectionString: env.DATABASE_URL, max: 2, statement_timeout: 60000, application_name: 'dravio-restore' });
+  const live = new pg.Pool({ connectionString: env.DATABASE_URL, max: 2, statement_timeout: 60000, application_name: 'wings-restore' });
   let source = null;
   const needsSource = op === 'plan' || op === 'apply';
   try {
     if (needsSource) {
-      if (!env.DRAVIO_RESTORE_SOURCE_URL || env.DRAVIO_RESTORE_SOURCE_URL === env.DATABASE_URL)
-        throw Error('DRAVIO_RESTORE_SOURCE_URL must name a separate staging database');
+      if (!env.WINGS_RESTORE_SOURCE_URL || env.WINGS_RESTORE_SOURCE_URL === env.DATABASE_URL)
+        throw Error('WINGS_RESTORE_SOURCE_URL must name a separate staging database');
       // Staging is only ever read.
-      source = new pg.Pool({ connectionString: env.DRAVIO_RESTORE_SOURCE_URL, max: 1,
-        options: '-c default_transaction_read_only=on', application_name: 'dravio-restore-source' });
+      source = new pg.Pool({ connectionString: env.WINGS_RESTORE_SOURCE_URL, max: 1,
+        options: '-c default_transaction_read_only=on', application_name: 'wings-restore-source' });
     }
     let result;
     if (op === 'plan' && arg && !extra) {

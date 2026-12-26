@@ -28,7 +28,7 @@ test('cosmetic NPC patrols stay bounded, explicit and deterministic', () => {
     assert.ok(ambientFlights({x,y},1800000000,0).length<=8);
 });
 
-const connectionString=process.env.DRAVIO_TEST_DATABASE_URL;
+const connectionString=process.env.WINGS_TEST_DATABASE_URL;
 test('merge inspection is read-only; FTUE counts first observations and deduplicates; expired and stale host excluded',
   {skip:!connectionString,timeout:15000},async t=>{
     const schema='ready_'+randomUUID().replaceAll('-','');
@@ -52,8 +52,8 @@ test('merge inspection is read-only; FTUE counts first observations and deduplic
     assert.equal(report.canExecute,false);
     await assert.rejects(mergeReadiness(pool,'s1','s1'),/Invalid/);
     await assert.rejects(mergeReadiness(pool,'s1','missing'),/Unknown/);
-    await pool.query('CREATE TABLE dravio_guilds(realm_id text,name_key text)');
-    await pool.query("INSERT INTO dravio_guilds VALUES ('s1','same'),('s2','same')");
+    await pool.query('CREATE TABLE wings_guilds(realm_id text,name_key text)');
+    await pool.query("INSERT INTO wings_guilds VALUES ('s1','same'),('s2','same')");
     assert.equal((await mergeReadiness(pool,'s1','s2')).nameConflicts,1);
     await ensureFtue(pool);
     const blank={newTutorial:true,intro:false,hatch:false,harvest:false,tutorial:false,hq3:false,coreTended:false};
@@ -64,9 +64,9 @@ test('merge inspection is read-only; FTUE counts first observations and deduplic
     await see(b,{...blank,newTutorial:false,intro:true,tutorial:true});
     await see(c,blank,randomUUID());
     assert.equal((await ftueSummary(pool,'s1')).opened,0);
-    await pool.query("UPDATE dravio_ftue SET first_at=now()-interval '31 minutes'");
+    await pool.query("UPDATE wings_ftue SET first_at=now()-interval '31 minutes'");
     await see(a,{...blank,harvest:true,hq3:true});
     assert.deepEqual(await ftueSummary(pool,'s1'),{opened:1,intro:1,hatch:1,harvest:0,tutorial:0,hq3:0,coreTended:0});
-    assert.equal((await pool.query('SELECT count(*)::int AS n FROM dravio_ftue')).rows[0].n,2);
-    assert.equal((await pool.query('SELECT count(*)::int AS n FROM dravio_profiles')).rows[0].n,3);
+    assert.equal((await pool.query('SELECT count(*)::int AS n FROM wings_ftue')).rows[0].n,2);
+    assert.equal((await pool.query('SELECT count(*)::int AS n FROM wings_profiles')).rows[0].n,3);
   });
