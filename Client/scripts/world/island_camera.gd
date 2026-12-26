@@ -25,6 +25,8 @@ const OVERVIEW_FROM: float = 84.0
 const OVERVIEW_UNTIL: float = 74.0
 const TAP_SLOP: float = 17.0
 const TAP_LIMIT_MS: int = 250
+## Đặt tay rồi nhấc tay trong chừng này khung hình thì đồng hồ chỉ đo được khung bị khựng, không đo được ngón tay.
+const TAP_FRAMES: int = 2
 const WHEEL_STEP: float = 0.88
 ## S20 §6. Từ tâm đảo tới mép đất xây, cộng bốn ô bãi biển ở mỗi phía.
 const REACH: float = Catalog.UNLOCKED_GRID * 0.5 + 4.0
@@ -83,6 +85,7 @@ var _overview: bool = false
 var _fingers: Dictionary[int, Vector2] = {}
 var _start: Vector2
 var _pressed_ms: int
+var _pressed_frame: int
 var _dragging: bool = false
 var _glide: Tween
 var _glide_is_inertia: bool = false
@@ -239,6 +242,7 @@ func _on_touch(touch: InputEventScreenTouch) -> void:
 			_pinch_width = maxf(first.distance_to(touch.position), 1.0) * _distance * pixel_unit()
 		_start = touch.position
 		_pressed_ms = Time.get_ticks_msec()
+		_pressed_frame = Engine.get_process_frames()
 		_drop()
 		_speed = Vector3.ZERO
 		if not _dragging and not painting:
@@ -251,7 +255,9 @@ func _on_touch(touch: InputEventScreenTouch) -> void:
 		return
 	_fingers.erase(touch.index)
 	# S20 §6. Giữ yên quá lâu hoặc nhả ở xa trước khi nhận sự kiện kéo đều không phải chạm.
-	var missed_tap := Time.get_ticks_msec() - _pressed_ms >= TAP_LIMIT_MS or touch.position.distance_to(_start) >= TAP_SLOP
+	# Máy khựng một khung dài thì cú chạm nhanh vẫn là chạm.
+	var held := Time.get_ticks_msec() - _pressed_ms >= TAP_LIMIT_MS and Engine.get_process_frames() - _pressed_frame > TAP_FRAMES
+	var missed_tap := held or touch.position.distance_to(_start) >= TAP_SLOP
 	if touch.canceled or (not _dragging and missed_tap):
 		_cancel_gesture()
 		return

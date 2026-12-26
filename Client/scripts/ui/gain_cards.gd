@@ -4,6 +4,9 @@ extends BoxContainer
 ## Không nhận chạm nên không chặn việc đang làm. Đang mở cửa sổ hay có bảng mừng thì thẻ xếp thành một hàng
 ## ở mép trên, vì đứng ngay chỗ chạm sẽ che chữ người chơi đang đọc.
 
+## Hàng thẻ vừa chiếm chỗ của dòng báo ở mép trên.
+signal lined_up
+
 const MOST: int = 5
 const STEP: float = 0.07
 const STAY: float = 1.3
@@ -24,6 +27,17 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", 6)
 	hide()
+
+
+func _ready() -> void:
+	# Thanh tiêu đề và dải tài nguyên cao khác nhau: mở hay đóng cửa sổ thì hàng thẻ đổi chỗ theo.
+	Router.opened.connect(func(_screen: Control) -> void: _settle())
+	Router.emptied.connect(_settle)
+
+
+func _settle() -> void:
+	if in_lane():
+		position.y = top()
 
 
 ## [param at] là chỗ ngón tay vừa chạm; [param aside] là né lên mép trên.
@@ -53,6 +67,8 @@ func pop(list: Array[Reward], at: Vector2, aside: bool = false) -> void:
 		corner = Vector2((room.x - size.x) / 2, top())
 	position = corner.clamp(Vector2(EDGE, EDGE), (room - size - Vector2(EDGE, EDGE)).max(Vector2(EDGE, EDGE)))
 	show()
+	if aside:
+		lined_up.emit()
 	_tween = create_tween()
 	if Settings.reduced_motion:
 		_tween.tween_callback(hide).set_delay(STAY)
@@ -62,7 +78,7 @@ func pop(list: Array[Reward], at: Vector2, aside: bool = false) -> void:
 		card.modulate.a = 0.0
 		card.create_tween().tween_callback(Juice.pop_in.bind(card, 0.7)).set_delay(i * STEP)
 	_tween.tween_interval(STAY + get_child_count() * STEP)
-	_tween.tween_property(self, "position:y", position.y - (70.0 if vertical else 14.0), RISE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_tween.tween_property(self, "position:y", -70.0 if vertical else -14.0, RISE).as_relative().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	_tween.parallel().tween_property(self, "modulate:a", 0.0, RISE)
 	_tween.tween_callback(hide)
 
@@ -73,6 +89,12 @@ func step_aside() -> void:
 		vertical = false
 		reset_size()
 		position = Vector2(((get_parent() as Control).size.x - size.x) / 2, top())
+		lined_up.emit()
+
+
+## Đang nằm đúng chỗ của dòng báo.
+func in_lane() -> bool:
+	return visible and not vertical
 
 
 static func top() -> float:

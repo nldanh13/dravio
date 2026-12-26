@@ -112,6 +112,12 @@
 - Trên máy tính, lần mở đầu tiên game tự chuyển cài đặt và lệnh chưa gửi sang thư mục mới.
 - Sau khi cập nhật phải dựng lại máy chủ: `dotnet build -c Release Backend/IslandServer`. Secret ký thử đổi thành `WINGS_TRIAL_KEYSTORE`.
 
+## 26/12/2026 · Lời báo và nút việc kế tiếp đọc được trọn
+
+- Thẻ quà và dòng báo ở mép trên thay phiên nhau, không còn đè lên nhau lúc nhận thưởng nhiệm vụ. Câu báo lỗi khi vừa chạm thì hiện ngay.
+- Nút việc kế tiếp trên đảo ghi trọn việc phải làm, dài thì xuống hai dòng. Bước thứ mấy của Hành trình xem trong màn Nhiệm vụ.
+- Máy khựng một nhịp đúng lúc chạm thì cú chạm vẫn được nhận. Trước đây game tưởng là nhấn giữ nên bỏ qua, có lúc làm phần hướng dẫn đứng lại.
+
 ## 26/12/2026 · Bản đồ quần đảo thoáng hơn
 
 - Nhìn **Toàn vùng**, mặt biển phủ kín khung, không còn hai dải màu trơn ở trên và dưới. Tên vùng cuối cách xa mép khung.
