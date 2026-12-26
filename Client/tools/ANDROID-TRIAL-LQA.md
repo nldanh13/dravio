@@ -4,7 +4,9 @@ APK arm64 xuất được bằng `build-android.mjs`; GitHub Actions xuất lạ
 
 ## Thử riêng P1
 
-Chạy `node Client/tools/play-android.mjs --p1` để dùng máy chủ tắt các tính năng mở rộng. Bản lưu thử nằm trong `Client/.godot/phone-island-p1`, tách khỏi `phone-island`. Dùng cùng tùy chọn khi chơi tiếp. Trên máy chuyên thử, `--new` tạo lại đảo đã chọn **và xóa dữ liệu của ứng dụng trên điện thoại**, kể cả cài đặt và lệnh đang chờ.
+Chạy `node Client/tools/play-android.mjs --p1` để dùng máy chủ tắt các tính năng mở rộng. Bản lưu thử nằm trong `Client/.godot/phone-island-p1`, tách khỏi `phone-island`. Dùng cùng tùy chọn khi chơi tiếp. Trên máy chuyên thử, `--new` tạo lại đảo đã chọn **và xóa dữ liệu của ứng dụng trên điện thoại**, kể cả cài đặt và lệnh đang chờ. Nếu điện thoại chặn lệnh xóa hoặc bản cũ ký bằng khóa khác, công cụ gỡ game rồi cài lại.
+
+Máy OPPO, realme và OnePlus có thể chặn lệnh điền mã mời. Bật **Tắt giám sát quyền** (Disable permission monitoring) ở gần cuối Tùy chọn nhà phát triển, hoặc nhập tay theo hướng dẫn công cụ in ra. Mã mời nằm trong tệp `invite.token` của đảo thử; không gửi tệp này cho ai.
 
 Thêm `--shots <thư mục>` để kiểm tra ảnh trước và sau khi chuyển ứng dụng. Công cụ đợi máy chủ thử trả trạng thái lần đầu, kiểm tra game xuống nền, rồi đợi phản hồi đầu tiên của một phiên mới khi ứng dụng trở lại với cùng PID. Thư mục đảo có sẵn và lần đọc thứ hai trên kết nối cũ đều không được tính. Kênh nội bộ giữa hai tiến trình chỉ báo có phiên mới.
 
