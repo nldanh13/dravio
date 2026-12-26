@@ -179,6 +179,7 @@ func _ready() -> void:
 	_objects.add_child(_flights)
 	_objects.add_child(_shades)
 	_objects.add_child(_guest)
+	_objects.add_child(HerdBreath.new(_camera, _dragons))
 	_nursery.egg_changed.connect(_refresh_buildings)
 	Router.changed.connect(_follow_choice)
 	Settings.changed.connect(_follow_choice)

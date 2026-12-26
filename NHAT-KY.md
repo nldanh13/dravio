@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Hơi thở của rồng
+
+- Trong trận, chiêu hơi thở phun ra từ đúng miệng rồng và bám theo đầu, thay cho vệt nằm bẹt dưới đất. Lửa và khói cuộn, nước và gió kéo thành sợi. Tiếng gầm, quét cánh và quật đuôi có hình riêng, không còn mượn hình hơi thở.
+- Lúc ra chiêu, ánh nguyên tố chạy từ đuôi dọc thân lên miệng rồi tắt. Trúng đòn thì viền thân lóe theo màu đòn thay cho lớp trắng đục, và rồng núi lửa, rồng sét, rồng vực sâu không còn mất ánh sáng trên da sau cú trúng đầu tiên.
+- Đạn bay là một vệt sao chổi thay cho năm chấm tròn. Nước tóe thành ngọn sóng tròn thay cho gai nhọn. Hình ở rìa sân nằm đúng trên mục tiêu.
+- Trên đảo và trong hồ sơ, rồng thở ra hơi theo nguyên tố khi ngủ, ngáp, vươn vai và mừng rỡ: đốm lửa, bọt nước, hơi lạnh, lá, tia chớp nhỏ. Rồng lớn bước đi tung chút bụi. Chỉ vài con gần tâm nhìn, tắt khi bật Giảm chuyển động.
+
 ## 26/12/2026 · Bản đồ quần đảo thoáng hơn
 
 - Nhìn **Toàn vùng**, mặt biển phủ kín khung, không còn hai dải màu trơn ở trên và dưới. Tên vùng cuối cách xa mép khung.

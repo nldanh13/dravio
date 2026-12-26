@@ -86,6 +86,8 @@ var _breather: Skeleton3D
 var _head_bone: int
 ## Từ khớp đầu tới chót mũi ở dáng nghỉ.
 var _snout: Vector3
+var _species: Catalog.Species
+var _age: DragonState.Age
 
 
 func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, form: String = "", genes: Dictionary[String, String] = {}, size: float = 1.0) -> void:
@@ -102,6 +104,8 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	# AABB là dáng nghỉ. Đầu rồng nhỏ phóng quanh khớp head, chỉ phần từ khớp tới mũi dài thêm.
 	var front := body.mesh.get_aabb().end.z
 	var snout := maxf(0.0, front - skeleton.get_bone_global_rest(head_bone).origin.z)
+	_species = Catalog.p1().species(species_id)
+	_age = age
 	_breather = skeleton
 	_head_bone = head_bone
 	_snout = Vector3(0, 0, snout)
@@ -176,6 +180,19 @@ static func _grow(skeleton: Skeleton3D, title: String, share: float) -> void:
 func head() -> Vector3:
 	var skeleton: Skeleton3D = find_child("Skeleton", true, false)
 	return transform * ((skeleton.get_parent() as Node3D).transform * skeleton.get_bone_global_rest(skeleton.find_bone("eyes")).origin)
+
+
+func element() -> String:
+	return _species.element if _species != null else ""
+
+
+## Rồng cỡ lớn đã trưởng thành, bước nặng chân.
+func is_heavy() -> bool:
+	return DragonView.footfall(_species, _age) == "stomp"
+
+
+func clips() -> AnimationPlayer:
+	return _player
 
 
 ## Miệng theo dáng đang diễn, trong không gian của nút cha: ngay trước mũi, bám xương đầu.
