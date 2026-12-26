@@ -15,6 +15,8 @@ const MANY_TABS: int = 4
 ## Tổng số chữ trên các tab mà quá thì phải chia bề ngang.
 const LONG_TABS: int = 50
 const LEAST_TAB: float = 100.0
+## Bề ngang của một tab dọc hẹp.
+const RAIL: float = 104.0
 const KEEPS_DRAGS: StringName = &"keeps_drags"
 
 static var _fills: Dictionary[Color, StyleBox] = {}
@@ -85,6 +87,38 @@ static func caption(title: String, note: Control) -> VBoxContainer:
 	info.add_child(name)
 	info.add_child(note)
 	return info
+
+
+## Tab dọc hẹp: ký hiệu ở trên, tên nhỏ ở dưới, để nội dung có thêm bề ngang.
+static func rail_tab(kind: String, text: String, chosen: bool, action: Callable) -> Button:
+	var node: Button = tab("", chosen, action, RAIL * minf(Settings.text_scale, 1.3))
+	node.accessibility_name = text
+	node.custom_minimum_size.y = 76
+	var stack: VBoxContainer = column(0)
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.add_child(Glyph.new(kind, Palette.HONEY_EDGE if chosen else Palette.WOOD, 32))
+	var name: Label = sized(label(text, "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER), LEAST_FONT + 1)
+	name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name.add_theme_color_override("font_color", Palette.TEXT if chosen else Palette.TEXT_SOFT)
+	stack.add_child(name)
+	node.add_child(stack)
+	fill(stack)
+	stack.offset_left = 2
+	stack.offset_right = -2
+	stack.offset_bottom = -5
+	return node
+
+
+## Ký hiệu và con số; chạm thì hiện tên trong [param hint].
+static func gauge(id: String, ratio: float, text: String, hint: String, marks: Array = []) -> Button:
+	var node: Button = cell(stat_bar(id, ratio, text, marks), func() -> void: pass, false, 0)
+	node.theme_type_variation = "GhostButton"
+	node.toggle_mode = false
+	node.pressed.connect(func() -> void: Hint.above(node, hint))
+	node.accessibility_name = hint
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return node
 
 
 ## Chữ nhỏ tối đa hai dòng ở giữa ô lưới; chỉ xuống dòng giữa hai từ.
@@ -601,9 +635,7 @@ static func _pattern(node: ProgressBar, tint: Color) -> void:
 ## Ruột thanh theo màu, mỗi màu dựng một lần.
 static func _fill(tint: Color) -> StyleBox:
 	if not _fills.has(tint):
-		var box: StyleBoxTexture = ThemeDB.get_project_theme().get_stylebox("fill", "ProgressBar").duplicate()
-		box.modulate_color = tint
-		_fills[tint] = box
+		_fills[tint] = (ThemeDB.get_project_theme().get_stylebox("fill", "ProgressBar") as PaintedBox).dyed(tint)
 	return _fills[tint]
 
 

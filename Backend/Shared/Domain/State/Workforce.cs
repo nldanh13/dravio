@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Dravio.Domain.Presenters;
 using Rules = Dravio.Domain.State.DemoGrowthCatalog;
 
@@ -254,6 +255,9 @@ namespace Dravio.Domain.State
             }
             return changed;
         }
+
+        /// <summary>A building or a building step waits for the next dragon that is free.</summary>
+        internal bool Vacant => Posts.Values.Any(p => p.DragonId == null) || Projects.Values.Any(p => p.DragonId == null);
 
         /// <summary>
         /// The next moment a helper changes what a building makes, or 0. Always later than the time the dragons

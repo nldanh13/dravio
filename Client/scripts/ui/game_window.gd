@@ -16,11 +16,14 @@ const STEP: float = 0.05
 static var _grain: ImageTexture
 
 var title_key: String = ""
+## Cửa sổ gần kín màn, lề mỏng: cho màn lấy tranh làm nền. Đặt trước khi vào cây.
+var broad: bool = false
 ## Tham số từ [method Router.open], có sẵn trước lần dựng đầu.
 var args: Dictionary = {}
 var body: VBoxContainer
 var _fit: FitScroll
 var _title: Label
+var _crest: Crest
 var _gap: Control
 var _chip: Label
 var _chip_strip: PanelContainer
@@ -56,16 +59,20 @@ func _ready() -> void:
 	add_child(scrim)
 	var content: VBoxContainer = UiKit.column(0)
 	_window = UiKit.panel("ScreenPanel", _paper())
-	_window.anchor_left = 0.06
-	_window.anchor_right = 0.94
-	_window.anchor_top = 0.04
-	_window.anchor_bottom = 0.96
+	var edge: Vector2 = Vector2(0.03, 0.02) if broad else Vector2(0.06, 0.04)
+	_window.anchor_left = edge.x
+	_window.anchor_right = 1.0 - edge.x
+	_window.anchor_top = edge.y
+	_window.anchor_bottom = 1.0 - edge.y
 	_window.add_child(content)
 	_frame = Control.new()
 	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_frame)
 	_frame.add_child(_window)
 	var header: HBoxContainer = UiKit.row()
+	_crest = Crest.of(title_key)
+	if _crest != null:
+		header.add_child(_crest)
 	_title = UiKit.label("", "WoodLabel")
 	header.add_child(_title)
 	_chip = UiKit.label("", "NumberLabel")
@@ -84,7 +91,7 @@ func _ready() -> void:
 	var inner: MarginContainer = MarginContainer.new()
 	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for side: String in ["left", "top", "right", "bottom"]:
-		inner.add_theme_constant_override("margin_" + side, 16)
+		inner.add_theme_constant_override("margin_" + side, 4 if broad else 16)
 	_fit = FitScroll.new(body)
 	inner.add_child(_fit)
 	content.add_child(inner)
@@ -131,6 +138,10 @@ func _shrink() -> void:
 	var need: Vector2 = _window.get_combined_minimum_size()
 	if room.x <= 0.0 or room.y <= 0.0:
 		return
+	# Huy hiệu chỉ để đẹp nên nhường chỗ trước khi phải thu nhỏ cả cửa sổ.
+	if need.x > room.x and _crest != null and _crest.visible:
+		_crest.hide()
+		need = _window.get_combined_minimum_size()
 	var fit: float = maxf(LEAST_SCALE, minf(room.x / need.x, room.y / need.y))
 	if fit < _frame.scale.x - 0.001:
 		# Khung rộng ra thì chữ bớt xuống dòng và cần ít chỗ hơn, nên thu từng nấc rồi đo lại, đủ vừa là dừng.
@@ -169,6 +180,8 @@ func _fit_title() -> void:
 	_title.custom_minimum_size.x = LEAST_TITLE if large else 0.0
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL if large else Control.SIZE_FILL
 	_gap.visible = not large
+	if _crest != null:
+		_crest.visible = Settings.text_scale < 1.3
 
 
 func _title_text() -> String:
@@ -328,7 +341,7 @@ func _draw_dialog() -> void:
 	fit.refresh()
 
 
-## Vân giấy mờ lát kín nền cửa sổ để không là một mảng màu phẳng.
+## Vân giấy mờ lát kín nền cửa sổ, thêm hai cành lá chìm ở góc để màn ít nội dung không trống trơn.
 static func _paper() -> TextureRect:
 	if _grain == null:
 		var noise: FastNoiseLite = FastNoiseLite.new()
@@ -345,6 +358,11 @@ static func _paper() -> TextureRect:
 	sheet.stretch_mode = TextureRect.STRETCH_TILE
 	sheet.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sheet.draw.connect(func() -> void:
+		var ink: Color = Color(Palette.WOOD, 0.13)
+		Leaves.sprig(sheet, sheet.size + Vector2(-34, 10), Vector2(-110, -270), -0.7, ink, 7)
+		Leaves.sprig(sheet, sheet.size + Vector2(-10, -20), Vector2(-250, -70), 0.5, ink, 6)
+		Leaves.sprig(sheet, Vector2(-6, sheet.size.y + 6), Vector2(120, -200), 0.6, ink, 6))
 	return sheet
 
 

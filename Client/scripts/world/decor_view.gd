@@ -62,7 +62,7 @@ func _draw() -> void:
 			batch.multimesh = MultiMesh.new()
 			batch.multimesh.transform_format = MultiMesh.TRANSFORM_3D
 			batch.multimesh.mesh = DecorModel.mesh(type_id)
-			batch.material_override = DecorModel.paint()
+			batch.material_override = DecorModel.cover(batch.multimesh.mesh)
 			_batches[type_id] = batch
 			add_child(batch)
 		var grid: MultiMesh = _batches[type_id].multimesh

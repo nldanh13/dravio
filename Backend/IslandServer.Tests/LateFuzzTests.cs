@@ -35,7 +35,7 @@ internal static class LateFuzzTests
         "building.move|{b}|x={xy}&y={xy}&rot={rot}", "building.assign_builder|{site}|count={n}", "building.assign_dragon|{site}|dragon={d}", "building.finish_free|{site}|", "building.specialize|{special}", "building.specialize_cancel|{b}|",
         "build.queue|{b}|", "build.queue||type={type}&x={xy}&y={xy}&rot={rot}", "build.unqueue|{waiting}", "build.raise|{later}",
         "dragon.assign_task|{d}|building={b}", "dragon.rest|{d}|", "dragon.release|{d}|", "dragon.represent|{d}|", "dragon.favorite|{d}|on={bit}", "dragon.rename|{d}|name=Mây {n}", "dragon.autofeed_settings||enabled={bit}&below={pct}&to={pct}",
-        "dragon.analyze_gene|{d}|gene={gene}", "UI_evolve_confirm|{me}|node={form}", "UI_evolve_cancel|{me}|", "UI_evolve_claim|{d}|", "evolve.queue|{me}|node={form}", "evolve.unqueue|{me}|",
+        "dragon.analyze_gene|{d}|gene={gene}", "UI_evolve_confirm|{me}|node={form}", "UI_evolve_change_branch|{me}|node={branch}", "UI_evolve_add_attempt|{d}|", "UI_evolve_cancel|{me}|", "UI_evolve_claim|{d}|", "evolve.queue|{me}|node={form}", "evolve.unqueue|{me}|",
         "island.expand||", "island.clear_obstacle|{wild}|", "island.place_road||{xy},{xy};{xy},{xy}", "island.place_road||{xy},{xy}", "island.remove_road||{road}",
         "decor.place|{decor}|x={xy}&y={xy}&rot={rot}", "decor.move|{piece}|x={xy}&y={xy}&rot={rot}", "decor.store|{piece}|",
         "layout.save|{n}|name=Mùa {n}", "layout.save|{n}|", "layout.activate|{n}|", "layout.edit|{n}|building={b}&x={xy}&y={xy}", "layout.edit|{n}|decor={decor}&x={xy}&y={xy}", "layout.edit|{n}|road={xy},{xy}&on={bit}",
@@ -46,7 +46,7 @@ internal static class LateFuzzTests
     static readonly Dictionary<string, string[]> FollowUps = new()
     {
         ["research.start"] = ["research.queue", "research.cancel", "research.finish", "UI_bag_use", "core.defend"], ["research.queue"] = ["research.unqueue", "research.cancel", "research.finish"],
-        ["UI_evolve_confirm"] = ["UI_evolve_cancel", "evolve.queue"], ["evolve.queue"] = ["evolve.unqueue"],
+        ["UI_evolve_change_branch"] = ["UI_evolve_cancel"], ["UI_evolve_confirm"] = ["UI_evolve_cancel", "evolve.queue"], ["evolve.queue"] = ["evolve.unqueue"],
         ["building.specialize"] = ["building.specialize_cancel"], ["build.queue"] = ["build.queue", "build.raise", "build.unqueue"],
         ["UI_building_build"] = ["building.assign_dragon", "UI_bag_use"], ["UI_building_upgrade"] = ["building.assign_dragon", "building.assign_builder", "building.finish_free", "UI_bag_use", "UI_building_cancel"],
         ["UI_craft_confirm"] = ["UI_gear_view_socket", "UI_gear_view_rarity_upgrade"], ["UI_gear_view_socket"] = ["UI_gear_view_unsocket", "UI_gear_view_rarity_upgrade"],
@@ -68,6 +68,7 @@ internal static class LateFuzzTests
     {
         int iterations = Setting("DRAVIO_FUZZ_ITERATIONS", 4000), seed = Setting("DRAVIO_FUZZ_SEED", 20261225);
         var accepted = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        KnownAbsences(root);
         for (int round = 0; round * 1000 < iterations; round++)
             Play(Path.Combine(root, "Phá " + round), new Random(seed + round), Math.Min(1000, iterations - round * 1000), $"seed {seed} round {round}", accepted);
         string[] never = Shapes.Select(s => s.Split('|')[0]).Distinct().Where(e => !accepted.ContainsKey(e)).ToArray();
@@ -83,7 +84,7 @@ internal static class LateFuzzTests
         bool Flag() => (on >> next++ & 1) != 0;
         return new(directory, clock, expeditions: Flag(), survival: Flag(), research: Flag(), decorations: Flag(), genetics: Flag(), story: Flag(), evolution: Flag(),
             achievements: Flag(), events: Flag(), forge: Flag(), scrolls: Flag(), weekly: Flag(), festivals: Flag(), layouts: Flag(), mastery: Flag(), statuses: Flag(),
-            secondForms: Flag(), history: Flag(), skillSets: Flag(), memories: Flag(), thirdForms: Flag());
+            secondForms: Flag(), history: Flag(), skillSets: Flag(), memories: Flag(), thirdForms: Flag(), formRewards: Flag(), branches: Flag());
     }
 
     static void Play(string directory, Random rand, int count, string label, SortedDictionary<string, int> accepted)
@@ -117,7 +118,7 @@ internal static class LateFuzzTests
                 string chosen = choice[rand.Next(choice.Length)];
                 string[] shape = chosen.Replace("{waiting}", Value("waiting", s, rand)).Replace("{later}", Value("later", s, rand)).Replace("{special}", Value("special", s, rand)).Split('|');
                 string me = follow && s.Dragon(focus) != null ? focus : Value("d", s, rand); // the dragon the whole command is about
-                string Fill(string text) => text.Length == 0 ? null : Regex.Replace(text, @"\{(\w+)\}", m => m.Groups[1].Value == "me" ? me : m.Groups[1].Value == "form" ? Form(s, me, rand) : m.Groups[1].Value == "better" ? Better(s, me, rand) : follow && last != "build.queue" && m.Groups[1].Value == "b" && s.Building(focus) != null ? focus : Value(m.Groups[1].Value, s, rand));
+                string Fill(string text) => text.Length == 0 ? null : Regex.Replace(text, @"\{(\w+)\}", m => m.Groups[1].Value == "me" ? me : m.Groups[1].Value == "form" ? Form(s, me, rand) : m.Groups[1].Value == "branch" ? Branch(s, me) : m.Groups[1].Value == "better" ? Better(s, me, rand) : follow && last != "build.queue" && m.Groups[1].Value == "b" && s.Building(focus) != null ? focus : Value(m.Groups[1].Value, s, rand));
                 var q = new IslandRequest
                 {
                     Id = Guid.NewGuid().ToString("N"), Uid = s.Account.Uid, Sequence = reply.Sequence + 1,
@@ -156,8 +157,9 @@ internal static class LateFuzzTests
                 if (rand.Next(10) != 0) continue;
                 after = IslandSnapshotCodec.Encode(session.Handle(new IslandRequest()).State);
                 session.Dispose();
+                if (rand.Next(6) == 0) Away(directory, now, on, rand, $"{label} #{i}");
                 bool same = !mixed || rand.Next(2) == 0;
-                if (!same) on = rand.Next(3) == 0 ? -1 : rand.Next(1 << 21);
+                if (!same) on = rand.Next(3) == 0 ? -1 : rand.Next(1 << 23);
                 try { session = Open(directory, () => now, on); reply = session.Handle(new IslandRequest()); }
                 catch (Exception e) { throw new InvalidOperationException("Late fuzz: the save does not open after " + where, e); }
                 Require(!same || after.AsSpan().SequenceEqual(IslandSnapshotCodec.Encode(reply.State)), where + ": reopening changed the island:" + Differences(after, IslandSnapshotCodec.Encode(reply.State)));
@@ -180,17 +182,104 @@ internal static class LateFuzzTests
                     reply = session.Handle(new IslandRequest());
                 }
             }
+            session.Dispose();
+            for (int i = 0; i < 3; i++) Away(directory, now, on, rand, label);
         }
         finally { session.Dispose(); }
     }
 
+    // What long absences used to lose, one island each.
+    static void KnownAbsences(string root)
+    {
+        void Leave(string name, long now, long seconds, Action<IslandState> arrange, string first = null, string payload = null)
+        {
+            string directory = Path.Combine(root, name);
+            var rand = new Random(1);
+            using (var session = Open(directory, () => now, -1))
+            {
+                session.Handle(new IslandRequest());
+                var s = session.Handle(new IslandRequest()).State;
+                Enrich(s, now, rand);
+                foreach (var tech in ResearchCatalog.P2.All) if (tech.Playable) s.Research.Levels[tech.Id] = tech.Levels.Length;
+                var reply = session.Handle(new IslandRequest());
+                void Send(string endpoint, string text)
+                {
+                    reply = session.Handle(new IslandRequest { Id = Guid.NewGuid().ToString("N"), Uid = reply.State.Account.Uid, Sequence = reply.Sequence + 1, Endpoint = endpoint, Payload = text });
+                    Require(reply.Receipt.Accepted, $"{name}: {endpoint} {reply.Receipt.ErrorCode}");
+                }
+                if (first != null) Send(first, payload);
+                // Nothing else may happen soon, or it would settle the island by chance.
+                reply.State.Work.Posts.Clear();
+                reply.State.Wild.NextSpawnAt = now + 10 * 86400;
+                arrange(reply.State);
+                Send(AutoFeed.Endpoint, "enabled=0&below=40&to=80"); // any command writes the save
+            }
+            Away(directory, now, -1, rand, name, seconds);
+        }
+        BuildingState Farm(IslandState s) => s.Buildings.First(b => b.TypeId == "BLD_004");
+        void Upgrade(IslandState s, long end) => s.Jobs.Add(new JobState { Id = "JOB_AWAY", Kind = JobKind.Upgrade, TargetId = Farm(s).Id, BuildingName = new("Nông trại", "Farm"), TargetLevel = Farm(s).Level + 1, StartAt = end - 600, EndAt = end });
+        const long Noon = Start - Start % 86400 + 43200;
+        Leave("Lên cấp rồi nghiên cứu xong", Noon, 7200, s =>
+        {
+            Upgrade(s, Noon + 60);
+            var tech = ResearchCatalog.P2.All.First(x => x.Playable && x.Effects.Any(e => e.Stat == BuildingCatalog.P1.Get(Farm(s).TypeId).Produces + "_production"));
+            s.Research.Levels[tech.Id] = tech.Levels.Length - 1;
+            s.Research.Slots.Clear();
+            s.Research.Slots.Add(new ResearchSlot { TechId = tech.Id, Level = tech.Levels.Length, StartAt = Noon - 600, EndAt = Noon + 3600 });
+            foreach (var b in s.Buildings) (b.CarryMilli, b.LastSettledAt) = (0, Noon);
+        });
+        Leave("Việc ngày xong trước nửa đêm", Noon, 2 * 86400, s =>
+        {
+            Upgrade(s, Noon + 3600);
+            foreach (var q in P1Rules.Default.Quests.Daily) s.Quests.Daily[q.Event] = q.Threshold - 1;
+        });
+        Leave("Rồng về nhận việc", Noon, 3600, s =>
+        {
+            foreach (var d in s.Dragons) if (d.Id != "DRG_F1") d.Energy = 0;
+            foreach (var b in s.Buildings) (b.CarryMilli, b.LastSettledAt) = (0, Noon);
+            s.Work.Posts[Farm(s).Id] = new WorkPost();
+        }, "core.tend", "dragon_id=DRG_F1");
+    }
+
+    // Time away must count exactly like time spent watching: one copy of the island is looked at now and then, the other only at the end.
+    static void Away(string directory, long now, int on, Random rand, string label, long seconds = 0)
+    {
+        long end = now + (seconds > 0 ? seconds : rand.Next(3) switch { 0 => rand.Next(60, 7200), 1 => rand.Next(7200, 86400), _ => rand.Next(86400, 5 * 86400) });
+        byte[] Live(string name, bool watching)
+        {
+            string copy = directory + name;
+            if (Directory.Exists(copy)) Directory.Delete(copy, true);
+            foreach (string file in Directory.GetFiles(directory, "*", SearchOption.AllDirectories))
+            {
+                string to = Path.Combine(copy, Path.GetRelativePath(directory, file));
+                Directory.CreateDirectory(Path.GetDirectoryName(to));
+                File.Copy(file, to);
+            }
+            long at = now;
+            using var session = Open(copy, () => at, on);
+            session.Handle(new IslandRequest());
+            while (watching && at < end)
+            {
+                at = Math.Min(end, at + rand.Next(1, (int)Math.Max(2, (end - now) / 200)));
+                session.Handle(new IslandRequest());
+            }
+            at = end;
+            return IslandSnapshotCodec.Encode(session.Handle(new IslandRequest()).State);
+        }
+        byte[] watched = Live(" xem", true), away = Live(" vắng", false);
+        // Not the same by nature: random ids, when a letter was sent or a gift booked, and the fraction of a health that heals bit by bit.
+        string found = Differences(watched, away, (path, x, y) => path.Contains("Revision") || x is string id && id.StartsWith("JOB_Q") || path.EndsWith("At") && path.StartsWith(".Mail") || path.StartsWith(".Quests.Claimed[") ||
+            path.EndsWith("_health") || path.EndsWith(".Health") && Math.Abs(Convert.ToInt64(x) - Convert.ToInt64(y)) <= 1);
+        Require(found.EndsWith("encoding)"), $"{label}: {end - now} seconds away are not worth the same as watching:{found}");
+    }
+
     /// <summary>The fields that differ between two saves, for the failure message.</summary>
-    static string Differences(byte[] a, byte[] b)
+    static string Differences(byte[] a, byte[] b, Func<string, object, object, bool> skip = null)
     {
         var found = new List<string>();
         void Walk(object x, object y, string path, int depth)
         {
-            if (found.Count >= 8 || depth > 8 || Equals(x, y)) return;
+            if (found.Count >= 8 || depth > 8 || Equals(x, y) || skip != null && skip(path, x, y)) return;
             if (x == null || y == null || x is string || x.GetType().IsPrimitive || x.GetType().IsEnum) { found.Add($"{path} {x ?? "null"} -> {y ?? "null"}"); return; }
             if (x is System.Collections.IEnumerable xs && y is System.Collections.IEnumerable ys)
             {
@@ -307,6 +396,12 @@ internal static class LateFuzzTests
         var d = s.Dragon(dragon);
         var nodes = Evolution.Nodes.Where(n => d == null || n.SpeciesId == d.SpeciesId && n.From == d.Form).ToArray();
         return nodes.Length == 0 ? "NOPE" : nodes[rand.Next(nodes.Length)].Id;
+    }
+
+    static string Branch(IslandState s, string dragon)
+    {
+        var now = Evolution.Nodes.FirstOrDefault(n => n.Id == s.Dragon(dragon)?.Form);
+        return Evolution.Nodes.FirstOrDefault(n => now != null && n.SpeciesId == now.SpeciesId && n.Tier == now.Tier && n != now)?.Id ?? "NOPE";
     }
 
     static string ScrollOf(int n) => $"skill_id=SKL_{n:000}&scroll_id=ITM_{n + 20:000}";

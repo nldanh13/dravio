@@ -1,16 +1,26 @@
 extends SceneTree
-## Đổi .glb công trình trong art/buildings thành lưới có ảnh màu ở assets/models/buildings; game dùng ngay, không sửa code.
+## Đổi .glb trong art/buildings, art/props và art/enemies thành lưới có ảnh màu ở thư mục cùng tên trong assets/models; game dùng ngay, không sửa code.
 ## Chạy: godot --headless --path <thư mục client> -s res://tools/import_buildings.gd [-- BLD_001 ...]
 
-const SOURCE: String = "res://art/buildings/"
-const TARGET: String = "res://assets/models/buildings/"
+const SOURCE: String = "res://art/"
+const TARGET: String = "res://assets/models/"
+const FOLDERS: PackedStringArray = ["buildings/", "props/", "enemies/"]
 const MAX_TRIANGLES: int = 3000
+## Giàn giáo Nhà chính nhiều thanh mảnh, và cả đảo chỉ có một.
+const MORE_TRIANGLES: Dictionary[String, int] = {"props/Scaffold_5": 7200}
 const MAX_PICTURE: int = 1024
 ## Đáy được lệch mặt đất từng này mét.
 const GROUND_SLACK: float = 0.02
+## Loài bay lơ lửng trên mặt đất; trùng HOVER trong tools/art/prepare_prop.py.
+const HOVER: Dictionary[String, float] = {"enemies/ENM_003": 0.2, "enemies/ENM_016": 0.12}
 ## Vật phẩm dựng sẵn lên công trình: tên .glb, chỗ đặt, cỡ.
 const PROPS: Dictionary[String, Array] = {
+	"BLD_009": ["BrassTelescope", Vector3(0.95, 0.05, 0.85), 0.62],
 	"BLD_010": ["CrystalCluster", Vector3(0.18, 0.82, -0.42), 1.0],
+	"BLD_012": ["BronzeBell", Vector3(0.45, 0.04, 0.55), 0.5],
+	"BLD_013": ["GuardianStone", Vector3(0.95, 0.04, 0.95), 0.6],
+	"BLD_014": ["HerbCauldron", Vector3(0.75, 0.04, 0.95), 0.6],
+	"BLD_016": ["MarketGoods", Vector3(-0.2, 0.06, 0.75), 0.9],
 }
 ## Ảnh nén cho GPU, ASTC 6×6 trên Android, giống ảnh của rồng.
 const PICTURE_IMPORT: String = """[remap]
@@ -33,16 +43,17 @@ var _failed: bool = false
 func _initialize() -> void:
 	var wanted: PackedStringArray = OS.get_cmdline_user_args()
 	var ready: Dictionary[String, Array] = {}
-	for file: String in DirAccess.get_files_at(SOURCE):
-		var id: String = file.get_basename()
-		if file.get_extension() != "glb" or PROPS.values().any(func(prop: Array) -> bool: return prop[0] == id) or not wanted.is_empty() and not wanted.has(id):
-			continue
-		var parts: Array[Dictionary] = [_read(id, Transform3D.IDENTITY)]
-		if PROPS.has(id):
-			var prop: Array = PROPS[id]
-			parts.append(_read(prop[0] as String, Transform3D(Basis.from_scale(Vector3.ONE * (prop[2] as float)), prop[1] as Vector3)))
-		if parts.all(func(part: Dictionary) -> bool: return not part.is_empty()):
-			ready[id] = parts
+	for folder: String in FOLDERS:
+		for file: String in DirAccess.get_files_at(SOURCE + folder):
+			var id: String = file.get_basename()
+			if file.get_extension() != "glb" or PROPS.values().any(func(prop: Array) -> bool: return prop[0] == id) or not wanted.is_empty() and not wanted.has(id):
+				continue
+			var parts: Array[Dictionary] = [_read(folder + id, Transform3D.IDENTITY)]
+			if PROPS.has(id):
+				var prop: Array = PROPS[id]
+				parts.append(_read(folder + (prop[0] as String), Transform3D(Basis.from_scale(Vector3.ONE * (prop[2] as float)), prop[1] as Vector3)))
+			if parts.all(func(part: Dictionary) -> bool: return not part.is_empty()):
+				ready[folder + id] = parts
 	# Ảnh phải được Godot nhập xong thì lưới mới trỏ tới bản nén.
 	if OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--import"]) != 0:
 		_fail("Godot không nhập được ảnh")
@@ -110,8 +121,9 @@ func _write(id: String, parts: Array) -> void:
 	made.generate_lods(25.0, 60.0, [])
 	var mesh: ArrayMesh = made.get_mesh()
 	var low: float = mesh.get_aabb().position.y
-	if triangles > MAX_TRIANGLES or absf(low) > GROUND_SLACK:
-		_fail("%s: %d tam giác (tối đa %d), đáy ở %.3f m" % [id, triangles, MAX_TRIANGLES, low])
+	var most: int = MORE_TRIANGLES.get(id, MAX_TRIANGLES)
+	if triangles > most or absf(low - HOVER.get(id, 0.0)) > GROUND_SLACK:
+		_fail("%s: %d tam giác (tối đa %d), đáy ở %.3f m" % [id, triangles, most, low])
 		return
 	var error: Error = ResourceSaver.save(mesh, TARGET + id + ".res", ResourceSaver.FLAG_COMPRESS)
 	if error != OK:
