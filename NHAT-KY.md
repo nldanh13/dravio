@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Ném bóng cho rồng nhặt
+
+- Thêm nút Ném bóng trên đầu con rồng vừa chạm. Bóng bay vòng cung rồi nảy hai cái, rồng dõi theo, chạy tới cúi ngậm, mang về chỗ cũ, nhả ra và mừng.
+- Bị vướng nhà cửa thì ném gần hơn, bị quây kín thì không hiện nút. Nhấc rồng lên giữa chừng thì bóng biến mất. Chỉ để vui, không gửi gì lên máy chủ.
+- Mã ở `Client/scripts/world/play_ball.gd` và `dragon_pranks.gd`, bài kiểm ở `test_dragon_menu.gd`.
+
 ## 26/12/2026 · Bấm vào rồng hiện nút gợi ý chơi cùng
 
 - Chạm một con rồng thì trên đầu nó hiện các nút: Vuốt ve, Trổ tài (phà hơi theo hệ), Trêu bạn (chọc con khác hệ ở gần) và Tắm biển (chạy ra biển bơi rồi vào rũ khô). Thẻ nhanh ở dưới giữ nguyên.
