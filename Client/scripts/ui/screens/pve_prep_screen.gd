@@ -499,9 +499,14 @@ func _footer(state: IslandState, now: int) -> Control:
 	var note: Label = UiKit.paragraph(wrong if not wrong.is_empty() else _hint(), "ErrorLabel" if not wrong.is_empty() else "SoftLabel", 120)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	note.size_flags_stretch_ratio = 20.0 if tight else 1.0
-	# Câu báo lỗi dài mà chen giữa hàng nút đã chật thì xuống bảy tám dòng, đẩy cả cửa sổ thu nhỏ; nó đứng riêng một dòng ở trên.
-	var above: bool = tight and not wrong.is_empty()
-	if not above:
+	# Câu báo lỗi dài mà chen giữa hàng đã có hai nút phụ thì xuống bảy tám dòng, đẩy cả cửa sổ thu nhỏ; nó đứng riêng một dòng ở trên.
+	var above: bool = line.get_child_count() > 1 and not wrong.is_empty()
+	if above:
+		# Rộng sẵn, để lần đo đầu không tưởng câu này xuống bảy tám dòng.
+		note.custom_minimum_size.x = 700
+	else:
+		if line.get_child_count() == 1:
+			note.custom_minimum_size.x = 300
 		line.add_child(note)
 	var fight: Button = WriteLock.guard(UiKit.button(I18n.t("ui.prep.fight" if not Session.is_busy() else "ui.battle.pending"), _fight, "PrimaryButton"))
 	fight.custom_minimum_size.x = 260
