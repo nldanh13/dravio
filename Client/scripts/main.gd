@@ -41,6 +41,10 @@ var _wait: Timer = Timer.new()
 
 
 func _ready() -> void:
+	var view: Vista = Vista.new(Color("7cc7ea"), Color("fff1cf"), Palette.GRASS, 0.0, true)
+	UiKit.fill(view)
+	_boot.add_child(view)
+	_boot.move_child(view, 0)
 	Session.link_changed.connect(_on_link)
 	Session.state_changed.connect(_on_state)
 	Session.advanced.connect(_on_advanced)
@@ -135,6 +139,7 @@ func _on_link(link: Session.Link, code: String) -> void:
 			if _was_lost:
 				_was_lost = false
 				_say_back()
+	_lock_writes()
 
 
 ## Chỉ là mất mạng: dữ liệu cũ vẫn xem được nên hộp báo đóng được. Các lỗi khác phải xử lý xong mới chơi tiếp.
@@ -179,11 +184,11 @@ func _draw_version() -> void:
 	var uid: String = VisitLog.last_uid()
 	var version: String = str(ProjectSettings.get_setting("application/config/version"))
 	if uid.is_empty():
-		_version.add_child(UiKit.label(I18n.t("ui.boot.version_only", {"v": version}), "SoftLabel"))
+		_version.add_child(UiKit.panel("ChipPanel", UiKit.label(I18n.t("ui.boot.version_only", {"v": version}), "SoftLabel")))
 		return
 	var copy: HoldButton = HoldButton.new(I18n.t("ui.boot.version", {"v": version, "id": LeaderScreen.short_uid(uid)}), _copy_id.bind(uid))
 	copy.theme_type_variation = "GhostButton"
-	_version.add_child(copy)
+	_version.add_child(UiKit.panel("ChipPanel", copy))
 
 
 func _copy_id(uid: String) -> void:
@@ -294,6 +299,11 @@ func _on_long_lost() -> void:
 	if Session.link == Session.Link.RECONNECTING:
 		_was_lost = true
 		_draw_link_strip()
+		_lock_writes()
+
+
+func _lock_writes() -> void:
+	WriteLock.turn(get_tree(), _was_lost and Session.link != Session.Link.ONLINE)
 
 
 ## Dải mảnh ở mép trên: lệnh gửi lâu chưa có trả lời, đang nối lại, hoặc đã mất mạng và hộp báo đã đóng (chạm để mở lại hộp).

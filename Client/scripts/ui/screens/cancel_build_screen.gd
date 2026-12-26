@@ -25,8 +25,8 @@ func _draw_body(body: VBoxContainer, state: IslandState) -> void:
 		body.add_child(UiKit.amounts(held))
 	var line: HBoxContainer = UiKit.row(20)
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
-	line.add_child(UiKit.button(I18n.t("ui.bld.cancel.confirm_build" if fresh else "ui.bld.cancel.confirm"), func() -> void:
+	line.add_child(WriteLock.guard(UiKit.button(I18n.t("ui.bld.cancel.confirm_build" if fresh else "ui.bld.cancel.confirm"), func() -> void:
 		if Session.send(BuildRules.CANCEL, "", "job_id=%s&preview_id=local" % job.id):
-			Router.back()))
+			Router.back())))
 	line.add_child(UiKit.button(I18n.t("ui.btn.keep"), Router.back, "PrimaryButton"))
 	body.add_child(line)

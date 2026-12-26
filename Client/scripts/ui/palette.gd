@@ -7,6 +7,10 @@ const RAISED: Color = Color("f3e0ba")
 ## Mặt nút phụ và chân nút. Đậm hơn thẻ để nút không chìm vào nền.
 const BUTTON: Color = Color("f7d796")
 const BUTTON_EDGE: Color = Color("cd9750")
+## Mặt giấy trong khung gỗ, thẻ sáng nổi trên giấy, và ô chạm được trong lưới.
+const PAPER: Color = Color("f6e7c6")
+const CARD: Color = Color("fffaf0")
+const CELL: Color = Color("fdefd0")
 const SHUT: Color = Color("e6d9bf")
 const SCRIM: Color = Color("2b1d128c")
 const TEXT: Color = Color("3d2a1b")

@@ -9,15 +9,8 @@ func _initialize() -> void:
 		push_error("Không tạo được một bề mặt.")
 		quit(1)
 		return
-	var output := result.surface_get_arrays(0)
-	var colors: PackedColorArray = output[Mesh.ARRAY_COLOR]
-	var ok := output[Mesh.ARRAY_TEX_UV] == null and result.surface_get_material(0) == null
-	ok = ok and result.surface_get_array_index_len(0) == 6 and colors.size() == 6
-	# Hai mặt chung vị trí nhưng tách UV phải giữ hai màu riêng.
-	for i in colors.size():
-		var expected := Color.RED if i < 3 else Color.GREEN
-		ok = ok and colors[i].is_equal_approx(expected)
-	var mat := sample.surface_get_material(0) as StandardMaterial3D
+	var ok := _keeps_detail(sample.get_mesh(), result)
+	var mat := sample.get_surface_material(0) as StandardMaterial3D
 	mat.emission_enabled = true
 	ok = ok and bake(sample) == null
 	mat.emission_enabled = false
@@ -25,17 +18,41 @@ func _initialize() -> void:
 	ok = ok and bake(sample) == null
 	ok = ok and bake(_sample(true)) == null
 	if not ok:
-		push_error("Sai màu, số tam giác hoặc điều kiện nhận lưới.")
+		push_error("Mất ảnh gốc, sai UV, lưới hoặc điều kiện nhận nguồn.")
 	else:
-		print("OK • Chuyển màu đỉnh và từ chối nguồn không phù hợp")
+		print("OK • Giữ chi tiết ảnh, UV, lưới và từ chối nguồn không phù hợp")
 	quit(0 if ok else 1)
 
 
-func _sample(outside: bool = false) -> ArrayMesh:
+func _keeps_detail(source: ArrayMesh, result: ArrayMesh) -> bool:
+	var input := source.surface_get_arrays(0)
+	var output := result.surface_get_arrays(0)
+	# Hai mặt chung vị trí nhưng tách UV phải đọc đúng hai nửa ảnh.
+	for slot: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_INDEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV]:
+		if output[slot] != input[slot]:
+			return false
+	var original := source.surface_get_material(0) as StandardMaterial3D
+	var skin := result.surface_get_material(0) as StandardMaterial3D
+	if skin == null or skin.albedo_texture == null or skin == original:
+		return false
+	var image := skin.albedo_texture.get_image()
+	var before := original.albedo_texture.get_image()
+	return image != null and image.has_mipmaps() and not before.has_mipmaps() \
+			and image.get_size() == before.get_size() and image.get_format() == before.get_format() \
+			and image.get_data().slice(0, image.get_mipmap_offset(1)) == before.get_data() \
+			and skin.albedo_color == original.albedo_color and skin.cull_mode == original.cull_mode \
+			and skin.specular_mode == BaseMaterial3D.SPECULAR_DISABLED
+
+
+func _sample(outside: bool = false) -> ImporterMesh:
 	var img := Image.create(16, 16, false, Image.FORMAT_RGB8)
 	img.fill(Color.RED)
 	img.fill_rect(Rect2i(8, 0, 8, 16), Color.GREEN)
+	# Chi tiết một pixel ở giữa tam giác sẽ biến mất nếu chỉ lấy màu đỉnh.
+	img.set_pixel(3, 4, Color.WHITE)
 	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.9, 0.85, 0.8)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.albedo_texture = ImageTexture.create_from_image(img)
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
@@ -50,7 +67,6 @@ func _sample(outside: bool = false) -> ArrayMesh:
 		Vector2(-0.1 if outside else 0.1, 0.1), Vector2(0.4, 0.1), Vector2(0.1, 0.9),
 		Vector2(0.6, 0.9), Vector2(0.9, 0.1), Vector2(0.9, 0.9)])
 	a[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 3, 4, 5])
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-	mesh.surface_set_material(0, mat)
+	var mesh := ImporterMesh.new()
+	mesh.add_surface(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, mat, "mẫu", Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
 	return mesh

@@ -19,7 +19,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	if Session.state != null:
-		_fresh = SeenItems.first_look("buildings", Session.state, BuildRules.unlocked(Session.state))
+		_fresh = SeenItems.first_look(BUILDINGS, Session.state, BuildRules.unlocked(Session.state))
 	super()
 
 

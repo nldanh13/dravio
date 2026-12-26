@@ -11,8 +11,13 @@ env:
   GODOT_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
 jobs:
   client:
+    # Hai nửa chạy cùng lúc: một lượt tuần tự mất 16 phút, và nửa này hỏng thì vẫn biết kết quả nửa kia.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [rules, play]
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,6 +29,7 @@ jobs:
         with:
           dotnet-version: '8.0.x'
       - name: Âm thanh, phông chữ và ảnh trong client có khai nguồn và giấy phép
+        if: matrix.part == 'rules'
         run: node Backend/QA/check-licenses.mjs
       - name: Cài Godot Standard và kiểm SHA-512
         run: |
@@ -38,13 +44,16 @@ jobs:
       - name: Nhập tài nguyên
         run: godot --headless --path Client --import
       - name: Nạp project rồi thoát, không được có lỗi script
+        if: matrix.part == 'rules'
         run: |
           set -euo pipefail
           godot --headless --path Client --quit 2>&1 | tee "$RUNNER_TEMP/load.log"
           if grep -E 'SCRIPT ERROR|Parse Error|^ERROR' "$RUNNER_TEMP/load.log"; then exit 1; fi
       - name: Test GDScript
+        if: matrix.part == 'rules'
         run: godot --headless --path Client res://tests/run_tests.tscn
       - name: Đảo 40 rồng không vượt ngân sách lượt vẽ
+        if: matrix.part == 'rules'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libgl1
           xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path Client res://tests/scene_cost.tscn
@@ -52,27 +61,47 @@ jobs:
         run: |
           dotnet build Backend/IslandServer -c Release
           npm ci --prefix Backend/Realtime
+      - name: Kiểm tra mạng, mở lại đảo và giao diện P1 khi tắt các tính năng mở rộng
+        if: matrix.part == 'rules'
+        run: |
+          node Client/tools/check-live.mjs --p1
+          node Client/tools/check-live.mjs --p1 --rough
+          node Client/tools/check-live.mjs --p1 --ui
       - name: Chơi hướng dẫn qua mạng với IslandServer thật
+        if: matrix.part == 'rules'
         run: node Client/tools/check-live.mjs
       - name: Mở màn và bấm nút ngẫu nhiên trên các đảo do bot máy chủ tạo ra
+        if: matrix.part == 'rules'
         run: node Client/tools/check-monkey.mjs
       - name: Lệnh mạng qua đường truyền chập chờn, đổi Wi-Fi sang 4G
+        if: matrix.part == 'rules'
         run: node Client/tools/check-live.mjs --rough
       - name: Chơi hướng dẫn bằng cú chạm trên giao diện
+        if: matrix.part == 'rules'
         run: node Client/tools/check-live.mjs --ui
       - name: Chơi lại trên màn 20:9 có tai thỏ với chữ dài thêm 40%
+        if: matrix.part == 'play'
         run: node Client/tools/check-live.mjs --ui --lang en --size 1600x720 --cutout 90 --stretch 0.4
       - name: Chơi lại trên màn 4:3 với cỡ chữ lớn nhất
+        if: matrix.part == 'rules'
         run: node Client/tools/check-live.mjs --ui --size 1024x768 --text 1.3
       - name: Đánh PvE bằng cú chạm, từ bản đồ ải tới kết quả và xem lại
+        if: matrix.part == 'play'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq faketime
           node Client/tools/check-live.mjs --pve
       - name: Nghiên cứu ở Học viện bằng cú chạm
+        if: matrix.part == 'play'
         run: node Client/tools/check-live.mjs --research
       - name: Gửi và gọi đoàn thám hiểm bằng cú chạm
+        if: matrix.part == 'play'
         run: node Client/tools/check-live.mjs --expedition
       - name: Chăm Lõi Đảo và chống một đợt bão bằng cú chạm
+        if: matrix.part == 'play'
         run: node Client/tools/check-live.mjs --storm
+      - name: Đưa một rồng lên hình bậc ba bằng cú chạm
+        if: matrix.part == 'play'
+        run: node Client/tools/check-live.mjs --evolve
       - name: Chọn chuyên môn công trình bằng cú chạm
+        if: matrix.part == 'play'
         run: node Client/tools/check-live.mjs --specialize

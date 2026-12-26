@@ -1,0 +1,149 @@
+extends TestCase
+
+
+func _touch(camera: IslandCamera, point: Vector2, down: bool, canceled: bool = false, finger: int = 0) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = finger
+	event.position = point
+	event.pressed = down
+	event.canceled = canceled
+	camera._unhandled_input(event)
+
+
+func _drag(camera: IslandCamera, canceled: bool) -> void:
+	var start := Vector2(640, 360)
+	_touch(camera, start, true)
+	var drag := InputEventScreenDrag.new()
+	drag.position = start + Vector2(120, 0)
+	camera._unhandled_input(drag)
+	_touch(camera, drag.position, false, canceled)
+
+
+func _finish_glide(camera: IslandCamera) -> void:
+	if camera._glide != null and camera._glide.is_running():
+		camera._glide.custom_step(1.0)
+
+
+func _tap(camera: IslandCamera, point: Vector2) -> void:
+	_touch(camera, point, true)
+	_touch(camera, point, false)
+
+
+func test_only_consecutive_ground_taps_zoom() -> void:
+	var point := Vector2(640, 360)
+	for action: String in ["pan", "pinch", "wheel", "place", "paint"]:
+		var camera := IslandCamera.new()
+		Session.add_child(camera)
+		_tap(camera, point)
+		match action:
+			"pan":
+				_drag(camera, false)
+			"pinch":
+				_touch(camera, point, true)
+				_touch(camera, point + Vector2(100, 0), true, false, 1)
+				var drag := InputEventScreenDrag.new()
+				drag.index = 1
+				drag.position = point + Vector2(125, 0)
+				camera._unhandled_input(drag)
+				_touch(camera, drag.position, false, false, 1)
+				_touch(camera, point, false)
+			"wheel":
+				var wheel := InputEventMouseButton.new()
+				wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+				wheel.position = point
+				wheel.pressed = true
+				camera._unhandled_input(wheel)
+			"place", "paint":
+				camera.placing = action == "place"
+				camera.painting = action == "paint"
+				_tap(camera, point)
+				camera.placing = false
+				camera.painting = false
+		var distance := camera.distance()
+		if action in ["pinch", "wheel"]:
+			check(distance < IslandCamera.START_DISTANCE, action + " zoomed in")
+		_tap(camera, point)
+		_finish_glide(camera)
+		equal(camera.distance(), distance, "single tap after " + action)
+		_tap(camera, point)
+		_finish_glide(camera)
+		equal(camera.distance(), IslandCamera.NEAR_DISTANCE, "new double tap after " + action)
+		camera.free()
+
+
+func test_canceled_drag_stops_without_momentum() -> void:
+	var before: bool = Settings.reduced_motion
+	Settings.reduced_motion = false
+	var camera := IslandCamera.new()
+	Session.add_child(camera)
+	var start := camera.view()
+	_drag(camera, true)
+	var stopped := camera.view()
+	check(not start.is_equal_approx(stopped), "drag moved the island")
+	_finish_glide(camera)
+	check(camera.view().is_equal_approx(stopped), "cancel must not coast")
+	camera.restore(start)
+	_drag(camera, false)
+	var released := camera.view()
+	_finish_glide(camera)
+	check(not camera.view().is_equal_approx(released), "normal release still coasts")
+	camera.free()
+	Settings.reduced_motion = before
+
+
+func test_interruption_breaks_the_double_tap() -> void:
+	var point := Vector2(640, 360)
+	for reason: int in [0, Node.NOTIFICATION_APPLICATION_FOCUS_OUT, Node.NOTIFICATION_APPLICATION_PAUSED]:
+		var camera := IslandCamera.new()
+		Session.add_child(camera)
+		var start := camera.distance()
+		_touch(camera, point, true)
+		_touch(camera, point, false)
+		_touch(camera, point, true)
+		if reason == 0:
+			_touch(camera, point, false, true)
+		else:
+			camera.notification(reason)
+		_touch(camera, point, true)
+		_touch(camera, point, false)
+		_finish_glide(camera)
+		equal(camera.distance(), start, "first tap after interruption %d" % reason)
+		_touch(camera, point, true)
+		_touch(camera, point, false)
+		_finish_glide(camera)
+		equal(camera.distance(), IslandCamera.NEAR_DISTANCE, "fresh double tap %d" % reason)
+		camera.free()
+
+
+func test_manual_zoom_interrupts_a_double_tap_in_progress() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	for action: String in ["wheel", "magnify"]:
+		var camera := IslandCamera.new()
+		Session.add_child(camera)
+		var center := camera.get_viewport().get_visible_rect().size / 2
+		_tap(camera, center)
+		_tap(camera, center)
+		camera._glide.custom_step(0.15)
+		var distance := camera.distance()
+		var point := center + Vector2(115, -62)
+		var ground := camera.ground_at(point)
+		if action == "wheel":
+			var wheel := InputEventMouseButton.new()
+			wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+			wheel.position = point
+			wheel.pressed = true
+			camera._unhandled_input(wheel)
+			check(camera.distance() > distance, "wheel zoomed out")
+		else:
+			var pinch := InputEventMagnifyGesture.new()
+			pinch.factor = 1.17
+			pinch.position = point
+			camera._unhandled_input(pinch)
+			check(camera.distance() < distance, "trackpad zoomed in")
+		var applied := camera.view()
+		_finish_glide(camera)
+		check(camera.view().is_equal_approx(applied), action + " keeps the new zoom")
+		check(camera.ground_at(point).distance_to(ground) < 0.001, action + " keeps the ground under the cursor")
+		camera.free()
+	Settings.reduced_motion = before

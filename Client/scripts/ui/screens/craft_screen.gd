@@ -130,18 +130,6 @@ static func _needs(recipe: Catalog.Recipe, state: IslandState) -> HBoxContainer:
 	return line
 
 
-## Nơi kiếm món đang thiếu đầu tiên và nút dẫn tới đó.
-static func _where(recipe: Catalog.Recipe, state: IslandState) -> Control:
-	for id: String in recipe.inputs:
-		if state.item_count(id) >= recipe.inputs[id]:
-			continue
-		for source: Catalog.ItemSource in BagRules.sources(Catalog.p1().item(id), state):
-			var place: BagRules.Place = BagRules.place(source, Catalog.p1().item(id), state)
-			if place != null and place.screen != "craft":
-				return BagScreen.source_row(source, Catalog.p1().item(id), state)
-	return null
-
-
 func _detail(side: VBoxContainer, state: IslandState, recipe: Catalog.Recipe) -> void:
 	var most: int = CraftRules.max_quantity(recipe, state)
 	_quantity = clampi(_quantity, 1, most)
@@ -170,9 +158,6 @@ func _detail(side: VBoxContainer, state: IslandState, recipe: Catalog.Recipe) ->
 		var cost: HBoxContainer = UiKit.amounts(gold, state)
 		cost.alignment = BoxContainer.ALIGNMENT_CENTER
 		info.add_child(cost)
-	var where: Control = _where(recipe, state) if CraftRules.is_open(recipe, state) else null
-	if where != null:
-		info.add_child(where)
 	var about: String = "ui.gear.about." + (Catalog.p1().gear(recipe.gear).stat if not recipe.gear.is_empty() else "")
 	if I18n.has_key(about):
 		info.add_child(UiKit.centred(I18n.t(about), "SoftLabel"))
@@ -187,6 +172,14 @@ func _detail(side: VBoxContainer, state: IslandState, recipe: Catalog.Recipe) ->
 		side.add_child(UiKit.centred(block, "ErrorLabel"))
 	var craft: Button = UiKit.button(I18n.t("ui.craft.confirm"), _ask.bind(recipe), "PrimaryButton")
 	craft.disabled = not block.is_empty()
+	if craft.disabled and CraftRules.is_open(recipe, state):
+		# Chỉ thiếu nguyên liệu: thay nút khóa bằng nút nói thiếu bao nhiêu và kiếm ở đâu.
+		craft.free()
+		var gold: Dictionary[String, int] = {}
+		if recipe.gold > 0:
+			gold["gold"] = recipe.gold
+		craft = ShortageView.button(gold, self, recipe.inputs)
+		craft.pressed.connect(func() -> void: _dialog_valid = Callable()) # điều kiện của hộp trước không áp cho hộp này
 	var spare: GearState = GearRules.spare(state, recipe.gear) if made != null else null
 	if spare == null:
 		side.add_child(craft)

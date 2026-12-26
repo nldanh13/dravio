@@ -16,7 +16,7 @@ Số liệu lấy từ GameData, [Art bible](GDD-2.0/02-World-Art-Audio/ART_BIBL
 
 | Mục | Yêu cầu |
 |---|---|
-| Tệp | Công trình: FBX. Rồng: GLB kèm ảnh ([quy ước riêng](NHAP-RONG-3D.md)). 1 đơn vị = 1 m, +Y lên, +Z là mặt trước, đã áp transform (scale 1, không xoay) |
+| Tệp | Công trình: GLB, một lưới, một ảnh màu 1024 px. Rồng: GLB kèm ảnh ([quy ước riêng](NHAP-RONG-3D.md)). 1 đơn vị = 1 m, +Y lên, +Z là mặt trước, đã áp transform (scale 1, không xoay) |
 | Texture | Tối đa 1024 × 1024, PNG sRGB 8 bit, để rời, không nhúng trong FBX. Godot tự nén cho Android khi nhập |
 | Vật liệu | Tối đa 2 mỗi model. Nên dùng chung một atlas cho 6 công trình và một atlas cho 5 rồng. Không dùng chung atlas giữa nhà và rồng |
 | LOD | Đủ 3 mức, đặt tên mesh `_LOD0`, `_LOD1`, `_LOD2`, mức sau phải nhẹ hơn mức trước |
@@ -28,14 +28,16 @@ Mỗi công trình tối đa **3.000 / 1.200 / 300 tam giác** (LOD0 / LOD1 / LO
 
 | Tệp | Công trình | Ô đất | Cạnh lớn nhất | Tường | Mái | Nhận dạng |
 |---|---|---|---|---|---|---|
-| `BLD_001.fbx` | Nhà chính | 5 × 5 | 4,5 m | `#E8D3A8` | `#C0563B` | Nhà hai tầng nền đá, mái ngói to, ống khói, cửa vòm, cột cờ |
-| `BLD_003.fbx` | Tổ rồng | 3 × 3 | 2,5 m | `#CFC4E6` | `#7E5BB5` | Vòng đá thấp, ổ rơm, trứng ở giữa |
-| `BLD_004.fbx` | Nông trại | 3 × 3 | 2,5 m | `#E9DDB8` | `#9CBF4E` | Kho thóc nhỏ, ba luống cây, hàng rào thấp |
-| `BLD_005.fbx` | Xưởng gỗ | 3 × 3 | 2,5 m | `#C99A67` | `#6E4A2A` | Lán mái lệch, đống gỗ tròn, gốc cây có rìu |
-| `BLD_006.fbx` | Mỏ đá | 3 × 3 | 2,5 m | `#B9C1C7` | `#6F7A83` | Khối đá xám tròn cạnh, giàn gỗ, đá đã đẽo |
-| `BLD_007.fbx` | Mỏ vàng | 3 × 3 | 2,5 m | `#E5D6A6` | `#D9A93A` | Cửa hầm khung gỗ, xe goòng, quặng vàng |
+| `BLD_001.glb` | Nhà chính | 5 × 5 | 4,5 m | `#E8D3A8` | `#C0563B` | Nhà hai tầng nền đá, mái ngói to, ống khói, cửa vòm, cột cờ |
+| `BLD_003.glb` | Tổ rồng | 3 × 3 | 2,5 m | `#CFC4E6` | `#7E5BB5` | Vòng đá thấp, ổ rơm, trứng ở giữa |
+| `BLD_004.glb` | Nông trại | 3 × 3 | 2,5 m | `#E9DDB8` | `#9CBF4E` | Kho thóc nhỏ, ba luống cây, hàng rào thấp |
+| `BLD_005.glb` | Xưởng gỗ | 3 × 3 | 2,5 m | `#C99A67` | `#6E4A2A` | Lán mái lệch, đống gỗ tròn, gốc cây có rìu |
+| `BLD_006.glb` | Mỏ đá | 3 × 3 | 2,5 m | `#B9C1C7` | `#6F7A83` | Khối đá xám tròn cạnh, giàn gỗ, đá đã đẽo |
+| `BLD_007.glb` | Mỏ vàng | 3 × 3 | 2,5 m | `#E5D6A6` | `#D9A93A` | Cửa hầm khung gỗ, xe goòng, quặng vàng |
 
 Màu phụ dùng chung: viền `#F4EBD3`, gỗ `#9C6B3F`, đá `#9AA3A8`, rơm `#E3C26B`, lá `#4E8C3A`, cửa sổ `#9ED4E8`.
+
+Hai cột màu là gợi ý ban đầu. Model đang dùng theo ảnh mẫu của chủ dự án: Nhà chính mái ngói xanh ngọc, Tổ rồng là vòng đá tím khắc xoắn.
 
 Alpha chỉ cần một hình cho mỗi công trình. Hình theo cấp làm sau.
 
@@ -97,7 +99,11 @@ Làm sau: `Primary`, `PanelClose`, `EggStart` và nhạc nền.
 ## 6. Giao tệp và duyệt
 
 1. Rồng: đặt `DRG_00x.glb` vào `Client/art/dragons/`. Mở Godot là tệp tự thành model trong game; các bước và lỗi thường gặp ở [Nhập rồng 3D](NHAP-RONG-3D.md).
-2. Công trình: đặt FBX và texture vào `Client/assets/models/buildings/`, đúng tên ở bảng trên, mở project `Client` bằng Godot 4 để nhập, rồi sửa đường dẫn nạp trong `Client/scripts/world/building_view.gd`. Chưa có script nhập tự động cho công trình.
-3. Xem model trên đảo ở ba mức zoom trước khi duyệt.
+2. Công trình:
+   - Bản gốc nhiều triệu tam giác (Meshy): chạy `python tools/art/prepare_building.py BLD_00x nguon.glb Client/art/buildings/BLD_00x.glb [ban-nhe.glb]` (cần `pip install bpy`). Công cụ đưa về đúng cỡ, đúng số tam giác, tô màu và bóng của bản gốc lên một ảnh. Có bản nhẹ làm tay thì đưa vào cuối lệnh để dùng lưới đó.
+   - Kho và Kho tinh thể chưa có bản Meshy, dựng bằng `tools/art/build_storage.py`. Có bản Meshy thì thay bằng lệnh trên.
+   - Chạy `godot --headless --path Client -s res://tools/import_buildings.gd -- BLD_00x` để đổi GLB thành model trong game, rồi `godot --rendering-driver opengl3 --path Client -s res://tools/shoot_buildings.gd -- BLD_00x` để chụp lại ảnh trong menu.
+3. Vật nhỏ (giàn giáo, trứng theo hệ, cây, đá): chạy `python tools/art/prepare_prop.py OakTree nguon.glb Client/art/props/OakTree.glb` rồi chạy `import_buildings.gd -- OakTree` như công trình. Tên tệp quyết định chỗ dùng: `Scaffold_2/3/5` theo cạnh ô đất, `Egg_<hệ>` cho trứng trong tổ, vật hoang theo bảng `PICTURED` trong `obstacle_view.gd`. Cảnh ven đảo theo bảng `PIECES` và `FOREST` trong `shore_life.gd`, hàng chờ thu hoạch theo `GOODS` trong `building_view.gd`, đồ bày cạnh công trình theo `PROPS` trong `import_buildings.gd`.
+4. Xem model trên đảo ở ba mức zoom trước khi duyệt.
 
-**Client Godot chưa có phòng duyệt Art.** Khi chưa có tệp của họa sĩ, đảo dùng model tự dựng (`Client/assets/models/buildings/BLD_00x.res`, `Client/assets/models/dragons/DRG_00x.scn`, sinh bởi `Client/tools/build_models.gd`). Đặt tệp vào thư mục không đổi `approved_assets` trong GameData.
+**Client Godot chưa có phòng duyệt Art.** Khi chưa có tệp của họa sĩ, đảo dùng model tự dựng (sinh bởi `Client/tools/build_models.gd`, bỏ qua mã đã có GLB). Đặt tệp vào thư mục không đổi `approved_assets` trong GameData.

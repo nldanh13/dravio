@@ -23,6 +23,8 @@ godot --headless --path Client -s res://tools/export_rigs.gd -- <thư mục nh�
 
 Trong Blender: File → Import → glTF 2.0. Xóa hoặc ẩn thân mẫu, đặt lưới mới vào cùng chỗ, gắn vào khung xương (Armature Deform). Được xoay hướng xương tùy ý; script nhập chỉ dùng **tên** và **vị trí khớp**.
 
+Xà long dựng với khung `pelvis`, `neck_xx`, `tail_07`…`tail_21` thì đổi khung trước: `python3 tools/art/prepare_serpent.py nguon.glb Client/art/dragons/DRG_016.glb`.
+
 ## 2. Quy ước của tệp .glb
 
 | Mục | Yêu cầu | Sai thì |

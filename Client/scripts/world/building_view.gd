@@ -4,12 +4,19 @@ extends Node3D
 
 const FOLDER: String = "res://assets/models/buildings/"
 const FALLBACK: String = "BLD_008"
-const TIMBER: Color = Color("a06a3c")
-const PLANK: Color = Color("c99b5f")
-## Tâm ổ rơm trong model Tổ rồng.
-const NEST: Vector3 = Vector3(-0.5, 0.36, 0.62)
-const EGG: Color = Color("fbeed2")
-const EGG_SPOT: Color = Color("9cc77a")
+const PROPS: String = "res://assets/models/props/"
+## Hàng chờ thu hoạch bày ở góc trước công trình: hình, cỡ.
+const GOODS: Dictionary[String, Array] = {
+	"BLD_004": ["RipeBerries", 1.1],
+	"BLD_005": ["LogPile", 0.8],
+	"BLD_006": ["CutStonePile", 0.8],
+	"BLD_007": ["GoldMineCart", 0.7],
+}
+## Đáy trứng trong ổ của model Tổ rồng, theo điểm gắn sk_egg của họa sĩ.
+const NEST: Vector3 = Vector3(0.03, 0.3, -0.01)
+const EGG_SIZE: float = 0.695
+## Trứng lai chưa rõ hệ: vỏ đủ màu.
+const EGG_UNKNOWN: String = "mystery"
 ## Bong bóng báo trứng trong tổ đã nở, thay cho mã tài nguyên.
 const EGG_READY: String = "egg"
 ## Dấu mời nghiên cứu so với bong bóng thu hoạch.
@@ -23,10 +30,14 @@ var type_id: String
 var height: float = 2.5
 var _bubble: Sprite3D
 var _plate: Sprite3D
+var _shaking: Tween
 var target: WorldTarget
 var _label: Label3D
 var _scaffold: Node3D
-var _egg: Node3D
+var _egg: MeshInstance3D
+## Hàng đang chờ thu hoạch.
+var _goods: MeshInstance3D
+var _egg_kind: String = ""
 var _footprint: float
 var _prop: HolidayProp
 var _holiday: String = ""
@@ -52,7 +63,9 @@ static func model(type: String) -> MeshInstance3D:
 	var body: MeshInstance3D = MeshInstance3D.new()
 	var path: String = FOLDER + type + ".res"
 	body.mesh = load(path if ResourceLoader.exists(path) else FOLDER + FALLBACK + ".res") as Mesh
-	body.material_override = preload("res://assets/models/model.tres")
+	# Model nhập từ .glb mang ảnh màu riêng; model nặn bằng code chỉ có màu đỉnh.
+	if body.mesh.surface_get_material(0) == null:
+		body.material_override = preload("res://assets/models/model.tres")
 	return body
 
 
@@ -117,11 +130,17 @@ func set_label(text: String) -> void:
 	_label.text = text
 
 
+## Chỗ đặt tên trong thế giới.
+func label_anchor() -> Vector3:
+	return position + _label.position
+
+
 func set_label_visible(on: bool) -> void:
 	_label.visible = on and not _bubble.visible
 
 
 func set_bubble(resource: String) -> void:
+	_show_goods(not resource.is_empty())
 	if resource.is_empty():
 		_bubble.hide()
 	elif not _bubble.visible:
@@ -131,6 +150,17 @@ func set_bubble(resource: String) -> void:
 	if _done != null:
 		_done.visible = not _bubble.visible
 	_label.visible = not _bubble.visible
+
+
+func _show_goods(on: bool) -> void:
+	if on and _goods == null and GOODS.has(type_id):
+		_goods = MeshInstance3D.new()
+		_goods.mesh = load(PROPS + (GOODS[type_id][0] as String) + ".res")
+		_goods.scale = Vector3.ONE * (GOODS[type_id][1] as float)
+		_goods.position = Vector3(_footprint * 0.36, 0, _footprint * 0.4)
+		_model.add_child(_goods)
+	if _goods != null:
+		_goods.visible = on
 
 
 ## Treo dấu nhỏ [param id] trên nóc, mã rỗng thì cất. Dấu không che tên và nhường chỗ cho dấu ✓.
@@ -227,6 +257,16 @@ func has_bubble() -> bool:
 	return _bubble.visible
 
 
+## Bong bóng lắc qua lại khi chưa thu được.
+func refuse() -> void:
+	if Settings.reduced_motion or _shaking != null and _shaking.is_running():
+		return
+	_shaking = create_tween()
+	for turn: float in [0.35, -0.3, 0.2, -0.1, 0.0] as Array[float]:
+		_shaking.tween_property(_bubble, "position:x", turn, 0.06)
+		_shaking.parallel().tween_property(_plate, "position:x", turn, 0.06)
+
+
 func bubble_anchor() -> Vector3:
 	return _bubble.global_position
 
@@ -246,33 +286,28 @@ func set_building(on: bool) -> void:
 		_scaffold.queue_free()
 		_scaffold = null
 		return
-	var parts: Node3D = Node3D.new()
-	var side: float = _footprint / 2 - 0.15
-	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-		MeshKit.box(parts, TIMBER, Vector3(0.14, height + 0.3, 0.14), Vector3(corner.x * side, 0, corner.y * side))
-	for level: float in [0.45, 0.9]:
-		for turn: float in [0.0, 90.0]:
-			for sign: float in [-1.0, 1.0]:
-				var place: Vector3 = Vector3(0, height * level, sign * side) if turn == 0.0 else Vector3(sign * side, height * level, 0)
-				MeshKit.box(parts, PLANK, Vector3(side * 2, 0.1, 0.12), place, Vector3(0, turn, 0))
-	_scaffold = DecorModel.fused(parts)
+	var frame: MeshInstance3D = MeshInstance3D.new()
+	frame.mesh = load("%sScaffold_%d.res" % [PROPS, int(_footprint)])
+	_scaffold = frame
 	add_child(_scaffold)
 
 
-## Trứng nằm trong ổ khi Tổ rồng đang ấp.
-func set_egg(on: bool) -> void:
-	if on == (_egg != null):
+## Trứng nằm trong ổ khi Tổ rồng đang ấp. [param kind] là hệ của rồng hoặc [constant EGG_UNKNOWN]; rỗng thì cất.
+func set_egg(kind: String) -> void:
+	if kind == _egg_kind:
 		return
-	if not on:
+	_egg_kind = kind
+	if _egg != null:
 		_egg.queue_free()
 		_egg = null
+	if kind.is_empty():
 		return
-	var parts: Node3D = Node3D.new()
-	parts.position = NEST
-	parts.rotation_degrees = Vector3(8, 0, 10)
-	MeshKit.ball(parts, EGG, Vector3(0.62, 0.80, 0.62), Vector3.ZERO)
-	for spot: Vector3 in [Vector3(-0.5, 0.45, 0.7), Vector3(-0.85, 0.15, 0.1), Vector3(0.35, 0.3, 0.85), Vector3(-0.15, 0.95, 0.1), Vector3(-0.75, -0.1, 0.65)]:
-		var out: Vector3 = spot.normalized()
-		MeshKit.ball(parts, EGG_SPOT, Vector3.ONE * 0.13, Vector3(out.x * 0.27, out.y * 0.355, out.z * 0.27))
-	_egg = DecorModel.fused(parts)
+	_egg = MeshInstance3D.new()
+	_egg.mesh = egg_mesh(kind)
+	_egg.position = NEST
+	_egg.scale = Vector3.ONE * EGG_SIZE
 	_model.add_child(_egg)
+
+
+static func egg_mesh(kind: String) -> Mesh:
+	return load("%sEgg_%s.res" % [PROPS, kind.capitalize()])

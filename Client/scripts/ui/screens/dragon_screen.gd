@@ -18,6 +18,7 @@ var _stage: DragonStage
 var _awaiting_form: String = ""
 ## Con rồng ngay trước khi đổi hình, để cảnh nhận hình mới so sánh.
 var _before: DragonState
+var _gifts: Array[Reward] = []
 
 
 func _init() -> void:
@@ -51,7 +52,7 @@ func _title_text() -> String:
 func _chip_text() -> String:
 	if _tab == "evo":
 		var dragon: DragonState = Session.state.dragon(dragon_id())
-		return I18n.t("ui.evo.attempts", {"n": str(EvolutionRules.attempts_left(dragon)), "max": str(EvolutionRules.attempts())}) if dragon != null else ""
+		return I18n.t("ui.evo.attempts", {"n": str(EvolutionRules.attempts_left(dragon)), "max": str(EvolutionRules.attempts(dragon))}) if dragon != null else ""
 	if RosterRules.representative(Session.state) == dragon_id():
 		return I18n.t("ui.represent.chip")
 	return I18n.t("ui.dlist.chip.preserved") if Session.state.preserved_dragon(dragon_id()) != null else ""
@@ -76,7 +77,7 @@ func _render(state: IslandState) -> void:
 	var active: bool = state.dragon(dragon.id) != null
 	if not active and _tab != "genes" or _tab == "evo" and not EvolutionRules.is_shown(dragon, state):
 		_tab = "overview"
-	var columns: HBoxContainer = UiKit.row(20)
+	var columns: HBoxContainer = UiKit.row(16 if Settings.is_large_text() else 20)
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(columns)
 	var side: VBoxContainer = UiKit.column(10)
@@ -97,7 +98,7 @@ func _render(state: IslandState) -> void:
 			_evolve.draw(side, main, dragon, state)
 			if not _awaiting_form.is_empty() and dragon.form == _awaiting_form:
 				_awaiting_form = ""
-				Router.open.call_deferred("evolved", {"before": _before, "after": dragon})
+				Router.open.call_deferred("evolved", {"before": _before, "after": dragon, "gifts": _gifts})
 		"genes":
 			draw_portrait(side, dragon)
 			_genes(main, dragon, state, active)
@@ -122,6 +123,7 @@ func _notification(what: int) -> void:
 func celebrate_form(form: String) -> void:
 	_before = Session.state.dragon(dragon_id())
 	_awaiting_form = form
+	_gifts = EvolutionRules.gifts(Catalog.p1().evolution(form), Session.state)
 
 
 func select_tab(tab: String) -> void:
@@ -185,10 +187,8 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 	if dragon.task != null and dragon.task.end_at > now:
 		_task_line(care, dragon)
 	elif active and state.account.tutorial_done and dragon.task == null and not dragon.evolving:
-		var idle: HBoxContainer = UiKit.row()
-		var free: Label = UiKit.trimmed(UiKit.label(I18n.t("ui.work.idle"), "SoftLabel"))
-		free.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		idle.add_child(free)
+		var idle: BoxContainer = UiKit.column(4) if Settings.is_large_text() else UiKit.row()
+		idle.add_child(UiKit.paragraph(I18n.t("ui.work.idle"), "SoftLabel"))
 		idle.add_child(BottomCard.work_button(dragon))
 		care.add_child(idle)
 	if active and dragon.grows_at > now:
@@ -235,12 +235,10 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 	var actions: HBoxContainer = UiKit.row()
 	actions.alignment = BoxContainer.ALIGNMENT_END
 	if active:
-		var block: String = RosterRules.leave_block(state, dragon, now)
-		if not block.is_empty():
-			main.add_child(_roster_reason(block, dragon))
-		var leave: Button = UiKit.button(I18n.t("ui.btn.move_to_sanctuary"), Session.send.bind(RosterRules.MOVE, dragon.id, RosterRules.payload(state, dragon, "preserved")))
-		leave.disabled = not block.is_empty()
-		actions.add_child(UiKit.flexible(leave, 200))
+		if state.account.tutorial_done:
+			var nourish: Button = UiKit.button(I18n.t("ui.nourish.open"), open_dialog.bind(_draw_nourish))
+			nourish.disabled = not FeedRules.nourish_block(dragon).is_empty()
+			actions.add_child(UiKit.flexible(nourish, 160))
 		actions.add_child(UiKit.flexible(BottomCard.feed_button(state, dragon), 170))
 	else:
 		var wait: int = RosterRules.wait_seconds(dragon, now)
@@ -250,6 +248,31 @@ func _overview(main: VBoxContainer, dragon: DragonState, state: IslandState, act
 		enter.disabled = wait > 0
 		actions.add_child(enter)
 	main.add_child(actions)
+
+
+## Đổi thức ăn dư lấy EXP. Hộp thoại mở tiếp sau mỗi lần cho ăn để bấm nhiều lần.
+func _draw_nourish(column: VBoxContainer) -> void:
+	var state: IslandState = Session.state
+	var dragon: DragonState = state.dragon(dragon_id())
+	if dragon == null or not FeedRules.nourish_block(dragon).is_empty():
+		close_dialog.call_deferred()
+		return
+	column.add_child(UiKit.label(I18n.t("ui.nourish.title"), "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	column.add_child(UiKit.centred(I18n.t("ui.nourish.hint"), "SoftLabel"))
+	column.add_child(UiKit.stat_bar("xp", float(dragon.xp) / dragon.next_xp, "%s · XP %s / %s" % [I18n.t("ui.hud.level", {"n": str(dragon.level)}), I18n.number(dragon.xp), I18n.number(dragon.next_xp)]))
+	var owned: int = state.balance("food")
+	column.add_child(UiKit.fact(I18n.t("ui.nourish.owned"), I18n.number(owned)))
+	for levels: int in FeedRules.nourish_steps(dragon):
+		var food: int = FeedRules.nourish_cost(dragon, levels)
+		var step: Button = UiKit.button(I18n.t("ui.nourish.step", {"n": str(dragon.level + levels), "food": I18n.number(food)}), FeedRules.nourish(dragon, food), "PrimaryButton")
+		step.disabled = food > owned
+		column.add_child(WriteLock.guard(step))
+	var need: int = FeedRules.nourish_cost(dragon, 1)
+	if owned < need:
+		if owned > 0:
+			column.add_child(WriteLock.guard(UiKit.button(I18n.t("ui.nourish.all", {"food": I18n.number(owned)}), FeedRules.nourish(dragon, owned))))
+		column.add_child(ShortageView.button({"food": need}, self))
+	column.add_child(UiKit.button(I18n.t("ui.btn.close"), close_dialog))
 
 
 ## Mỗi chỉ số: phần của rồng, phần trang bị cộng thẳng, phần cộng theo phần trăm.
@@ -288,7 +311,7 @@ static func _star_button(dragon: DragonState, on: bool) -> Button:
 	return node
 
 
-## Các việc ít dùng của một con rồng: đổi tên, làm đại diện, thả về tự nhiên. Việc chưa làm được thì nói lý do ngay dưới nút.
+## Các việc ít dùng của một con rồng: đổi tên, làm đại diện, vào Khu bảo tồn, thả về tự nhiên. Việc chưa làm được thì nói lý do ngay dưới nút.
 func _draw_more(column: VBoxContainer) -> void:
 	var state: IslandState = Session.state
 	var dragon: DragonState = state.any_dragon(dragon_id())
@@ -307,7 +330,7 @@ func _draw_more(column: VBoxContainer) -> void:
 	var represent: Button = UiKit.button(I18n.t("ui.represent.set"), func() -> void:
 		if Session.send(RosterRules.REPRESENT, dragon.id, ""):
 			close_dialog())
-	column.add_child(represent)
+	column.add_child(WriteLock.guard(represent))
 	var wait: int = RosterRules.represent_wait(state, Session.server_now())
 	var reason: String = ""
 	if RosterRules.representative(state) == dragon.id:
@@ -319,7 +342,7 @@ func _draw_more(column: VBoxContainer) -> void:
 	represent.disabled = not reason.is_empty()
 	if represent.disabled:
 		column.add_child(UiKit.centred(reason, "SoftLabel"))
-	if state.dragon(dragon.id) != null and state.dragons.size() > 1:
+	if state.dragon(dragon.id) != null and HerdShow.can_choose(state):
 		var on: bool = HerdShow.shown(state).has(dragon.id)
 		var show_it: Button = UiKit.button(I18n.t("ui.show.hide_one" if on else "ui.show.show_one"), func() -> void:
 			HerdShow.toggle(Session.state, dragon.id)
@@ -328,6 +351,16 @@ func _draw_more(column: VBoxContainer) -> void:
 		column.add_child(show_it)
 		if show_it.disabled:
 			column.add_child(UiKit.centred(I18n.t("ui.show.full", {"n": str(HerdShow.most())}), "SoftLabel"))
+	if state.dragon(dragon.id) != null:
+		var stay: String = RosterRules.leave_block(state, dragon, Session.server_now())
+		var leave: Button = UiKit.button(I18n.t("ui.btn.move_to_sanctuary"), func() -> void:
+			if Session.send(RosterRules.MOVE, dragon.id, RosterRules.payload(Session.state, dragon, "preserved")):
+				close_dialog())
+		leave.disabled = not stay.is_empty()
+		column.add_child(WriteLock.guard(leave))
+		# Cùng một lý do với nút thả ngay dưới thì chỉ nói một lần.
+		if leave.disabled and I18n.t(stay) != I18n.t(RosterRules.release_block(state, dragon)):
+			column.add_child(UiKit.centred(I18n.t(stay, {"t": I18n.countdown(RosterRules.wait_seconds(dragon, Session.server_now()))}), "SoftLabel"))
 	var release: Button = UiKit.button(I18n.t("ui.release.open"), open_dialog.bind(_draw_release))
 	var block: String = RosterRules.release_block(state, dragon)
 	release.disabled = not block.is_empty()
@@ -358,9 +391,9 @@ func _draw_release(column: VBoxContainer) -> void:
 	column.add_child(UiKit.centred(I18n.t("ui.release.final"), "ErrorLabel"))
 	var line: HBoxContainer = UiKit.row(20)
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
-	line.add_child(HoldButton.new(I18n.t("ui.release.hold"), func() -> void:
+	line.add_child(WriteLock.guard(HoldButton.new(I18n.t("ui.release.hold"), func() -> void:
 		if Session.send(RosterRules.RELEASE, dragon.id, ""):
-			close_dialog()))
+			close_dialog())))
 	line.add_child(UiKit.button(I18n.t("ui.release.stay"), close_dialog, "PrimaryButton"))
 	column.add_child(line)
 
@@ -506,6 +539,13 @@ func _genes(main: VBoxContainer, dragon: DragonState, state: IslandState, active
 	else:
 		family.add_child(_relatives(parents, state))
 		head.add_child(UiKit.button(I18n.t("ui.gene.tree"), open_dialog.bind(_draw_tree.bind(dragon.id))))
+	if state.third_forms_enabled and state.heirs.has(dragon.id):
+		var blood: HBoxContainer = UiKit.row(8)
+		blood.add_child(Glyph.new("check", Palette.MOSS, 26))
+		var words: Label = UiKit.paragraph(I18n.t("ui.gene.lineage"), "NumberLabel")
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		blood.add_child(words)
+		family.add_child(blood)
 	var children: Array[DragonState] = Lineage.children_of(state, dragon.id)
 	if not children.is_empty():
 		family.add_child(UiKit.label(I18n.t("ui.gene.children", {"n": str(children.size())}), "HeadingLabel"))
@@ -642,6 +682,13 @@ func _draw_study(column: VBoxContainer) -> void:
 	var problem: String = GeneRules.error(dragon, _gene, state)
 	if not problem.is_empty():
 		column.add_child(UiKit.centred(BuildRules.missing_text(GeneRules.cost(_gene, state), state) if problem == "INSUFFICIENT" else I18n.error_text(problem), "ErrorLabel"))
+	if problem == "INSUFFICIENT":
+		var line: HBoxContainer = UiKit.row(20)
+		line.alignment = BoxContainer.ALIGNMENT_CENTER
+		line.add_child(UiKit.button(I18n.t("ui.btn.cancel"), close_dialog))
+		line.add_child(ShortageView.button(GeneRules.cost(_gene, state), self))
+		column.add_child(line)
+		return
 	column.add_child(dialog_actions(I18n.t("ui.gene.study_ok"), Session.send.bind(GeneRules.STUDY, dragon.id, "gene=" + _gene), not problem.is_empty()))
 
 

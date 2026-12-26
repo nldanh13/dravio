@@ -9,6 +9,8 @@ var _ranges_of: String = ""
 ## Hệ và họ đang lọc trong danh sách ứng viên; rỗng là không lọc.
 var _elements: Array[String] = []
 var _families: Array[String] = []
+## Hộp lọc vẽ sau lưới, kể cả khi đồng bộ đàn. Rồng đang nghỉ vẫn có thẻ trong lưới.
+var _candidate_count: int = 0
 
 
 func _init() -> void:
@@ -80,7 +82,8 @@ func _list(left: VBoxContainer, state: IslandState, a: DragonState, b: DragonSta
 	list.add_theme_constant_override("v_separation", 10)
 	for dragon: DragonState in _candidates(state, single):
 		list.add_child(_candidate(state, dragon, single))
-	if list.get_child_count() == 0:
+	_candidate_count = list.get_child_count()
+	if _candidate_count == 0:
 		list.free()
 		var filtered: bool = not _elements.is_empty() or not _families.is_empty()
 		var clear: Button = UiKit.button(I18n.t("ui.dlist.clear"), _clear_filter) if filtered else null
@@ -154,7 +157,7 @@ func _draw_filter(column: VBoxContainer) -> void:
 	var clear: Button = UiKit.button(I18n.t("ui.dlist.clear"), _clear_filter)
 	clear.disabled = _elements.is_empty() and _families.is_empty()
 	line.add_child(clear)
-	line.add_child(UiKit.button(I18n.t("ui.dlist.show", {"n": str(Session.state.dragons.filter(_passes).size())}), close_dialog, "PrimaryButton"))
+	line.add_child(UiKit.button(I18n.t("ui.dlist.show", {"n": str(_candidate_count)}), close_dialog, "PrimaryButton"))
 	column.add_child(line)
 
 
@@ -189,7 +192,7 @@ func _parent(dragon: DragonState, index: int, next: bool) -> Control:
 	info.add_child(UiKit.label(I18n.t("ui.breed.parent_a" if index == 0 else "ui.breed.parent_b"), "SoftLabel"))
 	if dragon == null:
 		line.add_child(Glyph.new("plus", Palette.WOOD, 60))
-		info.add_child(UiKit.trimmed(UiKit.label(I18n.t("ui.breed.pick"), "NumberLabel"), 110))
+		info.add_child(UiKit.paragraph(I18n.t("ui.breed.pick"), "NumberLabel", 110))
 	else:
 		line.add_child(UiKit.dragon(dragon, 76))
 		info.add_child(UiKit.trimmed(UiKit.label(dragon.display_name(I18n.locale), "NumberLabel"), 110))
@@ -251,6 +254,10 @@ func _forecast(side: VBoxContainer, state: IslandState, a: DragonState, b: Drago
 			line.add_child(UiKit.spacer())
 			line.add_child(UiKit.label(_percent(elements[id]), "NumberLabel"))
 			info.add_child(line)
+		if state.third_forms_enabled:
+			info.add_child(UiKit.label(I18n.t("ui.evo.lineage"), "HeadingLabel"))
+			var answer: String = ["no", "yes", "maybe"][EvolutionRules.child_descends(a, b, state)]
+			info.add_child(UiKit.paragraph(I18n.t("ui.breed.lineage." + answer), "NumberLabel" if answer == "yes" else "SoftLabel"))
 		side.add_child(keep_scroll("forecast", info))
 		side.add_child(UiKit.centred(I18n.t("ui.breed.time", {"t": I18n.duration(BreedRules.seconds(a, b))}), "NumberLabel"))
 		var cost: HBoxContainer = UiKit.amounts(BreedRules.cost(a, b, state.account.hq_level), state)
@@ -261,6 +268,10 @@ func _forecast(side: VBoxContainer, state: IslandState, a: DragonState, b: Drago
 		block = "" if block == "ui.breed.need_pair" else block
 	if not block.is_empty():
 		side.add_child(UiKit.centred(I18n.t(block), "ErrorLabel"))
+	if block == "error.INSUFFICIENT":
+		# Cặp đã hợp, chỉ thiếu tài nguyên: nút dẫn tới chỗ kiếm.
+		side.add_child(ShortageView.button(BreedRules.cost(a, b, state.account.hq_level), self))
+		return
 	var start: Button = UiKit.button(I18n.t("ui.breed.start"), _ask, "PrimaryButton")
 	start.disabled = not BreedRules.pair_block(state, a, b, Session.server_now()).is_empty()
 	side.add_child(start)
@@ -300,7 +311,13 @@ func _looks(info: VBoxContainer, a: DragonState, b: DragonState) -> void:
 		var parts: PackedStringArray = []
 		for look: String in odds:
 			parts.append("%s %s" % [I18n.t("ui.allele." + look), _percent(odds[look])])
-		info.add_child(UiKit.fact(GeneRules.name_of(gene), (" · " if parts.size() < 3 else "\n").join(parts)))
+		var line: HBoxContainer = UiKit.row()
+		line.add_child(UiKit.label(GeneRules.name_of(gene), "SoftLabel"))
+		# Chữ lớn thì tỉ lệ xuống dòng, không đẩy rộng cả cửa sổ.
+		var share: Label = UiKit.paragraph((" · " if parts.size() < 3 else "\n").join(parts), "NumberLabel")
+		share.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		line.add_child(share)
+		info.add_child(line)
 	if secret > 0:
 		info.add_child(UiKit.paragraph(I18n.t("ui.breed.looks_secret", {"n": str(secret)}), "SoftLabel"))
 

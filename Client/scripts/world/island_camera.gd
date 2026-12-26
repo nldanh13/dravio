@@ -14,7 +14,7 @@ signal carried(cell: Vector2i)
 const PITCH: float = -50.0
 const YAW: float = -45.0
 const NEAR_DISTANCE: float = 28.0
-const START_DISTANCE: float = 52.0
+const START_DISTANCE: float = 58.0
 const FAR_DISTANCE: float = 110.0
 ## Xa hơn mốc đầu là đang nhìn cả đảo, gần hơn mốc sau mới thôi; hai mốc khác nhau để không đổi qua lại (UX10 §2).
 const OVERVIEW_FROM: float = 84.0
@@ -50,7 +50,7 @@ var _edge_timer: Timer = Timer.new()
 ## Vận tốc kéo gần nhất, mét mỗi giây, để đảo trôi thêm một chút khi nhả tay.
 var _speed: Vector3 = Vector3.ZERO
 var _dragged_ms: int = 0
-var _tapped_ms: int = -10000
+var _tapped_ms: int = -SAME_SPOT_MS
 var _tapped_at: Vector2
 var _tapped_ground: bool = false
 ## Những vật đã chọn ở cùng một chỗ, để chạm lần nữa thì tới vật phía sau.
@@ -152,7 +152,21 @@ func _notification(what: int) -> void:
 	# Nhả ngón ngoài app thì không có sự kiện nhả.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
 		_fingers.clear()
-		_drop()
+		_cancel_gesture()
+
+
+## Hệ điều hành ngắt cử chỉ. Lần chạm sau bắt đầu lại cả chuỗi chọn vật cùng chỗ.
+func _cancel_gesture() -> void:
+	_drop()
+	_speed = Vector3.ZERO
+	_forget_taps()
+
+
+## Cử chỉ khác xen giữa thì hai lần chạm cùng điểm không còn là chạm đúp.
+func _forget_taps() -> void:
+	_tapped_ms = -SAME_SPOT_MS
+	_tapped_ground = false
+	_passed.clear()
 
 
 func _on_touch(touch: InputEventScreenTouch) -> void:
@@ -174,11 +188,16 @@ func _on_touch(touch: InputEventScreenTouch) -> void:
 	if not _fingers.has(touch.index):
 		return
 	_fingers.erase(touch.index)
+	if touch.canceled:
+		_cancel_gesture()
+		return
 	var carried_here: bool = _carrying
 	_drop()
 	if not _fingers.is_empty():
 		return
-	if not _dragging and not touch.canceled:
+	if _dragging or painting or placing:
+		_forget_taps()
+	if not _dragging:
 		_tap(touch.position)
 	elif not _pinched and not painting and not carried_here:
 		_coast()
@@ -274,6 +293,10 @@ func _on_drag(drag: InputEventScreenDrag) -> void:
 
 
 func _zoom(factor: float, screen: Vector2) -> void:
+	# Lăn chuột và thu phóng trên bàn rê không qua _on_touch để ngắt đà cũ.
+	if _glide != null:
+		_glide.kill()
+	_forget_taps()
 	var before: Vector3 = ground_at(screen)
 	_set_view(_focus, _distance * factor)
 	_set_view(_focus + before - ground_at(screen), _distance)

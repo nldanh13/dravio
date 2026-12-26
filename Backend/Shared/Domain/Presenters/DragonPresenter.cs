@@ -223,6 +223,9 @@ namespace Dravio.Domain.Presenters
             return vm;
         }
 
+        /// <summary>Payload of UI_dragon_profile_feed that feeds an exact amount for experience: <c>nourish=250</c>.</summary>
+        public const string NourishKey = "nourish=";
+
         // Bind the visible price on Demo feed actions, including across a reconnect.
         public static string GrowthFeedQuote(DragonState d, P1Rules rules) =>
             $"age={d.Age}&food={FoodToFull(d, rules)}";

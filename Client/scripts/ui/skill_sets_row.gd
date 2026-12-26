@@ -44,7 +44,7 @@ static func _draw_save(column: VBoxContainer, window: GameWindow, dragon_id: Str
 		var about: VBoxContainer = UiKit.column(0)
 		about.add_child(UiKit.label(I18n.t("ui.skill_set.save_to", {"name": I18n.t("ui.skills.ctx." + name)}), "NumberLabel"))
 		about.add_child(UiKit.paragraph(I18n.t("ui.skill_set.empty") if old.is_empty() else I18n.t("ui.skill_set.old", {"list": SkillSetRules.names(old)}), "SoftLabel", 560))
-		var choice: Button = UiKit.cell(about, _save.bind(window, dragon_id, name))
+		var choice: Button = WriteLock.guard(UiKit.cell(about, _save.bind(window, dragon_id, name)))
 		choice.accessibility_name = I18n.t("ui.skill_set.save_to", {"name": I18n.t("ui.skills.ctx." + name)})
 		choice.disabled = now.is_empty() or SkillSetRules.in_use(dragon, name, state)
 		column.add_child(choice)

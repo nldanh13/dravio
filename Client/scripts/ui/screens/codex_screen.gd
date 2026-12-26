@@ -22,6 +22,11 @@ func _init() -> void:
 	super("ui.codex.title")
 
 
+func _ready() -> void:
+	_tab = args.get("tab", _tab)
+	super()
+
+
 func _chip_text() -> String:
 	if _tab == "forms":
 		return "%d/%d" % [CodexRules.forms_count(Session.state), CodexRules.shown_forms(Session.state).size()]
@@ -51,6 +56,10 @@ func _render(state: IslandState) -> void:
 	for filter: Button in filters.get_children():
 		UiKit.flexible(filter, 120)
 	left.add_child(filters)
+	# Chốt lựa chọn trước khi dựng ô để viền chọn và thẻ chi tiết luôn cùng loài.
+	var selected: Catalog.Species = Catalog.p1().species(_picked)
+	if selected == null or not _matches(selected, state):
+		_picked = ""
 	var list: VBoxContainer = UiKit.column()
 	for family: Catalog.Family in Catalog.p1().families:
 		if not _family.is_empty() and family.id != _family:
@@ -68,6 +77,8 @@ func _render(state: IslandState) -> void:
 			if CodexRules.status(species.id, state) >= CodexRules.Status.OWNED_BEFORE:
 				met += 1
 			if _matches(species, state):
+				if _picked.is_empty():
+					_picked = species.id
 				grid.add_child(_cell(species, state))
 		if grid.get_child_count() == 0:
 			grid.free()
@@ -81,15 +92,17 @@ func _render(state: IslandState) -> void:
 	if list.get_child_count() == 0:
 		list.add_child(UiKit.label(I18n.t("ui.codex.empty"), "SoftLabel"))
 	left.add_child(keep_scroll("species", list))
+	if _picked.is_empty():
+		return
 	var right: VBoxContainer = UiKit.column(8)
 	columns.add_child(UiKit.share(UiKit.panel("CardPanel", right), 36))
-	if _picked.is_empty():
-		_picked = Catalog.p1().species_list[0].id
 	_detail(right, state, Catalog.p1().species(_picked))
 
 
 ## Loài chưa gặp không khớp bộ lọc nguyên tố hay độ hiếm nào, để bộ lọc không làm lộ nó.
 func _matches(species: Catalog.Species, state: IslandState) -> bool:
+	if not _family.is_empty() and species.family != _family:
+		return false
 	if _element.is_empty() and _rarity.is_empty():
 		return true
 	return CodexRules.status(species.id, state) != CodexRules.Status.UNKNOWN and _element in ["", species.element] and _rarity in ["", species.rarity]
@@ -223,7 +236,9 @@ func _render_forms(state: IslandState) -> void:
 		if _form.is_empty():
 			_form = branches[0].id
 		var line: HBoxContainer = UiKit.row(10)
-		line.add_child(UiKit.portrait(species.id, species.rarity, 72))
+		# Chữ từ 130% thì ảnh nhường chỗ cho tên hình; tên loài đã có ở tiêu đề ngay trên.
+		if Settings.text_scale < 1.3:
+			line.add_child(UiKit.portrait(species.id, species.rarity, 72))
 		# Mỗi nhánh một cột, bậc sau nằm dưới bậc trước.
 		var grid: GridContainer = GridContainer.new()
 		grid.columns = 2
@@ -246,7 +261,7 @@ func _render_forms(state: IslandState) -> void:
 func _form_cell(node: Catalog.Evolution, state: IslandState) -> Control:
 	var reached: bool = CodexRules.is_reached(node.id, state)
 	var line: HBoxContainer = UiKit.row(10)
-	line.add_child(_form_art(node, reached, 64))
+	line.add_child(_form_art(node, reached, 64 if Settings.text_scale < 1.3 else 52))
 	var words: VBoxContainer = UiKit.column(0)
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -313,6 +328,9 @@ func _form_detail(side: VBoxContainer, node: Catalog.Evolution, state: IslandSta
 	if not reached:
 		info.add_child(UiKit.centred(I18n.t("ui.codex.forms.how", {"name": EvolutionRules.before(node)}), "SoftLabel"))
 	info.add_child(DragonEvolveTab.gains(node))
+	var gifts: Array[Reward] = EvolutionRules.gifts(node, state)
+	if not gifts.is_empty():
+		info.add_child(DragonEvolveTab.gift_card(gifts))
 	side.add_child(keep_scroll("form", info))
 	if not bearers.is_empty():
 		side.add_child(UiKit.button(I18n.t("ui.codex.view_dragons"), Router.open.bind("dragon", {"id": bearers[0].id})))

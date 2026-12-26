@@ -112,8 +112,6 @@ func _slot(slot: ResearchState.Slot, index: int, state: IslandState) -> Control:
 		content.add_child(free)
 		return UiKit.panel("ChipPanel", content)
 	var running: VBoxContainer = null
-	# Chữ to thì tên xuống dòng và việc kế nằm dưới việc đang chạy, để tên cả hai còn đọc được.
-	var stacked: bool = Settings.text_scale > 1.05
 	content.add_child(Glyph.new("book" if not slot.tech_id.is_empty() else "clock", Palette.WOOD, 40))
 	if not slot.tech_id.is_empty():
 		var bar: ProgressBar = UiKit.bar(0.0, " ")
@@ -123,11 +121,10 @@ func _slot(slot: ResearchState.Slot, index: int, state: IslandState) -> Control:
 			bar.value = 1.0 - float(left) / span
 			caption.text = I18n.t("ui.godot.time_left", {"t": I18n.countdown(left)}))
 		var words: String = "%s · %s" % [ResearchRules.name_of(slot.tech_id), I18n.t("ui.hud.level", {"n": str(slot.level)})]
-		var title: Label = _two_lines(words, "NumberLabel") if stacked else UiKit.trimmed(UiKit.label(words, "NumberLabel"), 100)
 		running = UiKit.column(2)
 		running.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		running.alignment = BoxContainer.ALIGNMENT_CENTER
-		running.add_child(title)
+		running.add_child(_two_lines(words, "NumberLabel"))
 		running.add_child(bar)
 		content.add_child(running)
 	var free_at: int = slot.end_at - SpecRules.free_research_seconds(state)
@@ -148,10 +145,10 @@ func _slot(slot: ResearchState.Slot, index: int, state: IslandState) -> Control:
 				source = UiKit.flexible(ShortageView.button(cost, self), 240)
 				source.size_flags_horizontal = Control.SIZE_FILL
 				waiting = "%s · %s" % [ResearchRules.name_of(slot.queued_id), short]
-		# Đang thiếu gì là điều cần đọc nhất, nên câu đó xuống dòng chứ không bị cắt.
-		var next: Label = UiKit.trimmed(UiKit.label(waiting, "SoftLabel"), 100) if source == null and not stacked else _two_lines(waiting, "SoftLabel")
+		# Tên dài và lý do đang thiếu đều xuống dòng chứ không bị cắt. Việc kế nằm dưới việc đang chạy.
+		var next: Label = _two_lines(waiting, "SoftLabel")
 		next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		(content if running == null or not stacked else running as Control).add_child(next)
+		(content if running == null else running as Control).add_child(next)
 		if source != null:
 			content.add_child(source)
 		content.add_child(_small(I18n.t("ui.research.unqueue"), Session.send.bind(ResearchRules.UNQUEUE, "", "slot=%d" % index)))
@@ -269,7 +266,11 @@ func _detail(side: VBoxContainer, state: IslandState, tech: ResearchCatalog.Tech
 		var cost: HBoxContainer = UiKit.amounts(level.cost, state)
 		cost.alignment = BoxContainer.ALIGNMENT_CENTER
 		side.add_child(cost)
-	side.add_child(UiKit.centred(_time_text(tech, plan, state), "SoftLabel"))
+	var time: PackedStringArray = _time_text(tech, plan, state).split("\n")
+	side.add_child(UiKit.centred(time[0], "SoftLabel"))
+	# Nhanh hơn nhờ đâu thì cuộn xuống xem: chữ to mà để cạnh nút thì ba dòng này đẩy cả cửa sổ thu nhỏ.
+	if time.size() > 1:
+		info.add_child(UiKit.paragraph(time[1], "SoftLabel"))
 	var payable: bool = plan.queue or ResearchRules.can_pay(tech, plan.level, state)
 	if not plan.block.is_empty() or not payable:
 		side.add_child(UiKit.centred(plan.block if not plan.block.is_empty() else BuildRules.missing_text(level.cost, state), "ErrorLabel"))

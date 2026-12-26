@@ -61,7 +61,7 @@ func note(before: IslandState, after: IslandState) -> void:
 
 
 func play() -> void:
-	if Router.depth() > 0 or _waiting.is_empty():
+	if not is_inside_tree() or Router.depth() > 0 or _waiting.is_empty():
 		return
 	var trips: Array[Trip] = _waiting
 	_waiting = []
@@ -76,7 +76,7 @@ func play() -> void:
 func _fly(trip: Trip, delay: float) -> void:
 	var view: DragonView = null if trip.leaving else _dragons[trip.dragon.id]
 	var spot: Vector3 = trip.at if trip.leaving else view.position
-	var actor: DragonModel = DragonModel.new(trip.dragon.species_id, trip.dragon.age, trip.dragon.form, trip.dragon.known_genes)
+	var actor: DragonModel = DragonModel.new(trip.dragon.species_id, trip.dragon.age, trip.dragon.form, trip.dragon.known_genes, DragonView.SIZE)
 	RarityGlow.dress(actor, trip.dragon)
 	add_child(actor)
 	# Bay ra xa máy quay, về phía chân trời.

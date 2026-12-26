@@ -225,9 +225,9 @@ func _ask_recall(id: String) -> void:
 			column.add_child(UiKit.centred(I18n.t("ui.world.recall_none"), "NumberLabel"))
 		var line: HBoxContainer = UiKit.row(20)
 		line.alignment = BoxContainer.ALIGNMENT_CENTER
-		line.add_child(UiKit.button(I18n.t("ui.world.recall"), func() -> void:
+		line.add_child(WriteLock.guard(UiKit.button(I18n.t("ui.world.recall"), func() -> void:
 			if Session.send(ExpeditionRules.RECALL, "", "mission_id=" + id):
-				close_dialog()))
+				close_dialog())))
 		line.add_child(UiKit.button(I18n.t("ui.world.keep_going"), close_dialog, "PrimaryButton"))
 		column.add_child(line))
 

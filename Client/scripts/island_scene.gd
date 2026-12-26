@@ -3,7 +3,7 @@ extends Node3D
 ## Đảo đang chơi: dựng công trình và rồng theo ảnh chụp của máy chủ, biến cú chạm thành lệnh.
 ## Không có _process: mọi thay đổi đến từ signal của Session, camera hoặc một Timer.
 
-const LABEL_DISTANCE: float = 58.0
+const LABEL_DISTANCE: float = 64.0
 ## Bán kính chạm nhỏ nhất quanh một công trình đang sáng, px.
 const TOUCH_REACH: float = 40.0
 ## Để người chơi thấy đảo trước khi hộp chào hiện lên.
@@ -93,6 +93,17 @@ class Site extends RefCounted:
 		send = p_send
 
 
+## Các lớp nổi dùng chung lề an toàn. Phần trống vẫn cho chạm xuống đảo.
+static func _alert_layer(notice: Notice, gains: GainCards) -> SafeArea:
+	var alerts := SafeArea.new()
+	UiKit.fill(alerts)
+	alerts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	alerts.add_child(notice)
+	alerts.add_child(gains)
+	alerts.add_child(ConceptTip.new())
+	return alerts
+
+
 func _ready() -> void:
 	add_child(PaceKeeper.new(_sun))
 	_light = DayLight.new(_sun, ($Environment as WorldEnvironment).environment, _terrain.sea())
@@ -106,9 +117,8 @@ func _ready() -> void:
 	for part: Control in [_veil, _hud, _card, _tutorial, _levels] as Array[Control]:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
-	_screens.get_parent().add_child(_notice)
-	_screens.get_parent().add_child(_gains)
-	_screens.get_parent().add_child(ConceptTip.new())
+	_screens.get_parent().add_child(_alert_layer(_notice, _gains))
+	_levels.visibility_changed.connect(_gains.step_aside)
 	_bubble_timer.one_shot = true
 	_bubble_timer.timeout.connect(_on_bubble_due)
 	add_child(_bubble_timer)
@@ -353,6 +363,15 @@ func _sync_buildings(state: IslandState) -> void:
 		view.land()
 
 
+## Hệ của quả trứng đang nằm trong ổ, rỗng khi ổ trống.
+func _egg_in_nest(state: IslandState) -> String:
+	var job: JobState = state.hatch_job()
+	if job == null:
+		return BuildingView.EGG_UNKNOWN if _nursery.showing_egg else ""
+	var species: Catalog.Species = Catalog.p1().species(job.species_id)
+	return species.element if species != null else BuildingView.EGG_UNKNOWN
+
+
 ## Bong bóng thu hoạch hiện khi đệm đạt nửa sức chứa; Timer chỉ đánh thức đúng lúc kế tiếp có gì đổi.
 func _refresh_buildings() -> void:
 	var state: IslandState = Session.state
@@ -374,7 +393,7 @@ func _refresh_buildings() -> void:
 			view.set_selected(_lit.has(building.id))
 		view.set_label(label)
 		view.set_building(waits or state.construction_job(building.id) != null)
-		view.set_egg(building.type_id == IslandState.NEST and (state.hatch_job() != null or _nursery.showing_egg))
+		view.set_egg(_egg_in_nest(state) if building.type_id == IslandState.NEST else "")
 		var ready_at: int = building.reaches_at((building.buffer_cap + 1) / 2, now)
 		var ready: bool = state.account.tutorial_done and ready_at >= 0 and ready_at <= now
 		view.set_bubble(def.produces if def != null and ready else "")
@@ -409,7 +428,7 @@ func _on_bubble_due() -> void:
 
 ## Người chơi vừa đổi con nào hiện trên đảo, hoặc đổi mức chất lượng nên trần số con khác đi.
 func _follow_choice() -> void:
-	if _show_stamp != HerdShow.stamp() and Session.state != null:
+	if _show_stamp != HerdShow.stamp() and Session.state != null and _camera.is_inside_tree():
 		_sync_dragons(Session.state)
 
 
@@ -435,6 +454,7 @@ func _sync_dragons(state: IslandState) -> void:
 	# Số rồng đã có chỗ ở mỗi công trình.
 	var crews: Dictionary[String, int] = {}
 	var circles: Dictionary[String, PackedStringArray] = KinRules.circles(state)
+	var corner := Vector2i(nest.x, nest.y) if nest != null else Vector2i(31, 39)
 	for i: int in state.dragons.size():
 		var dragon: DragonState = state.dragons[i]
 		# Rồng đi xa thì không còn trên đảo; rồng được ẩn vẫn sống bình thường, chỉ không vẽ.
@@ -444,7 +464,7 @@ func _sync_dragons(state: IslandState) -> void:
 		var job: String = dragon.task.building_id if state.account.tutorial_done and MoodRules.is_posted(dragon) else ""
 		var post: Vector3 = Vector3.INF
 		if not job.is_empty():
-			post = _paths.post(job, crews.get(job, 0))
+			post = _paths.post(job, crews.get(job, 0), true)
 			crews[job] = crews.get(job, 0) + 1
 		if post == Vector3.INF:
 			job = ""
@@ -454,10 +474,7 @@ func _sync_dragons(state: IslandState) -> void:
 			_dragons[dragon.id].kin = circles[dragon.id]
 			_dragons[dragon.id].refresh(dragon, mood, job, post)
 			continue
-		# Đứng bên trái tổ, hai hàng, để không khuất sau Nhà chính.
-		var corner: Vector2 = Vector2(nest.x, nest.y) if nest != null else Vector2(31, 39)
-		var home: Vector3 = Vector3(corner.x - 1.6 - (i / 2) * 2.2, 0, -(corner.y + 1.8 - (i % 2) * 2.4))
-		var view: DragonView = DragonView.new(dragon, home, _paths, _dragons)
+		var view: DragonView = DragonView.new(dragon, IslandPaths.home_slot(corner, i), _paths, _dragons)
 		view.roaming = state.account.tutorial_done
 		view.kin = circles[dragon.id]
 		view.parents = dragon.parent_ids
@@ -478,7 +495,7 @@ func _on_camera_moved() -> void:
 	_signs.fit(_camera)
 	var near: bool = _camera.distance() <= LABEL_DISTANCE
 	for id: String in _buildings:
-		_buildings[id].set_label_visible(near or _lit.has(id))
+		_buildings[id].set_label_visible((near or _lit.has(id)) and not _hud.covers(_camera.unproject_position(_buildings[id].label_anchor())))
 	_bubbles.clear()
 	var points: PackedVector2Array = []
 	for id: String in _buildings:
@@ -590,12 +607,17 @@ func _on_target(target: WorldTarget) -> void:
 	if _lit.has(target.id):
 		_send_to(_lit[target.id])
 		return
-	_select("")
+	# Thu hoạch nhanh giữ nguyên thẻ và viền. Khi mở thẻ nhà khác, _show_building đổi viền.
+	if target.kind != WorldTarget.Kind.BUILDING:
+		_select("")
 	match target.kind:
 		WorldTarget.Kind.BUILDING:
 			var building: BuildingState = Session.state.building(target.id)
 			if building.buffer_at(Session.server_now()) * 2 >= building.buffer_cap and building.is_producer():
-				Session.send(BuildRules.COLLECT, target.id)
+				# Mất mạng thì chưa thu được gì: bong bóng lắc đầu và nói ngắn "Chờ mạng" (S20 §9).
+				if not Session.send(BuildRules.COLLECT, target.id) and Session.link != Session.Link.ONLINE:
+					_buildings[target.id].refuse()
+					_notice.say(I18n.t("ui.reason.offline"))
 				return
 			if building.type_id == IslandState.NEST and HatchRules.ready_count(Session.state, Session.server_now()) > 0:
 				Router.open("hatch")
@@ -980,6 +1002,11 @@ func _on_receipt(receipt: CommandReceipt) -> void:
 
 ## Trứng hiếm thì mở bảng mừng, còn lại thì bật thẻ ngay chỗ vừa chạm.
 func _show_gains(receipt: CommandReceipt) -> void:
+	# Quà của hình tiến hóa mới đã nằm sẵn trong cảnh nhận hình, cảnh đó mở ở cuối khung hình này.
+	if not receipt.dragon_xp.is_empty() and not receipt.item_delta.is_empty():
+		await get_tree().process_frame
+		if not is_inside_tree() or Router.is_open("evolved"):
+			return
 	var list: Array[Reward] = ReceiptText.gains(receipt)
 	var egg: EggState = ReceiptText.rare_egg(receipt)
 	if egg != null:
@@ -989,7 +1016,10 @@ func _show_gains(receipt: CommandReceipt) -> void:
 		# Quà của rồng ra đi đợi tiễn xong mới hiện.
 		if Router.is_open("farewell"):
 			await Router.changed
-		_gains.pop(list, at)
+			# Đảo đóng trong lúc còn tiễn rồng.
+			if not _gains.is_inside_tree():
+				return
+		_gains.pop(list, at, Router.depth() > 0 or _levels.visible)
 
 
 func _make_reveal() -> Control:
@@ -1011,7 +1041,12 @@ func _meet_first_dragon() -> void:
 
 func _on_rejected(code: String) -> void:
 	_sync_buildings(Session.state)
-	_notice.say(I18n.error_text(code), 3.0)
+	var target: String = NextStep.screen(code, Router.current())
+	# Đang vẽ đường thì mở màn khác là mất các ô vừa vẽ.
+	if target.is_empty() or _painter != null:
+		_notice.say(I18n.error_text(code), 3.0)
+	else:
+		_notice.offer(I18n.error_text(code), I18n.t(NextStep.TITLES[target]), Router.open.bind(target))
 
 
 func _on_language(_locale: String) -> void:

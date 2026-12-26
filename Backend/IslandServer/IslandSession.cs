@@ -29,8 +29,14 @@ namespace Dravio.IslandServer
 
         internal IslandSession(string directory, Func<long> clock, bool? expeditions = null, bool? survival = null,
             bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null, bool? evolution = null, bool? achievements = null,
-            bool? events = null, bool? forge = null, bool? scrolls = null, bool? weekly = null, bool? festivals = null, bool? layouts = null, bool? mastery = null, bool? statuses = null, bool? secondForms = null, bool? history = null, bool? skillSets = null, bool? memories = null)
+            bool? events = null, bool? forge = null, bool? scrolls = null, bool? weekly = null, bool? festivals = null,
+            bool? layouts = null, bool? mastery = null, bool? statuses = null, bool? secondForms = null, bool? history = null,
+            bool? skillSets = null, bool? memories = null, bool? thirdForms = null, bool? formRewards = null, bool? branches = null, bool p1Only = false)
         {
+            // P1 isolation takes precedence over inherited options in both worker entry points.
+            bool Enabled(bool? option, string name) =>
+                !p1Only && (option ?? (Environment.GetEnvironmentVariable(name) == "1"));
+
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _store = new IslandStore(directory);
             _directory = directory;
@@ -51,26 +57,29 @@ namespace Dravio.IslandServer
                     _previousVisit = _saved;
                     _now = Math.Max(_now, _saved);
                 }
-                _island.World.Enabled = expeditions ?? (Environment.GetEnvironmentVariable("DRAVIO_EXPEDITIONS") == "1");
-                _island.Core.Enabled = survival ?? (Environment.GetEnvironmentVariable("DRAVIO_SURVIVAL") == "1");
-                _island.Research.Enabled = research ?? (Environment.GetEnvironmentVariable("DRAVIO_RESEARCH") == "1");
-                _island.Decor.Enabled = decorations ?? (Environment.GetEnvironmentVariable("DRAVIO_DECORATIONS") == "1");
-                _island.Layouts.Enabled = layouts ?? (Environment.GetEnvironmentVariable("DRAVIO_LAYOUTS") == "1");
-                _island.Mastery.Enabled = mastery ?? (Environment.GetEnvironmentVariable("DRAVIO_MASTERY") == "1");
-                _island.History.Enabled = history ?? (Environment.GetEnvironmentVariable("DRAVIO_HISTORY") == "1");
-                _island.SkillSets.Enabled = skillSets ?? (Environment.GetEnvironmentVariable("DRAVIO_SKILL_SETS") == "1");
-                _island.Memories.Enabled = memories ?? (Environment.GetEnvironmentVariable("DRAVIO_MEMORIES") == "1");
-                _island.StatusesEnabled = statuses ?? (Environment.GetEnvironmentVariable("DRAVIO_STATUSES") == "1");
-                _island.Genome.Enabled = genetics ?? (Environment.GetEnvironmentVariable("DRAVIO_GENETICS") == "1");
-                _island.StoryEnabled = story ?? (Environment.GetEnvironmentVariable("DRAVIO_STORY") == "1");
-                _island.Evolution.Enabled = evolution ?? (Environment.GetEnvironmentVariable("DRAVIO_EVOLUTION") == "1");
-                _island.Evolution.SecondEnabled = _island.Evolution.Enabled && (secondForms ?? (Environment.GetEnvironmentVariable("DRAVIO_EVOLUTION_E2") == "1"));
-                _island.AchievementsEnabled = achievements ?? (Environment.GetEnvironmentVariable("DRAVIO_ACHIEVEMENTS") == "1");
-                _island.EventsEnabled = events ?? (Environment.GetEnvironmentVariable("DRAVIO_EVENTS") == "1");
-                _island.ScrollsEnabled = scrolls ?? (Environment.GetEnvironmentVariable("DRAVIO_SCROLLS") == "1");
-                _island.MoreWeekly = weekly ?? (Environment.GetEnvironmentVariable("DRAVIO_WEEKLY") == "1");
-                _island.Festival.Enabled = festivals ?? (Environment.GetEnvironmentVariable("DRAVIO_FESTIVALS") == "1");
-                _island.Forge.Enabled = forge ?? (Environment.GetEnvironmentVariable("DRAVIO_FORGE") == "1");
+                _island.World.Enabled = Enabled(expeditions, "DRAVIO_EXPEDITIONS");
+                _island.Core.Enabled = Enabled(survival, "DRAVIO_SURVIVAL");
+                _island.Research.Enabled = Enabled(research, "DRAVIO_RESEARCH");
+                _island.Decor.Enabled = Enabled(decorations, "DRAVIO_DECORATIONS");
+                _island.Layouts.Enabled = Enabled(layouts, "DRAVIO_LAYOUTS");
+                _island.Mastery.Enabled = Enabled(mastery, "DRAVIO_MASTERY");
+                _island.StatusesEnabled = Enabled(statuses, "DRAVIO_STATUSES");
+                _island.History.Enabled = Enabled(history, "DRAVIO_HISTORY");
+                _island.SkillSets.Enabled = Enabled(skillSets, "DRAVIO_SKILL_SETS");
+                _island.Memories.Enabled = Enabled(memories, "DRAVIO_MEMORIES");
+                _island.Genome.Enabled = Enabled(genetics, "DRAVIO_GENETICS");
+                _island.StoryEnabled = Enabled(story, "DRAVIO_STORY");
+                _island.Evolution.Enabled = Enabled(evolution, "DRAVIO_EVOLUTION");
+                _island.Evolution.SecondEnabled = _island.Evolution.Enabled && Enabled(secondForms, "DRAVIO_EVOLUTION_E2");
+                _island.Evolution.ThirdEnabled = _island.Evolution.SecondEnabled && Enabled(thirdForms, "DRAVIO_EVOLUTION_E3");
+                _island.Evolution.RewardsEnabled = _island.Evolution.Enabled && Enabled(formRewards, "DRAVIO_EVOLUTION_REWARDS");
+                _island.Evolution.BranchEnabled = _island.Evolution.Enabled && Enabled(branches, "DRAVIO_EVOLUTION_BRANCH");
+                _island.AchievementsEnabled = Enabled(achievements, "DRAVIO_ACHIEVEMENTS");
+                _island.EventsEnabled = Enabled(events, "DRAVIO_EVENTS");
+                _island.ScrollsEnabled = Enabled(scrolls, "DRAVIO_SCROLLS");
+                _island.MoreWeekly = Enabled(weekly, "DRAVIO_WEEKLY");
+                _island.Festival.Enabled = Enabled(festivals, "DRAVIO_FESTIVALS");
+                _island.Forge.Enabled = Enabled(forge, "DRAVIO_FORGE");
             }
             catch { _store.Dispose(); throw; }
         }
@@ -182,6 +191,7 @@ namespace Dravio.IslandServer
                     {
                         var gains = new Dictionary<string, long>();
                         var prizes = new List<QuestReward>();
+                        var lessons = new Dictionary<string, long>(); // experience by dragon
                         string error = q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal)
                             ? _island.Research.Execute(_island, q.Endpoint, q.Payload, _now)
                             : q.Endpoint == IslandLayout.MoveEndpoint
@@ -199,7 +209,7 @@ namespace Dravio.IslandServer
                             : q.Endpoint == Genome.StudyEndpoint
                             ? _island.Genome.Study(_island, q.Target, q.Payload, _now)
                             : Evolution.Handles(q.Endpoint)
-                            ? _island.Evolution.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
+                            ? _island.Evolution.Execute(_island, q.Endpoint, q.Target, q.Payload, _now, prizes, lessons)
                             : Achievements.Handles(q.Endpoint)
                             ? Achievements.Execute(_island, q.Endpoint, q.Target, prizes)
                             : Festivals.Handles(q.Endpoint)
@@ -229,6 +239,7 @@ namespace Dravio.IslandServer
                             ? new FakeReceipt { RequestId = q.Id, Accepted = true, SettledAt = _now }
                             : Reject(q, error);
                         foreach (var (res, amount) in gains) receipt.BalanceDelta[res] = amount;
+                        foreach (var (id, xp) in lessons) receipt.DragonXp[id] = xp;
                         foreach (var prize in prizes)
                             if (prize.Type == QuestReward.Kind.Item) receipt.ItemDelta[prize.Id] = receipt.ItemDelta.GetValueOrDefault(prize.Id) + prize.Qty;
                             else receipt.LeaderXp += prize.Qty; // an achievement pays nothing else

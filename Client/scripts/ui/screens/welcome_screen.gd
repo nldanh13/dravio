@@ -26,7 +26,7 @@ func _draw_body(body: VBoxContainer, state: IslandState) -> void:
 			info.add_child(UiKit.amounts(waiting))
 		content.add_child(info)
 		body.add_child(UiKit.panel("CardPanel", content))
-	var action: Button = UiKit.button(I18n.t("ui.todo.harvest_all"), _harvest, "PrimaryButton") if harvest \
+	var action: Button = WriteLock.guard(UiKit.button(I18n.t("ui.todo.harvest_all"), _harvest, "PrimaryButton")) if harvest \
 		else UiKit.button(I18n.t("ui.wb.home"), Router.back, "PrimaryButton")
 	body.add_child(action)
 

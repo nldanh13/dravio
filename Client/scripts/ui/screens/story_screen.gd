@@ -181,7 +181,7 @@ func _quest_row(quest: StoryCatalog.Quest, chosen: bool, state: IslandState) -> 
 	info.add_child(UiKit.trimmed(UiKit.label(I18n.name_of(quest.task), "SoftLabel")))
 	info.add_child(UiKit.rewards(quest.rewards))
 	if status == QuestRules.Status.CLAIMABLE:
-		var claim: Button = UiKit.button(I18n.t("ui.quest.claim"), _claim.bind(quest), "PrimaryButton")
+		var claim: Button = WriteLock.guard(UiKit.button(I18n.t("ui.quest.claim"), _claim.bind(quest), "PrimaryButton"))
 		claim.custom_minimum_size.x = 170
 		claim.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		content.add_child(claim)

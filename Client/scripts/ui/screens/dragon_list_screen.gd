@@ -1,7 +1,7 @@
 class_name DragonListScreen
 extends GameWindow
 ## Đàn rồng: trên đảo, tất cả, Khu bảo tồn. Chạm một rồng để mở hồ sơ.
-## Nút Tìm & lọc mở hộp chọn; lựa chọn giữ tới khi tắt game. Tham số tùy chọn: `species` chỉ hiện một loài.
+## Nút Tìm & lọc mở hộp chọn; bộ lọc giữ tới khi tắt game, cách xếp thì nhớ luôn trên máy. Tham số tùy chọn: `species` chỉ hiện một loài.
 
 const TABS: Array[String] = ["active", "all", "preserved", "favorite"]
 ## Số thẻ dựng mỗi lượt: đàn có thể tới 1.000 con.
@@ -18,6 +18,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	_filter.sort = Settings.herd_sort
 	if args.has("species"):
 		_tab = "all"
 	super()
@@ -42,7 +43,7 @@ func _render(state: IslandState) -> void:
 	var dragons: Array[DragonState] = _herd(state)
 	if filtering and not dragons.is_empty():
 		body.add_child(_filter_line())
-	elif _tab == "active" and not args.has("species") and state.dragons.size() > 1:
+	elif _tab == "active" and not args.has("species") and HerdShow.can_choose(state):
 		body.add_child(_show_line(state))
 	if args.has("species"):
 		dragons = dragons.filter(func(dragon: DragonState) -> bool: return dragon.species_id == args["species"])
@@ -218,7 +219,10 @@ func _draw_filter(column: VBoxContainer) -> void:
 	field.custom_minimum_size.y = 64
 	column.add_child(field)
 	var groups: VBoxContainer = UiKit.column(10)
-	groups.add_child(_group("ui.dlist.sort", HerdRules.SORTS, "ui.dlist.sort.", [_filter.sort], func(id: String) -> void: _filter.sort = id))
+	groups.add_child(_group("ui.dlist.sort", HerdRules.SORTS, "ui.dlist.sort.", [_filter.sort], func(id: String) -> void:
+		_filter.sort = id
+		Settings.herd_sort = id
+		Settings.save()))
 	var elements: Array[String] = []
 	for dragon: DragonState in _herd(Session.state):
 		if not elements.has(dragon.element):
