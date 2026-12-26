@@ -59,7 +59,7 @@ func open() -> void:
 	content.add_child(models)
 	_name = LineEdit.new()
 	_name.placeholder_text = I18n.t("ui.lc.name")
-	_name.max_length = 16
+	_name.max_length = TutorialFlow.NAME_INPUT_LIMIT
 	_name.custom_minimum_size = Vector2(520, 68)
 	_name.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name.text_changed.connect(func(_text: String) -> void: _validate())
@@ -110,4 +110,4 @@ func _validate() -> void:
 
 
 func _send() -> void:
-	submitted.emit("template=%s&name=%s" % [_model, _name.text])
+	submitted.emit("template=%s&name=%s" % [_model, TutorialFlow.compose_name(_name.text)])
