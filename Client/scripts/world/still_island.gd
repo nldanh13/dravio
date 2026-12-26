@@ -60,7 +60,7 @@ func is_still() -> bool:
 
 ## Chỉ màn lớn mới che đảo; hộp nhỏ để đảo sống phía sau, còn trận đấu dùng chính khung 3D này.
 static func hides_island(screen: Control) -> bool:
-	return screen is GameWindow or screen is Farewell
+	return screen is GameWindow or screen is Farewell or (screen is HatchReveal and (screen as HatchReveal).covers_island())
 
 
 func _look() -> void:

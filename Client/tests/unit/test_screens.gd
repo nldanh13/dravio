@@ -494,6 +494,33 @@ func test_hatch_reveal_ends_with_two_buttons() -> void:
 	_close_host()
 
 
+func test_only_a_new_species_gets_a_debut_and_the_island_rests_behind_it() -> void:
+	_open_host()
+	for first: bool in [true, false]:
+		var receipt: CommandReceipt = CommandReceipt.new()
+		receipt.new_dragon = Session.state.dragons[0]
+		receipt.codex_first = first
+		var reveal: HatchReveal = HatchReveal.new(receipt)
+		_host.add_child(reveal)
+		equal(reveal._debut != null, first, "debut")
+		equal(StillIsland.hides_island(reveal), first, "island rests")
+		reveal._skip_ahead()
+		if first:
+			check(reveal._debut.clock >= Debut.CALM, "skipping lands on the finished scene")
+			check(not reveal._egg.visible and not reveal._banner.visible, "the card takes over from the name")
+		reveal.free()
+	_close_host()
+
+
+func test_every_element_has_its_own_debut() -> void:
+	var shapes: Dictionary[Debut.Shape, bool] = {}
+	for element: String in Palette.ELEMENTS:
+		check(Debut.LOOKS.has(element), "no debut for " + element)
+		shapes[Debut.LOOKS[element].shape] = true
+		check(Debut.mesh_of(Debut.LOOKS[element].shape).get_surface_count() == 1, "no shape for " + element)
+	equal(shapes.size(), Palette.ELEMENTS.size(), "one shape each")
+
+
 func test_a_bred_hatchling_names_its_parents() -> void:
 	_open_host()
 	var child: DragonState = DragonState.new()

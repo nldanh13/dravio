@@ -21,6 +21,12 @@
 - Rồng giữ thế phun tới khi hết luồng, địch bị ép lùi và run suốt lúc đó. Đập đất và quét cánh chạy từng nấc từ chân rồng tới từng mục tiêu.
 - Lúc ra chiêu sân tối nhẹ, ánh màu nguyên tố hắt xuống đất. Tắt khi bật Giảm chuyển động.
 
+## 26/12/2026 · Cảnh ra mắt khi có loài rồng mới
+
+- Lần đầu có một loài, trứng nở thành cảnh riêng khoảng sáu giây: hạt nguyên tố bị hút vào trứng, vỏ vỡ tung, rồng hiện bóng đen rồi lên màu, cất tiếng và tên loài hiện lớn cùng số loài đã có. Chạm để tua.
+- Chín nguyên tố có chín cảnh: rừng lửa, lá, đá, tinh thể băng, sóng nước, tia sét, lưỡi gió, cánh nắng, trăng khuyết.
+- Đảo phía sau nghỉ trong lúc diễn. Bật Giảm chuyển động thì vào thẳng cảnh cuối. Loài đã có vẫn nở như cũ.
+
 ## 26/12/2026 · Hơi thở của rồng
 
 - Trong trận, chiêu hơi thở phun ra từ đúng miệng rồng và bám theo đầu, thay cho vệt nằm bẹt dưới đất. Lửa và khói cuộn, nước và gió kéo thành sợi. Tiếng gầm, quét cánh và quật đuôi có hình riêng, không còn mượn hình hơi thở.
