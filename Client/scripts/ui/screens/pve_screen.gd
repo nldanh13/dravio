@@ -45,7 +45,7 @@ func _card(state: IslandState) -> Control:
 	var foes: HFlowContainer = HFlowContainer.new()
 	foes.add_theme_constant_override("h_separation", 6)
 	for foe: PveCatalog.Foe in _stage.foes:
-		foes.add_child(_foe(foe, 58 if _stage.foes.size() > 3 else 88))
+		foes.add_child(_foe(foe, 64 if _stage.foes.size() > 3 else 88))
 	info.add_child(foes)
 	info.add_child(UiKit.paragraph(I18n.t("ui.pve.suggest", {"lv": str(_stage.level), "n": str(_stage.team)}), "SoftLabel", 280))
 	var gains: VBoxContainer = UiKit.column(6)
