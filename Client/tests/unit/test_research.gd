@@ -148,6 +148,25 @@ func test_the_academy_is_offered_only_when_the_server_opens_it() -> void:
 	equal(BuildRules.build_error(def, state), "FEATURE_LOCKED")
 
 
+## Ba dòng "nhanh hơn nhờ đâu" đứng cạnh nút từng đẩy cả màn Học viện thu còn 82% khi chữ 130%.
+func test_the_time_breakdown_scrolls_with_the_details() -> void:
+	var previous: IslandState = Session.state
+	Session.state = _state(20)
+	Session.state.building(ResearchCatalog.ACADEMY).level = 11
+	Session.state.research.levels["TEC_001"] = 2 # cấp đầu quá ngắn nên không ngắn hơn được
+	var screen: ResearchScreen = ResearchScreen.new()
+	Session.add_child(screen)
+	screen._pick("TEC_001")
+	var found: int = 0
+	for node: Node in screen.find_children("*", "Label", true, false):
+		if not node.is_queued_for_deletion() and (node as Label).text.contains(I18n.t("ui.research.cut.academy")):
+			found += 1
+			check(LayoutAudit.scroll_of(node) != screen._fit, "the breakdown belongs to the scrolling part")
+	check(found > 0, "the breakdown is shown")
+	screen.free()
+	Session.state = previous
+
+
 static func _state(hq: int) -> IslandState:
 	var state: IslandState = IslandState.new()
 	state.account.hq_level = hq
