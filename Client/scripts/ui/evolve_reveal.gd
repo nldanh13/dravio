@@ -5,7 +5,7 @@ extends Control
 
 const STAGE: float = 520.0
 const PORTRAIT: float = 118.0
-## Chữ lớn thì ảnh nhường chỗ cho các dòng số và hai nút.
+## Chữ to hơn thường thì ảnh thu lại, chữ lớn thì bỏ hẳn: rồng thật đang đứng ngay bên cạnh, các dòng số và hai nút cần chỗ hơn.
 const SMALL_PORTRAIT: float = 72.0
 const HOLD: float = 0.7
 const WHITEN: float = 0.45
@@ -69,16 +69,16 @@ func _make_info() -> VBoxContainer:
 	var node: Catalog.Evolution = Catalog.p1().evolution(_after.form)
 	var info: VBoxContainer = UiKit.column(10)
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
-	info.add_child(UiKit.sized(UiKit.label(I18n.t("ui.evo.revealed"), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER), 36))
+	info.add_child(UiKit.sized(UiKit.label(I18n.t("ui.evo.switch.done" if EvolutionRules.is_switch(_before, node) else "ui.evo.revealed"), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER), 36))
 	var card: VBoxContainer = UiKit.column(8)
 	card.custom_minimum_size.x = 480
-	# Rồng chưa đặt tên riêng thì tên hình bên dưới đã đủ; chữ lớn thì nhường chỗ cho hai nút.
+	# Rồng chưa đặt tên riêng thì tên hình bên dưới đã đủ; chữ to thì nhường chỗ cho hai nút.
 	var title: String = _after.display_name(I18n.locale)
-	if title != EvolutionRules.name_of(node.id) and not Settings.is_large_text():
+	if title != EvolutionRules.name_of(node.id) and Settings.text_scale <= 1.0:
 		card.add_child(UiKit.label(title, "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	var forms: HBoxContainer = UiKit.row(14)
 	forms.alignment = BoxContainer.ALIGNMENT_CENTER
-	forms.add_child(_form(_before, EvolutionRules.before(node), "SoftLabel"))
+	forms.add_child(_form(_before, EvolutionRules.name_of(_before.form) if EvolutionRules.is_switch(_before, node) else EvolutionRules.before(node), "SoftLabel"))
 	var arrow: Label = UiKit.label("→", "TitleLabel")
 	arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	forms.add_child(arrow)
@@ -86,6 +86,9 @@ func _make_info() -> VBoxContainer:
 	card.add_child(forms)
 	for line: PackedStringArray in changes(_before, _after):
 		card.add_child(UiKit.fact(line[0], line[1]))
+	var gifts: Array[Reward] = args.get("gifts", [] as Array[Reward])
+	if not gifts.is_empty():
+		card.add_child(_gift_line(gifts))
 	var panel: PanelContainer = UiKit.panel("WindowPanel", card)
 	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	info.add_child(panel)
@@ -99,7 +102,8 @@ func _make_info() -> VBoxContainer:
 
 static func _form(dragon: DragonState, title: String, style: String) -> Control:
 	var column: VBoxContainer = UiKit.column(4)
-	column.add_child(UiKit.dragon(dragon, SMALL_PORTRAIT if Settings.is_large_text() else PORTRAIT))
+	if not Settings.is_large_text():
+		column.add_child(UiKit.dragon(dragon, SMALL_PORTRAIT if Settings.text_scale > 1.0 else PORTRAIT))
 	var caption: Label = UiKit.label(title, style, HORIZONTAL_ALIGNMENT_CENTER)
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	caption.custom_minimum_size.x = 200
@@ -107,22 +111,43 @@ static func _form(dragon: DragonState, title: String, style: String) -> Control:
 	return column
 
 
+## Quà gọn trong một hàng: thẻ còn phải nhường chỗ cho hai nút bên dưới.
+static func _gift_line(gifts: Array[Reward]) -> Control:
+	var line: HBoxContainer = UiKit.row(14)
+	var title: Label = UiKit.label(I18n.t("ui.evo.gifts_short"), "SoftLabel")
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(title)
+	for gift: Reward in gifts:
+		var pair: HBoxContainer = UiKit.row(5)
+		pair.accessibility_name = "%s ×%s" % [UiKit.reward_name(gift), I18n.number(gift.qty)]
+		pair.add_child(UiKit.reward_icon(gift, 34))
+		pair.add_child(UiKit.label("+" + I18n.number(gift.qty), "NumberLabel"))
+		line.add_child(pair)
+	return line
+
+
 ## Những con số đã thật sự đổi, tên rồi "trước → sau"; máy chủ chưa gửi chỉ số thì chỉ còn trần cấp.
 static func changes(before: DragonState, after: DragonState) -> Array[PackedStringArray]:
 	var out: Array[PackedStringArray] = []
+	if before.level != after.level:
+		out.append(PackedStringArray([I18n.t("ui.reveal.level"), "%d → %d" % [before.level, after.level]]))
 	if before.stats != null and after.stats != null:
 		for stat: String in Catalog.p1().evolution(after.form).gains:
 			var had: int = StatRules.total(before.stats, stat)
 			var has: int = StatRules.total(after.stats, stat)
 			if had != has:
 				out.append(PackedStringArray([I18n.t("ui.stat." + stat), "%s → %s" % [I18n.number(had), I18n.number(has)]]))
-	out.append(PackedStringArray([I18n.t("ui.evo.cap"), "%d → %d" % [EvolutionRules.level_cap(before), EvolutionRules.level_cap(after)]]))
+	if EvolutionRules.level_cap(before) != EvolutionRules.level_cap(after):
+		out.append(PackedStringArray([I18n.t("ui.evo.cap"), "%d → %d" % [EvolutionRules.level_cap(before), EvolutionRules.level_cap(after)]]))
 	return out
 
 
 func _play() -> void:
+	_scene.fit_cocoon(_cocoon)
 	_info.modulate.a = 0.0
 	_info.process_mode = Node.PROCESS_MODE_DISABLED
+	# Thẻ so sánh trong suốt phủ lên nửa phải kén. Để cú chạm đi qua cho tới khi thẻ hiện.
+	_info.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	# Kén nằm giữa màn, đổi hình xong mới nhường chỗ bên phải cho thẻ.
 	_stage.position.x = (_info.get_combined_minimum_size().x + 30) / 2
 	_tween = create_tween()
@@ -157,6 +182,7 @@ func _settle() -> void:
 	_stage.position.x = 0.0
 	_info.modulate.a = 1.0
 	_info.process_mode = Node.PROCESS_MODE_INHERIT
+	_info.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
 
 
 ## Lùi lúc đang diễn cũng là tua.

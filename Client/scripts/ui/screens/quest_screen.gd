@@ -130,7 +130,9 @@ func _journey_row(content: HBoxContainer, info: VBoxContainer, state: IslandStat
 		var command: String = JourneyRules.starter_action(step, state)
 		var verb: String = "ui.quest.go" if command.is_empty() else "ui.journey.pave" if command == JourneyRules.ROAD else "ui.journey.clear"
 		var action: Button = UiKit.button(I18n.t(verb), _follow.bind(step), "PrimaryButton" if first else "")
-		action.disabled = not command.is_empty() and state.balance("gold") < JourneyRules.PRICE
+		if not command.is_empty():
+			action.disabled = state.balance("gold") < JourneyRules.PRICE
+			WriteLock.guard(action)
 		content.add_child(UiKit.flexible(action, 260 if first else 220))
 		action.size_flags_horizontal = Control.SIZE_FILL
 		action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -190,6 +192,7 @@ func _render_quests(state: IslandState, head: HBoxContainer) -> void:
 	var ready: Array[Catalog.Quest] = QuestRules.claimable(_tab, state)
 	if ready.size() > 1:
 		var all: Button = UiKit.button(I18n.t("ui.quest.claim_all", {"n": str(ready.size())}), _claim_all)
+		WriteLock.guard(all)
 		head.add_child(UiKit.flexible(all, 180))
 	elif _tab != "main":
 		var reset: Label = UiKit.label("", "SoftLabel", HORIZONTAL_ALIGNMENT_RIGHT)

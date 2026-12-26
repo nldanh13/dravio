@@ -148,6 +148,25 @@ func test_the_academy_is_offered_only_when_the_server_opens_it() -> void:
 	equal(BuildRules.build_error(def, state), "FEATURE_LOCKED")
 
 
+## Ba dòng "nhanh hơn nhờ đâu" đứng cạnh nút từng đẩy cả màn Học viện thu còn 82% khi chữ 130%.
+func test_the_time_breakdown_scrolls_with_the_details() -> void:
+	var previous: IslandState = Session.state
+	Session.state = _state(20)
+	Session.state.building(ResearchCatalog.ACADEMY).level = 11
+	Session.state.research.levels["TEC_001"] = 2 # cấp đầu quá ngắn nên không ngắn hơn được
+	var screen: ResearchScreen = ResearchScreen.new()
+	Session.add_child(screen)
+	screen._pick("TEC_001")
+	var found: int = 0
+	for node: Node in screen.find_children("*", "Label", true, false):
+		if not node.is_queued_for_deletion() and (node as Label).text.contains(I18n.t("ui.research.cut.academy")):
+			found += 1
+			check(LayoutAudit.scroll_of(node) != screen._fit, "the breakdown belongs to the scrolling part")
+	check(found > 0, "the breakdown is shown")
+	screen.free()
+	Session.state = previous
+
+
 static func _state(hq: int) -> IslandState:
 	var state: IslandState = IslandState.new()
 	state.account.hq_level = hq
@@ -221,6 +240,53 @@ func test_the_build_queue_follows_what_is_already_ordered() -> void:
 	state.jobs.clear()
 	check(not BuildRules.can_queue_new(shed, state), "a free builder starts at once")
 	equal(BuildRules.upgrade_error(farm, state), "BUSY", "its next level already waits")
+
+
+func test_queue_tells_when_each_step_starts() -> void:
+	var state: IslandState = _state(5)
+	state.research.enabled = true
+	state.account.builders_owned = 2
+	for id: String in ["farm", "mine", "shed"]:
+		var building: BuildingState = BuildingState.new()
+		building.id = id
+		building.type_id = {"farm": "BLD_004", "mine": "BLD_005", "shed": "BLD_006"}[id]
+		building.level = 1
+		state.buildings.append(building)
+	_works(state, "farm", 100)
+	_works(state, "mine", 40)
+	_waits(state, "farm", 3)
+	_waits(state, "shed", 2)
+	_waits(state, "shed", 3)
+	var shed_time: int = ResearchRules.build_seconds(Catalog.p1().building("BLD_006").level(2).seconds, state)
+	equal(BuildRules.queue_starts(state, 1000), [1100, 1040, 1040 + shed_time] as Array[int], "the shed goes first: the farm is still busy")
+	state.work_crews["mine"] = 2
+	state.account.builders_owned = 3
+	equal(BuildRules.queue_starts(state, 1000)[1], 1040, "a crew comes free together")
+	state.work_crews.clear()
+	equal(BuildRules.queue_starts(state, 1000)[1], 1000, "a third builder is free now")
+	state.jobs[0].end_at = JobState.PAUSED
+	equal(BuildRules.queue_starts(state, 1000)[0], 0, "nobody knows when paused work ends")
+	# Nhà chính chờ chăm sóc Lõi Đảo xong dù còn thợ rảnh.
+	state.jobs.clear()
+	state.build_orders.clear()
+	_waits(state, state.building_of_type(IslandState.HQ).id, 6)
+	state.core.tend_ends_at = 1015
+	equal(BuildRules.queue_starts(state, 1000), [1015] as Array[int])
+
+
+func _works(state: IslandState, id: String, seconds: int) -> void:
+	var job: JobState = JobState.new()
+	job.kind = JobState.Kind.UPGRADE
+	job.target_id = id
+	job.end_at = 1000 + seconds
+	state.jobs.append(job)
+
+
+func _waits(state: IslandState, id: String, level: int) -> void:
+	var order: BuildOrder = BuildOrder.new()
+	order.building_id = id
+	order.level = level
+	state.build_orders.append(order)
 
 
 func test_specializations_have_text_and_follow_the_era() -> void:

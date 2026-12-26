@@ -355,6 +355,10 @@
   "Kim cương",
   "Diamond"
  ],
+ "res.dragon_xp": [
+  "EXP rồng",
+  "Dragon EXP"
+ ],
  "res.food": [
   "Thức ăn",
   "Food"
@@ -1330,6 +1334,18 @@
  "ui.battle.pending": [
   "Đang xử lý trận…",
   "Resolving battle…"
+ ],
+ "ui.battle.phase.self_atk_buff": [
+  "{name} đang tụ sức tấn công!",
+  "{name} is powering up its attack!"
+ ],
+ "ui.battle.phase.self_heal": [
+  "{name} đang hồi sinh lực!",
+  "{name} is recovering health!"
+ ],
+ "ui.battle.phase.self_shield": [
+  "{name} đang dựng giáp!",
+  "{name} is raising a shield!"
  ],
  "ui.battle.reaction.REA_001": [
   "Điện giật (Thủy → Lôi)",
@@ -3483,9 +3499,21 @@
   "Tăng thêm",
   "Gains"
  ],
+ "ui.evo.gifts": [
+  "Quà lần đầu có hình này",
+  "Gift for your first of this form"
+ ],
+ "ui.evo.gifts_short": [
+  "Quà lần đầu",
+  "First-time gift"
+ ],
  "ui.evo.keep": [
   "Giữ nguyên: cấp, EXP, kỹ năng, kích thước",
   "Unchanged: level, EXP, skills, size"
+ ],
+ "ui.evo.keep_gift": [
+  "Giữ nguyên: kỹ năng, kích thước. Cấp và EXP không giảm.",
+  "Unchanged: skills, size. Level and EXP never drop."
  ],
  "ui.evo.later": [
   "Bậc tiến hóa tiếp theo chưa mở.",
@@ -4299,9 +4327,69 @@
   "Bắt đầu",
   "Start"
  ],
+ "ui.evo.switch": [
+  "Đổi nhánh",
+  "Switch branch"
+ ],
+ "ui.evo.switch.ask": [
+  "Đổi sang {name}?",
+  "Switch to {name}?"
+ ],
+ "ui.evo.switch.busy": [
+  "Đang có rồng khác tiến hóa hoặc chờ lượt. Đổi nhánh không xếp hàng được.",
+  "Another dragon is evolving or in line. Switching branches cannot be queued."
+ ],
+ "ui.evo.switch.changes": [
+  "Thay đổi",
+  "Changes"
+ ],
+ "ui.evo.switch.done": [
+  "Đổi nhánh thành công!",
+  "Branch switched!"
+ ],
+ "ui.evo.switch.rule": [
+  "Chỉ số tính lại theo nhánh mới. Đổi xong phải chờ {n} ngày mới đổi lại được.",
+  "Stats are worked out again for the new branch. After a switch, wait {n} {n|day|days} before the next one."
+ ],
+ "ui.evo.switch.wait": [
+  "Đổi nhánh lại được sau {t}",
+  "Can switch again in {t}"
+ ],
+ "ui.evo.switch.warn": [
+  "Rồng này còn {n} bậc phía trước, đổi xong sẽ phải mở thêm lượt mới lên hết được.",
+  "This dragon has {n} more {n|form|forms} ahead and will need extra tries to reach the last one."
+ ],
  "ui.evo.time": [
   "Còn {t}",
   "{t} left"
+ ],
+ "ui.evo.tries": [
+  "Lượt tiến hóa",
+  "Evolution tries"
+ ],
+ "ui.evo.tries.add": [
+  "Thêm lượt",
+  "Add a try"
+ ],
+ "ui.evo.tries.after": [
+  "Số lượt còn lại: {a} → {b}",
+  "Tries left: {a} → {b}"
+ ],
+ "ui.evo.tries.ask": [
+  "Thêm một lượt cho {name}?",
+  "Add a try for {name}?"
+ ],
+ "ui.evo.tries.full": [
+  "Đã thêm đủ {n} lượt",
+  "All extra tries added ({n})"
+ ],
+ "ui.evo.tries.limit": [
+  "Mỗi rồng thêm được nhiều nhất {n} lượt, con này đã thêm {k}.",
+  "Each dragon can gain up to {n} extra {n|try|tries}. This one has gained {k}."
+ ],
+ "ui.evo.tries.rule": [
+  "Còn {n} lượt. Mỗi lần tiến hóa hay đổi nhánh dùng một lượt, dừng giữa chừng thì không mất.",
+  "{n} {n|try|tries} left. Evolving or switching branches uses one. Stopping midway uses none."
  ],
  "ui.evo.waiting": [
   "Đang chờ, lượt thứ {n}",
@@ -7267,6 +7355,10 @@
   "PvE",
   "PvE"
  ],
+ "ui.pve.whole_map": [
+  "Xem cả bản đồ",
+  "See the whole map"
+ ],
  "ui.pve.win": [
   "Giới hạn: {t}",
   "Time limit: {t}"
@@ -7383,6 +7475,10 @@
   "Xếp hàng",
   "Queue"
  ],
+ "ui.queue.after_pause": [
+  "Chờ việc đang tạm dừng",
+  "Waits for the paused work"
+ ],
  "ui.queue.all_free": [
   "Mọi thợ đang rảnh.",
   "Every builder is free."
@@ -7410,6 +7506,14 @@
  "ui.queue.remove": [
   "Bỏ khỏi hàng chờ",
   "Remove from the queue"
+ ],
+ "ui.queue.soon": [
+  "Sắp bắt đầu",
+  "Starting soon"
+ ],
+ "ui.queue.starts": [
+  "Bắt đầu sau khoảng {t}",
+  "Starts in about {t}"
  ],
  "ui.queue.title": [
   "Hàng chờ xây",
@@ -8282,6 +8386,10 @@
  "ui.reveal.active": [
   "Đã vào Đàn hoạt động",
   "Joined your active roster"
+ ],
+ "ui.reveal.level": [
+  "Cấp",
+  "Level"
  ],
  "ui.reveal.new_codex": [
   "Mới trong Sách rồng",

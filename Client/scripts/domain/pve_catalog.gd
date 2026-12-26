@@ -8,6 +8,8 @@ class Enemy extends RefCounted:
 	var id: String = ""
 	var element: String = ""
 	var boss: bool = false
+	## Đòn thường đánh từ xa.
+	var ranged: bool = false
 
 	func title() -> String:
 		return I18n.t("ui.arena." + id)
@@ -15,6 +17,17 @@ class Enemy extends RefCounted:
 class Foe extends RefCounted:
 	var enemy: Enemy
 	var level: int = 1
+
+## Pha của trùm: việc nó làm và thời gian báo trước.
+class Phase extends RefCounted:
+	var action: String = ""
+	var telegraph: float = 0.0
+
+## Phần hiển thị của kỹ năng. [member shape] là mẫu hiệu ứng: cone, nova, burst, strike, projectile, beam, pulse, aura, proc.
+class Skill extends RefCounted:
+	var name: Text2
+	var shape: String = ""
+	var effect: String = ""
 
 class Stage extends RefCounted:
 	var id: String = ""
@@ -26,7 +39,7 @@ class Stage extends RefCounted:
 	var foes: Array[Foe] = []
 	var first_win: Array[Reward] = []
 	var repeat_win: Array[Reward] = []
-	var boss_phases: int = 0
+	var boss_phases: Array[Phase] = []
 	var environment: String = "forest"
 	var timeout: int = 0
 
@@ -48,7 +61,7 @@ static var _instance: PveCatalog
 var stages: Array[Stage] = []
 var _enemies: Dictionary[String, Enemy] = {}
 var _factors: Dictionary[String, float] = {}
-var _skills: Dictionary[String, Text2] = {}
+var _skills: Dictionary[String, Skill] = {}
 
 
 static func p1() -> PveCatalog:
@@ -65,6 +78,7 @@ func _init() -> void:
 		enemy.id = str(row["id"])
 		enemy.element = str(row["element"])
 		enemy.boss = row["boss"] == true
+		enemy.ranged = row["ranged"] == true
 		_enemies[enemy.id] = enemy
 	for row: Dictionary in root["stages"]:
 		stages.append(_read_stage(row))
@@ -75,8 +89,13 @@ func _init() -> void:
 			_factors[attacker + ">" + defender] = row[defender]
 	var skills: Dictionary = root["skills"]
 	for id: String in skills:
-		var pair: Array = skills[id]
-		_skills[id] = Text2.new(str(pair[0]), str(pair[1]))
+		var row: Dictionary = skills[id]
+		var pair: Array = row["name"]
+		var made: Skill = Skill.new()
+		made.name = Text2.new(str(pair[0]), str(pair[1]))
+		made.shape = str(row["shape"])
+		made.effect = str(row["effect"])
+		_skills[id] = made
 
 
 func stage(id: String) -> Stage:
@@ -102,8 +121,8 @@ func factor(attacker: String, defender: String) -> float:
 	return _factors.get(attacker + ">" + defender, 1.0)
 
 
-## Tên kỹ năng, hoặc null với đòn đánh thường.
-func skill_name(id: String) -> Text2:
+## Kỹ năng, hoặc null với đòn đánh thường.
+func skill(id: String) -> Skill:
 	return _skills.get(id)
 
 
@@ -117,7 +136,11 @@ func _read_stage(row: Dictionary) -> Stage:
 	out.team = int(str(row["team"]))
 	out.first_win = Catalog.read_rewards(row["first_win"])
 	out.repeat_win = Catalog.read_rewards(row["repeat_win"])
-	out.boss_phases = int(str(row["boss_phases"]))
+	for entry: Dictionary in row["boss_phases"]:
+		var phase: Phase = Phase.new()
+		phase.action = str(entry["action"])
+		phase.telegraph = entry["telegraph"]
+		out.boss_phases.append(phase)
 	out.environment = str(row["environment"])
 	out.timeout = int(str(row["timeout"]))
 	for entry: Dictionary in row["foes"]:

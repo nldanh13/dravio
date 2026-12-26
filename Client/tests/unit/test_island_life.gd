@@ -588,7 +588,7 @@ func test_dragons_act_together() -> void:
 	one._walk.custom_step(2.0)
 	equal([_clip(one), _clip(two)], ["happy", "happy"], "both laugh")
 	check(one.position.distance_to(two.position) > 0.8, "nobody lands on the other")
-	two.position = one.position + Vector3(1.2, 0, 0)
+	two.position = one.position + Vector3(DragonView.CUDDLE[one._age] + DragonView.CUDDLE[two._age], 0, 0)
 	for view: DragonView in [one, two]:
 		view.mood = MoodRules.Mood.ASLEEP
 		view._bed = view.position

@@ -27,7 +27,7 @@ func test_a_mark_is_told_apart_from_a_strike() -> void:
 	event.target = "enemy"
 	event.skill_id = "REA_001"
 	event.cast = true
-	equal(BattleReplay.caption(event), StatusRules.title("REA_001"))
+	equal(StatusRules.caption(event), StatusRules.title("REA_001"))
 	equal(preload("res://scripts/core/audio_manager.gd").battle_cue(event), -1)
 	var battle: BattleState = BattleState.new()
 	battle.team = ["a"]
@@ -35,10 +35,36 @@ func test_a_mark_is_told_apart_from_a_strike() -> void:
 	equal(StatusRules.played(battle).get("REA_001"), 2)
 	event = BattleState.Event.new()
 	event.skill_id = StatusRules.BLIND
-	equal(BattleReplay.caption(event), I18n.t("ui.status.missed"))
+	equal(StatusRules.caption(event), I18n.t("ui.status.missed"))
 	event.skill_id = "STS_001"
 	event.amount = 12
-	check(BattleReplay.caption(event).ends_with("-12"), "burning")
+	check(StatusRules.caption(event).ends_with("-12"), "burning")
+
+
+func test_marks_float_beside_the_strike_that_left_them() -> void:
+	var battle: BattleState = BattleState.new()
+	battle.team = ["a"]
+	battle.hp_max = {"a": 100}
+	battle.enemy_maxima = [100]
+	battle.seconds = 60
+	for row: Array in [["SKL_017", 10, false], ["STS_001", 0, true], ["STS_001", 12, false], [StatusRules.BLIND, 0, false]]:
+		var event: BattleState.Event = BattleState.Event.new()
+		event.tick = 5
+		event.actor = "a"
+		event.target = "enemy"
+		event.enemy_index = 0
+		event.skill_id = row[0]
+		event.amount = row[1]
+		event.cast = row[2]
+		battle.events.append(event)
+	var replay: BattleReplay = BattleReplay.new(battle)
+	equal(replay.moves.size(), 1, "a mark is not a strike")
+	equal(replay.moves[0].skill_id, "SKL_017", "a mark does not rename the skill")
+	var words: PackedStringArray = []
+	for note: BattleReplay.Note in replay.notes(replay.advance(5)):
+		words.append(note.number() + note.word())
+	equal(words, PackedStringArray(["-10", StatusRules.title("STS_001"), StatusRules.title("STS_001") + " -12", I18n.t("ui.status.missed")]))
+	equal(replay.hp[1], 78, "burning takes health")
 
 
 func test_a_link_joins_the_nearest_pair() -> void:

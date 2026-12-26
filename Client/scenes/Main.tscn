@@ -20,7 +20,7 @@ unique_name_in_owner = true
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.960784, 0.901961, 0.784314, 1)
+color = Color(1, 0.952941, 0.823529, 1)
 
 [node name="Version" type="MarginContainer" parent="Cover/Boot"]
 unique_name_in_owner = true
@@ -53,7 +53,11 @@ texture = ExtResource("2")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="BootBody" type="VBoxContainer" parent="Cover/Boot/Center/Stack"]
+[node name="Plate" type="PanelContainer" parent="Cover/Boot/Center/Stack"]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="BootBody" type="VBoxContainer" parent="Cover/Boot/Center/Stack/Plate"]
 unique_name_in_owner = true
 layout_mode = 2
 

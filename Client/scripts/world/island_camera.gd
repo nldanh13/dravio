@@ -14,36 +14,49 @@ signal carried(cell: Vector2i)
 const PITCH: float = -50.0
 const YAW: float = -45.0
 const NEAR_DISTANCE: float = 28.0
-const START_DISTANCE: float = 52.0
-const FAR_DISTANCE: float = 110.0
+const START_DISTANCE: float = 58.0
+## Ở góc nghiêng 50° và FOV dọc 20°, chừa hơn 2% chiều cao màn hình dưới bờ gần khi nhìn từ tâm đảo.
+const FAR_DISTANCE: float = 128.0
 ## Xa hơn mốc đầu là đang nhìn cả đảo, gần hơn mốc sau mới thôi; hai mốc khác nhau để không đổi qua lại (UX10 §2).
 const OVERVIEW_FROM: float = 84.0
 const OVERVIEW_UNTIL: float = 74.0
 const TAP_SLOP: float = 17.0
+const TAP_LIMIT_MS: int = 250
 const WHEEL_STEP: float = 0.88
-const REACH: float = 18.0
+## S20 §6. Từ tâm đảo tới mép đất xây, cộng bốn ô bãi biển ở mỗi phía.
+const REACH: float = Catalog.UNLOCKED_GRID * 0.5 + 4.0
 const HOLD_SECONDS: float = 0.5
 ## Vật đang kéo đứng cao hơn ngón tay chừng này để không bị che (48 dp).
 const LIFT: Vector2 = Vector2(0, -80)
 const EDGE: float = 54.0
 const EDGE_SPEED: float = 330.0
 const GLIDE_SECONDS: float = 0.3
-const DOUBLE_TAP_MS: int = 350
+const DOUBLE_TAP_MS: int = 250
 const SAME_SPOT_MS: int = 1000
 const CENTER: Vector3 = Vector3(32, 0, -32)
 
 var _reach: float = REACH
 var _widest: float = FAR_DISTANCE
 ## Một ngón kéo để vẽ thay vì dời đảo; hai ngón vẫn dời và thu phóng.
-var painting: bool = false
+var painting: bool = false:
+	set(value):
+		if painting and not value:
+			_interrupt_touches()
+		painting = value
 ## Đang chọn chỗ đặt thì cú chạm nhắm vào ô đất, không vào vật đứng gần đó.
-var placing: bool = false
+var placing: bool = false:
+	set(value):
+		# Nút Dời chỗ bắt đầu thao tác mới. Chỉ giữ ngón đã nhấc nhà bằng cách nhấn lâu.
+		if placing != value and not (value and _lifting):
+			_interrupt_touches()
+		placing = value
 ## Nhận điểm chạm trên màn hình, trả về vật có biểu tượng nổi ở đó hoặc null. Hỏi trước khi bắn tia.
 var floating: Callable
 ## Nhận vật dưới ngón tay giữ yên đủ lâu, trả về đã nhấc nó lên chưa.
 var hold: Callable
 ## Nhận điểm chạm trên màn hình, trả về ngón tay có đặt lên vật đang xếp chỗ không.
 var grab: Callable
+var _lifting: bool = false
 var _carrying: bool = false
 var _hold_timer: Timer = Timer.new()
 var _edge_timer: Timer = Timer.new()
@@ -56,13 +69,20 @@ var _tapped_ground: bool = false
 ## Những vật đã chọn ở cùng một chỗ, để chạm lần nữa thì tới vật phía sau.
 var _passed: Array[RID] = []
 var _pinched: bool = false
+## Bề rộng giữa hai ngón trong mặt phẳng ảnh tại tâm nhìn, đo lúc đặt ngón thứ hai.
+var _pinch_width: float = 0.0
+var _pinch_frame: int = -1
+var _pinch_overview: bool = false
+var _pinch_anchor: Vector3
 var _focus: Vector3 = CENTER
 var _distance: float = START_DISTANCE
 var _overview: bool = false
 var _fingers: Dictionary[int, Vector2] = {}
 var _start: Vector2
+var _pressed_ms: int
 var _dragging: bool = false
 var _glide: Tween
+var _glide_is_inertia: bool = false
 
 
 func _ready() -> void:
@@ -76,6 +96,9 @@ func _ready() -> void:
 	_edge_timer.wait_time = 1.0 / 30
 	_edge_timer.timeout.connect(_push_edge)
 	add_child(_edge_timer)
+	Router.opened.connect(_on_screen_opened)
+	# Khi đổi khung hình, cùng vị trí ngón tay có thể trỏ sang công trình khác.
+	get_viewport().size_changed.connect(_reset_touches)
 	_apply()
 
 
@@ -119,6 +142,7 @@ func focus_on(point: Vector3, new_distance: float = -1.0) -> void:
 	_speed = Vector3.ZERO
 	var from: Vector3 = _focus
 	var from_distance: float = _distance
+	_glide_is_inertia = false
 	_glide = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_glide.tween_method(func(t: float) -> void: _set_view(from.lerp(goal, t), lerpf(from_distance, goal_distance, t)), 0.0, 1.0, 0.45)
 
@@ -133,6 +157,9 @@ func ground_at(screen: Vector2) -> Vector3:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Màn con có thể để lọt thao tác cuộn hoặc thu phóng khi đã tới mép danh sách.
+	if Router.depth() > 0:
+		return
 	if event is InputEventScreenTouch:
 		_on_touch(event as InputEventScreenTouch)
 	elif event is InputEventScreenDrag:
@@ -151,11 +178,35 @@ func _unhandled_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	# Nhả ngón ngoài app thì không có sự kiện nhả.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
-		_fingers.clear()
-		_cancel_gesture()
+		_stop_inertia()
+		_reset_touches()
 
 
-## Hệ điều hành ngắt cử chỉ. Lần chạm sau bắt đầu lại cả chuỗi chọn vật cùng chỗ.
+func _on_screen_opened(_screen: Control) -> void:
+	# Dừng đà vuốt trước khi StillIsland chụp nền để khi đóng màn không bị lệch hình.
+	_stop_inertia()
+	_interrupt_touches()
+
+
+func _stop_inertia() -> void:
+	# Vẫn để camera đi tới mục tiêu người chơi đã chọn.
+	if _glide_is_inertia and _glide != null:
+		_glide.kill()
+
+
+## Nhả ngón sau khi mở màn con hoặc đóng thẻ xây không được tính là chạm mới.
+## Cú chạm đã xong và tự mở màn thì giữ thứ tự chọn các vật cùng chỗ.
+func _interrupt_touches() -> void:
+	if not _fingers.is_empty():
+		_reset_touches()
+
+
+func _reset_touches() -> void:
+	_fingers.clear()
+	_cancel_gesture()
+
+
+## Cử chỉ bị ngắt. Lần chạm sau bắt đầu lại cả chuỗi chọn vật cùng chỗ.
 func _cancel_gesture() -> void:
 	_drop()
 	_speed = Vector3.ZERO
@@ -171,12 +222,20 @@ func _forget_taps() -> void:
 
 func _on_touch(touch: InputEventScreenTouch) -> void:
 	if touch.pressed:
+		# Giữ đúng cặp ngón đang thu phóng. Ngón chạm thêm phải nhấc lên rồi chạm lại mới được kéo.
+		if _fingers.size() >= 2:
+			return
 		if _glide != null:
 			_glide.kill()
 		_fingers[touch.index] = touch.position
 		_dragging = _fingers.size() > 1
 		_pinched = _dragging
+		if _pinched:
+			_pinch_frame = -1
+			var first: Vector2 = _fingers.values()[0]
+			_pinch_width = maxf(first.distance_to(touch.position), 1.0) * _distance * pixel_unit()
 		_start = touch.position
+		_pressed_ms = Time.get_ticks_msec()
 		_drop()
 		_speed = Vector3.ZERO
 		if not _dragging and not painting:
@@ -188,7 +247,9 @@ func _on_touch(touch: InputEventScreenTouch) -> void:
 	if not _fingers.has(touch.index):
 		return
 	_fingers.erase(touch.index)
-	if touch.canceled:
+	# S20 §6. Giữ yên quá lâu hoặc nhả ở xa trước khi nhận sự kiện kéo đều không phải chạm.
+	var missed_tap := Time.get_ticks_msec() - _pressed_ms >= TAP_LIMIT_MS or touch.position.distance_to(_start) >= TAP_SLOP
+	if touch.canceled or (not _dragging and missed_tap):
 		_cancel_gesture()
 		return
 	var carried_here: bool = _carrying
@@ -215,13 +276,19 @@ func _coast() -> void:
 		return
 	var from: Vector3 = _focus
 	var goal: Vector3 = _clamp_focus(_focus + _speed * GLIDE_SECONDS / 2)
+	_glide_is_inertia = true
 	_glide = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_glide.tween_method(func(t: float) -> void: _set_view(from.lerp(goal, t), _distance), 0.0, 1.0, GLIDE_SECONDS)
 
 
 func _on_held() -> void:
 	var target: WorldTarget = _target_at(_start)
-	if target != null and hold.is_valid() and hold.call(target) == true:
+	if target == null or not hold.is_valid():
+		return
+	_lifting = true
+	var lifted: bool = hold.call(target) == true
+	_lifting = false
+	if lifted:
 		_dragging = true
 		_carrying = true
 
@@ -256,12 +323,16 @@ func _on_drag(drag: InputEventScreenDrag) -> void:
 		return
 	var before: Vector2 = _fingers[drag.index]
 	if _fingers.size() == 1:
-		if not _dragging and drag.position.distance_to(_start) < TAP_SLOP:
-			return
+		# Khi ngón thứ hai chạm xuống, đo khoảng cách từ vị trí mới nhất của ngón đầu.
+		_fingers[drag.index] = drag.position
+		if not _dragging:
+			if drag.position.distance_to(_start) < TAP_SLOP:
+				return
+			# Một ngón vượt ngưỡng thì kéo cả quãng tính từ lúc đặt tay.
+			before = _start
 		_hold_timer.stop()
 		if _carrying:
 			_dragging = true
-			_fingers[drag.index] = drag.position
 			_carry(drag.position)
 			return
 		if painting and not _pinched:
@@ -269,10 +340,8 @@ func _on_drag(drag: InputEventScreenDrag) -> void:
 				painted.emit(_cell_at(_start), true)
 			painted.emit(_cell_at(drag.position), false)
 			_dragging = true
-			_fingers[drag.index] = drag.position
 			return
 		_dragging = true
-		_fingers[drag.index] = drag.position
 		var shift: Vector3 = ground_at(before) - ground_at(drag.position)
 		var now: int = Time.get_ticks_msec()
 		_speed = _speed.lerp(shift * 1000.0 / clampi(now - _dragged_ms, 4, 100), 0.5)
@@ -286,10 +355,20 @@ func _on_drag(drag: InputEventScreenDrag) -> void:
 			break
 	_fingers[drag.index] = drag.position
 	var span: float = maxf(drag.position.distance_to(other), 1.0)
-	var center_before: Vector2 = (before + other) / 2
+	# Hai ngón gửi hai sự kiện riêng. Ở mép đảo, tâm nhìn tạm của ngón đầu có thể
+	# bị chặn. Giữ điểm đất dưới trung điểm lúc đầu khung hình cho cả hai ngón.
+	var frame := Engine.get_process_frames()
+	if frame != _pinch_frame:
+		_pinch_frame = frame
+		_pinch_overview = _overview
+		_pinch_anchor = ground_at((before + other) / 2)
 	var center_after: Vector2 = (drag.position + other) / 2
-	_set_view(_focus + ground_at(center_before) - ground_at(center_after), _distance)
-	_zoom(before.distance_to(other) / span, center_after)
+	_zoom(_pinch_width / (span * _distance * pixel_unit()), center_after)
+
+
+## Camera mặc định giữ góc cố định. Camera theo khung điện thoại có thể đổi góc theo cự ly.
+func _angle_at(_depth: float) -> float:
+	return fov
 
 
 func _zoom(factor: float, screen: Vector2) -> void:
@@ -297,9 +376,15 @@ func _zoom(factor: float, screen: Vector2) -> void:
 	if _glide != null:
 		_glide.kill()
 	_forget_taps()
-	var before: Vector3 = ground_at(screen)
-	_set_view(_focus, _distance * factor)
-	_set_view(_focus + before - ground_at(screen), _distance)
+	var anchor := _pinch_anchor if _fingers.size() == 2 and _pinch_frame == Engine.get_process_frames() else ground_at(screen)
+	# Đặt góc nhìn mới trước khi đo độ lệch trên mặt đất. Ở cùng góc, độ lệch tỉ lệ với cự ly.
+	var next_distance := clampf(_distance * factor, NEAR_DISTANCE, _widest)
+	var angle := _angle_at(next_distance)
+	if angle != fov:
+		fov = angle
+	var offset := (ground_at(screen) - _focus) * (next_distance / _distance)
+	# Chỉ báo cho đảo xếp lại nhãn và bong bóng sau khi đã giữ đúng điểm dưới tay.
+	_set_view(anchor - offset, next_distance)
 
 
 func _tap(screen: Vector2) -> void:
@@ -369,7 +454,11 @@ func _clamp_focus(point: Vector3) -> Vector3:
 func _set_view(focus: Vector3, new_distance: float) -> void:
 	_focus = _clamp_focus(focus)
 	_distance = clampf(new_distance, NEAR_DISTANCE, _widest)
-	_overview = _distance > (OVERVIEW_UNTIL if _overview else OVERVIEW_FROM)
+	# Cự ly tạm sau ngón thứ nhất không được đổi cách chọn rồng khi kéo song song.
+	var was_overview := _overview
+	if _fingers.size() == 2 and _pinch_frame == Engine.get_process_frames():
+		was_overview = _pinch_overview
+	_overview = _distance > (OVERVIEW_UNTIL if was_overview else OVERVIEW_FROM)
 	_apply()
 	moved.emit()
 
