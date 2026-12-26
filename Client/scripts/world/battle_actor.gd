@@ -8,6 +8,8 @@ const DRAGON_SCALE: float = 0.64
 const FOE_SCALE: float = 0.88
 ## Đội địch đứng bên phải nhìn sang trái: xoay thân về phía camera thêm chừng này độ cho thấy mặt.
 const FOE_TURN: float = 35.0
+## Thân, tính cả cánh và đuôi, chiếm nhiều nhất chừng này của ô đang đứng.
+const FILL: float = 0.92
 const TURN_SECONDS: float = 0.12
 const FLASH_SECONDS: float = 0.09
 ## Không lóe sáng quá ba lần mỗi giây (D21-Detail §8).
@@ -34,8 +36,7 @@ var _striking: bool = false
 static func dragon(portrait: BattleState.Portrait, form: String = "", genes: Dictionary[String, String] = {}) -> BattleActor:
 	var actor: BattleActor = BattleActor.new()
 	actor._dragon = DragonModel.new(portrait.species_id, portrait.age, form, genes)
-	actor._dragon.scale *= DRAGON_SCALE
-	actor.height = actor._dragon.height * DRAGON_SCALE
+	actor.height = actor._dragon.height * actor._settle(actor._dragon, DRAGON_SCALE)
 	actor.element = portrait.element
 	actor._rig.add_child(actor._dragon)
 	return actor
@@ -45,8 +46,7 @@ static func foe(enemy: PveCatalog.Enemy) -> BattleActor:
 	var actor: BattleActor = BattleActor.new()
 	actor._enemy = EnemyModel.new(enemy)
 	actor._enemy.rotation_degrees.y = FOE_TURN
-	actor._enemy.scale *= FOE_SCALE
-	actor.height = actor._enemy.height * FOE_SCALE
+	actor.height = actor._enemy.height * actor._settle(actor._enemy, FOE_SCALE)
 	actor.element = enemy.element
 	actor.ranged = enemy.ranged
 	actor._rig.add_child(actor._enemy)
@@ -55,6 +55,18 @@ static func foe(enemy: PveCatalog.Enemy) -> BattleActor:
 
 func _init() -> void:
 	add_child(_rig)
+
+
+## Thu [param model] theo [param most], hoặc nhỏ hơn nữa cho vừa ô, rồi dời để thân nằm giữa ô. Trả về phần đã thu.
+func _settle(model: Node3D, most: float) -> float:
+	var box: AABB = Transform3D(model.basis, Vector3.ZERO) * (model.find_child("Body", true, false) as MeshInstance3D).mesh.get_aabb()
+	# Thân quay ngang sân: mặt nhìn dọc theo chiều dài của ô.
+	var room: Vector2 = BattleReplay.CELL * FILL
+	var part: float = minf(most, minf(room.x / box.size.z, room.y / box.size.x))
+	model.scale *= part
+	var middle: Vector3 = box.get_center() * part
+	model.position = Vector3(-middle.x, 0, -middle.z)
+	return part
 
 
 func face(point: Vector3) -> void:
