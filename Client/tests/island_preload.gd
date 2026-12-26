@@ -248,9 +248,14 @@ func _idle(paths: PackedStringArray) -> bool:
 
 
 func _wait_until(done: Callable) -> bool:
-	var limit := Time.get_ticks_msec() + 15000
-	while not done.call() and Time.get_ticks_msec() < limit:
+	# Trên máy chậm, 15 giây thực có thể chưa đủ 2 giây trên đảo vì bài thử
+	# chạy với --fixed-fps 60. Trên máy nhanh, luồng đọc ảnh vẫn cần thời gian thực.
+	const TIMEOUT_SECONDS := 15
+	var limit := Time.get_ticks_msec() + TIMEOUT_SECONDS * 1000
+	var game_seconds_left := float(TIMEOUT_SECONDS)
+	while not done.call() and (Time.get_ticks_msec() < limit or game_seconds_left > 0.0):
 		await get_tree().process_frame
+		game_seconds_left -= get_process_delta_time()
 	return done.call()
 
 
