@@ -90,7 +90,7 @@ jobs:
           node load.mjs 20 10 --drain-live --soak-seconds=180 > load-summary.json
           cat load-summary.json
       - name: Upload synthetic aggregate reports (no account identifiers)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: realm-endurance-summary
           path: |
@@ -121,7 +121,7 @@ jobs:
           node test/staging-load.mjs 20 180 > staging-summary.json
           cat staging-summary.json
       - name: Retain synthetic closed-alpha metrics
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: closed-alpha-summary
           path: Backend/Realtime/staging-summary.json

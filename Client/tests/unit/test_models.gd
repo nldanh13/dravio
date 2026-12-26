@@ -38,6 +38,9 @@ func test_every_species_has_its_own_moving_model() -> void:
 		for clip: String in ["idle", "walk", "sleep", "work", "eat", "happy", "attack", "hit", "defeat", "guard", "breathe", "alert", "hungry_sniff", "shake_dry", "reveal_roar", "dangle", "swim", "nose_touch", "greet_bow", "parent_greet", "play_pounce", "play_dodge", "shy_turn", "beg_food", "yawn", "stretch", "look_sky", "evolve_pose", "idle_restless", "idle_lazy", "walk_young", "walk_tired", "sleep_left", "sleep_right"]:
 			check(player.has_animation(clip), "%s cannot %s" % [id, clip])
 			for track: int in player.get_animation(clip).get_track_count():
+				# Hơi thở là tham số của da, không phải xương.
+				if player.get_animation(clip).track_get_type(track) == Animation.TYPE_VALUE:
+					continue
 				var bone: String = player.get_animation(clip).track_get_path(track).get_subname(0)
 				check(skeleton.find_bone(bone) >= 0, "%s: %s moves missing bone %s" % [id, clip, bone])
 		model.free()
@@ -286,6 +289,49 @@ func test_far_dragons_keep_their_painted_surface() -> void:
 			# Mép rạch môi và khoang miệng (dragon_face.gd) đắp riêng cho từng mức, UV nội suy từ chính đỉnh của LOD0.
 			var mouth: int = mesh.get_meta(&"mouth_from", 1 << 30)
 			check(Array(level).all(func(corner: int) -> bool: return used.has(corner) or corner >= mouth), species.id + " level borrows other vertices")
+		model.free()
+
+
+func test_dragons_breathe_with_the_chest_only() -> void:
+	for species: Catalog.Species in Catalog.p1().species_list:
+		var model := DragonModel.new(species.id)
+		var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)
+		var arrays := (skeleton.get_node("Body") as MeshInstance3D).mesh.surface_get_arrays(0)
+		var swell: PackedFloat32Array = arrays[Mesh.ARRAY_CUSTOM0]
+		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var most: float = 0.0
+		var stiff: float = 0.0
+		for i: int in swell.size():
+			most = maxf(most, swell[i])
+			var held: String = skeleton.get_bone_name(bones[i * 4])
+			if held in ["head", "horns"] or held.ends_with("_foot") or held.ends_with("_toes"):
+				stiff = maxf(stiff, swell[i])
+		check(most > 0.015, species.id + " chest swells")
+		check(stiff < most * 0.5, species.id + " head and paws keep their size")
+		for clip: String in ["idle", "sleep", "breathe"]:
+			var motion := model._player.get_animation(clip)
+			check(motion.find_track(^"Skeleton/Body:instance_shader_parameters/breath", Animation.TYPE_VALUE) >= 0, "%s breathes in %s" % [species.id, clip])
+		model.free()
+
+
+## Bắp đùi phải đi theo chân, không dính vào hông: đó là lý do rồng từng bước như que cứng.
+func test_thighs_belong_to_the_legs() -> void:
+	for species: Catalog.Species in Catalog.p1().species_list:
+		var model := DragonModel.new(species.id)
+		var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)
+		var arrays := (skeleton.get_node("Body") as MeshInstance3D).mesh.surface_get_arrays(0)
+		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		var held: Dictionary[String, int] = {}
+		for i: int in bones.size() / 4:
+			if weights[i * 4] > 0.5:
+				var title: String = skeleton.get_bone_name(bones[i * 4])
+				held[title] = held.get(title, 0) + 1
+		for i: int in skeleton.get_bone_count():
+			var title: String = skeleton.get_bone_name(i)
+			if title.begins_with("leg_") or title.begins_with("fin_"):
+				if title.ends_with("_upper") or title.ends_with("_thigh"):
+					check(held.get(title, 0) >= 10, "%s %s moves its own skin (%d)" % [species.id, title, held.get(title, 0)])
 		model.free()
 
 

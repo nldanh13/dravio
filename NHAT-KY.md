@@ -13,11 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
-## 26/12/2026 · Màn khởi động mới
+## 26/12/2026 · Rồng thở và bước bằng cả đùi, vai
 
-- Mở game thấy tranh đảo, logo có cánh và thanh tải dây leo với quả trứng bay ở đầu phần đã xong, theo ảnh mẫu Duy Anh gửi. Nhập mã mời và báo lỗi dùng chung tranh này.
-- Thanh vẫn chạy theo bước thật và không quay lùi. Trứng và mũi tên đứng yên khi bật Giảm chuyển động.
-- Đã chụp thử 4:3, 16:9, 20:9, 21:9 và cỡ chữ 150%. Chưa thử trên điện thoại thật.
+- Ngực và bụng phồng xẹp theo hơi thở, khớp với từng động tác: ngủ thở sâu, thủ thế nín hơi, hít căng ngực rồi mới phun. Là một phép đẩy da trong shader, không thêm khớp.
+- Đùi và vai của 24 loài có chân trước đây dính vào thân nên chỉ cẳng chân động đậy. Nay cả chân đi từ hông (`tools/art/free_legs.py`).
+- Cánh phải DRG_009, cánh và đuôi DRG_021 theo đúng xương của mình (`tools/art/seat_wings.py`). Bàn chân họ chim không còn bị kéo thành mảng khi đi, ngồi. Mí mắt DRG_001 lúc nhắm hết bị đen.
 
 ## 26/12/2026 · Rồng há được miệng, vểnh được tai
 
@@ -63,6 +63,12 @@
 - Bàn chân đứng yên trên đất khi bước, không còn trượt. Khi ngủ, rồng co chân nằm sát đất. Đầu, đuôi, cánh hết chìm sâu xuống đất.
 - Rồng nhìn theo bạn, theo bạn mình và theo con đầu đàn, đuôi và cánh đung đưa trễ theo thân. Muốn đi hướng ngược lại thì xoay người trước rồi mới bước.
 - Chỉ mười con gần nhất có phần nhìn theo và đung đưa. Tắt khi chọn chất lượng thấp hoặc giảm chuyển động. Cách dựng lại: [Nhập rồng 3D](Docs/NHAP-RONG-3D.md).
+
+## 26/12/2026 · Màn khởi động mới
+
+- Mở game thấy tranh đảo, logo có cánh và thanh tải dây leo với quả trứng bay ở đầu phần đã xong, theo ảnh mẫu Duy Anh gửi. Nhập mã mời và báo lỗi dùng chung tranh này.
+- Thanh vẫn chạy theo bước thật và không quay lùi. Trứng và mũi tên đứng yên khi bật Giảm chuyển động.
+- Đã chụp thử 4:3, 16:9, 20:9, 21:9 và cỡ chữ 150%. Chưa thử trên điện thoại thật.
 
 ## 26/12/2026 · Hiệu ứng trận cùng chất đất sét với rồng
 
