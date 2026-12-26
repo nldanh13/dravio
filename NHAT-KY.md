@@ -13,11 +13,21 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
-## 26/12/2026 · Hình đất sét cho ô khóa, chỗ trống và lúc nở trứng
+## 26/12/2026 · Rồng há được miệng, vểnh được tai
 
-- Mười hình trong gói giao diện đất sét của Duy Anh thay các hình vẽ tạm bằng nét: ổ khóa, trứng chưa gặp, đồng hồ, sách, ngọc Lõi Đảo, khiên, kiếm, bùa, sao và dấu cộng ở màn Lai tạo. Nền và bóng kem đã được tách sạch. Gọi bằng `UiKit.clay`.
-- Lúc nở trứng và nhận trứng hiếm có thêm tia nắng, nhuộm theo màu độ hiếm.
-- Giữ nguyên bản đồ PvE, hình vật phẩm, trang bị, trứng từng loài, và nút đóng, lùi vẽ bằng nét vì chúng rõ hơn ở cỡ nhỏ.
+- Cả 30 loài có hàm mở được, bên trong có khoang miệng và lưỡi. Rồng há miệng khi gầm, phun hơi, cắn, ăn, ngáp, và thở hé khi mệt.
+- Tai, vây má và mào có khớp riêng: vểnh khi nghe ngóng, cụp khi sợ hoặc thủ thế, thỉnh thoảng giật một bên, và rung trễ theo đầu.
+- Cánh gập ở khuỷu như quạt xếp, chót cánh trễ và cong khi vỗ. Đuôi quét rộng hơn, sóng chạy từ gốc ra chót.
+- Chưa đo trên điện thoại thật.
+
+## 26/12/2026 · Rồng thêm khớp, rồng không chân trườn và bay như rắn
+
+- Thêm khớp eo, cổ, cổ chân và đuôi. Gối, khuỷu gập đúng chiều như thú bốn chân, chim gập cổ chân ra sau. Kiểm thử canh chiều gập này.
+- Rồng không chân trườn theo đường uốn của thân, cuộn người và gập cổ chữ S khi thủ, phóng đầu ra khi mổ. Đi xa thì bay lượn, rồng con và rồng mệt vẫn trườn.
+- Rồng rảnh lúc đứng, lúc ngồi, lúc nằm ườn, lúc nhấp nhổm, tùy tính cách. Trước đây phần lớn chỉ có một dáng đứng.
+- Rồng có cánh khép cánh ôm hai bên sườn khi nghỉ và đi, chỉ giang ra khi mừng, đánh, dọa. Lưng cong theo khi rẽ, mắt liếc tới trước rồi đầu mới quay theo.
+- Trong trận, cả sáu họ đứng thế thủ thay cho dáng nghỉ trên đảo.
+- Chưa đo trên điện thoại thật. Cách dựng lại: [Nhập rồng 3D](Docs/NHAP-RONG-3D.md).
 
 ## 26/12/2026 · Bấm vào rồng hiện nút gợi ý chơi cùng
 
@@ -71,6 +81,12 @@
 - Dòng nâng cấp tính sản lượng bằng số nguyên nên khớp số trên thanh (115/giờ, trước đây ghi 114).
 - Thẻ Nhà chính ghi "Mở khóa ở cấp 4: Màn PvE 6…" để không bị hiểu là phải thắng màn 6. Không đổi điều kiện nâng cấp.
 - Màn đăng nhập: ô địa chỉ trống thì nhắc nhập địa chỉ. Khi báo lỗi, chữ đã nhập được giữ lại.
+
+## 26/12/2026 · Hình đất sét cho ô khóa, chỗ trống và lúc nở trứng
+
+- Mười hình trong gói giao diện đất sét của Duy Anh thay các hình vẽ tạm bằng nét: ổ khóa, trứng chưa gặp, đồng hồ, sách, ngọc Lõi Đảo, khiên, kiếm, bùa, sao và dấu cộng ở màn Lai tạo. Nền và bóng kem đã được tách sạch. Gọi bằng `UiKit.clay`.
+- Lúc nở trứng và nhận trứng hiếm có thêm tia nắng, nhuộm theo màu độ hiếm.
+- Giữ nguyên bản đồ PvE, hình vật phẩm, trang bị, trứng từng loài, và nút đóng, lùi vẽ bằng nét vì chúng rõ hơn ở cỡ nhỏ.
 
 ## 26/12/2026 · Rồng hết méo, mắt có hồn
 
