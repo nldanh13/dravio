@@ -72,22 +72,25 @@ export async function startServer(saveDirectory, { executable = islandServer, fe
   };
 }
 
-export function runGodot(args, env) {
+export function runGodot(args, env, { checkCleanup = false } = {}) {
   // Lỗi kịch bản chỉ dừng hàm đang chạy chứ không dừng Godot, nên lượt kiểm vẫn báo OK dù đã bỏ dở. Vì vậy phải đọc cả nhật ký.
   const watched = args.some(arg => arg.startsWith('res://tests/'));
   return new Promise((done, fail) => {
     const godot = spawn(process.env.GODOT || 'godot', ['--path', clientRoot, ...args], { env: { ...process.env, ...env }, stdio: watched ? ['inherit', 'pipe', 'pipe'] : 'inherit' });
     let broken = false;
+    let leaked = false;
     if (watched) for (const [from, to] of [[godot.stdout, process.stdout], [godot.stderr, process.stderr]])
       createInterface({ input: from }).on('line', line => {
         broken ||= line.startsWith('SCRIPT ERROR'); to.write(line + '\n');
+        // Lỗi giải phóng tài nguyên có thể xuất hiện sau khi Godot đã đóng tệp nhật ký.
+        if (checkCleanup && /^(WARNING: .*ObjectDB instances were leaked|ERROR: .*resources? still in use at exit)/.test(line)) leaked = true;
         // Kịch bản kiểm không dịch được thì chẳng ai gọi thoát, Godot sẽ mở mãi.
         if (line.startsWith('ERROR: Failed to load script "res://tests/')) { broken = true; godot.kill(); }
       });
     godot.once('error', () => fail(Error('Không mở được Godot. Cài Godot 4 Standard và đặt GODOT=<đường dẫn> nếu lệnh godot không có trong PATH.')));
     godot.once('close', (code, signal) => {
       if (broken) console.error('Có lỗi kịch bản trong lúc kiểm, xem dòng SCRIPT ERROR ở trên.');
-      done(broken ? 1 : code ?? (signal ? 1 : 0));
+      done(broken || leaked ? 1 : code ?? (signal ? 1 : 0));
     });
   });
 }

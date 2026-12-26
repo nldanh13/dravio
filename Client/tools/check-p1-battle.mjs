@@ -20,7 +20,7 @@ try {
     try {
       const result = join(saves, pass + '.txt');
       const code = await runGodot(['--headless', 'res://tests/p1_battle.tscn', '--', 'pve', pass],
-        { ...server.env, APPDATA: home, XDG_DATA_HOME: home, P1_BATTLE_RESULT: result });
+        { ...server.env, APPDATA: home, XDG_DATA_HOME: home, P1_BATTLE_RESULT: result }, { checkCleanup: true });
       if (code !== 0) throw Error('P1 battle failed: ' + pass);
       // Do not accept a clean engine exit after an interrupted GDScript method.
       const saved = readFileSync(join(saves, 'fight.txt'), 'utf8');
