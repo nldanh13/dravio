@@ -20,6 +20,6 @@
     "ws": "8.23.4"
   },
   "devDependencies": {
-    "@colyseus/sdk": "0.17.43"
+    "@colyseus/sdk": "0.18.10"
   }
 }
