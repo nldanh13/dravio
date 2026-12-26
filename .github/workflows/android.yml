@@ -74,8 +74,8 @@ jobs:
         run: node Client/tools/build-android.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: Dravio-apk-thu
-          path: Client/build/Dravio.apk
+          name: WingsToLight-apk-thu
+          path: Client/build/WingsToLight.apk
           if-no-files-found: error
           retention-days: 14
       - name: Thử đường xuất AAB bằng khóa tạm
@@ -106,7 +106,7 @@ jobs:
           pkill -f 'GradleDaemon|KotlinCompileDaemon' || true
           timeout 60 bash -c 'while pgrep -f "[G]radleDaemon|[K]otlinCompileDaemon" > /dev/null; do sleep 1; done'
           # Máy chạy còn ít chỗ: bỏ phần dựng AAB và thu nhỏ bộ nhớ máy ảo.
-          rm -rf Client/android Client/build/Dravio.aab "$HOME/.gradle"
+          rm -rf Client/android Client/build/WingsToLight.aab "$HOME/.gradle"
           sed -i '/^disk.dataPartition.size/d' "$ANDROID_AVD_HOME/phone.avd/config.ini"
           echo 'disk.dataPartition.size=3G' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
           DRAVIO_ANDROID_ABI=x86_64 node Client/tools/build-android.mjs

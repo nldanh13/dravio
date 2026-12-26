@@ -21,12 +21,12 @@ node Client/tools/play-local.mjs --p1     # tắt các tính năng sau P1 (Học
 Cần Android SDK 36 (platform-tools, build-tools 36.1.0), JDK 17, bộ xuất Android của Godot 4.8 và điện thoại ARM64 đã bật Gỡ lỗi USB. Đặt `ANDROID_HOME` và `JAVA_HOME` trước.
 
 ```sh
-node Client/tools/build-android.mjs           # tạo Client/build/Dravio.apk
+node Client/tools/build-android.mjs           # tạo Client/build/WingsToLight.apk
 node Client/tools/play-android.mjs --new      # cài lên điện thoại, mở máy chủ, tự điền mã mời
 node Client/tools/play-android.mjs            # chơi tiếp đảo cũ
 ```
 
-Không muốn cài Android SDK thì tải `Dravio-apk-thu` trong lượt chạy **Bản Android** trên GitHub Actions, đặt vào `Client/build/Dravio.apk` rồi chạy lệnh thứ hai (vẫn cần `adb`). Gói Google Play xuất bằng `build-android.mjs --aab` với khóa ký riêng; xem [Bản Android thử](tools/ANDROID-TRIAL-LQA.md).
+Không muốn cài Android SDK thì tải `WingsToLight-apk-thu` trong lượt chạy **Bản Android** trên GitHub Actions, đặt vào `Client/build/WingsToLight.apk` rồi chạy lệnh thứ hai (vẫn cần `adb`). Gói Google Play xuất bằng `build-android.mjs --aab` với khóa ký riêng; xem [Bản Android thử](tools/ANDROID-TRIAL-LQA.md).
 
 ## Kiểm tra
 
