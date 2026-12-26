@@ -3,6 +3,9 @@ extends Control
 ## HUD gọn của đảo: trạng thái ở trên, mục tiêu dưới trái, điều hướng dưới phải.
 ## Dựng khung một lần; mỗi lần đảo đổi chỉ gán lại chữ, không chạy theo khung hình.
 
+## Các dải nút đã có vị trí thật, kể cả khi hiện lại hoặc đổi ngôn ngữ.
+signal controls_arranged
+
 const RESOURCES: Array[String] = ["gold", "food", "wood", "stone", "crystal", "diamond"]
 const BAG_HQ: int = 2
 const CODEX_HQ: int = 3
@@ -32,6 +35,7 @@ var _xp: Control
 var _xp_share: float = 0.0
 var _builders: Label
 var _top: HBoxContainer
+var _label_blockers: Array[Control] = []
 var _resources: HBoxContainer
 var _builder_strip: Control
 var _tick: Timer
@@ -80,6 +84,13 @@ func rebuild() -> void:
 	_nav.position -= Vector2(20, 20)
 	add_child(_nav)
 	_build_side()
+	# Giữ các vùng riêng để khoảng trống giữa mục tiêu và dãy nút vẫn hiện tên nhà.
+	_label_blockers = [_goal, _nav, _side, _event]
+	for part: Control in _top.get_children():
+		if not part is CenterContainer:
+			_label_blockers.append(part)
+	for strip: Container in [_top, _nav, _side, _event]:
+		strip.sort_children.connect(controls_arranged.emit)
 
 
 func refresh(state: IslandState) -> void:
@@ -231,12 +242,16 @@ func _top_fits() -> bool:
 	return width <= room or size.x <= 0.0
 
 
-## Điểm trên màn hình này nằm dưới một dải ở mép trên: tên công trình ở đó chỉ hiện mờ và rối với số.
-func covers(point: Vector2) -> bool:
+## Tên công trình phải nằm trọn trong vùng an toàn và không đè lên các dải nút.
+func covers(point: Vector2, half_size: Vector2 = Vector2.ZERO) -> bool:
+	# HUD lấp đầy SafeArea. Cảnh 3D vẫn tràn ra mép màn hình.
+	if not get_global_rect().encloses(Rect2(point - half_size, half_size * 2.0)):
+		return true
 	if not is_visible_in_tree():
 		return false
-	for part: Control in _top.get_children():
-		if part.visible and not part is CenterContainer and part.get_global_rect().grow_individual(30, 12, 30, 12).has_point(point):
+	var margin := half_size.max(Vector2(30, 12))
+	for part: Control in _label_blockers:
+		if part.visible and part.get_global_rect().grow_individual(margin.x, margin.y, margin.x, margin.y).has_point(point):
 			return true
 	return false
 
@@ -284,6 +299,7 @@ func set_bottom_visible(on: bool) -> void:
 	var done: bool = Session.state != null and Session.state.account.tutorial_done
 	_nav.visible = on and done
 	_goal.visible = on and done
+	controls_arranged.emit()
 
 
 func _goal_line(state: IslandState) -> String:

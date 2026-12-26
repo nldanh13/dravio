@@ -11,6 +11,8 @@ const MORE_TRIANGLES: Dictionary[String, int] = {"props/Scaffold_5": 7200}
 const MAX_PICTURE: int = 1024
 ## Đáy được lệch mặt đất từng này mét.
 const GROUND_SLACK: float = 0.02
+## Loài bay lơ lửng trên mặt đất; trùng HOVER trong tools/art/prepare_prop.py.
+const HOVER: Dictionary[String, float] = {"enemies/ENM_003": 0.2, "enemies/ENM_016": 0.12}
 ## Vật phẩm dựng sẵn lên công trình: tên .glb, chỗ đặt, cỡ.
 const PROPS: Dictionary[String, Array] = {
 	"BLD_009": ["BrassTelescope", Vector3(0.95, 0.05, 0.85), 0.62],
@@ -120,7 +122,7 @@ func _write(id: String, parts: Array) -> void:
 	var mesh: ArrayMesh = made.get_mesh()
 	var low: float = mesh.get_aabb().position.y
 	var most: int = MORE_TRIANGLES.get(id, MAX_TRIANGLES)
-	if triangles > most or absf(low) > GROUND_SLACK:
+	if triangles > most or absf(low - HOVER.get(id, 0.0)) > GROUND_SLACK:
 		_fail("%s: %d tam giác (tối đa %d), đáy ở %.3f m" % [id, triangles, most, low])
 		return
 	var error: Error = ResourceSaver.save(mesh, TARGET + id + ".res", ResourceSaver.FLAG_COMPRESS)

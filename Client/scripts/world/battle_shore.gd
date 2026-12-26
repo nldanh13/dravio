@@ -1,6 +1,6 @@
 class_name BattleShore
 extends Node3D
-## Bãi biển làm nền cho trận đấu: một mặt đất vẽ bằng shader và một lưới gộp mọi vật trang trí.
+## Bãi biển làm nền cho trận đấu: một mặt đất vẽ bằng shader, một lưới gộp vật dựng bằng code và vật cảnh riêng của vùng.
 ## Năm vùng cùng là bờ biển nhưng khác màu cát và khác vật hai bên.
 
 const LEAF: Color = Color("5fa844")
@@ -18,13 +18,14 @@ const SAND: Dictionary[String, Color] = {
 const GRASS: Dictionary[String, Color] = {
 	"forest": Color("8fc45a"), "shore": Color("9ccb68"), "cave": Color("8d7d78"), "ridge": Color("93bd74"), "ruins": Color("93c79a"),
 }
+## "scene" là vật cảnh của họa sĩ, props/Arena_<vùng>.res.
 ## Vật dựng ở hai bên: tên, chỗ đứng (x là khoảng cách từ giữa sân, đối xứng thì lệch nhẹ) và cỡ.
 const SIDES: Dictionary[String, Array] = {
-	"forest": [["palm", 5.9, -4.0, 1.0], ["palm", 9.1, -2.2, 1.15], ["bush", 6.9, -3.2, 1.0], ["fence", 5.3, -4.9, 1.0], ["palm", 10.1, 1.2, 1.1], ["bush", 8.7, 0.4, 0.9], ["rock", 8.1, 2.6, 0.7], ["bush", 10.1, 3.6, 1.1]],
-	"shore": [["palm", 6.9, -3.8, 1.05], ["rock", 5.7, -4.8, 1.0], ["coral", 6.3, -3.6, 0.9], ["palm", 9.9, -0.6, 1.1], ["bush", 8.7, -1.8, 0.9], ["coral", 8.1, 1.6, 1.0], ["rock", 9.3, 2.2, 0.9], ["coral", 7.3, 3.6, 0.8]],
-	"cave": [["basalt", 6.3, -4.4, 1.6], ["lava", 8.3, -3.0, 1.0], ["basalt", 8.7, -0.8, 1.2], ["palm", 5.7, -5.0, 0.8], ["basalt", 9.9, 1.6, 1.5], ["basalt", 8.1, 3.2, 0.8]],
-	"ridge": [["rock", 6.5, -4.4, 1.7], ["palm", 8.1, -3.2, 1.05], ["column", 5.7, -3.6, 0.8], ["rock", 9.3, -0.4, 1.3], ["bush", 8.1, 0.6, 0.9], ["palm", 10.3, 1.8, 1.0], ["rock", 8.3, 3.2, 0.8]],
-	"ruins": [["column", 5.7, -4.6, 1.2], ["column", 7.0, -4.2, 0.8], ["crystal", 6.3, -3.2, 1.0], ["palm", 8.3, -3.0, 1.0], ["column", 9.1, -0.2, 1.0], ["crystal", 8.1, 1.4, 0.8], ["bush", 9.7, 1.8, 1.0], ["crystal", 8.1, 3.6, 0.7]],
+	"forest": [["palm", 5.5, -4.6, 1.0], ["palm", 9.1, -2.2, 1.15], ["scene", 6.8, -3.3, 1.0], ["fence", 5.3, -4.9, 1.0], ["palm", 10.1, 1.2, 1.1], ["bush", 8.7, 0.4, 0.9], ["scene", 8.3, 2.7, 0.65], ["bush", 10.1, 3.6, 1.1]],
+	"shore": [["palm", 5.5, -4.9, 1.05], ["scene", 6.8, -3.4, 1.0], ["palm", 9.9, -0.6, 1.1], ["bush", 8.7, -1.8, 0.9], ["coral", 8.1, 1.6, 1.0], ["scene", 9.0, 2.6, 0.7], ["coral", 7.3, 3.6, 0.8]],
+	"cave": [["scene", 6.7, -4.0, 1.0], ["lava", 8.9, -3.2, 1.0], ["basalt", 8.7, -0.8, 1.2], ["palm", 5.7, -5.0, 0.8], ["basalt", 9.9, 1.6, 1.5], ["scene", 8.1, 3.0, 0.6]],
+	"ridge": [["scene", 6.7, -4.2, 1.1], ["palm", 8.9, -3.2, 1.05], ["rock", 9.3, -0.4, 1.3], ["bush", 8.1, 0.6, 0.9], ["palm", 10.3, 1.8, 1.0], ["scene", 8.4, 3.0, 0.6]],
+	"ruins": [["scene", 6.4, -4.2, 1.05], ["crystal", 7.9, -3.4, 0.9], ["palm", 9.3, -3.0, 1.0], ["column", 9.1, -0.2, 1.0], ["crystal", 8.1, 1.4, 0.8], ["bush", 9.7, 1.8, 1.0], ["scene", 8.2, 3.2, 0.6]],
 }
 
 ## Số ô mỗi bên tính từ ô giữa sân.
@@ -34,6 +35,7 @@ static var _grain: ImageTexture
 
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 var _toys: ToyMesh = ToyMesh.new()
+var _scenes: Array[Transform3D] = []
 
 
 ## [param stands] là chỗ đứng của từng đơn vị: ô đó được viền màu đội và không lát đá.
@@ -70,6 +72,19 @@ func _init(place: String, stands: PackedVector2Array = []) -> void:
 		else:
 			_toys.ball(at, Vector3(0.22, 0.12, 0.17), STONE.lightened(0.15), 6)
 	add_child(_toys.build())
+	_dress("%sArena_%s.res" % [BuildingView.PROPS, place])
+
+
+## Mọi bản của vật cảnh vẽ trong một lượt.
+func _dress(path: String) -> void:
+	var batch: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	batch.multimesh = MultiMesh.new()
+	batch.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	batch.multimesh.mesh = load(path)
+	batch.multimesh.instance_count = _scenes.size()
+	for i: int in _scenes.size():
+		batch.multimesh.set_instance_transform(i, _scenes[i])
+	add_child(batch)
 
 
 static func _noise() -> ImageTexture:
@@ -85,6 +100,9 @@ static func _noise() -> ImageTexture:
 
 func _place(kind: String, at: Vector3, size: float) -> void:
 	match kind:
+		"scene":
+			# Quay nhẹ vào giữa sân, hai bên không giống hệt nhau.
+			_scenes.append(Transform3D(Basis(Vector3.UP, deg_to_rad(-signf(at.x) * _random.randf_range(12, 38))).scaled(Vector3.ONE * size), at))
 		"palm":
 			_palm(at, size)
 		"bush":

@@ -17,9 +17,11 @@ func test_every_region_has_its_own_shore() -> void:
 			check(look.has(place), place + " has no entry")
 	for place: String in seen:
 		var shore: BattleShore = BattleShore.new(place)
-		equal(shore.get_child_count(), 2, "ground and one merged mesh")
-		var mesh: Mesh = (shore.get_child(1) as MeshInstance3D).mesh
-		check(mesh.get_faces().size() / 3 < 16000, "%s has %d triangles" % [place, mesh.get_faces().size() / 3])
+		equal(shore.get_child_count(), 3, "ground, one merged mesh and the region's own scenery")
+		var scenery: MultiMesh = (shore.get_child(2) as MultiMeshInstance3D).multimesh
+		check(scenery.mesh != null and scenery.instance_count >= 2, place + " has its own scenery")
+		var triangles: int = ((shore.get_child(1) as MeshInstance3D).mesh.get_faces().size() + scenery.mesh.get_faces().size() * scenery.instance_count) / 3
+		check(triangles < 18000, "%s has %d triangles" % [place, triangles])
 		shore.free()
 
 

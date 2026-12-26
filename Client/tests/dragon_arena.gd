@@ -94,11 +94,13 @@ static func _arena() -> BattleArena:
 ## Giữ nguyên cả xương lẫn bước nhào của diễn viên trong lúc chụp.
 static func _pose(actor: BattleActor, clip: StringName) -> float:
 	var at: float = 0.0
+	# Tư thế trước bị dừng giữa chừng nên cờ ra đòn chưa kịp tắt.
+	actor._striking = false
 	match clip:
 		&"idle":
 			actor._dragon.play(clip)
 		&"attack":
-			actor.strike(0.5)
+			actor.strike(0.5, 0.45)
 			at = 0.5
 		&"hit":
 			actor.flinch(0.3)

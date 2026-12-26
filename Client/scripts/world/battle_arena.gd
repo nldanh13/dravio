@@ -19,6 +19,7 @@ var camera: Camera3D = Camera3D.new()
 var effects: FxPool = FxPool.new()
 var director: FxDirector = FxDirector.new(effects, actors)
 var _home: Vector3
+var _frame_points: PackedVector3Array = []
 var _opening: Tween
 var _shake: Tween
 
@@ -51,6 +52,13 @@ func _init(replay: BattleReplay) -> void:
 		actor.rotation_degrees.y = 90.0 if unit < replay.team_size else -90.0
 		add_child(actor)
 		actors.append(actor)
+		# Lấy mốc lúc vào trận để đổi khung giữa đòn đánh vẫn dùng đội hình ban đầu.
+		for side: float in [-1.0, 1.0]:
+			_frame_points.append(actor.position + Vector3(side * maxf(1.25, actor.height * 0.8), 0, 0.5))
+			_frame_points.append(actor.position + Vector3(side * 0.7, actor.height + 0.45, 0))
+		if actor.body_bounds.has_volume():
+			for corner: int in 8:
+				_frame_points.append(actor.transform * actor.body_bounds.get_endpoint(corner))
 	camera.fov = FOV
 	camera.near = 1.0
 	camera.far = 90.0
@@ -75,11 +83,6 @@ static func ground_color(place: String) -> Color:
 ## Đặt camera một lần cho cả trận: mọi đơn vị nằm trong [param free] (phần màn hình không bị HUD che, tính theo 0–1).
 ## Góc nhìn và khoảng cách giữ nguyên tới hết trận.
 func frame(aspect: float, free: Rect2) -> void:
-	var points: PackedVector3Array = []
-	for actor: BattleActor in actors:
-		for side: float in [-1.0, 1.0]:
-			points.append(actor.position + Vector3(side * maxf(1.25, actor.height * 0.8), 0, 0.5))
-			points.append(actor.position + Vector3(side * 0.7, actor.height + 0.45, 0))
 	var turn: Basis = effects.facing
 	var half: Vector2 = Vector2(aspect, 1.0) * tan(deg_to_rad(FOV / 2.0))
 	var focus: Vector3 = Vector3(0, 0.8, 0)
@@ -88,7 +91,7 @@ func frame(aspect: float, free: Rect2) -> void:
 	for i: int in 12:
 		var low: Vector2 = Vector2.INF
 		var high: Vector2 = -Vector2.INF
-		for point: Vector3 in points:
+		for point: Vector3 in _frame_points:
 			var seen: Vector3 = turn.inverse() * (point - focus - turn.z * distance)
 			var at: Vector2 = Vector2(seen.x, -seen.y) / -seen.z / half * 0.5 + Vector2.ONE * 0.5
 			low = low.min(at)
