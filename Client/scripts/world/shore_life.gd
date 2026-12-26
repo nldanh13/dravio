@@ -3,7 +3,7 @@ extends Node3D
 ## Bến thuyền, hàng rào đèn, rương và rừng quanh mép đảo, dùng model của chủ dự án. Chỉ để ngắm, không chạm được.
 
 const FOLDER: String = "res://assets/models/props/"
-## Vật bày riêng: tên, góc quanh tâm đảo (độ, 90 là phía trước), khoảng cách tới mép cỏ, độ cao, hướng mặt, cỡ.
+## Mỗi vật có tên, góc quanh tâm đảo (độ, 90 là phía trước), khoảng cách tới mép cỏ ban đầu, độ cao, hướng mặt và cỡ.
 const PIECES: Array[Array] = [
 	["ShoreDock", 58.0, 3.0, -0.85, 32.0, 1.25],
 	["TreasureChest", 50.0, 0.3, -0.12, 20.0, 0.9],
@@ -37,26 +37,60 @@ func grow(factor: float) -> void:
 func _spread() -> void:
 	for i: int in get_child_count():
 		var angle: float = deg_to_rad(PIECES[i][1] as float)
-		var radius: float = (IslandTerrain.HALF * IslandTerrain.reach(angle)) * _factor + (PIECES[i][2] as float)
+		# Bãi cát rộng ra khi mở đất. Bến và tàu dời theo mép nước, rương và đèn theo mép cỏ.
+		var edge := IslandTerrain.HALF
+		if PIECES[i][0] in ["ShoreDock", "Sailboat"]:
+			edge = IslandTerrain.waterline_radius()
+		var radius := (IslandTerrain.HALF + edge * (_factor - 1.0)) * IslandTerrain.reach(angle) + (PIECES[i][2] as float)
 		(get_child(i) as Node3D).position = Vector3(IslandTerrain.CENTER.x + cos(angle) * radius, PIECES[i][3], -IslandTerrain.CENTER.y + sin(angle) * radius)
 
 
-## Trồng rừng vào các chỗ cho sẵn; mỗi loại một lượt vẽ.
+## Nhân màu nhẹ lên ảnh gốc. Không rút số ngẫu nhiên nên giữ nguyên vị trí và hướng.
+static func tint(index: int) -> Color:
+	match index % 4:
+		1:
+			return Color("e6f4ed")
+		2:
+			return Color("e5e8dc")
+		3:
+			return Color("fff2d9")
+	return Color.WHITE
+
+
+## Mỗi cây nhập là một khối. Thu cả thân và tán quanh gốc, không nới chân đế.
+static func tree_shape(index: int) -> Vector3:
+	match index % 3:
+		1:
+			return Vector3(0.89, 1.0, 0.89)
+		2:
+			return Vector3(1.0, 0.90, 1.0)
+	return Vector3.ONE
+
+
+## Trồng rừng vào các chỗ cho sẵn, mỗi loại một lượt vẽ.
 static func plant(spots: Array[Vector3], random: RandomNumberGenerator) -> Array[MultiMeshInstance3D]:
 	var places: Array[Array] = [[], [], [], []]
 	for i: int in spots.size():
 		var kind: int = 3 if i % 5 == 0 else 2 if i % 5 == 3 else i % 2
 		var size: float = random.randf_range(0.8, 1.25) * (FOREST[kind][1] as float)
-		places[kind].append(Transform3D(Basis(Vector3.UP, random.randf() * TAU).scaled(Vector3.ONE * size), spots[i] - Vector3(0, 0.03, 0)))
+		var shape := tree_shape(places[kind].size()) if kind < 2 else Vector3.ONE
+		var basis := Basis(Vector3.UP, random.randf() * TAU) * Basis.from_scale(shape * size)
+		places[kind].append(Transform3D(basis, spots[i] - Vector3(0, 0.03, 0)))
 	var made: Array[MultiMeshInstance3D] = []
 	for kind: int in FOREST.size():
 		var many: MultiMesh = MultiMesh.new()
 		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.use_colors = true
 		many.mesh = load(FOLDER + (FOREST[kind][0] as String) + ".res")
 		many.instance_count = places[kind].size()
 		for i: int in places[kind].size():
 			many.set_instance_transform(i, places[kind][i])
+			many.set_instance_color(i, tint(i))
 		var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
 		node.multimesh = many
+		# Chỉ sao vật liệu của lô này, vẫn dùng chung lưới và ảnh với các cảnh khác.
+		var skin := many.mesh.surface_get_material(0).duplicate() as StandardMaterial3D
+		skin.vertex_color_use_as_albedo = true
+		node.material_override = skin
 		made.append(node)
 	return made
