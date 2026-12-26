@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Rồng tiến hóa có hình riêng, dựng từ chính model của loài
+
+- Bỏ vương miện và quả cầu tạm. Mỗi nhánh mọc nét riêng theo thiết kế của loài: gai lá, hoa, tinh thể, lông vũ, vây, dải lụa, nấm. Nét nằm sát da ở đầu, vai và chót đuôi; bậc hai thêm gáy, bậc ba thêm lưng và khoen vàng.
+- Đủ 30 loài, hai nhánh, ba bậc. Thân giữ nguyên cỡ và chỉ số. Mỗi con thêm nhiều nhất khoảng 4.000 tam giác trong một lượt vẽ.
+
 ## 26/12/2026 · Học viện không còn co nhỏ khi chữ to
 
 - Ở chữ 130%, dòng giải thích thời gian nhanh hơn nhờ đâu đẩy cả màn Học viện thu còn 82%. Nay dòng đó nằm trong phần chi tiết cuộn được, cạnh nút chỉ còn thời gian.

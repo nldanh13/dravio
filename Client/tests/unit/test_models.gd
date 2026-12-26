@@ -47,7 +47,7 @@ func test_dragons_grow_with_age() -> void:
 	adult.free()
 
 
-## Hình tạm của hai bậc đầu: rồng nào cũng có đủ hai nhánh, đủ xương để gắn, thân không đổi cỡ.
+## Hình nào cũng mọc nét riêng ở đầu, vai và chót đuôi, mỗi bậc thêm một chỗ; thân không đổi cỡ.
 func test_every_evolution_has_a_look() -> void:
 	for node: Catalog.Evolution in Catalog.p1().evolutions:
 		var plain: DragonModel = DragonModel.new(node.species_id)
@@ -59,7 +59,8 @@ func test_every_evolution_has_a_look() -> void:
 			held[bone] = true
 		check(held.has(skeleton.find_bone("head")), node.id + " wears nothing on its head")
 		held.erase(0)
-		equal(held.size(), 1 + node.tier, node.id)
+		equal(held.size(), 2 + node.tier, node.id)
+		check(_triangles(worn.mesh as ArrayMesh) <= DRAGON_TRIANGLES, "%s wears %d triangles" % [node.id, _triangles(worn.mesh as ArrayMesh)])
 		equal(evolved.height, plain.height, "size stays")
 		plain.free()
 		evolved.free()
