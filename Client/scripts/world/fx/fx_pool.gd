@@ -11,14 +11,28 @@ const BIT_PIXELS: int = 32
 const GRAIN: Texture2D = preload("res://assets/models/fire_noise.tres")
 ## Đạn bay: bề dài so với bán kính đầu đạn.
 const COMET_LONG: float = 3.0
+## Hình đứng vẽ trên tấm vuông, các hình đứng khác hẹp hơn một chút.
+const SQUARE: PackedStringArray = ["blast", "shard"]
+## Ảnh khói lửa nhiều khung của từng hình, nướng bằng tools/art/bake_fx.py.
+const BOOKS: Dictionary[String, Texture2D] = {
+	"blast": preload("res://assets/fx/burst.png"),
+	"bloom": preload("res://assets/fx/bloom.png"),
+	"breath": preload("res://assets/fx/jet.png"),
+	"comet": preload("res://assets/fx/trail.png"),
+	"shard": preload("res://assets/fx/crystal.png"),
+	"rocks": preload("res://assets/fx/crag.png"),
+}
 
 static var _shaders: Dictionary[String, Shader] = {}
 static var _bit_meshes: Array[QuadMesh] = []
+static var _spark_mesh: ArrayMesh
 
 ## Hướng nhìn cố định của camera, để các tấm đứng quay mặt về người xem.
 var facing: Basis = Basis.IDENTITY
 ## Chỗ đặt camera. Tấm hình nhích dọc tia nhìn này nên vẫn trùng khít đơn vị ở rìa sân, không trôi ra ngoài.
 var eye: Vector3 = Vector3(0, 20, 28)
+## Nền tối nhẹ và vũng sáng trên đất.
+var dusk: FxDusk = FxDusk.new()
 var _sheets: Array[MeshInstance3D] = []
 var _emitters: Array[CPUParticles3D] = []
 var _busy: Dictionary[Node, bool] = {}
@@ -26,6 +40,7 @@ var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 func _init() -> void:
+	add_child(dusk)
 	var quad: QuadMesh = QuadMesh.new()
 	quad.size = Vector2.ONE * 2.0
 	for i: int in SHEETS:
@@ -71,7 +86,13 @@ func place(figure: String, foot: Vector3, middle: Vector3, size: float, kind: Fx
 			at = Transform3D(_flat(Vector3.FORWARD) * Basis.from_scale(Vector3(size, size, 1)), foot + Vector3(0, _random.randf_range(0.04, 0.08), 0))
 		"standing":
 			# Tấm đứng quay về camera, mép dưới chạm đất, đủ gần camera để nằm trước cả đầu đơn vị.
-			at = Transform3D(facing * Basis.from_scale(Vector3(size * 0.85, size, 1)), _toward_eye(foot, 0.7 + (middle.y - foot.y) * 1.5) + facing.y * size * 0.94)
+			var front: float = 0.7 + (middle.y - foot.y) * 1.5
+			if figure == "blast" and kind.signature != "blast":
+				# Khói bung sau lưng, nhường mặt trước cho hình của nguyên tố.
+				front = 0.0
+				size *= 0.85
+			var broad: float = size if figure in SQUARE else size * 0.85
+			at = Transform3D(facing * Basis.from_scale(Vector3(broad, size, 1)), _toward_eye(foot, front) + facing.y * size * 0.94)
 		_:
 			var tilt: Basis = facing * Basis(Vector3.BACK, _random.randf_range(-0.4, 0.4)) if figure != "shield" else facing
 			at = Transform3D(tilt * Basis.from_scale(Vector3(size, size, 1)), _near(middle))
@@ -162,6 +183,19 @@ func splash(at: Vector3, way: Vector3, kind: FxLibrary.Style, strength: float, s
 	_spray(at, way + Vector3.UP * 0.7, 48.0, 4.2 * strength, kind, seconds, 0.42 * strength, 0.2)
 
 
+## Tia lửa kéo vệt, bắn nhanh khỏi chỗ trúng rồi rơi cong xuống.
+func sparks(at: Vector3, way: Vector3, kind: FxLibrary.Style, strength: float, seconds: float) -> void:
+	var emitter: CPUParticles3D = _spray(at, way * 0.6 + Vector3.UP, 75.0, 8.5 * strength, kind, seconds, 1.0 * strength, 0.15)
+	if emitter == null:
+		return
+	emitter.mesh = spark_mesh()
+	emitter.angle_min = 0.0
+	emitter.angle_max = 0.0
+	emitter.particle_flag_align_y = true
+	emitter.gravity = Vector3(0, -13.0, 0)
+	emitter.color = kind.core
+
+
 ## Hạt từ xung quanh hút vào thân lúc lấy đà.
 func gather(at: Vector3, radius: float, kind: FxLibrary.Style, seconds: float) -> void:
 	var emitter: CPUParticles3D = _spray(at, Vector3.UP, 0.0, 0.0, kind, seconds, 0.36, radius * 1.3)
@@ -190,6 +224,7 @@ func _spray(at: Vector3, way: Vector3, spread: float, speed: float, kind: FxLibr
 		return null
 	emitter.mesh = bit_mesh(kind.bit)
 	emitter.explosiveness = 1.0
+	emitter.particle_flag_align_y = false
 	emitter.lifetime = maxf(seconds, 0.05)
 	emitter.direction = way
 	emitter.spread = spread
@@ -202,7 +237,8 @@ func _spray(at: Vector3, way: Vector3, spread: float, speed: float, kind: FxLibr
 	var turn: float = 0.0 if kind.bit >= FxLibrary.Bit.PLUS else 180.0
 	emitter.angle_min = -turn
 	emitter.angle_max = turn
-	emitter.scale_amount_min = size * 0.5
+	# Nhiều hạt nhỏ, vài hạt to, để không đều như chấm bi.
+	emitter.scale_amount_min = size * 0.25
 	emitter.scale_amount_max = size
 	emitter.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	emitter.emission_sphere_radius = radius
@@ -226,6 +262,11 @@ func _play(figure: String, at: Transform3D, kind: FxLibrary.Style, seconds: floa
 	material.shader = shader(figure)
 	material.set_shader_parameter(&"color", kind.color)
 	material.set_shader_parameter(&"core", kind.core)
+	material.set_shader_parameter(&"smoke", kind.smoke)
+	material.set_shader_parameter(&"heat", kind.heat)
+	material.set_shader_parameter(&"thick", kind.thick)
+	if BOOKS.has(figure):
+		material.set_shader_parameter(&"book", BOOKS[figure])
 	material.set_shader_parameter(&"rough", kind.rough)
 	material.set_shader_parameter(&"streak", kind.streak)
 	material.set_shader_parameter(&"form", kind.form)
@@ -306,6 +347,27 @@ static func _shrink() -> Curve:
 	out.add_point(Vector2(0.15, 1))
 	out.add_point(Vector2(1, 0.2))
 	return out
+
+
+## Thoi mảnh nằm dọc trục Y, nhìn hướng nào cũng ra một vệt sáng.
+static func spark_mesh() -> ArrayMesh:
+	if _spark_mesh == null:
+		var draw: SurfaceTool = SurfaceTool.new()
+		draw.begin(Mesh.PRIMITIVE_TRIANGLES)
+		const WIDE: float = 0.028
+		for i: int in 3:
+			var one: Vector3 = Vector3(sin(i * TAU / 3.0), 0, cos(i * TAU / 3.0)) * WIDE + Vector3(0, 0.12, 0)
+			var two: Vector3 = Vector3(sin((i + 1) * TAU / 3.0), 0, cos((i + 1) * TAU / 3.0)) * WIDE + Vector3(0, 0.12, 0)
+			for corner: Vector3 in [one, two, Vector3(0, 0.24, 0), two, one, Vector3(0, -0.42, 0)] as Array[Vector3]:
+				draw.add_vertex(corner)
+		var paint: StandardMaterial3D = StandardMaterial3D.new()
+		paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		paint.cull_mode = BaseMaterial3D.CULL_DISABLED
+		paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		paint.vertex_color_use_as_albedo = true
+		draw.set_material(paint)
+		_spark_mesh = draw.commit()
+	return _spark_mesh
 
 
 static func bit_mesh(id: FxLibrary.Bit) -> QuadMesh:

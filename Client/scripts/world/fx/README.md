@@ -13,6 +13,7 @@ Bốn lớp tách rời, nên nâng cấp lớp nào chỉ sửa đúng chỗ đ
 
 - **Chiêu riêng cho một kỹ năng:** thêm một công thức vào `recipes`, rồi ghi `"SKL_xxx": "tên công thức"` vào `skills`. Kỹ năng không ghi thì dùng công thức trùng tên kiểu ra đòn trong `data/pve.json`.
 - **Đổi vẻ một nguyên tố:** sửa `styles`. `signature` là hình hiện trên mục tiêu, `mark` là vết để lại trên đất; `residue` có chín kiểu vết và `comet` có chín kiểu đạn bay, chọn theo `form`. `streak` từ 0 (hơi thở cuộn như khói) tới 1 (kéo thành sợi như nước).
+- **Khói, nhiệt:** `smoke` là màu khói khi nguội, `heat` là phần tự sáng (từ 0,8 thì cú trúng văng tia lửa), `thick` là khói đặc hay loãng; dưới khoảng 0,6 thì hơi thở thành luồng sợi thay cho khói cuộn.
 - **Hình mới, kể cả hình dùng ảnh của họa sĩ:** thêm một tệp shader vào `shaders/fx`, khai tên và cách đặt trong `figures`: `ground` nằm trên đất, `standing` mọc từ chân, `floating` ngang thân, `line` nối hai điểm.
 
 ## Một lớp trong công thức
@@ -28,6 +29,12 @@ Bốn lớp tách rời, nên nâng cấp lớp nào chỉ sửa đúng chỗ đ
 | `extra` | Lớp phụ: tự bỏ khi nhiều chiêu ra cùng lúc, khi phát 4× hoặc khi máy dưới 30 khung hình/giây |
 
 Test `test_fx.gd` báo ngay nếu gõ sai tên hình, công thức hoặc khóa. Hiệu ứng không được đổi nhịp hay số liệu trận.
+
+## Khói lửa nướng sẵn
+
+`blast` (cú nổ), `bloom` (vòng khói sát đất), `breath`, `comet`, `shard`, `rocks` lấy hình từ ảnh nhiều khung trong `assets/fx`, do `tools/art/bake_fx.py` vẽ ra. Ảnh chỉ chứa độ đục, nhiệt và ánh sáng hắt; màu do shader nhuộm nên chín nguyên tố dùng chung một ảnh. Muốn đổi dáng khói thì sửa hàm cùng tên trong tệp đó rồi chạy lại. Hình mới dùng ảnh phải khai trong `FxPool.BOOKS`.
+
+`fx_dusk.gd` làm nền sân tối nhẹ lúc ra chiêu và hắt ánh màu nguyên tố xuống đất, gộp trong một lượt vẽ.
 
 ## Ánh sáng trên thân
 

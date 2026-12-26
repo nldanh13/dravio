@@ -38,6 +38,25 @@ func test_every_skill_can_be_staged() -> void:
 	arena.free()
 
 
+## Hình dùng ảnh nướng sẵn mà quên khai ảnh thì chỉ hiện một ô trắng.
+func test_baked_figures_have_their_pictures() -> void:
+	for figure: String in FxLibrary.main().figures:
+		var baked: bool = FxPool.shader(figure).code.contains("fx_book")
+		equal(FxPool.BOOKS.has(figure), baked, "picture of " + figure)
+
+
+func test_the_ground_lights_up_again_after_a_skill() -> void:
+	var dusk: FxDusk = FxDusk.new()
+	Session.add_child(dusk)
+	check(not dusk.visible, "nothing drawn between skills")
+	dusk.fall(0.2, 0.1)
+	dusk._fade.custom_step(0.25)
+	check(dusk.visible, "a skill dims the ground")
+	dusk._fade.custom_step(2.0)
+	check(not dusk.visible, "and then it is bright again")
+	dusk.free()
+
+
 func test_particle_budget() -> void:
 	check(FxPool.EMITTERS <= 20 and FxPool.EMITTERS * FxPool.BITS_EACH <= 300, "low-end particle budget")
 

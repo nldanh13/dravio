@@ -12,12 +12,21 @@ const KEYS: PackedStringArray = ["draw", "at", "size", "reach", "seconds", "dela
 ## Nét riêng của từng nguyên tố trong shaders/fx/comet và residue; số thứ tự ở đây là uniform form.
 const FORMS: PackedStringArray = ["fire", "wood", "earth", "lightning", "water", "ice", "wind", "light", "dark"]
 
+## Nguyên tố sáng từ mức này trở lên thì cú trúng văng tia lửa kéo vệt.
+const HOT: float = 0.8
+
 ## PLUS trở đi phải đứng thẳng để đọc được, các dạng trước đó xoay tùy ý.
 enum Bit { DOT, SHARD, DROP, LEAF, PUFF, BUBBLE, PLUS, ARROW }
 
 class Style extends RefCounted:
 	var color: Color
 	var core: Color
+	## Màu khói khi đã nguội.
+	var smoke: Color
+	## Phần tự sáng của khói lửa, 0–1. Từ [constant HOT] trở lên thì văng tia lửa kéo vệt.
+	var heat: float
+	## Khói đặc (1) hay loãng (0).
+	var thick: float
 	var bit: Bit
 	## Lực kéo hạt theo trục đứng, âm là rơi.
 	var pull: float
@@ -68,6 +77,9 @@ func _init() -> void:
 		var made: Style = Style.new()
 		made.color = Color(str(row["color"]))
 		made.core = Color(str(row["core"]))
+		made.smoke = Color(str(row.get("smoke", row["core"])))
+		made.heat = row.get("heat", 0.5)
+		made.thick = row.get("thick", 0.6)
 		made.bit = Bit[str(row["bit"]).to_upper()]
 		made.pull = row["pull"]
 		made.rough = row["rough"]

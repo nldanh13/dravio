@@ -12,7 +12,7 @@ void fragment() {
 		float grow = ease_out(clamp((t - abs(side) * 0.04) * 3.6, 0.0, 1.0)) * smoothstep(1.0, 0.75, t);
 		float tall = mix(0.62, 0.85, hash(vec2(side, floor(seed * 40.0)))) * grow;
 		float bow = side * 0.26 + sin(h * 7.0 + side * 2.0 + seed * 6.0) * 0.11 + side * h * 0.22;
-		float stem = smoothstep(0.0, 0.02, 0.055 * (1.0 - h / max(tall, 0.01)) + 0.012 - abs(p.x - bow)) * step(h, tall);
+		float stem = smoothstep(0.0, 0.02, 0.08 * (1.0 - h / max(tall, 0.01)) + 0.012 - abs(p.x - bow)) * step(h, tall);
 		body = max(body, stem);
 		hot = mix(hot, p.x < bow ? 0.5 : 0.12, stem);
 		for (int k = 1; k < 4; k++) {
@@ -22,7 +22,7 @@ void fragment() {
 			float root = side * 0.26 + sin(at * 7.0 + side * 2.0 + seed * 6.0) * 0.11 + side * at * 0.22;
 			vec2 q = vec2((p.x - root) * hand, h - at);
 			q = vec2(q.x * 0.85 + q.y * 0.5, q.y * 0.85 - q.x * 0.5) / max(open, 0.01);
-			float leaf = smoothstep(0.0, 0.015, 0.05 * (1.0 - pow((q.x - 0.1) / 0.11, 2.0)) - abs(q.y)) * step(0.01, open);
+			float leaf = smoothstep(0.0, 0.015, 0.065 * (1.0 - pow((q.x - 0.1) / 0.11, 2.0)) - abs(q.y)) * step(0.01, open);
 			body = max(body, leaf);
 			hot = mix(hot, q.y > 0.0 ? 0.6 : 0.25, leaf);
 		}

@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_premul_alpha, shadows_disabled;
 #include "fx_common.gdshaderinc"
+#include "fx_book.gdshaderinc"
 // Đạn bay, đầu ở bên phải. form chọn hình theo nguyên tố, cùng thứ tự với FxLibrary.FORMS.
 uniform sampler2D grain : filter_linear, repeat_enable;
 uniform int form = 0;
@@ -22,11 +23,14 @@ void fragment() {
 	float mist = smoothstep(0.0, 0.5, 1.0 - abs(p.y + (torn - 0.5) * 0.5 * back) / max(wide, 0.02)) * step(p.x, 0.0) * smoothstep(1.0, 0.3, back) * smoothstep(0.2, 0.6, torn + 0.3 * (1.0 - back));
 	float body = 0.0;
 	float hot = 0.0;
+	// Luồng cuộn kéo sau đầu đạn, 16 khung lặp vòng. Ảnh rộng gấp đôi cao, đầu luồng ở 82% bề ngang.
+	vec4 wake = book_at(vec2(0.82 + p.x * 0.125, 0.5 - p.y * 0.25), vec2(4.0), mod(t * 22.0 + seed * 16.0, 15.0));
+	wake.r = smoothstep(0.1, 0.55, wake.r) * smoothstep(1.0, 0.55, back);
+	mist = max(mist * 0.4, wake.r * smoothstep(-0.1, -0.5, p.x));
 	if (form == 0) {
 		// Cầu lửa, lưỡi lửa liếm ngược về sau.
-		float ball = 1.0 - length(vec2(p.x * (p.x > 0.0 ? 1.0 : 0.55), p.y)) / (0.55 + (torn - 0.5) * 0.5);
-		body = max(smoothstep(0.0, 0.3, ball), mist);
-		hot = max(smoothstep(0.15, 0.7, ball), mist * 0.45 * (1.0 - back));
+		body = wake.r;
+		hot = max(wake.g * wake.r, smoothstep(0.5, 0.1, r));
 	} else if (form == 1) {
 		// Chiếc lá xoay, hai lá nhỏ bay theo.
 		for (int i = 0; i < 3; i++) {
@@ -97,6 +101,8 @@ void fragment() {
 	body = clamp(body, 0.0, 1.0) * smoothstep(0.0, 0.1, t) * color.a;
 	hot = clamp(hot, 0.0, 1.0);
 	// Màu đã nhân độ đục: phần nóng cộng thêm ánh sáng, phần còn lại che nền như thường.
-	ALBEDO = mix(color.rgb, core.rgb, hot) * body;
-	ALPHA = body * (1.0 - hot * (form == 1 || form == 2 || form == 5 ? 0.05 : 0.35));
+	float halo = pow(max(1.0 - r, 0.0), 2.0) * 0.8 * heat;
+	vec3 paint = form == 0 ? burn(hot, 0.7) : mix(color.rgb, core.rgb, hot);
+	ALBEDO = paint * body + color.rgb * halo * (1.0 - body);
+	ALPHA = body * (form == 1 || form == 2 || form == 5 ? 1.0 - hot * 0.05 : form == 0 ? 1.0 : 1.0 - hot * 0.35);
 }

@@ -22,12 +22,21 @@ func _init(pool: FxPool, actors: Array[BattleActor]) -> void:
 ## Lớp lấy đà, chạy trong [param seconds] giây ngay trước lúc trúng.
 func charge(move: BattleReplay.Move, seconds: float, crowd: int) -> void:
 	if PveCatalog.p1().skill(move.skill_id) != null:
-		_actors[move.actor].kindle(_style(move), seconds)
+		var kind: FxLibrary.Style = _style(move)
+		_actors[move.actor].kindle(kind, seconds)
+		_pool.dusk.fall(seconds * 0.7, seconds * 0.6 + 0.25)
+		_pool.dusk.spill(_actors[move.actor].muzzle(), 2.6, kind.color, 0.55 + 0.4 * kind.heat, seconds * 1.6)
 	_run(move, _recipe(move).charge, seconds, crowd)
 
 
 ## Lớp trúng đòn. [param beat] là độ dài một nhịp hiệu ứng.
 func hit(move: BattleReplay.Move, beat: float, crowd: int) -> void:
+	if PveCatalog.p1().skill(move.skill_id) != null:
+		var kind: FxLibrary.Style = _style(move)
+		var middle: Vector3 = Vector3.ZERO
+		for target: int in move.targets:
+			middle += _actors[target].position / move.targets.size()
+		_pool.dusk.spill(middle, 3.2 + 0.5 * move.targets.size(), kind.color, 0.6 + 0.4 * kind.heat, maxf(0.5, beat * 2.0))
 	_run(move, _recipe(move).hit, beat, crowd)
 
 
@@ -36,6 +45,8 @@ func hit(move: BattleReplay.Move, beat: float, crowd: int) -> void:
 func impact(unit: BattleActor, element: String, strength: float, seconds: float, from: Vector3) -> void:
 	var kind: FxLibrary.Style = FxLibrary.main().style(element)
 	_pool.place("star", unit.ground(), unit.center(), strength, kind, maxf(0.2, seconds * 0.7))
+	if kind.heat >= FxLibrary.HOT:
+		_pool.sparks(unit.center(), (unit.position - from).normalized(), kind, minf(strength, 1.2), maxf(0.35, seconds * 1.3))
 	_pool.splash(unit.center(), (unit.position - from).normalized(), kind, strength, maxf(0.28, seconds * 1.2))
 
 

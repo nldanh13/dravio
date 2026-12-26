@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Hiệu ứng trận có khối, có ánh sáng
+
+- Cú nổ, luồng lửa, vòng bụi, cụm băng và mỏm đá giờ là khối cuộn có mặt sáng mặt tối: lóe trắng, ngả màu nguyên tố, rồi nguội thành khói tan từng mảng. Trước đây là hình phẳng một màu.
+- Lúc ra chiêu, sân tối nhẹ và ánh màu nguyên tố hắt xuống đất quanh miệng rồng và quanh mục tiêu, nên lửa và sét nổi rõ trên cát sáng.
+- Chín nguyên tố khác nhau cả ở khói: lửa và đất đặc, băng và bóng tối dày, nước và gió là luồng sợi, ánh sáng là cột rọi. Lửa, sét, ánh sáng, bóng tối văng tia kéo vệt. Lốc xoáy có mặt trước và mặt sau.
+- Khói lửa được vẽ sẵn bằng `tools/art/bake_fx.py` nên lúc chơi chỉ là hiện ảnh. Đánh thường không làm tối sân. Tắt hết khi bật Giảm chuyển động.
+
 ## 26/12/2026 · Hơi thở của rồng
 
 - Trong trận, chiêu hơi thở phun ra từ đúng miệng rồng và bám theo đầu, thay cho vệt nằm bẹt dưới đất. Lửa và khói cuộn, nước và gió kéo thành sợi. Tiếng gầm, quét cánh và quật đuôi có hình riêng, không còn mượn hình hơi thở.
