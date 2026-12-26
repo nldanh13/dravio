@@ -21,6 +21,7 @@ const EGG_UNKNOWN: String = "mystery"
 const EGG_READY: String = "egg"
 ## Dấu mời nghiên cứu so với bong bóng thu hoạch.
 const SIGN_SHARE: float = 0.62
+const DONE_RADIUS: float = 0.75
 const BURST_TIME: float = 0.6
 const SPARKS: int = 8
 
@@ -33,6 +34,8 @@ var _plate: Sprite3D
 var _shaking: Tween
 var target: WorldTarget
 var _label: Label3D
+## Nửa kích thước dòng chữ và viền, trước khi quy đổi sang điểm ảnh màn hình.
+var label_half_size: Vector2
 var _scaffold: Node3D
 var _egg: MeshInstance3D
 ## Hàng đang chờ thu hoạch.
@@ -127,7 +130,12 @@ func _sprite(priority: int) -> Sprite3D:
 
 
 func set_label(text: String) -> void:
+	if _label.text == text:
+		return
 	_label.text = text
+	# Chỉ đo khi tên hoặc trạng thái thay đổi, không đo lại mỗi lần kéo đảo.
+	var extent := _label.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _label.font_size)
+	label_half_size = (extent + Vector2.ONE * _label.outline_size) * (0.5 * _label.pixel_size)
 
 
 ## Chỗ đặt tên trong thế giới.
@@ -135,7 +143,11 @@ func label_anchor() -> Vector3:
 	return position + _label.position
 
 
-func set_label_visible(on: bool) -> void:
+## Độ lệch đã nhân với kích thước một điểm ảnh của camera, giống như khi xếp bong bóng.
+func set_label_visible(on: bool, shift: Vector2 = Vector2.ZERO) -> void:
+	var offset := Vector2(shift.x, -shift.y) / _label.pixel_size
+	if not _label.offset.is_equal_approx(offset):
+		_label.offset = offset
 	_label.visible = on and not _bubble.visible
 
 
@@ -208,7 +220,7 @@ func finish() -> void:
 		_done.position.y = height + 2.2
 		_done.rotation_degrees = Vector3(IslandCamera.PITCH, IslandCamera.YAW, 0)
 		add_child(_done)
-		MeshKit.ball(_done, Palette.PANEL, Vector3(1.5, 1.5, 0.2), Vector3.ZERO)
+		MeshKit.ball(_done, Palette.PANEL, Vector3(DONE_RADIUS * 2, DONE_RADIUS * 2, 0.2), Vector3.ZERO)
 		MeshKit.box(_done, Palette.MOSS, Vector3(0.18, 0.46, 0.12), Vector3(-0.27, -0.33, 0.14), Vector3(0, 0, 45))
 		MeshKit.box(_done, Palette.MOSS, Vector3(0.18, 0.86, 0.12), Vector3(0.14, -0.41, 0.14), Vector3(0, 0, -40))
 	_done.visible = not _bubble.visible
@@ -228,6 +240,16 @@ func finish() -> void:
 		tween.tween_property(spark, "position", way * _footprint * 0.75 + Vector3(0, height + 1.0, 0), BURST_TIME)
 		tween.tween_property(spark, "scale", Vector3.ONE * 0.05, BURST_TIME).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(burst.queue_free)
+
+
+## Đĩa ✓ hướng thẳng vào camera, đổi cỡ theo cự ly và hiệu ứng khi vừa xây xong.
+func hits_done(camera: Camera3D, screen: Vector2) -> bool:
+	if _done == null or not _done.is_visible_in_tree():
+		return false
+	var center := _done.global_position
+	var edge := center + _done.global_basis.x * DONE_RADIUS
+	var point := camera.unproject_position(center)
+	return point.distance_squared_to(screen) <= point.distance_squared_to(camera.unproject_position(edge))
 
 
 ## Người chơi đã mở thẻ nên cất dấu ✓.
@@ -267,8 +289,9 @@ func refuse() -> void:
 		_shaking.parallel().tween_property(_plate, "position:x", turn, 0.06)
 
 
+## Khi kéo đảo giữa lúc lắc, vùng chạm vẫn bám vào tâm lúc đứng yên.
 func bubble_anchor() -> Vector3:
-	return _bubble.global_position
+	return to_global(Vector3.UP * _bubble.position.y)
 
 
 ## Đặt bong bóng rộng [param side] px, lệch [param shift] px so với chỗ của nó; [param unit] là cỡ một px ở khoảng cách 1.

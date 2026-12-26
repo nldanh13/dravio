@@ -61,6 +61,13 @@ func _ready() -> void:
 	custom_minimum_size.x = 900
 
 
+## Nút đóng nhô khỏi thẻ. Khoảng trống bên cạnh vẫn để lộ tên công trình.
+func covers_label(bounds: Rect2) -> bool:
+	if not is_visible_in_tree():
+		return false
+	return get_global_rect().intersects(bounds) or (_close.visible and _close.get_global_rect().intersects(bounds))
+
+
 func show_building(id: String) -> void:
 	_open(_draw_building.bind(id))
 

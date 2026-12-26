@@ -2,21 +2,18 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://h2ycoerkuprd"
-path.bptc="res://.godot/imported/DRG_001_Wood_ORM.png-e53377568d42e2c5b49e14a5c3e753d3.bptc.ctex"
-path.astc="res://.godot/imported/DRG_001_Wood_ORM.png-e53377568d42e2c5b49e14a5c3e753d3.astc.ctex"
+uid="uid://bmu0sg1plmqfn"
+path.bptc="res://.godot/imported/DEC_029.png-367eb35161b87f9b585668e8ec04df8a.bptc.ctex"
+path.astc="res://.godot/imported/DEC_029.png-367eb35161b87f9b585668e8ec04df8a.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
-generator_parameters={
-"md5": "769f82931981c452253c1859a7c12fab"
-}
 
 [deps]
 
-source_file="res://art/dragons/DRG_001_Wood_ORM.png"
-dest_files=["res://.godot/imported/DRG_001_Wood_ORM.png-e53377568d42e2c5b49e14a5c3e753d3.bptc.ctex", "res://.godot/imported/DRG_001_Wood_ORM.png-e53377568d42e2c5b49e14a5c3e753d3.astc.ctex"]
+source_file="res://assets/models/props/DEC_029.png"
+dest_files=["res://.godot/imported/DEC_029.png-367eb35161b87f9b585668e8ec04df8a.bptc.ctex", "res://.godot/imported/DEC_029.png-367eb35161b87f9b585668e8ec04df8a.astc.ctex"]
 
 [params]
 

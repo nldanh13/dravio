@@ -13,6 +13,28 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Bộ trang trí Sương và vật cảnh sân đấu dùng model của Duy Anh
+
+- Sáu món Sương (DEC_025 đến DEC_030) thay hình dựng từ khối, nên cả 30 món trang trí đều là model của Duy Anh. Đoạn code dựng tạm đã bỏ.
+- Năm sân đấu PvE mỗi nơi có vật cảnh riêng ở hai bên: gốc cây rêu, đá san hô, tinh thể hang, vách đá có thông và cột đổ. Nền cát, lưới ô và cọ giữ như cũ.
+
+## 26/12/2026 · Đủ 30 loài rồng và thêm 8 quái dùng model của Duy Anh
+
+- Rồng Tinh Vân (018), Nguyệt (019), Hắc Xà (020) và Tuyết (022) thay cho hình dựng tạm, nên cả 30 loài đều là model của Duy Anh. Ba Xà long được dựng thẳng, nay uốn theo dáng cuộn chung của họ và dùng lại toàn bộ động tác cũ.
+- Tám quái PvE: bọ giáp, sói, dơi, rắn, cú, thằn lằn giáp, người đá, linh hồn (ENM_001, 002, 003, 005, 006, 009, 013, 016). Dơi và linh hồn lơ lửng trên mặt đất. Chỉ còn cua (ENM_004) và nhện (ENM_008) là hình nặn.
+
+## 26/12/2026 · Vắng mặt không còn mất phần
+
+- Việc xây hoặc lai xong hôm trước, lúc vắng mặt, giờ được tính vào nhiệm vụ ngày và tuần của đúng hôm đó. Trước đây mở lại vào hôm sau thì mất phần thưởng.
+- Rồng về đảo từ thám hiểm, Lõi Đảo hay ổ lai trong lúc vắng mặt tự vào chỗ làm đang trống, và tới lượt trong hàng chờ tiến hóa, thay vì đợi người chơi mở lại.
+- Công trình lên cấp rồi một nghiên cứu xong trong cùng lần vắng: phần thêm từ nghiên cứu và chuyên môn không còn bị hụt ở quãng giữa.
+- `LateFuzzTests` thêm bài so hai bản của cùng một đảo: một bản được mở xem liên tục, một bản vắng hẳn, kết quả phải như nhau. Hẹn giờ mới tự chạy trên máy chủ thì thêm mốc vào `IslandSession.NextStart`, quên là bài này báo.
+
+## 26/12/2026 · Cư dân trên đảo dùng model của Duy Anh
+
+- Hai thủ lĩnh, thợ xây, Bà Mây, Cả Đẽo, Thầy Lục và Ngàn thay cho hình dựng từ khối, giữ đủ các động tác cũ. Bà Mây cầm đèn đò, Thầy Lục ôm cuộn sổ, Ngàn chống gậy.
+- Trang phục Tết, Halloween và Giáng sinh nhuộm lại chính quần áo và mũ của thủ lĩnh, không gắn thêm khối. Khăn Xuân và Khăn Len quàng vừa cổ.
+
 ## 26/12/2026 · Trang trí, đồ ngày lễ và 15 quái dùng model của Duy Anh
 
 - 24 món trang trí của bốn bộ Mộc, Sông, Núi, Gió thay cho hình dựng từ khối. Ảnh trong cửa hàng chụp từ chính model nên đổi theo. Bộ Sương (DEC_025 đến DEC_030) chưa có model, vẫn dùng hình dựng tạm.
