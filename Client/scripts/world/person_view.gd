@@ -16,6 +16,8 @@ var model: PersonModel
 var goal_level: int = 0
 var _paths: IslandPaths
 var _walk: Tween
+var _walking_seconds: float = 0.0
+var _turn: Tween
 
 
 func _init(look: PersonModel.Look, paths: IslandPaths, spot: Vector3, outfit: String = "") -> void:
@@ -25,6 +27,23 @@ func _init(look: PersonModel.Look, paths: IslandPaths, spot: Vector3, outfit: St
 	model = PersonModel.new(look, outfit)
 	model.scale = SIZE
 	add_child(model)
+
+
+func _ready() -> void:
+	Settings.reduced_motion_changed.connect(_finish_motion)
+
+
+## Khi màn Cài đặt che đảo, Tween đang tạm dừng. Đi hết chặng ngay để vẫn gọi
+## đúng một lần việc khi tới nơi, kể cả lúc đang thu nhỏ để chuyển chỗ.
+func _finish_motion() -> void:
+	if not Settings.reduced_motion or is_queued_for_deletion():
+		return
+	if _turn != null and _turn.is_running():
+		_turn.custom_step(TURN_TIME)
+	if is_walking():
+		# Dư 1 ms mô phỏng để sai số khi trừ từng chặng không giữ lại
+		# callback tới nơi trong lúc màn Cài đặt đang tạm dừng đảo.
+		_walk.custom_step(_walking_seconds + 2.0 * FADE + 0.001)
 
 
 func is_walking() -> bool:
@@ -48,6 +67,7 @@ func travel(goal: Vector3, then: Callable, hurry: bool = false, loaded: bool = f
 		position = goal
 		then.call()
 		return
+	_walking_seconds = 0.0
 	if way.is_empty():
 		_walk = create_tween()
 		_hop(goal)
@@ -75,6 +95,7 @@ func travel(goal: Vector3, then: Callable, hurry: bool = false, loaded: bool = f
 		if hurry and spent > LONGEST / 2 and stop_at != goal:
 			_hop(goal)
 			break
+	_walking_seconds = spent
 	_walk.tween_callback(_arrive.bind(then))
 
 
@@ -93,10 +114,13 @@ func _arrive(then: Callable) -> void:
 
 
 func face(yaw: float) -> void:
+	if _turn != null:
+		_turn.kill()
 	if Settings.reduced_motion or not is_inside_tree():
 		rotation.y = yaw
 		return
-	create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, yaw), TURN_TIME)
+	_turn = create_tween()
+	_turn.tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, yaw), TURN_TIME)
 
 
 func look_at_point(point: Vector3) -> void:

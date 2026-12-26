@@ -56,6 +56,8 @@ var _model: DragonModel
 var _clips: AnimationPlayer
 var _target: WorldTarget
 var _walk: Tween
+var _turn: Tween
+var _growth: Tween
 var _rest: Timer
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 var _paths: IslandPaths
@@ -68,8 +70,9 @@ var _bed: Vector3 = Vector3.INF
 ## Đang được rủ chạy trước cho bạn đuổi.
 var _chased: bool = false
 var _tired: bool = false
-## Dáng đi của chặng này.
+## Dáng và tốc độ đi của chặng này, có thể theo nhịp con nhỏ nhất đàn.
 var _gait: StringName = &"walk"
+var _pace: float = 1.0
 ## Lúc cử chỉ đang diễn sẽ xong, mili giây.
 var _gesture_ends: int = 0
 
@@ -90,11 +93,22 @@ func _ready() -> void:
 	_rest.one_shot = true
 	_rest.timeout.connect(_next)
 	add_child(_rest)
-	Settings.changed.connect(_next)
+	Settings.reduced_motion_changed.connect(_on_motion_changed)
 	Settings.changed.connect(_adjust_ornaments)
 	# Mở đảo ra thì ai đang làm đã ở sẵn chỗ làm.
 	position = _place()
 	_arrive()
+
+
+## Cài đặt đang che đảo nên các Tween sẽ chạy tiếp khi đóng màn.
+## Chốt dáng trước khi _next chọn chỗ đứng và hướng nhìn theo công việc.
+func _on_motion_changed() -> void:
+	if Settings.reduced_motion:
+		if _turn != null and _turn.is_running():
+			_turn.custom_step(TURN_TIME)
+		if _growth != null and _growth.is_running():
+			_growth.custom_step(GROW_TIME)
+	_next()
 
 
 ## Rồng lớn lên, tiến hóa hoặc lộ gen thì đổi hình. [param post] là chỗ làm ở công trình [param job], bỏ trống khi rảnh.
@@ -107,15 +121,30 @@ func refresh(state: DragonState, p_mood: MoodRules.Mood, job: String = "", post:
 	if state.age != _age or state.form != _form or GeneLook.key(state.known_genes) != _look:
 		var small: float = _model.height
 		var grown: bool = state.age > _age and is_node_ready()
+		# Con đi sau có thể còn chờ bố mẹ bước trước. Chỉ nối bước đã bắt đầu.
+		var stepping := _is_walking() and _clips.current_animation == _gait
+		var phase := _clips.current_animation_position if stepping else 0.0
+		# Nhịp chân đã tính theo cỡ rồng, có thể khác vận tốc trên đường.
+		var cadence := _clips.get_playing_speed() if stepping else 0.0
 		_model.queue_free()
 		_target.queue_free()
 		_dress(state)
 		if grown and not Settings.reduced_motion:
 			_model.scale = Vector3.ONE * small / _model.height
-			_model.create_tween().tween_property(_model, "scale", Vector3.ONE, GROW_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			_growth = _model.create_tween()
+			_growth.tween_property(_model, "scale", Vector3.ONE, GROW_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			_model.play(&"happy")
 		if evolved and is_node_ready():
 			_model.play(&"evolve_pose")
+		if stepping:
+			if _model._is_acting():
+				# Dừng tại chỗ khi nhảy mừng, giữ cả đường đi và việc cần làm khi tới.
+				_walk.pause()
+				_rest.start(_clips.current_animation_length)
+			else:
+				# Bỏ dáng đứng mặc định của hình mới để không trộn vào bước chân cũ.
+				_clips.play(_gait, 0.0, cadence)
+				_clips.seek(phase, true)
 	if p_mood == mood and job == _job and post == _post:
 		return
 	var before: MoodRules.Mood = mood
@@ -207,8 +236,8 @@ func eat() -> void:
 
 ## Rảnh thì mới diễn; chỉ con điềm tĩnh ngước nhìn trời.
 func can_gesture(clip: StringName) -> bool:
-	# Sau lúc hẹn cử chỉ đổi buổi, người chơi có thể vừa cho rồng ăn.
-	if _clips.current_animation == "eat":
+	# Tới giờ đổi buổi, rồng có thể đang ăn hoặc nhảy mừng lớn lên.
+	if _model._is_acting():
 		return false
 	return mood == MoodRules.Mood.FREE and roaming and not _model.rest.begins_with("sleep") and (clip != &"look_sky" or _activity == 0)
 
@@ -315,7 +344,8 @@ func reroute() -> void:
 
 
 func _is_walking() -> bool:
-	return _walk != null and _walk.is_running()
+	# Chặng đang tạm dừng để mừng lớn lên vẫn chưa kết thúc.
+	return _walk != null and _walk.is_valid()
 
 
 func _halt() -> void:
@@ -360,10 +390,13 @@ func _is_taken(spot: Vector3, beside: DragonView) -> bool:
 ## Việc kế tiếp: về đúng chỗ nếu đang ở xa, không thì đi dạo.
 func _next() -> void:
 	if _is_walking() and not Settings.reduced_motion:
+		if not _walk.is_running():
+			_walk.play()
+			_step_out(_pace)
 		return
 	var free: bool = mood == MoodRules.Mood.FREE and roaming and not Settings.reduced_motion
 	# Chỉ hoãn việc đi dạo tự do. Lệnh giao việc vẫn có hiệu lực ngay.
-	if free and _clips.current_animation == "eat":
+	if free and _model._is_acting():
 		_rest.start(maxf(0.05, _clips.current_animation_length - _clips.current_animation_position))
 		return
 	var reach: float = WANDER * 1.5 if free else 0.2
@@ -706,10 +739,9 @@ func _travel(goal: Vector3, then: Callable) -> void:
 func _go(way: PackedVector3Array, pace: float, then: Callable, delay: float = 0.0) -> void:
 	_halt()
 	_gait = &"walk_tired" if _tired else &"walk"
+	_pace = pace
 	_walk = create_tween()
-	if delay > 0.0:
-		_walk.tween_interval(delay)
-	_walk.tween_callback(_step_out.bind(pace))
+	_walk.tween_callback(_first_step).set_delay(delay)
 	var from: Vector3 = position
 	var yaw: float = rotation.y
 	for stop: Vector3 in way:
@@ -723,6 +755,16 @@ func _go(way: PackedVector3Array, pace: float, then: Callable, delay: float = 0.
 		from = stop
 		yaw = facing
 	_walk.tween_callback(_finish.bind(then))
+
+
+func _first_step() -> void:
+	# Đường mới có thể được tính ngay trước lúc rồng lớn lên, cả khi không chờ theo đàn.
+	# Chỉ hoãn bước tự do, không trì hoãn lệnh giao việc.
+	if mood == MoodRules.Mood.FREE and _model._is_acting():
+		_walk.pause()
+		_rest.start(maxf(0.05, _clips.current_animation_length - _clips.current_animation_position))
+		return
+	_step_out(_pace)
 
 
 ## Gọi qua đây vì model có thể đã thay lúc rồng lớn lên.
@@ -747,7 +789,10 @@ func _face(point: Vector3) -> void:
 
 
 func _turn_to(yaw: float) -> void:
+	if _turn != null:
+		_turn.kill()
 	if Settings.reduced_motion or not is_inside_tree():
 		rotation.y = yaw
 		return
-	create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, yaw), TURN_TIME)
+	_turn = create_tween()
+	_turn.tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, yaw), TURN_TIME)

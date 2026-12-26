@@ -188,7 +188,7 @@ func portrait_height() -> float:
 
 
 func _ready() -> void:
-	Settings.changed.connect(_apply_motion)
+	Settings.reduced_motion_changed.connect(_apply_motion)
 	_apply_motion()
 	if _contact != null and _contact.get_parent().has_node(^"Evolved"):
 		Settings.changed.connect(_adjust_shadow)
@@ -221,6 +221,9 @@ func play(clip: StringName, rate: float = 1.0) -> void:
 	if Settings.reduced_motion and clip != &"defeat":
 		return
 	_player.clear_queue()
+	# play() cùng clip giữ mốc cũ. Mỗi lần chạm hay ra đòn cần tính lại từ đầu.
+	if _player.current_animation == clip and _is_acting():
+		_player.seek(0.0)
 	_player.play(clip, -1, rate)
 	if clip == &"defeat":
 		if Settings.reduced_motion:
@@ -248,7 +251,8 @@ func _apply_motion() -> void:
 	if _player.assigned_animation == &"defeat":
 		return
 	if Settings.reduced_motion or still:
-		_player.play(rest)
+		# Khi dừng ngay, không có khung hình tiếp theo để pha hết dáng cũ.
+		_player.play(rest, 0.0)
 		_player.seek(0.0, true)
 		_player.stop(true)
 	else:
