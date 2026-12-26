@@ -69,7 +69,7 @@ func _make_info() -> VBoxContainer:
 	var node: Catalog.Evolution = Catalog.p1().evolution(_after.form)
 	var info: VBoxContainer = UiKit.column(10)
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
-	info.add_child(UiKit.sized(UiKit.label(I18n.t("ui.evo.revealed"), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER), 36))
+	info.add_child(UiKit.sized(UiKit.label(I18n.t("ui.evo.switch.done" if EvolutionRules.is_switch(_before, node) else "ui.evo.revealed"), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER), 36))
 	var card: VBoxContainer = UiKit.column(8)
 	card.custom_minimum_size.x = 480
 	# Rồng chưa đặt tên riêng thì tên hình bên dưới đã đủ; chữ to thì nhường chỗ cho hai nút.
@@ -78,7 +78,7 @@ func _make_info() -> VBoxContainer:
 		card.add_child(UiKit.label(title, "TitleLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	var forms: HBoxContainer = UiKit.row(14)
 	forms.alignment = BoxContainer.ALIGNMENT_CENTER
-	forms.add_child(_form(_before, EvolutionRules.before(node), "SoftLabel"))
+	forms.add_child(_form(_before, EvolutionRules.name_of(_before.form) if EvolutionRules.is_switch(_before, node) else EvolutionRules.before(node), "SoftLabel"))
 	var arrow: Label = UiKit.label("→", "TitleLabel")
 	arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	forms.add_child(arrow)
@@ -137,7 +137,8 @@ static func changes(before: DragonState, after: DragonState) -> Array[PackedStri
 			var has: int = StatRules.total(after.stats, stat)
 			if had != has:
 				out.append(PackedStringArray([I18n.t("ui.stat." + stat), "%s → %s" % [I18n.number(had), I18n.number(has)]]))
-	out.append(PackedStringArray([I18n.t("ui.evo.cap"), "%d → %d" % [EvolutionRules.level_cap(before), EvolutionRules.level_cap(after)]]))
+	if EvolutionRules.level_cap(before) != EvolutionRules.level_cap(after):
+		out.append(PackedStringArray([I18n.t("ui.evo.cap"), "%d → %d" % [EvolutionRules.level_cap(before), EvolutionRules.level_cap(after)]]))
 	return out
 
 
