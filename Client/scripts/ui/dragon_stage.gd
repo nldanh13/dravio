@@ -63,7 +63,7 @@ func _init(dragon: DragonState, form: String) -> void:
 		extra_sweep = 0.05
 	elif _species == "DRG_030":
 		# Đuôi bung khỏi dáng nghỉ khi nhảy. Chỉ lùi máy khi khung hẹp.
-		extra_sweep = 0.38 if long_tail else 0.35
+		extra_sweep = 0.46 if long_tail else 0.43
 	scene.fit_rotation(extra_sweep)
 	_model = scene.model
 	var reach: float = scene.reach

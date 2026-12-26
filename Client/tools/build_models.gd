@@ -1,6 +1,7 @@
 extends SceneTree
 ## Dựng model của công trình và rồng vào assets/models. Model là tệp sinh ra: sửa hình thì sửa tools/models rồi chạy lại.
 ## Chạy: godot --headless --path <thư mục client> -s res://tools/build_models.gd [-- BLD_001 DRG_001 ...]
+## Chỉ clip: -- --clips-only DRG_001 (đại diện của họ), rồi -- --steps [DRG_001 ...] để đặt lại bàn chân từng loài.
 
 const BUILDINGS: String = "res://assets/models/buildings/"
 const DRAGONS: String = "res://assets/models/dragons/"
@@ -15,6 +16,7 @@ const Builder := preload("models/model_builder.gd")
 const BuildingSculptor := preload("models/building_sculptor.gd")
 const DragonSculptor := preload("models/dragon_sculptor.gd")
 const DragonClips := preload("models/dragon_clips.gd")
+const DragonFeet := preload("models/dragon_feet.gd")
 const Import := preload("models/dragon_import.gd")
 const Specs := preload("models/dragon_specs.gd")
 
@@ -33,6 +35,13 @@ func _initialize() -> void:
 	for folder: String in [BUILDINGS, DRAGONS]:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	var wanted: PackedStringArray = OS.get_cmdline_user_args()
+	if wanted.has("--steps"):
+		for i: int in range(1, 31):
+			var id: String = "DRG_%03d" % i
+			if wanted.size() == 1 or wanted.has(id):
+				_save_steps(id)
+		quit(1 if _failed else 0)
+		return
 	if wanted.has("--clips-only"):
 		if wanted.size() != 2 or wanted[0] != "--clips-only" or not Import.REPRESENTATIVES.has(wanted[1]):
 			push_error("--clips-only cần mã rồng đại diện của một họ")
@@ -87,6 +96,17 @@ func _save_clips(rig: Specs.Rig, bones: PackedStringArray, base: Vector3) -> voi
 	_save(_keep_art(DragonClips.new().library(rig, bones, base), path), path, 0)
 
 
+## Đặt lại bàn chân của một loài theo clip của họ. Chạy lại sau khi đổi clip chung hoặc đổi khớp của model.
+func _save_steps(id: String) -> void:
+	var scene: Node = (load(DRAGONS + id + ".scn") as PackedScene).instantiate()
+	var family: int = Import.family_of(id)
+	var made: AnimationLibrary = DragonFeet.new().bake(scene, family, load(DRAGONS + _clips_name(family)) as AnimationLibrary)
+	scene.free()
+	if made != null:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DRAGONS + "steps"))
+		_save(made, DRAGONS + "steps/" + id + ".res", 0)
+
+
 func _sculpt(index: int) -> void:
 	if index < _buildings.size():
 		_houses[index] = BuildingSculptor.new().build(_buildings[index])
@@ -96,7 +116,7 @@ func _sculpt(index: int) -> void:
 		_dragons[index - _buildings.size()] = made
 
 
-static func _clips_name(rig: Specs.Rig) -> String:
+static func _clips_name(rig: int) -> String:
 	return "clips_%s.res" % (Specs.Rig.find_key(rig) as String).to_lower()
 
 

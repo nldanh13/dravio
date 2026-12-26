@@ -87,5 +87,6 @@ func _update_shades() -> void:
 			multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 			continue
 		var spot: Vector3 = _casters[i].global_position
+		var ground: float = (_casters[i] as DragonView).floor_y if _casters[i] is DragonView else 0.0
 		var turn: Basis = Basis(Vector3.UP, _casters[i].rotation.y) * Basis.from_scale(Vector3(size.x, 1, size.y))
-		multimesh.set_instance_transform(i, Transform3D(turn, Vector3(spot.x, LIFT, spot.z)))
+		multimesh.set_instance_transform(i, Transform3D(turn, Vector3(spot.x, ground + LIFT, spot.z)))
