@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Trang trí, đồ ngày lễ và 15 quái dùng model của Duy Anh
+
+- 24 món trang trí của bốn bộ Mộc, Sông, Núi, Gió thay cho hình dựng từ khối. Ảnh trong cửa hàng chụp từ chính model nên đổi theo. Bộ Sương (DEC_025 đến DEC_030) chưa có model, vẫn dùng hình dựng tạm.
+- Sáu món ngày lễ ở góc Nhà chính và cây đổ hoang trên đảo.
+- 15 kẻ địch PvE: ENM_007, 010, 011, 012, 014, 015, 017 đến 025. Mười loài còn lại vẫn là hình nặn.
+
 ## 26/12/2026 · Rồng chớp mắt đúng chỗ, đúng màu da
 
 - Mí mắt của 23 loài được đặt lại sát da, trùng con mắt đã vẽ và lấy màu da quanh mắt (`tools/art/fit_lids.py`). Trước đó lúc nhắm mắt hiện hai lỗ đen, có loài chỉ khép một bên.
