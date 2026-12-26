@@ -7,7 +7,7 @@ using WingsToLight.Domain.State;
 
 namespace WingsToLight.UI.Navigation
 {
-    // Colyseus 0.17: invitation/seat over HTTP, then JOIN_ROOM + ROOM_DATA_BYTES.
+    // Colyseus 0.17 or 0.18: invitation/seat over HTTP, then JOIN_ROOM + ROOM_DATA_BYTES.
     // There is no state serializer or arbitrary command dispatcher on the client.
     // The only payload is the existing typed island protocol.
     internal sealed partial class ColyseusIsland : IDisposable

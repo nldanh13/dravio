@@ -1,6 +1,6 @@
 class_name IslandSocket
 extends Node
-## Kênh Colyseus 0.17 tới Backend/Realtime: xin chỗ qua HTTP, rồi JOIN_ROOM và ROOM_DATA_BYTES qua WebSocket.
+## Kênh Colyseus 0.17 hoặc 0.18 tới Backend/Realtime: xin chỗ qua HTTP, rồi JOIN_ROOM và ROOM_DATA_BYTES qua WebSocket.
 ## Mỗi lúc chỉ một lệnh. Lỗi nào cũng đóng kênh; không bao giờ tự xin chỗ thứ hai cho cùng một lượt.
 
 signal replied(reply: IslandReply)
@@ -177,14 +177,23 @@ func _process(_delta: float) -> void:
 		_fail("DISCONNECTED")
 
 
+## Lời chào khi vào phòng: mã nối lại, rồi tên bộ đồng bộ trạng thái "none".
+## Từ Colyseus 0.18, máy chủ ghi thêm độ dài trạng thái ở cuối. Phòng này không có trạng thái nên byte đó là 0.
+static func is_greeting(packet: PackedByteArray) -> bool:
+	if packet.size() < 2 or packet[0] != JOIN or packet[1] == 0:
+		return false
+	var end: int = packet[1] + 7
+	if packet.size() != end and not (packet.size() == end + 1 and packet[end] == 0):
+		return false
+	return packet[end - 5] == 4 and packet.slice(end - 4, end).get_string_from_ascii() == "none"
+
+
 func _receive(packet: PackedByteArray) -> void:
 	if _socket.was_string_packet() or packet.size() < 2:
 		_fail("DISCONNECTED")
 		return
 	if _phase == Phase.GREETING:
-		var size: int = packet[1]
-		if packet[0] != JOIN or size == 0 or packet.size() != size + 7 or packet[size + 2] != 4 \
-				or packet.slice(size + 3).get_string_from_ascii() != "none":
+		if not is_greeting(packet):
 			_fail("DISCONNECTED")
 			return
 		_socket.send(PackedByteArray([JOIN]))
