@@ -20,6 +20,10 @@ const PANIC: PackedFloat32Array = [2.4, 2.9, 3.3]
 const CONTACT: float = 0.5
 ## Lúc trổ tài thì quay lệch khỏi hướng nhìn người chơi chừng này độ.
 const ASIDE: float = 75.0
+## Ném xa chừng này, gần dần khi vướng nhà cửa.
+const THROWS: PackedFloat32Array = [5.0, 3.8, 2.8]
+## Lúc đầu rồng chạm đất trong clip eat.
+const BITE: float = 0.38
 const POUR: float = 0.55
 const FROZEN: float = 2.2
 
@@ -46,15 +50,23 @@ class Prank extends Node:
 	var victim: DragonView
 	var helper: DragonView
 	var ice: IceBlock
+	var ball: PlayBall
 	var steps: Tween
 	var on_break: Callable
 
-	## Có con nào bị người chơi nhấc đi hoặc biến mất thì ngừng trò.
-	func _process(_delta: float) -> void:
+	## Có con nào bị người chơi nhấc đi, biến mất hoặc được gọi về tổ thì ngừng trò.
+	func is_broken() -> bool:
 		for view: Variant in [joker, victim, helper]:
-			if view != null and (not is_instance_valid(view) or not DragonPranks.is_ours(view as DragonView)):
-				on_break.call()
-				return
+			# Vai để trống là NIL. Rồng đã rời đảo vẫn là OBJECT, dù so với null thì ra bằng.
+			if typeof(view) != TYPE_OBJECT:
+				continue
+			if not is_instance_valid(view) or not DragonPranks.is_ours(view as DragonView) or (view as DragonView).is_awaited():
+				return true
+		return false
+
+	func _process(_delta: float) -> void:
+		if is_broken():
+			on_break.call()
 
 
 func _init(camera: IslandCamera, terrain: IslandTerrain, paths: IslandPaths, herd: Dictionary[String, DragonView], edge: LandEdge, sounds: NearSounds) -> void:
@@ -142,6 +154,8 @@ func offers(view: DragonView) -> PackedStringArray:
 	if _play == null:
 		if _pick_victim(view, FROM) != null:
 			out.append("tease")
+		if _far_spot(view) != Vector3.INF:
+			out.append("fetch")
 		out.append("bathe")
 	return out
 
@@ -160,12 +174,63 @@ func ask(view: DragonView, trick: String) -> void:
 			# Không có lối tới gần bạn thì trổ tài tại chỗ.
 			if not _sneak(view, victim):
 				_show_off(view)
+		"fetch":
+			_fetch(view)
 		"bathe":
 			view.take()
 			_begin(null, view)
 			if not _run_to_sea(view, PANIC[view.age()] * 0.8, func() -> void: pass):
 				_stop()
 				_show_off(view)
+
+
+## Chỗ trống đi tới được để ném bóng ra, ưu tiên ngang màn hình cho dễ nhìn. Vector3.INF nếu bị quây kín.
+func _far_spot(view: DragonView) -> Vector3:
+	for far: float in THROWS:
+		for turn: float in [75.0, -75.0, 110.0, -110.0, 20.0, -20.0, 180.0]:
+			var spot: Vector3 = view.position + Vector3.BACK.rotated(Vector3.UP, deg_to_rad(DragonView.REST_YAW + turn)) * far
+			if _paths.clear_segment(view.position, spot):
+				return spot
+	return Vector3.INF
+
+
+## Người chơi ném bóng: rồng dõi theo, chạy đi cúi ngậm, mang về chỗ cũ rồi nhả ra khoe.
+func _fetch(view: DragonView) -> void:
+	var home: Vector3 = view.position
+	var spot: Vector3 = _far_spot(view)
+	view.take()
+	_begin(null, view)
+	var ball: PlayBall = PlayBall.new()
+	_play.ball = ball
+	add_child(ball)
+	ball.throw(home + Vector3.BACK.rotated(Vector3.UP, deg_to_rad(DragonView.REST_YAW)) * 2.6 + Vector3.UP * 1.6, spot)
+	view.watch(ball, 0.0, 6.0)
+	view.look_towards(spot)
+	view.model().play(&"alert")
+	# Đứng lại trước bóng một mũi rồng để cúi là vừa tới.
+	var stop: Vector3 = spot - (spot - home).normalized() * view.model().reach * 0.9
+	_then(PlayBall.FLIGHT * 0.8, func() -> void:
+		view.dash(PackedVector3Array([stop]), PANIC[view.age()], _pick_up.bind(home)))
+
+
+func _pick_up(home: Vector3) -> void:
+	var view: DragonView = _play.victim
+	view.model().play(&"eat")
+	_then(BITE, func() -> void:
+		_play.ball.carry(view)
+		_sounds.play_prank("paw", view)
+		_then(0.25, func() -> void:
+			view.dash(PackedVector3Array([home]), PANIC[view.age()] * 0.75, _bring_back)))
+
+
+func _bring_back() -> void:
+	var view: DragonView = _play.victim
+	view.look_towards(view.position + Vector3.BACK.rotated(Vector3.UP, deg_to_rad(DragonView.REST_YAW)))
+	_then(DragonView.TURN_TIME, func() -> void:
+		_play.ball.drop(view.basis.z)
+		view.model().play(&"happy")
+		PrankFx.burst(self, PrankFx.Kind.HEART, view.position + Vector3.UP * view.model().height * 0.7, 1.0, 7, 0.7)
+		_then(view.model().duration(&"happy"), _stop))
 
 
 func _stroke(view: DragonView) -> void:
@@ -241,11 +306,11 @@ func start(joker: DragonView, victim: DragonView) -> void:
 	var steps: Tween = _play.create_tween()
 	_play.steps = steps
 	steps.tween_interval(DragonView.TURN_TIME)
-	steps.tween_callback(joker.model().play.bind(&"breathe"))
+	steps.tween_callback(_step.bind(joker.model().play.bind(&"breathe")))
 	steps.tween_interval(CONTACT - 0.1)
-	steps.tween_callback(_pour.bind(joker, victim))
+	steps.tween_callback(_step.bind(_pour.bind(joker, victim)))
 	steps.tween_interval(0.25)
-	steps.tween_callback(_react.bind(kind))
+	steps.tween_callback(_step.bind(_react.bind(kind)))
 
 
 func _begin(joker: DragonView, victim: DragonView) -> void:
@@ -265,12 +330,7 @@ func _pour(from: DragonView, to: DragonView) -> void:
 
 ## Mũi rồng theo dáng đang diễn.
 static func mouth(view: DragonView) -> Vector3:
-	var skeleton: Skeleton3D = view.model().find_child("Skeleton", true, false)
-	var head: int = skeleton.find_bone("head")
-	var body: MeshInstance3D = skeleton.get_node("Body")
-	var snout: float = maxf(0.0, body.mesh.get_aabb().end.z - skeleton.get_bone_global_rest(head).origin.z)
-	var inside: Transform3D = view.model().transform * (skeleton.get_parent() as Node3D).transform * skeleton.transform
-	return view.transform * (inside * (skeleton.get_bone_global_pose(head) * Vector3(0, 0, snout * 0.9)))
+	return view.transform * view.model().muzzle()
 
 
 static func _middle(view: DragonView) -> Vector3:
@@ -282,7 +342,15 @@ func _then(seconds: float, step: Callable) -> void:
 		_play.steps.kill()
 	_play.steps = _play.create_tween()
 	_play.steps.tween_interval(seconds)
-	_play.steps.tween_callback(step)
+	_play.steps.tween_callback(_step.bind(step))
+
+
+## Rồng có thể vừa rời đảo ngay trong khung hình này, nên xem lại trước mỗi bước.
+func _step(step: Callable) -> void:
+	if _play.is_broken():
+		_stop()
+	else:
+		step.call()
 
 
 # ── Mỗi hệ một kiểu ─────────────────────────────────────────────────────────
@@ -546,6 +614,8 @@ func _stop() -> void:
 	var over: Prank = _play
 	if over.ice != null:
 		_drop_ice()
+	if is_instance_valid(over.ball):
+		over.ball.vanish()
 	_play = null
 	over.set_process(false)
 	over.queue_free()

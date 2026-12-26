@@ -122,6 +122,12 @@ func _draw() -> void:
 			_line([64, 34, 72, 42], dark, 6)
 			_shape([28, 54, 72, 54, 66, 68, 56, 75, 44, 75, 34, 68], dark)
 			_shape([38, 66, 50, 62, 62, 66, 55, 71, 45, 71], Palette.HEALTH)
+		"ball":
+			_disc(50, 50, 42, dark)
+			_disc(50, 50, 35, light)
+			_shape([50, 15, 60, 30, 63, 50, 60, 70, 50, 85, 40, 70, 37, 50, 40, 30], tint)
+			_shape([18, 36, 26, 50, 18, 64, 15, 50], tint)
+			_shape([82, 36, 74, 50, 82, 64, 85, 50], tint)
 		"wave":
 			for y: float in [30.0, 52.0, 74.0] as Array[float]:
 				var crest: PackedVector2Array = []

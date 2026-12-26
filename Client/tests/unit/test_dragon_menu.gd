@@ -17,9 +17,9 @@ func test_only_offers_what_the_dragon_can_do_now() -> void:
 	Settings.reduced_motion = false
 	var scene := PranksTest.Scene.new()
 	var one := scene.add("DRG_006", Vector3.ZERO)
-	equal(scene.pranks.offers(one), PackedStringArray(["stroke", "show_off", "bathe"]), "nobody near to tease")
+	equal(scene.pranks.offers(one), PackedStringArray(["stroke", "show_off", "fetch", "bathe"]), "nobody near to tease")
 	var other := scene.add("DRG_001", Vector3(2.6, 0, 0))
-	equal(scene.pranks.offers(one), PackedStringArray(["stroke", "show_off", "tease", "bathe"]), "a friend is near")
+	equal(scene.pranks.offers(one), PackedStringArray(["stroke", "show_off", "tease", "fetch", "bathe"]), "a friend is near")
 	one.mood = MoodRules.Mood.ASLEEP
 	equal(scene.pranks.offers(one), PackedStringArray(["stroke"]), "asleep: only a gentle stroke")
 	one.mood = MoodRules.Mood.FREE
@@ -42,7 +42,7 @@ func test_buttons_follow_the_dragon_and_close_with_the_card() -> void:
 	var menu := _menu(scene, card)
 	menu.open(one)
 	check(menu.visible, "opens")
-	equal(menu.get_child_count(), 4, "one button for each trick")
+	equal(menu.get_child_count(), 5, "one button for each trick")
 	for node: Node in menu.get_children():
 		var button := node as Button
 		check(button != null and not button.accessibility_name.is_empty(), "%s can be read aloud" % node.name)
@@ -90,5 +90,32 @@ func test_each_button_does_its_trick() -> void:
 		var dip := DragonDip.of(one)
 		swam[0] = swam[0] or dip != null and dip.phase == DragonDip.Phase.SWIM)
 	check(swam[0] and not one.held, "swims and comes back")
+	scene.host.free()
+	Settings.reduced_motion = before
+
+
+func test_a_dragon_fetches_the_ball_and_brings_it_home() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var scene := PranksTest.Scene.new()
+	var one := scene.add("DRG_006", Vector3.ZERO)
+	var home := one.position
+	scene.pranks.ask(one, "fetch")
+	check(one.held and scene.pranks.is_busy(), "ready to run")
+	var ball := scene.pranks._play.ball
+	var seen: Dictionary[String, float] = {"far": 0.0, "carried": 0.0}
+	scene.finish(func() -> void:
+		seen["far"] = maxf(seen["far"], one.position.distance_to(home))
+		if is_instance_valid(ball) and ball._carrier == one:
+			seen["carried"] += 1.0)
+	check(seen["far"] > 1.5, "runs after it: %.1f" % seen["far"])
+	check(seen["carried"] > 10, "carries it in its mouth")
+	check(one.position.distance_to(home) < 0.3 and not one.held, "back where it started, free")
+	# Bị nhấc lên giữa chừng thì bóng biến mất, không theo mãi trong miệng.
+	scene.pranks.ask(one, "fetch")
+	ball = scene.pranks._play.ball
+	ball.carry(one)
+	scene.pranks._stop()
+	check(ball._carrier == null and not one.held, "stopping lets the ball go")
 	scene.host.free()
 	Settings.reduced_motion = before
