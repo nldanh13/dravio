@@ -132,7 +132,7 @@ func test_builder_detours_only_if_the_delivery_route_is_blocked() -> void:
 	var before := Settings.reduced_motion
 	Settings.reduced_motion = false
 	# Cùng một ô đặt kho, nhưng lần thứ hai thợ đã bước vào trong nền kho.
-	for delay: float in [0.25, 1.4]:
+	for delay: float in [0.25, 2.1 / PersonView.SPEED]:
 		var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
 		var farm := state.building_of_type(IslandState.FARM)
 		var store := state.building_of_type(LedgerScreen.STORAGE)
@@ -144,7 +144,12 @@ func test_builder_detours_only_if_the_delivery_route_is_blocked() -> void:
 		people._opened = true
 		people.refresh(state, paths.refresh(state))
 		var worker := people._builders[farm.id + "#0"]
+		var original_trip := worker._walk
 		var wood := worker.model._load
+		var player := worker.model.clips()
+		player.advance(delay)
+		var phase := player.current_animation_position
+		var pace := player.get_playing_speed()
 		worker._walk.custom_step(delay)
 		var here := worker.position
 		var dest := Vector2i(27, 26)
@@ -153,16 +158,26 @@ func test_builder_detours_only_if_the_delivery_route_is_blocked() -> void:
 		store.y = dest.y
 		people.refresh(state, paths.refresh(state))
 		var trip := worker._walk
+		check(trip != original_trip, "replace the blocked route")
 		if delay == 0.25:
 			check(worker.position.is_equal_approx(here) and worker.model._load == wood, "turn with the same bundle")
+			check(player.current_animation == &"carry" and is_equal_approx(player.current_animation_position, phase), "keep the current step when turning")
+			check(pace > 0.0 and is_equal_approx(player.get_playing_speed(), pace), "keep the walking pace")
 			people.refresh(state, true)
 			check(worker._walk == trip, "keep the detour if it is clear")
 			var crossed := false
-			for i: int in 26:
-				trip.custom_step(0.1)
+			var distance := 0.0
+			const SAMPLES := 26
+			const STEP := 0.1
+			for i: int in SAMPLES:
+				var previous := worker.position
+				trip.custom_step(STEP)
+				distance += previous.distance_to(worker.position)
 				if not paths.is_free(IslandPaths.cell_of(worker.position)):
 					crossed = true
-			check(not crossed and worker.position.distance_to(here) > 3.0, "walk around the store")
+			check(not crossed, "walk around the store")
+			# Tổng quãng đường theo lối vòng. Cho phép sai số một bước đo ở góc rẽ.
+			check(absf(distance - SAMPLES * STEP * PersonView.SPEED) < STEP * PersonView.SPEED, "keep moving at walking speed")
 			trip.custom_step(0.9)
 		else:
 			check(not paths.is_free(IslandPaths.cell_of(here)), "store covers the worker")
