@@ -23,6 +23,7 @@ const AGE_TIP: PackedFloat32Array = [0.58, 0.82, 1.15]
 ## Đo sẵn ở ba tuổi với sừng thường và sừng dài, chừa ít nhất 4 px trên ảnh 200×200.
 ## Loài đã vừa khung mặc định không cần bù. Không đọc lưới từ GPU khi chụp.
 const FACE_FRAME: Dictionary[String, Vector3] = {
+	"DRG_001": Vector3(-0.01, 0.0, 0.0),
 	"DRG_002": Vector3(-0.12, 0.0, 0.0),
 	"DRG_003": Vector3(-0.04, 0.01, 0.0),
 	"DRG_004": Vector3(-0.04, 0.015, 0.91),
@@ -119,7 +120,6 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	# AABB là dáng nghỉ. Đầu rồng nhỏ phóng quanh khớp head, chỉ phần từ khớp tới mũi dài thêm.
 	var front := body.mesh.get_aabb().end.z
 	var snout := maxf(0.0, front - skeleton.get_bone_global_rest(head_bone).origin.z)
-	_species = Catalog.p1().species(species_id)
 	_age = age
 	_breather = skeleton
 	_head_bone = head_bone
@@ -139,7 +139,7 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	_look = GeneLook.dress(skeleton, body, id, genes, paint)
 	if _look == null and paint != null:
 		body.material_override = paint
-	if not body.has_meta("hand_painted") and FACE_FRAME.has(id):
+	if FACE_FRAME.has(id):
 		face_frame = FACE_FRAME[id] * height * AGE_HEAD[age]
 	elif id == "DRG_023" and age == DragonState.Age.ADULT:
 		# Cánh đã bung ở tuổi cuối. Chừa lề cả hai bên trong chân dung 200 px.
@@ -162,8 +162,17 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	_player.deterministic = true
 	_player.add_animation_library("", _book(id, family))
 	_player.playback_default_blend_time = 0.2
-	_player.set_blend_time(&"idle", &"sleep", 0.5)
-	_player.set_blend_time(&"sleep", &"idle", 0.5)
+	for clip: StringName in [&"sleep", &"idle_sit", &"idle_lazy"]:
+		# Ngồi xuống, nằm xuống và đứng dậy đều phải từ từ.
+		for other: StringName in [&"idle", &"idle_restless", &"idle_sit", &"idle_lazy", &"walk", &"walk_young", &"walk_tired"]:
+			if other != clip:
+				_player.set_blend_time(clip, other, 0.5)
+				_player.set_blend_time(other, clip, 0.6)
+	if _player.has_animation(&"fly"):
+		# Xổ vòng cuộn, cất mình và hạ xuống cần thời gian hơn đổi bước chân.
+		for clip: StringName in [&"walk", &"walk_young", &"walk_tired", &"fly"]:
+			_player.set_blend_time(&"idle", clip, 0.5)
+			_player.set_blend_time(clip, &"idle", 0.6)
 	_player.current_animation_changed.connect(_on_clip)
 	_spirit = DragonSpirit.new(self, skeleton, _player)
 	skeleton.add_child(_spirit)
@@ -235,7 +244,12 @@ static func _grow(skeleton: Skeleton3D, title: String, share: float) -> void:
 ## Giữa đầu, trong không gian của model này khi đứng yên.
 func head() -> Vector3:
 	var skeleton: Skeleton3D = find_child("Skeleton", true, false)
-	return transform * ((skeleton.get_parent() as Node3D).transform * skeleton.get_bone_global_rest(skeleton.find_bone("eyes")).origin)
+	var eyes: Vector3 = skeleton.get_bone_global_rest(skeleton.find_bone("eyes")).origin
+	# Đứng yên thì gối hơi chùng, nên cả thân thấp hơn dáng gốc của lưới một chút.
+	var base: int = maxi(skeleton.find_bone("pelvis"), skeleton.find_bone("spine_04"))
+	var idle: Animation = _player.get_animation(&"idle")
+	eyes.y += idle.position_track_interpolate(idle.find_track("Skeleton:" + skeleton.get_bone_name(base), Animation.TYPE_POSITION_3D), 0.0).y - skeleton.get_bone_global_rest(base).origin.y
+	return transform * ((skeleton.get_parent() as Node3D).transform * eyes)
 
 
 func element() -> String:
@@ -324,7 +338,7 @@ func play(clip: StringName, rate: float = 1.0) -> void:
 
 ## Gen hiệu ứng chỉ sáng lúc rồng thong thả (species_phenotypes: idle_signature_only).
 func _on_clip(clip: String) -> void:
-	var idle: bool = clip.begins_with("idle") or clip.is_empty()
+	var idle: bool = clip.begins_with("idle") or clip == "guard" or clip.is_empty()
 	_player.speed_scale = calm if idle else 1.0
 	if _look != null:
 		_look.set_shader_parameter(&"glowing", idle)
