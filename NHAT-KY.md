@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Đủ 30 loài rồng và thêm 8 quái dùng model của Duy Anh
+
+- Rồng Tinh Vân (018), Nguyệt (019), Hắc Xà (020) và Tuyết (022) thay cho hình dựng tạm, nên cả 30 loài đều là model của Duy Anh. Ba Xà long được dựng thẳng, nay uốn theo dáng cuộn chung của họ và dùng lại toàn bộ động tác cũ.
+- Tám quái PvE: bọ giáp, sói, dơi, rắn, cú, thằn lằn giáp, người đá, linh hồn (ENM_001, 002, 003, 005, 006, 009, 013, 016). Dơi và linh hồn lơ lửng trên mặt đất. Chỉ còn cua (ENM_004) và nhện (ENM_008) là hình nặn.
+
 ## 26/12/2026 · Cư dân trên đảo dùng model của Duy Anh
 
 - Hai thủ lĩnh, thợ xây, Bà Mây, Cả Đẽo, Thầy Lục và Ngàn thay cho hình dựng từ khối, giữ đủ các động tác cũ. Bà Mây cầm đèn đò, Thầy Lục ôm cuộn sổ, Ngàn chống gậy.
