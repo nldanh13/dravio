@@ -14,7 +14,8 @@ import prepare_building as kit
 SIZES = {
     "Scaffold_2": (1.9, 1800, 512),
     "Scaffold_3": (2.9, 2600, 1024),
-    "Scaffold_5": (4.9, 2950, 1024),
+    # Nhiều thanh mảnh nhất; ít hơn thì thanh gỗ rách thành mảnh nhọn. Cả đảo chỉ có một Nhà chính.
+    "Scaffold_5": (4.9, 7000, 1024),
     "OakTree": (1.9, 1000, 512),
     "PineTree": (1.5, 900, 512),
     "FlowerBush": (0.95, 600, 512),
@@ -27,21 +28,6 @@ EGG = (0.8, 700, 512)
 
 
 
-def tighten(body, limit):
-    """Giàn giáo nhiều lỗ nên giảm lưới dừng sớm; hàn các điểm sát nhau rồi giảm tiếp cho tới khi đủ nhẹ."""
-    gap = 0.01
-    while len(body.data.polygons) > limit and gap < 0.06:
-        shape = kit.bmesh.new()
-        shape.from_mesh(body.data)
-        kit.bmesh.ops.remove_doubles(shape, verts=shape.verts, dist=gap)
-        shape.to_mesh(body.data)
-        shape.free()
-        kit.select(body)
-        kit.decimate(body, limit)
-        print("Hàn %.0f mm: còn %d tam giác" % (gap * 1000, len(body.data.polygons)))
-        gap += 0.01
-
-
 if __name__ == "__main__":
     name, origin, target = sys.argv[1:4]
     side, triangles, picture = EGG if name.startswith("Egg_") else SIZES[name]
@@ -52,7 +38,6 @@ if __name__ == "__main__":
         kit.melt_edge = lambda *given: None
     source = kit.load(origin, side)
     body = kit.reduce(source, name, triangles)
-    tighten(body, triangles)
     kit.unwrap(body)
     color, open_air = kit.bake(source, body, side)
     kit.paint(body, color, open_air)
