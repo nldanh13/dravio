@@ -4,11 +4,12 @@ extends Node3D
 
 const FOLDER: String = "res://assets/models/buildings/"
 const FALLBACK: String = "BLD_008"
-const TIMBER: Color = Color("a06a3c")
-const PLANK: Color = Color("c99b5f")
+const PROPS: String = "res://assets/models/props/"
 ## Đáy trứng trong ổ của model Tổ rồng, theo điểm gắn sk_egg của họa sĩ.
 const NEST: Vector3 = Vector3(0.03, 0.3, -0.01)
 const EGG_SIZE: float = 0.695
+## Trứng lai chưa rõ hệ: vỏ đủ màu.
+const EGG_UNKNOWN: String = "mystery"
 ## Bong bóng báo trứng trong tổ đã nở, thay cho mã tài nguyên.
 const EGG_READY: String = "egg"
 ## Dấu mời nghiên cứu so với bong bóng thu hoạch.
@@ -29,7 +30,8 @@ var _label: Label3D
 ## Nửa kích thước dòng chữ và viền, trước khi quy đổi sang điểm ảnh màn hình.
 var label_half_size: Vector2
 var _scaffold: Node3D
-var _egg: Node3D
+var _egg: MeshInstance3D
+var _egg_kind: String = ""
 var _footprint: float
 var _prop: HolidayProp
 var _holiday: String = ""
@@ -281,30 +283,28 @@ func set_building(on: bool) -> void:
 		_scaffold.queue_free()
 		_scaffold = null
 		return
-	var parts: Node3D = Node3D.new()
-	var side: float = _footprint / 2 - 0.15
-	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-		MeshKit.box(parts, TIMBER, Vector3(0.14, height + 0.3, 0.14), Vector3(corner.x * side, 0, corner.y * side))
-	for level: float in [0.45, 0.9]:
-		for turn: float in [0.0, 90.0]:
-			for sign: float in [-1.0, 1.0]:
-				var place: Vector3 = Vector3(0, height * level, sign * side) if turn == 0.0 else Vector3(sign * side, height * level, 0)
-				MeshKit.box(parts, PLANK, Vector3(side * 2, 0.1, 0.12), place, Vector3(0, turn, 0))
-	_scaffold = DecorModel.fused(parts)
+	var frame: MeshInstance3D = MeshInstance3D.new()
+	frame.mesh = load("%sScaffold_%d.res" % [PROPS, int(_footprint)])
+	_scaffold = frame
 	add_child(_scaffold)
 
 
-## Trứng nằm trong ổ khi Tổ rồng đang ấp.
-func set_egg(on: bool) -> void:
-	if on == (_egg != null):
+## Trứng nằm trong ổ khi Tổ rồng đang ấp. [param kind] là hệ của rồng hoặc [constant EGG_UNKNOWN]; rỗng thì cất.
+func set_egg(kind: String) -> void:
+	if kind == _egg_kind:
 		return
-	if not on:
+	_egg_kind = kind
+	if _egg != null:
 		_egg.queue_free()
 		_egg = null
+	if kind.is_empty():
 		return
-	var egg: MeshInstance3D = MeshInstance3D.new()
-	egg.mesh = preload("res://assets/models/buildings/DragonEgg.res")
-	egg.position = NEST
-	egg.scale = Vector3.ONE * EGG_SIZE
-	_egg = egg
+	_egg = MeshInstance3D.new()
+	_egg.mesh = egg_mesh(kind)
+	_egg.position = NEST
+	_egg.scale = Vector3.ONE * EGG_SIZE
 	_model.add_child(_egg)
+
+
+static func egg_mesh(kind: String) -> Mesh:
+	return load("%sEgg_%s.res" % [PROPS, kind.capitalize()])

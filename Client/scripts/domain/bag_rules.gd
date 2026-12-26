@@ -58,6 +58,7 @@ static func sources(item: Catalog.Item, state: IslandState) -> Array[Catalog.Ite
 			"scroll_weekly", "pve_gift": return state.scrolls_enabled
 			"weekly_more": return state.more_weekly
 			"pve_daily": return state.third_forms_enabled
+			"evolution": return state.form_gifts_enabled
 		return true)
 
 
@@ -77,6 +78,7 @@ static func place(source: Catalog.ItemSource, item: Catalog.Item, state: IslandS
 		"main", "daily", "weekly": return Place.new("quests", {"tab": source.kind})
 		"weekly_more": return Place.new("quests", {"tab": "weekly"})
 		"achievement": return Place.new("leader", {"tab": "achievements"}) if state.achievements_enabled else null
+		"evolution": return Place.new("codex", {"tab": "forms"})
 		"scroll_weekly": return Place.new("scroll")
 		"craft_weekly", "blueprint": return Place.new("craft") if state.forge_enabled else null
 		"recipe":

@@ -311,7 +311,13 @@ func _looks(info: VBoxContainer, a: DragonState, b: DragonState) -> void:
 		var parts: PackedStringArray = []
 		for look: String in odds:
 			parts.append("%s %s" % [I18n.t("ui.allele." + look), _percent(odds[look])])
-		info.add_child(UiKit.fact(GeneRules.name_of(gene), (" · " if parts.size() < 3 else "\n").join(parts)))
+		var line: HBoxContainer = UiKit.row()
+		line.add_child(UiKit.label(GeneRules.name_of(gene), "SoftLabel"))
+		# Chữ lớn thì tỉ lệ xuống dòng, không đẩy rộng cả cửa sổ.
+		var share: Label = UiKit.paragraph((" · " if parts.size() < 3 else "\n").join(parts), "NumberLabel")
+		share.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		line.add_child(share)
+		info.add_child(line)
 	if secret > 0:
 		info.add_child(UiKit.paragraph(I18n.t("ui.breed.looks_secret", {"n": str(secret)}), "SoftLabel"))
 

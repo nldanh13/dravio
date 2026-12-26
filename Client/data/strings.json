@@ -355,6 +355,10 @@
   "Kim cương",
   "Diamond"
  ],
+ "res.dragon_xp": [
+  "EXP rồng",
+  "Dragon EXP"
+ ],
  "res.food": [
   "Thức ăn",
   "Food"
@@ -1330,6 +1334,18 @@
  "ui.battle.pending": [
   "Đang xử lý trận…",
   "Resolving battle…"
+ ],
+ "ui.battle.phase.self_atk_buff": [
+  "{name} đang tụ sức tấn công!",
+  "{name} is powering up its attack!"
+ ],
+ "ui.battle.phase.self_heal": [
+  "{name} đang hồi sinh lực!",
+  "{name} is recovering health!"
+ ],
+ "ui.battle.phase.self_shield": [
+  "{name} đang dựng giáp!",
+  "{name} is raising a shield!"
  ],
  "ui.battle.reaction.REA_001": [
   "Điện giật (Thủy → Lôi)",
@@ -3483,9 +3499,21 @@
   "Tăng thêm",
   "Gains"
  ],
+ "ui.evo.gifts": [
+  "Quà lần đầu có hình này",
+  "Gift for your first of this form"
+ ],
+ "ui.evo.gifts_short": [
+  "Quà lần đầu",
+  "First-time gift"
+ ],
  "ui.evo.keep": [
   "Giữ nguyên: cấp, EXP, kỹ năng, kích thước",
   "Unchanged: level, EXP, skills, size"
+ ],
+ "ui.evo.keep_gift": [
+  "Giữ nguyên: kỹ năng, kích thước. Cấp và EXP không giảm.",
+  "Unchanged: skills, size. Level and EXP never drop."
  ],
  "ui.evo.later": [
   "Bậc tiến hóa tiếp theo chưa mở.",
@@ -8282,6 +8310,10 @@
  "ui.reveal.active": [
   "Đã vào Đàn hoạt động",
   "Joined your active roster"
+ ],
+ "ui.reveal.level": [
+  "Cấp",
+  "Level"
  ],
  "ui.reveal.new_codex": [
   "Mới trong Sách rồng",
