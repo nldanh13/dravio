@@ -92,11 +92,24 @@ function report(result, prs) {
   return `Đã xem ${prs.length} PR.\n\n${lines.join('\n') || 'Không có xung đột.'}\n`;
 }
 
+/** Gọi lại khi mạng đứt hoặc máy chủ lỗi 5xx. Không gọi lại POST vì có thể đăng nhắc nhở hai lần. */
+export async function fetchAgain(url, init, wait = 2000) {
+  for (let left = init.method === 'POST' ? 0 : 3; ; left--) {
+    try {
+      const r = await fetch(url, init);
+      if (r.status < 500 || !left) return r;
+    } catch (error) {
+      if (!left) throw error;
+    }
+    await new Promise((done) => setTimeout(done, wait));
+  }
+}
+
 async function main() {
   const repo = process.env.GITHUB_REPOSITORY || 'nldanh13/wingstolight';
   const token = process.env.GITHUB_TOKEN;
   const api = async (method, path, body) => {
-    const r = await fetch(`https://api.github.com/repos/${repo}/${path}`, {
+    const r = await fetchAgain(`https://api.github.com/repos/${repo}/${path}`, {
       method,
       headers: { accept: 'application/vnd.github+json', ...(token && { authorization: `Bearer ${token}` }) },
       body: body && JSON.stringify(body),

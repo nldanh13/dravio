@@ -17,6 +17,12 @@
 
 - Rồng Tinh Vân (018), Nguyệt (019), Hắc Xà (020) và Tuyết (022) thay cho hình dựng tạm, nên cả 30 loài đều là model của Duy Anh. Ba Xà long được dựng thẳng, nay uốn theo dáng cuộn chung của họ và dùng lại toàn bộ động tác cũ.
 - Tám quái PvE: bọ giáp, sói, dơi, rắn, cú, thằn lằn giáp, người đá, linh hồn (ENM_001, 002, 003, 005, 006, 009, 013, 016). Dơi và linh hồn lơ lửng trên mặt đất. Chỉ còn cua (ENM_004) và nhện (ENM_008) là hình nặn.
+## 26/12/2026 · Vắng mặt không còn mất phần
+
+- Việc xây hoặc lai xong hôm trước, lúc vắng mặt, giờ được tính vào nhiệm vụ ngày và tuần của đúng hôm đó. Trước đây mở lại vào hôm sau thì mất phần thưởng.
+- Rồng về đảo từ thám hiểm, Lõi Đảo hay ổ lai trong lúc vắng mặt tự vào chỗ làm đang trống, và tới lượt trong hàng chờ tiến hóa, thay vì đợi người chơi mở lại.
+- Công trình lên cấp rồi một nghiên cứu xong trong cùng lần vắng: phần thêm từ nghiên cứu và chuyên môn không còn bị hụt ở quãng giữa.
+- `LateFuzzTests` thêm bài so hai bản của cùng một đảo: một bản được mở xem liên tục, một bản vắng hẳn, kết quả phải như nhau. Hẹn giờ mới tự chạy trên máy chủ thì thêm mốc vào `IslandSession.NextStart`, quên là bài này báo.
 
 ## 26/12/2026 · Cư dân trên đảo dùng model của Duy Anh
 

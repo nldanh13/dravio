@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { analyse, plan, problemsOf } from './kiem.mjs';
+import { analyse, fetchAgain, plan, problemsOf } from './kiem.mjs';
 
 test('tìm xung đột với main và giữa hai PR, không báo nhầm', () => {
   const dir = mkdtempSync(join(tmpdir(), 'xung-dot-'));
@@ -57,4 +57,22 @@ test('chỉ nhắc mới khi có xung đột mới', () => {
   assert.equal(cleared.action, 'update');
   assert.equal(plan(cleared, []).action, 'none');
   assert.equal(plan(cleared, [x]).action, 'create');
+});
+
+test('gọi lại khi mạng đứt, trừ POST', async () => {
+  const real = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    if (++calls < 3) throw new TypeError('fetch failed');
+    return { status: 200 };
+  };
+  try {
+    assert.equal((await fetchAgain('x', { method: 'GET' }, 0)).status, 200);
+    assert.equal(calls, 3);
+    calls = 0;
+    await assert.rejects(fetchAgain('x', { method: 'POST' }, 0));
+    assert.equal(calls, 1);
+  } finally {
+    globalThis.fetch = real;
+  }
 });
