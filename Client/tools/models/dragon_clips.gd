@@ -305,20 +305,20 @@ func _take(clip: String, t: float, part: float) -> void:
 				_wave_tail(part, 27.0)
 			else:
 				var cycle: float = _length("walk")
-				var waddle: float = [2.6, 2.6, 4.2, 0.0, 4.5, 6.0][_rig]
+				var waddle: float = [3.8, 3.6, 5.2, 0.0, 6.5, 7.0][_rig]
 				# Dồn sang chân sau đang trụ, hông bên ấy cao hơn và đưa theo chân bước tới.
 				var side: float = cos(TAU * (part - 0.45))
 				var hip: float = -4.5 * cos(TAU * (part - 0.25))
 				var shoulder: float = -4.0 * cos(TAU * part)
 				var bob: float = -cos(TAU * 2.0 * (part - 0.3))
-				_lift = Vector3(0.022 * side * (1.5 if _rig == Specs.Rig.AQUATIC else 1.0), (0.016 if _rig == Specs.Rig.HEAVY else 0.024) * bob + 0.006, 0)
+				_lift = Vector3(0.022 * side * (1.5 if _rig == Specs.Rig.AQUATIC else 1.0), (0.02 if _rig == Specs.Rig.HEAVY else 0.034) * bob + 0.006, 0)
 				_turn("pelvis", 1.2 * bob, hip, waddle * side)
 				_turn("chest", -1.8 * sin(TAU * 2.0 * (part - 0.3)), shoulder - hip, -waddle * 1.3 * side)
 				var nod: float = -cos(TAU * 2.0 * (part - 0.38))
 				# Chim thò đầu rồi khựng lại theo từng bước.
 				var peck: float = _key(fposmod(part * 2.0, 1.0), [Vector2(0, -1), Vector2(0.35, 1), Vector2(1, -1)]) if feathered else 0.0
-				_neck(-2.0 * nod - 11.0 * peck, -shoulder * 0.5, waddle * 0.2 * side)
-				_turn("head", 2.6 * nod + 11.0 * peck, -shoulder * 0.5, waddle * 0.1 * side)
+				_neck(-3.0 * nod - 11.0 * peck, -shoulder * 0.5, waddle * 0.2 * side)
+				_turn("head", 4.0 * nod + 11.0 * peck, -shoulder * 0.5, waddle * 0.1 * side)
 				_whip(t, 0.06, func(at: float) -> Vector2:
 					return Vector2(-3.5 * cos(TAU * 2.0 * (at / cycle - 0.4)), 10.0 * heavy * cos(TAU * (at / cycle - 0.2))))
 				_flap(5.0 * -cos(TAU * 2.0 * (part - 0.42)) + 2.0)
@@ -329,7 +329,7 @@ func _take(clip: String, t: float, part: float) -> void:
 			var chew: float = sin(TAU * 4.0 * t) * _key(t, [Vector2(0.3, 0), Vector2(0.42, 1), Vector2(1.0, 1), Vector2(1.15, 0)])
 			var tug: float = _key(fposmod(t, 0.27) / 0.27, [Vector2(0, 0), Vector2(0.3, 1), Vector2(1, 0)]) * _key(t, [Vector2(0.36, 0), Vector2(0.45, 1), Vector2(1.0, 1), Vector2(1.1, 0)])
 			_lift = Vector3(0, -0.02 * maxf(down, 0), 0.02 * down - 0.012 * tug)
-			_turn("spine_02" if serpent else "chest", -8.0 * down)
+			_turn("spine_02" if serpent else "chest", (-20.0 if feathered else -8.0) * down)
 			_neck(-34.0 * down + 5.0 * tug)
 			_turn("head", -24.0 * late + 6.0 * chew, 5.0 * chew * sin(t * 5.0), 7.0 * tug * sin(t * 9.0))
 			_flap(9.0 * maxf(down, 0) + 3.0 * chew)
@@ -409,7 +409,7 @@ func _take(clip: String, t: float, part: float) -> void:
 			_neck((-46.0 if not serpent else -92.0) * limp, 7.0 * sway)
 			_flap(-24.0 * limp + 20.0 * absf(sway))
 			_whip(t, 0.05, func(at: float) -> Vector2:
-				return Vector2(16.0 * _key(at, [Vector2(0.4, 0), Vector2(0.68, 1), Vector2(0.86, 0), Vector2(0.94, 0.25), Vector2(1.0, 0)]), 14.0 * _key(at, [Vector2(0, 0), Vector2(0.14, 1), Vector2(0.34, -0.8), Vector2(0.6, 0)])))
+				return Vector2((0.0 if serpent else 16.0) * _key(at, [Vector2(0.4, 0), Vector2(0.68, 1), Vector2(0.86, 0), Vector2(0.94, 0.25), Vector2(1.0, 0)]), 14.0 * _key(at, [Vector2(0, 0), Vector2(0.14, 1), Vector2(0.34, -0.8), Vector2(0.6, 0)])))
 		"sleep":
 			var breath: float = 0.5 - 0.5 * cos(TAU * part)
 			var stir: float = _key(t, [Vector2(2.2, 0), Vector2(2.7, 1), Vector2(3.2, 0)])
@@ -428,11 +428,11 @@ func _take(clip: String, t: float, part: float) -> void:
 				_neck(-20.0, 30.0)
 				_turn("head", -14.0, 24.0 + 3.0 * stir, 8.0)
 			else:
-				_neck(-46.0, 22.0)
-				_turn("head", 14.0, 16.0 + 3.0 * stir, 8.0)
+				_neck(-34.0, 34.0)
+				_turn("head", 27.0, 24.0 + 3.0 * stir, 12.0)
 			if _rig != Specs.Rig.SERPENT and _rig != Specs.Rig.AQUATIC:
 				for i: int in range(1, 5):
-					_turn("tail_%02d" % i, 0, -18.0 - 3.0 * breath + (7.0 * dream if i > 2 else 0.0))
+					_turn("tail_%02d" % i, 0, -27.0 - 3.0 * breath + (7.0 * dream if i > 2 else 0.0))
 			_flap(-22.0 + 3.0 * breath)
 		"breathe":
 			# Hít sâu ngửa cổ tới 0,35 s, vươn đầu phun từ 0,5 s, giữ và quét nhẹ tới 0,95 s rồi thu về.
