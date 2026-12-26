@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Rồng chuyển động có hồn hơn
+
+- Viết lại dáng đứng, đi, ăn, mừng, ra đòn, trúng đòn, ngủ và gục của cả sáu họ. Thêm hít hơi rồi phun cho đòn tầm xa, gầm mở trận, giũ nước, bơi và treo mình khi bị nhấc.
+- Bàn chân đứng yên trên đất khi bước, không còn trượt. Khi ngủ, rồng co chân nằm sát đất. Đầu, đuôi, cánh hết chìm sâu xuống đất.
+- Rồng nhìn theo bạn, theo bạn mình và theo con đầu đàn, đuôi và cánh đung đưa trễ theo thân. Muốn đi hướng ngược lại thì xoay người trước rồi mới bước.
+- Chỉ mười con gần nhất có phần nhìn theo và đung đưa. Tắt khi chọn chất lượng thấp hoặc giảm chuyển động. Cách dựng lại: [Nhập rồng 3D](Docs/NHAP-RONG-3D.md).
+
 ## 26/12/2026 · Bỏ tên cũ khỏi mã nguồn
 
 - Namespace thành `WingsToLight`, biến môi trường thành `WINGS_*`, bảng và khóa máy chủ thành `wings_*`, skin thành `wings_v2`, gói Android thành `com.wingstolight.game`. Không đổi luật chơi hay số liệu.
