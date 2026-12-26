@@ -9,9 +9,10 @@ func _init() -> void:
 
 func _render(state: IslandState) -> void:
 	UiKit.clear(body)
-	var list: VBoxContainer = UiKit.column(10)
 	if state.pve.history.is_empty():
-		list.add_child(UiKit.label(I18n.t("ui.history.empty"), "SoftLabel"))
+		body.add_child(UiKit.empty(UiKit.image(Art.hud("pve"), 140), I18n.t("ui.history.empty")))
+		return
+	var list: VBoxContainer = UiKit.column(10)
 	for record: BattleRecord in state.pve.history:
 		if record.outcome != null:
 			list.add_child(_row(record.outcome))
@@ -21,7 +22,7 @@ func _render(state: IslandState) -> void:
 func _row(battle: BattleState) -> Control:
 	var line: HBoxContainer = UiKit.row(14)
 	var outcome: Label = UiKit.label(I18n.t("ui.result.win" if battle.win else "ui.result.lose"), "HeadingLabel")
-	outcome.add_theme_color_override("font_color", Palette.SUCCESS_TEXT if battle.win else Palette.DANGER_TEXT)
+	outcome.add_theme_color_override("font_color", Contrast.ink(Palette.SUCCESS_TEXT if battle.win else Palette.DANGER_TEXT))
 	outcome.custom_minimum_size.x = 100
 	line.add_child(outcome)
 	var stage: PveCatalog.Stage = PveCatalog.p1().stage(battle.stage_id)

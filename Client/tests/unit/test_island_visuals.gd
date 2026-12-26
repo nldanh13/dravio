@@ -9,18 +9,6 @@ func test_waterline_matches_beach_slope() -> void:
 	check(is_equal_approx(height, -IslandTerrain.WATER_DEPTH), "foam follows actual waterline")
 
 
-func test_scatter_palette_is_deterministic_and_opaque() -> void:
-	var base: Color = Color("779b4c")
-	equal(IslandTerrain.scatter_color(base, 0), base, "base tint")
-	var colors: Array[Color] = []
-	for i: int in 4:
-		var tint: Color = IslandTerrain.scatter_color(base, i)
-		check(not colors.has(tint), "distinct tint %d" % i)
-		check(is_equal_approx(tint.a, 1.0), "opaque batch")
-		equal(tint, IslandTerrain.scatter_color(base, i + 4), "stable palette")
-		colors.append(tint)
-
-
 func test_island_shaders_load() -> void:
 	check(load("res://shaders/ground.gdshader") is Shader, "ground shader")
 	check(load("res://shaders/sea.gdshader") is Shader, "sea shader")
@@ -39,22 +27,73 @@ func test_grid_is_hidden_except_during_placement() -> void:
 	terrain.free()
 
 
-func test_crown_variants_keep_horizontal_bounds() -> void:
-	for upper: bool in [false, true]:
-		var limit: float = 1.0 if upper else 1.5
-		var shapes: Array[Vector3] = []
-		for i: int in 3:
-			var shape: Vector3 = IslandTerrain.crown_scale(i, upper)
-			check(shape.x > 0.0 and shape.y > 0.0 and shape.z > 0.0, "positive crown dimensions")
-			check(shape.x <= limit and shape.z <= limit, "no larger horizontal extent")
-			check(not shapes.has(shape), "distinct crown silhouette")
-			equal(IslandTerrain.crown_scale(i + 3, upper), shape, "deterministic silhouette")
-			shapes.append(shape)
-
-
-func test_crown_pair_shares_tree_tint() -> void:
-	var base: Color = Color("779b4c")
+func test_forest_tints_and_tree_shapes_repeat_within_the_original_footprint() -> void:
+	var tints: Array[Color] = []
 	for i: int in 4:
-		var tint: Color = IslandTerrain.scatter_color(base, i)
-		equal(IslandTerrain.crown_color(base, i * 2), tint, "lower crown")
-		equal(IslandTerrain.crown_color(base, i * 2 + 1), tint.lightened(0.06), "upper crown")
+		var tint := ShoreLife.tint(i)
+		check(not tints.has(tint) and is_equal_approx(tint.a, 1.0), "distinct opaque tint")
+		equal(tint, ShoreLife.tint(i + 4), "stable palette")
+		tints.append(tint)
+	var shapes: Array[Vector3] = []
+	for i: int in 3:
+		var shape := ShoreLife.tree_shape(i)
+		check(shape[shape.min_axis_index()] > 0.85 and shape[shape.max_axis_index()] <= 1.0, "within original bounds")
+		check(not shapes.has(shape), "distinct tree silhouettes")
+		equal(shape, ShoreLife.tree_shape(i + 3), "repeatable shapes")
+		shapes.append(shape)
+
+
+func test_imported_grove_keeps_paint_and_repeatable_variation() -> void:
+	var spots: Array[Vector3] = []
+	for i: int in 40:
+		spots.append(Vector3(i, 0, -i))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261223
+	var forest := ShoreLife.plant(spots, rng)
+	equal(forest.size(), ShoreLife.FOREST.size(), "one batch per original mesh")
+	for kind: int in forest.size():
+		var wood := forest[kind]
+		var many := wood.multimesh
+		var original := many.mesh.surface_get_material(0) as StandardMaterial3D
+		var skin := wood.material_override as StandardMaterial3D
+		equal(many.mesh, load(ShoreLife.FOLDER + (ShoreLife.FOREST[kind][0] as String) + ".res"), "imported mesh")
+		check(many.use_colors and skin != null and skin.vertex_color_use_as_albedo, "instance tints %d" % kind)
+		if skin != null:
+			check(skin != original and not original.vertex_color_use_as_albedo, "does not mutate shared material")
+			equal(skin.albedo_texture, original.albedo_texture, "same painted atlas")
+	for wood: MultiMeshInstance3D in forest:
+		wood.free()
+
+
+func test_waterline_and_props_follow_every_expansion() -> void:
+	var land := IslandTerrain.new()
+	Settings.add_child(land)
+	var shore := land.get_child(-1) as ShoreLife
+	if shore == null:
+		check(false, "missing imported shore")
+		land.free()
+		return
+	equal(shore.get_child_count(), ShoreLife.PIECES.size(), "all original props")
+	var center := Vector3(IslandTerrain.CENTER.x, 0, -IslandTerrain.CENTER.y)
+	for step: Catalog.LandStep in Catalog.p1().land_steps:
+		land.grow(step.grid)
+		var factor := float(step.grid) / Catalog.UNLOCKED_GRID
+		var water: MeshInstance3D = land.get_child(1)
+		var radius: float = land.sea().get_shader_parameter("shore_radius")
+		var fraction := (radius / factor - IslandTerrain.HALF) / IslandTerrain.SHORE
+		var beach := (land.get_child(0) as MeshInstance3D).mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = beach[Mesh.ARRAY_VERTEX]
+		var first := 6 * IslandTerrain.SEGMENTS * 2
+		var point := vertices[first].lerp(vertices[first + 1], fraction)
+		check(is_equal_approx(point.y, water.position.y), "foam meets slope on grid %d" % step.grid)
+		var low := LandRules.square(step.grid).position
+		equal(land._ground.get_shader_parameter("unlocked"), Vector4(low.x, low.y, step.grid, step.grid), "build bounds")
+		for i: int in shore.get_child_count():
+			var info: Array = ShoreLife.PIECES[i]
+			var piece := shore.get_child(i) as MeshInstance3D
+			var angle := deg_to_rad(info[1] as float)
+			var reach := IslandTerrain.HALF * IslandTerrain.reach(angle) * factor + (info[2] as float)
+			var at := center + Vector3(cos(angle) * reach, info[3] as float, sin(angle) * reach)
+			check(piece.position.is_equal_approx(at), "%s grid %d" % [info[0], step.grid])
+			check(piece.scale.is_equal_approx(Vector3.ONE * (info[5] as float)), "props stay same size")
+	land.free()

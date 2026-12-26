@@ -37,7 +37,12 @@ var gear_level: int = 0
 var craft_recipe: String = ""
 var craft_qty: int = 0
 var battle: BattleState = null
+## Mã rồng → EXP vừa nhận.
+var dragon_xp: Dictionary[String, int] = {}
 var tutorial_event: String = ""
 var tutorial_completed: bool = false
 var level_up_dragon: String = ""
 var level_up_to: int = 0
+## Chỉ có khi đánh thử đội hình.
+var trial_runs: int = 0
+var trial_wins: int = 0

@@ -15,12 +15,18 @@ namespace Dravio.Domain.State
         readonly string[] secondary;
         readonly string[] grandparents;
         readonly int fromA, fromB;
+        /// <summary>Its eight potentials in catalog order, or null for those of its species.</summary>
+        internal readonly int[] Potential;
+        /// <summary>1 when a parent had reached the second evolution as the egg was laid, 2 when a grandparent had, else 0. Never changes later.</summary>
+        internal readonly int Proof;
+        /// <summary>The ancient gene (lineage_rules.json): it gives no strength, it only opens the third evolution.</summary>
+        internal readonly bool Ancient;
 
         // Reproducible, offline test data only.
-        internal DemoInheritance(string requestId, DragonState a, DragonState b, BreedCatalog breed)
-            : this(new Random(Seed("breed:" + requestId)).Next, a, b, breed) { }
+        internal DemoInheritance(string requestId, DragonState a, DragonState b, BreedCatalog breed, bool potential = false, Func<string, DragonState> find = null)
+            : this(new Random(Seed("breed:" + requestId)).Next, a, b, breed, potential, find) { }
 
-        internal DemoInheritance(Func<int, int> draw, DragonState a, DragonState b, BreedCatalog breed)
+        internal DemoInheritance(Func<int, int> draw, DragonState a, DragonState b, BreedCatalog breed, bool potential = false, Func<string, DragonState> find = null)
         {
             int roll = draw(10000);
             foreach (var (id, bp) in breed.Outcomes(a.SpeciesId, b.SpeciesId))
@@ -40,6 +46,36 @@ namespace Dravio.Domain.State
             if (a.ParentIds != null) ids.AddRange(a.ParentIds);
             if (b.ParentIds != null) ids.AddRange(b.ParentIds);
             grandparents = ids.ToArray();
+            if (potential) Potential = DrawPotential(draw, Genome.Of(a), Genome.Of(b), Catalog.Budgets[SpeciesCatalog.RarityIndex(Rarity)]);
+            static bool Reached(DragonState d) => d != null && Evolution.Steps(d) >= 2;
+            // A released grandparent is known by the proof it left in its child.
+            Proof = Reached(a) || Reached(b) ? 1
+                : a.Inheritance?.Proof == 1 || b.Inheritance?.Proof == 1 || Array.Exists(grandparents, id => !string.IsNullOrEmpty(id) && Reached(find?.Invoke(id))) ? 2 : 0;
+            // Drawn last, and only where it can happen, so the other draws of an egg stay the same.
+            foreach (var d in new[] { a, b })
+                if (d.Inheritance?.Ancient == true && draw(10000) < Evolution.AncientInheritBp) Ancient = true;
+            if (Proof == 1 && !Ancient) Ancient = draw(10000) < Evolution.AncientNewBp;
+        }
+
+        /// <summary>Around the average of both parents, then within the budget of the rarity (D07-Detail §3.2).</summary>
+        static int[] DrawPotential(Func<int, int> draw, int[] a, int[] b, int budget)
+        {
+            const int Fine = 1000000;
+            var child = new int[a.Length];
+            int sum = 0;
+            for (int i = 0; i < child.Length; i++)
+            {
+                double normal = Math.Sqrt(-2 * Math.Log((draw(Fine) + 1.0) / Fine)) * Math.Cos(2 * Math.PI * draw(Fine) / Fine);
+                int value = (int)Math.Floor((a[i] + b[i]) / 2.0 + normal * Catalog.SigmaTenths / 10 + 0.5);
+                sum += child[i] = Math.Max(0, Math.Min(10, value));
+            }
+            for (; sum > budget; sum--)
+            {
+                int top = 0;
+                for (int i = 1; i < child.Length; i++) if (child[i] > child[top]) top = i;
+                child[top]--;
+            }
+            return child;
         }
 
         internal void AddGrandparents(HashSet<string> ancestors)
@@ -139,6 +175,34 @@ namespace Dravio.Domain.State
             return alleles;
         }
 
+        static string Expressed(int i, bool left, bool right)
+        {
+            var locus = Catalog.Appearance[i];
+            return left && right ? locus.second
+                : left != right && locus.codominant ? locus.first + "+" + locus.second : locus.first;
+        }
+
+        static (bool left, bool right) Pair(DragonState d, string gene, out int i)
+        {
+            i = Array.FindIndex(Catalog.Appearance, a => a.id == gene);
+            int bit = 1 << i;
+            return d.Inheritance is { } birth ? ((birth.fromA & bit) != 0, (birth.fromB & bit) != 0) : Founder(d, i);
+        }
+
+        /// <summary>What shows of this look.</summary>
+        internal static string Look(DragonState d, string gene)
+        {
+            var (left, right) = Pair(d, gene, out int i);
+            return Expressed(i, left, right);
+        }
+
+        /// <summary>The other allele behind a dominant look: the same one, or the recessive one it can pass on.</summary>
+        internal static string Hidden(DragonState d, string gene)
+        {
+            var (left, right) = Pair(d, gene, out int i);
+            return left || right ? Catalog.Appearance[i].second : Catalog.Appearance[i].first;
+        }
+
         internal void Reveal(DragonState baby)
         {
             baby.Inheritance = this;
@@ -146,12 +210,8 @@ namespace Dravio.Domain.State
             baby.ElementSecondary = (string[])secondary.Clone();
             for (int i = 0; i < Catalog.Appearance.Length; i++)
             {
-                var locus = Catalog.Appearance[i];
                 int bit = 1 << i;
-                bool both = (fromA & fromB & bit) != 0;
-                bool mixed = ((fromA ^ fromB) & bit) != 0;
-                baby.KnownGenes[locus.id] = both ? locus.second
-                    : mixed && locus.codominant ? locus.first + "+" + locus.second : locus.first;
+                baby.KnownGenes[Catalog.Appearance[i].id] = Expressed(i, (fromA & bit) != 0, (fromB & bit) != 0);
             }
             if (Catalog.Innate.TryGetValue(SpeciesId, out string skill))
                 baby.Skills.Add(new DragonSkill { Id = skill, Innate = true, Slot = 1 });

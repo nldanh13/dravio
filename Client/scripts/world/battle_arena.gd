@@ -5,10 +5,18 @@ extends Node3D
 const ORIGIN: Vector3 = Vector3(600, 0, 600)
 const PITCH: float = -35.0
 const FOV: float = 22.0
-const DISTANCE: float = 24.5
+## Khoảng cách camera: gần nhất cho trận một đấu một, xa nhất cho màn hẹp.
+const NEAREST: float = 14.0
+const FARTHEST: float = 34.0
+## Rung khi chí mạng và khi trùm vào pha (AN04 §5): tối đa 0,1 m trong 0,15 giây.
+const SHAKE_LIMIT: float = 0.1
+const SHAKE_SECONDS: float = 0.15
+## Người đánh gần dừng cách mục tiêu chừng này.
+const MELEE_GAP: float = 1.5
 
 ## Nền, đường viền, vật trang trí và màu trời của năm vùng.
-const LOOKS: Dictionary[String, PackedColorArray] = {
+## Không dùng const: Godot 4.8 trả màu rỗng khi đọc trực tiếp một phần tử của mảng Packed nằm trong từ điển const.
+static var _looks: Dictionary[String, PackedColorArray] = {
 	"forest": [Color("9cbf74"), Color("7fa65c"), Color("5f8f4a"), Color("b7d8c0")],
 	"shore": [Color("d9c08a"), Color("bfa269"), Color("b08d58"), Color("8fcad0")],
 	"cave": [Color("a08d80"), Color("85746a"), Color("6b5c58"), Color("5d5260")],
@@ -18,19 +26,27 @@ const LOOKS: Dictionary[String, PackedColorArray] = {
 
 var actors: Array[BattleActor] = []
 var camera: Camera3D = Camera3D.new()
-var _effects: Node3D = Node3D.new()
+var effects: FxPool = FxPool.new()
+var director: FxDirector = FxDirector.new(effects, actors)
+var _home: Vector3
+var _opening: Tween
+var _shake: Tween
 
 
 func _init(replay: BattleReplay) -> void:
 	position = ORIGIN
 	var place: String = replay.stage.environment if replay.stage != null else "forest"
-	var look: PackedColorArray = LOOKS[place]
+	var look: PackedColorArray = _looks[place]
 	_ground(look, place)
-	add_child(_effects)
+	add_child(effects)
 	for unit: int in replay.hp.size():
 		var actor: BattleActor
 		if unit < replay.team_size:
-			actor = BattleActor.dragon(replay.battle.portraits.get(replay.battle.team[unit], BattleState.Portrait.new()))
+			var id: String = replay.battle.team[unit]
+			var dragon: DragonState = Session.state.any_dragon(id) if Session.state != null else null
+			var portrait: BattleState.Portrait = replay.battle.portraits.get(id, BattleState.Portrait.new())
+			# Xem lại trận cũ thì rồng có thể đã được thả đi.
+			actor = BattleActor.dragon(portrait, dragon.form, dragon.known_genes) if dragon != null else BattleActor.dragon(portrait)
 		else:
 			var index: int = unit - replay.team_size
 			var id: String = replay.battle.enemy_id
@@ -47,7 +63,8 @@ func _init(replay: BattleReplay) -> void:
 	camera.near = 1.0
 	camera.far = 90.0
 	camera.rotation_degrees = Vector3(PITCH, 0, 0)
-	camera.position = Vector3(0, 0.2, -0.75) + Basis.from_euler(Vector3(deg_to_rad(PITCH), 0, 0)).z * DISTANCE
+	effects.facing = Basis.from_euler(Vector3(deg_to_rad(PITCH), 0, 0))
+	frame(16.0 / 9.0, Rect2(0, 0, 1, 1))
 	camera.environment = Environment.new()
 	camera.environment.background_mode = Environment.BG_COLOR
 	camera.environment.background_color = look[3]
@@ -57,62 +74,130 @@ func _init(replay: BattleReplay) -> void:
 	add_child(camera)
 
 
-## Chuẩn bị đòn: người đánh nhào tới, tia bay chạm mục tiêu sau [param seconds] giây.
-func wind_up(actor: int, target: int, heal: bool, seconds: float) -> void:
-	if actor < 0 or target < 0:
+static func ground_color(place: String) -> Color:
+	var look: PackedColorArray = _looks[place]
+	return look[0]
+
+
+# ── Camera ──────────────────────────────────────────────────────────────────
+
+## Đặt camera một lần cho cả trận: mọi đơn vị nằm trong [param free] (phần màn hình không bị HUD che, tính theo 0–1).
+## Góc nhìn và khoảng cách giữ nguyên tới hết trận.
+func frame(aspect: float, free: Rect2) -> void:
+	var points: PackedVector3Array = []
+	for actor: BattleActor in actors:
+		for side: float in [-1.0, 1.0]:
+			points.append(actor.position + Vector3(side * maxf(1.25, actor.height * 0.8), 0, 0.5))
+			points.append(actor.position + Vector3(side * 0.7, actor.height + 0.45, 0))
+	var turn: Basis = effects.facing
+	var half: Vector2 = Vector2(aspect, 1.0) * tan(deg_to_rad(FOV / 2.0))
+	var focus: Vector3 = Vector3(0, 0.8, 0)
+	var distance: float = 24.0
+	# Tâm và khoảng cách phụ thuộc nhau vì phối cảnh; vài vòng là hội tụ.
+	for i: int in 12:
+		var low: Vector2 = Vector2.INF
+		var high: Vector2 = -Vector2.INF
+		for point: Vector3 in points:
+			var seen: Vector3 = turn.inverse() * (point - focus - turn.z * distance)
+			var at: Vector2 = Vector2(seen.x, -seen.y) / -seen.z / half * 0.5 + Vector2.ONE * 0.5
+			low = low.min(at)
+			high = high.max(at)
+		var miss: Vector2 = ((low + high) / 2.0 - free.get_center()) * 2.0 * half * distance
+		focus += turn.x * miss.x - turn.y * miss.y
+		var fill: Vector2 = (high - low) / free.size
+		distance = clampf(distance * maxf(fill.x, fill.y), NEAREST, FARTHEST)
+	_home = focus + turn.z * distance
+	if _opening != null:
+		_opening.kill()
+	camera.position = _home
+
+
+## Mở màn: camera hạ từ xa vào khung. Chỉ chạy trước nhịp đầu, giữa trận không zoom (AN04 §5).
+func open(seconds: float) -> void:
+	camera.position = _home + effects.facing.z * 5.0
+	effects.warm_up(Vector3(0, 1, 0))
+	_opening = create_tween()
+	_opening.tween_property(camera, "position", _home, seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+
+
+func shake(strength: float) -> void:
+	if Settings.reduced_motion or (_shake != null and _shake.is_running()):
 		return
-	var from: BattleActor = actors[actor]
-	var to: BattleActor = actors[target]
-	if actor != target:
+	_shake = create_tween()
+	_shake.tween_method(func(t: float) -> void:
+		var left: float = SHAKE_LIMIT * minf(strength, 1.0) * (1.0 - t)
+		camera.h_offset = sin(t * 19.0) * left * 0.7
+		camera.v_offset = cos(t * 23.0) * left * 0.7, 0.0, 1.0, SHAKE_SECONDS)
+	_shake.tween_callback(func() -> void:
+		camera.h_offset = 0.0
+		camera.v_offset = 0.0)
+
+
+# ── Lượt ra đòn ─────────────────────────────────────────────────────────────
+
+## Chuẩn bị đòn: quay mặt, lấy đà, lao tới hoặc bắn, sao cho chạm sau [param seconds] giây.
+## [param crowd] là số lượt ra đòn cùng nhịp này.
+func prepare(move: BattleReplay.Move, seconds: float, crit: bool, crowd: int) -> void:
+	if move.phase != null or move.skill_id == BattleReplay.REFLECT:
+		return
+	var from: BattleActor = actors[move.actor]
+	var to: BattleActor = actors[move.targets[0]]
+	if from != to:
 		from.face(to.position)
-	from.strike(seconds)
-	if Settings.reduced_motion or actor == target or (not heal and from.position.distance_to(to.position) < 4.4):
-		return
-	var orb: MeshInstance3D = MeshKit.ball(_effects, Palette.MOSS.lightened(0.3) if heal else Palette.ELEMENTS[from.element], Vector3.ONE * 0.34, from.center())
-	var goal: Vector3 = to.center()
-	var start: Vector3 = from.center()
-	var flight: Tween = create_tween()
-	flight.tween_interval(seconds * 0.35)
-	flight.tween_method(func(t: float) -> void: orb.position = start.lerp(goal, t) + Vector3(0, sin(t * PI) * 0.7, 0), 0.0, 1.0, seconds * 0.65)
-	flight.tween_callback(orb.queue_free)
+	var skill: PveCatalog.Skill = PveCatalog.p1().skill(move.skill_id)
+	var close: bool = skill.shape == "strike" if skill != null else not from.ranged
+	from.strike(seconds, maxf(0.6, from.position.distance_to(to.position) - MELEE_GAP) if close else 0.45, 0.04 if crit else 0.0)
+	if not Settings.reduced_motion:
+		director.charge(move, seconds, crowd)
 
 
-func impact(actor: int, target: int, event: BattleState.Event, seconds: float) -> void:
+## Trùm báo trước chiêu trong [param seconds] giây. Vùng cảnh báo vẫn hiện khi giảm chuyển động.
+func warn(move: BattleReplay.Move, seconds: float) -> void:
+	director.warn(actors[move.actor], seconds)
+
+
+## Đòn tới đích.
+func land(move: BattleReplay.Move, seconds: float, crowd: int) -> void:
+	if move.phase != null:
+		actors[move.actor].rise(seconds)
+		shake(1.0)
+	if not Settings.reduced_motion:
+		director.hit(move, seconds, crowd)
+
+
+## Phản ứng của một đơn vị với từng sự kiện.
+func react(actor: int, target: int, event: BattleState.Event, seconds: float) -> void:
 	var unit: BattleActor = actors[target]
-	if event.cast:
-		_ring(unit, Palette.HONEY, seconds)
-		unit.rise(seconds)
+	if event.cast and StatusRules.is_mark(event):
+		if not Settings.reduced_motion:
+			director.mark(unit, actors[actor].element if actor >= 0 else "light", seconds)
 		return
-	if event.heal:
-		_ring(unit, Palette.MOSS.lightened(0.25), seconds)
-	elif event.amount > 0:
-		_burst(unit, Palette.ELEMENTS[actors[actor].element] if actor >= 0 else Palette.HONEY, 1.5 if event.crit else 1.0, seconds)
-		unit.flinch(seconds)
+	if event.cast or event.heal:
+		if event.defeat:
+			unit.fall()
+		return
+	# Người đánh bị chói nên trượt: mục tiêu không đỡ, cũng không né.
+	if event.skill_id == StatusRules.BLIND:
+		return
+	if event.skill_id == BattleReplay.DODGE:
+		unit.dodge(seconds)
+		return
+	if not Settings.reduced_motion:
+		if event.amount == 0:
+			director.block(unit, seconds)
+		else:
+			director.impact(unit, actors[actor].element if actor >= 0 else "light", 1.4 if event.crit else 0.9 if not event.skill_id.is_empty() else 0.75, seconds)
+	if event.amount > 0:
+		unit.flinch(seconds, 1.6 if event.crit else 1.0)
+	if event.crit and event.amount > 0:
+		shake(0.7)
 	if event.defeat:
 		unit.fall()
+		if not Settings.reduced_motion:
+			director.collapse(unit)
 
 
-func _burst(unit: BattleActor, color: Color, size: float, seconds: float) -> void:
-	if Settings.reduced_motion:
-		return
-	for i: int in 6:
-		var way: Vector3 = Vector3(cos(i * TAU / 6.0), 0.5 + 0.5 * (i % 2), sin(i * TAU / 6.0)) * 0.8 * size
-		var bit: MeshInstance3D = MeshKit.ball(_effects, color, Vector3.ONE * 0.22 * size, unit.center())
-		var fly: Tween = create_tween().set_parallel()
-		fly.tween_property(bit, "position", unit.center() + way, seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-		fly.tween_property(bit, "scale", Vector3.ONE * 0.01, seconds)
-		fly.chain().tween_callback(bit.queue_free)
-
-
-func _ring(unit: BattleActor, color: Color, seconds: float) -> void:
-	if Settings.reduced_motion:
-		return
-	var ring: MeshInstance3D = MeshKit.cylinder(_effects, Color(color, 0.55), 0.9, 0.9, 0.05, unit.position + Vector3(0, 0.05, 0))
-	ring.scale = Vector3(0.3, 1, 0.3)
-	var grow: Tween = create_tween()
-	grow.tween_property(ring, "scale", Vector3(1.3, 1, 1.3), seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	grow.tween_callback(ring.queue_free)
-
+# ── Sân ─────────────────────────────────────────────────────────────────────
 
 func _ground(look: PackedColorArray, place: String) -> void:
 	MeshKit.box(self, look[1], Vector3(60, 0.4, 40), Vector3(0, -0.62, -6))

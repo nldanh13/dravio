@@ -20,8 +20,7 @@ namespace Dravio.IslandServer
                 try { request = IslandRequest.Read(input); }
                 catch (EndOfStreamException) { return 0; }
                 bool p1Only = args[0] == "--island-p1";
-                using var session = new IslandSession(args[1], () => DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                    p1Only ? false : (bool?)null, p1Only ? false : (bool?)null);
+                using var session = new IslandSession(args[1], () => DateTimeOffset.UtcNow.ToUnixTimeSeconds(), p1Only: p1Only);
                 while (true)
                 {
                     session.Handle(request).Write(output);

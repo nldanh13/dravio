@@ -19,6 +19,9 @@ namespace Dravio.Domain.State
         public bool Percent;
         public int[] EnhanceStepPct;
         public string[] Families;
+        /// <summary>P2: ô khảm, số dòng chỉ số phụ và các chỉ số có thể ra.</summary>
+        public int Sockets, Substats;
+        public string[] SubstatOptions;
     }
 
     /// <summary>Trang bị P1 và luật ô/cường hóa (D05-Detail §9, D19, S35 §1).</summary>
@@ -42,7 +45,8 @@ namespace Dravio.Domain.State
 
         public static readonly GearCatalog P1 = Create();
 
-        public GearDef Get(string id) => id != null && _byId.TryGetValue(id, out var d) ? d : null;
+        /// <summary>Cả trang bị P2: chỉ máy chủ bật Forge mới làm ra. <see cref="All"/> vẫn chỉ có P1.</summary>
+        public GearDef Get(string id) => id != null && _byId.TryGetValue(id, out var d) ? d : Forge.Def(id);
 
         public static int SlotIndex(string slot) => Array.IndexOf(Slots, slot);
 

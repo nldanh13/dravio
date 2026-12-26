@@ -9,11 +9,12 @@ namespace Dravio.Domain.Presenters
 {
     /// <summary>
     /// Kỹ năng của một rồng (S34, H04 §5, D10-Detail). Học tức thời 100% và không tự trang bị; đổi ô miễn phí, gửi cả danh sách ô mới;
-    /// nâng cấp tốn sách cố định. Không gợi ý, không tự trang bị, không preset (D10.29–30).
+    /// nâng cấp tốn sách cố định. Không gợi ý, không tự trang bị; hai bộ lưu sẵn nằm ở SkillTemplates (D10.29–30).
     /// </summary>
     public static class SkillsPresenter
     {
         public const string LearnEndpoint = "UI_skills_learn";
+        public const string TeachEndpoint = "UI_skills_teach";
         public const string EquipEndpoint = "UI_skills_equip";
         public const string UpgradeEndpoint = "UI_skills_upgrade";
 
@@ -32,13 +33,15 @@ namespace Dravio.Domain.Presenters
             return cd > 0 ? Loc.Format("ui.skills.cooldown", lang, ("v", Num(cd, lang))) : null;
         }
 
-        internal static bool IsWork(SkillDef d) => d.Effect == "build_bonus_pct" || d.Effect == "production_bonus_pct";
+        internal static bool IsWork(SkillDef d) => d.Effect is "build_bonus_pct" or "production_bonus_pct" or "cargo_bonus_pct" or "gather_speed_pct" or "travel_speed_pct";
 
         /// <summary>
-        /// Kỹ năng P1 học được nhưng bản này chưa áp hiệu ứng: làm chậm (trận chưa có di chuyển), chính xác (chưa kẻ địch nào né),
-        /// tốc độ xây và sản lượng (chưa có lệnh giao việc). Phải nói rõ trước khi người chơi tốn cuộn hay sách.
+        /// Kỹ năng P1 học được nhưng bản này chưa áp hiệu ứng: làm chậm (trận chưa có di chuyển), chính xác (chưa kẻ địch nào né). Phải nói rõ trước khi người chơi tốn cuộn hay sách.
         /// </summary>
-        public static bool NotApplied(SkillDef d) => IsWork(d) || d.Effect == "slow_duration" || d.Effect == "accuracy_pct";
+        public static bool NotApplied(SkillDef d) => d.Effect == "slow_duration" || d.Effect == "accuracy_pct";
+
+        /// <summary>Không có tác dụng trong trận: chưa áp dụng, hoặc là kỹ năng công việc.</summary>
+        internal static bool NoCombat(SkillDef d) => IsWork(d) || NotApplied(d);
 
         static string Describe(SkillDef d, Lang lang) => NotApplied(d)
             ? d.Description.Get(lang) + " " + Loc.Get("ui.skills.not_applied", lang)

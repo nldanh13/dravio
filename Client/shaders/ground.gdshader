@@ -2,10 +2,11 @@ shader_type spatial;
 // Mặt đảo: cỏ dịu, ít loang; chỉ vẽ lưới khi đặt công trình. Hai mẫu noise như trước.
 render_mode diffuse_lambert, specular_disabled;
 
-uniform vec3 grass_a : source_color = vec3(0.52, 0.62, 0.36);
-uniform vec3 grass_b : source_color = vec3(0.59, 0.68, 0.40);
-uniform vec3 meadow : source_color = vec3(0.65, 0.72, 0.44);
-uniform vec3 sand : source_color = vec3(0.95, 0.84, 0.63);
+// Dịu màu nền để rồng xanh vẫn nổi ở góc nhìn từ trên xuống.
+uniform vec3 grass_a : source_color = vec3(0.51, 0.585, 0.40);
+uniform vec3 grass_b : source_color = vec3(0.575, 0.64, 0.44);
+uniform vec3 meadow : source_color = vec3(0.615, 0.68, 0.48);
+uniform vec3 sand : source_color = vec3(0.83, 0.75, 0.59);
 uniform vec3 wet_sand : source_color = vec3(0.70, 0.66, 0.48);
 // Góc và cạnh vùng đã mở, tính bằng ô.
 uniform vec4 unlocked = vec4(16.0, 16.0, 32.0, 32.0);

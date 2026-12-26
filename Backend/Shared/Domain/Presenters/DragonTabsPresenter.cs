@@ -46,6 +46,7 @@ namespace Dravio.Domain.Presenters
         {
             foreach (var id in d.KnownGenes.Keys)
             {
+                if (id.EndsWith(Genome.HiddenMark, System.StringComparison.Ordinal)) continue;
                 if (appearanceOnly && !IsAppearanceGene(id)) continue;
                 result.Add(new GeneChipVM
                 {

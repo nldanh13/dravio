@@ -20,6 +20,7 @@ jobs:
       - name: Khóa phiên bản Godot / Node / .NET và chặn tệp Unity quay lại
         run: |
           node --test Client/tools/tests/*.test.mjs
+          node --test tools/xung-dot/*.test.mjs
           node Client/tools/check-toolchain.mjs
       - name: Dữ liệu trong client khớp GameData
         run: |
@@ -29,6 +30,14 @@ jobs:
         run: |
           node Backend/Shared/tools/check-building-catalog.mjs
           node Backend/Shared/tools/project-building-levels.mjs
+          node Backend/Shared/tools/generate-research.mjs
+          node Backend/Shared/tools/generate-obstacles.mjs
+          node Backend/Shared/tools/generate-evolutions.mjs
+          node Backend/Shared/tools/generate-achievements.mjs
+          node Backend/Shared/tools/generate-events.mjs
+          node Backend/Shared/tools/generate-forge.mjs
+          node Backend/Shared/tools/generate-scrolls.mjs
+          node Backend/Shared/tools/generate-festivals.mjs
           node Backend/Shared/tools/check-culture.mjs
           node --test Backend/Shared/tools/tests/*.test.mjs
       - name: Hồi quy 180 trận PvE và sáu kịch bản kinh tế 365 ngày

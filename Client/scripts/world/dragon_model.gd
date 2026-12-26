@@ -13,22 +13,53 @@ const FAMILY_SIZE: PackedFloat32Array = [1.0, 1.1, 1.25, 1.12, 1.02, 1.12]
 
 ## Chiều cao tới đỉnh đầu, tính cả cỡ theo tuổi.
 var height: float
+## Từ gốc tới chỗ nhô ra trước nhất, để hai con cụng mũi mà không chồng lên nhau.
+var reach: float
+## Dáng trở về sau mỗi chuyển động: idle và hai kiểu đứng theo tính cách, sleep, sleep_left, sleep_right hoặc work.
+var rest: StringName = &"idle":
+	set(value):
+		rest = value
+		if not is_node_ready():
+			return
+		if _is_acting():
+			# Đang chào hay nhảy mừng dở thì làm nốt đã.
+			_player.clear_queue()
+			_player.queue(rest)
+		else:
+			_apply_motion()
+## Nhịp thở lúc đứng yên, theo tính cách.
+var calm: float = 1.0
+## Đứng im hẳn để chụp ảnh.
+var still: bool = false
 var _player: AnimationPlayer
+var _look: ShaderMaterial
 
 
-func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT) -> void:
+func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, form: String = "", genes: Dictionary[String, String] = {}, size: float = 1.0) -> void:
 	var id: String = species_id if ResourceLoader.exists(FOLDER + species_id + ".scn") else FALLBACK
 	var family: int = (id.trim_prefix("DRG_").to_int() - 1) / 5
 	var model: Node3D = (load(FOLDER + id + ".scn") as PackedScene).instantiate()
-	model.scale = Vector3.ONE * AGE_SIZE[age] * FAMILY_SIZE[family]
+	model.scale = Vector3.ONE * AGE_SIZE[age] * FAMILY_SIZE[family] * size
 	add_child(model)
 	var skeleton: Skeleton3D = model.get_node("Skeleton")
 	skeleton.set_bone_pose_scale(skeleton.find_bone("head"), Vector3.ONE * AGE_HEAD[age])
 	var body: MeshInstance3D = skeleton.get_node("Body")
 	height = body.mesh.get_aabb().end.y * model.scale.y
+	reach = body.mesh.get_aabb().end.z * model.scale.z
+	EvolvedLook.dress(skeleton, body, Catalog.p1().evolution(form))
+	_look = GeneLook.dress(skeleton, body, id, genes)
 	_player = model.get_node("Clips")
 	_player.add_animation_library("", load(FOLDER + CLIPS[family]) as AnimationLibrary)
 	_player.playback_default_blend_time = 0.2
+	_player.set_blend_time(&"idle", &"sleep", 0.5)
+	_player.set_blend_time(&"sleep", &"idle", 0.5)
+	_player.current_animation_changed.connect(_on_clip)
+
+
+## Giữa đầu, trong không gian của model này khi đứng yên.
+func head() -> Vector3:
+	var skeleton: Skeleton3D = find_child("Skeleton", true, false)
+	return transform * ((skeleton.get_parent() as Node3D).transform * skeleton.get_bone_global_rest(skeleton.find_bone("eyes")).origin)
 
 
 func _ready() -> void:
@@ -36,8 +67,18 @@ func _ready() -> void:
 	_apply_motion()
 
 
-## Clip: idle, walk, eat, happy, attack (chạm đòn ở 0,5 s), hit, defeat. Clip không lặp tự về idle, trừ defeat.
-## [param rate] là tốc độ phát. Khi giảm chuyển động chỉ còn đổi sang tư thế gục.
+func duration(clip: StringName) -> float:
+	return _player.get_animation(clip).length
+
+
+## Đang diễn một clip không lặp.
+func _is_acting() -> bool:
+	return not Settings.reduced_motion and _player.is_playing() and _player.current_animation != "defeat" \
+			and _player.get_animation(_player.current_animation).loop_mode == Animation.LOOP_NONE
+
+
+## Clip: tên trong tools/models/dragon_clips.gd; attack chạm đòn ở 0,5 s. Clip không lặp tự về [member rest], trừ defeat.
+## [param rate] là tốc độ phát. Khi giảm chuyển động chỉ còn đổi sang tư thế gục, hoặc tư thế của [member rest].
 func play(clip: StringName, rate: float = 1.0) -> void:
 	if Settings.reduced_motion and clip != &"defeat":
 		return
@@ -48,15 +89,25 @@ func play(clip: StringName, rate: float = 1.0) -> void:
 			_player.play(clip, 0.0)
 			_player.seek(_player.current_animation_length, true)
 	elif _player.get_animation(clip).loop_mode == Animation.LOOP_NONE:
-		_player.queue(&"idle")
+		_player.queue(rest)
+
+
+## Gen hiệu ứng chỉ sáng lúc rồng thong thả (species_phenotypes: idle_signature_only).
+func _on_clip(clip: String) -> void:
+	var idle: bool = clip.begins_with("idle") or clip.is_empty()
+	_player.speed_scale = calm if idle else 1.0
+	if _look != null:
+		_look.set_shader_parameter(&"glowing", idle)
 
 
 func _apply_motion() -> void:
+	if _look != null:
+		_look.set_shader_parameter(&"pulse", 0.0 if Settings.reduced_motion else 1.0)
 	if _player.assigned_animation == &"defeat":
 		return
-	if Settings.reduced_motion:
-		_player.play(&"idle")
+	if Settings.reduced_motion or still:
+		_player.play(rest)
 		_player.seek(0.0, true)
 		_player.stop(true)
 	else:
-		_player.play(&"idle")
+		_player.play(rest)

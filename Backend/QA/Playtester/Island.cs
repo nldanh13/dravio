@@ -20,7 +20,7 @@ internal sealed class ClockLink : ILink
 {
     readonly IslandSession _session;
     public ClockLink(string directory, Func<long> clock) =>
-        _session = new IslandSession(directory, clock, expeditions: false, survival: false);
+        _session = new IslandSession(directory, clock, expeditions: false, survival: false, decorations: true, genetics: true, evolution: true);
 
     public IslandReply Send(IslandRequest request)
     {
@@ -50,6 +50,13 @@ internal sealed class ProcessLink : ILink
         };
         start.Environment.Remove("DRAVIO_EXPEDITIONS");
         start.Environment.Remove("DRAVIO_SURVIVAL");
+        start.Environment["DRAVIO_DECORATIONS"] = "1";
+        start.Environment["DRAVIO_GENETICS"] = "1";
+        start.Environment["DRAVIO_EVOLUTION"] = "1";
+        start.Environment["DRAVIO_EVOLUTION_E2"] = "1";
+        start.Environment["DRAVIO_EVOLUTION_E3"] = "1";
+        start.Environment["DRAVIO_EVOLUTION_REWARDS"] = "1";
+        start.Environment["DRAVIO_EVOLUTION_BRANCH"] = "1";
         _process = Process.Start(start);
     }
 
@@ -212,7 +219,7 @@ internal sealed class Island : IDisposable
         Unique("công trình", s.Buildings.Select(b => b.Id));
         Unique("trang bị", s.Gear.Select(g => g.Id));
         Unique("thư", s.Mail.Select(m => m.Id));
-        if (s.BuildJobCount > s.Account.BuildersOwned) Bad("Số việc xây vượt số thợ", $"{s.BuildJobCount}/{s.Account.BuildersOwned}");
+        if (s.BusyBuilders > s.Account.BuildersOwned) Bad("Số việc xây vượt số thợ", $"{s.BusyBuilders}/{s.Account.BuildersOwned}");
         if (s.OwnedCount + s.IncubatingCount > Rules.OwnedCap(s.Account.HqLevel)) Bad("Vượt sức chứa sở hữu", s.OwnedCount.ToString());
         if (s.ActiveCap > 0 && s.Dragons.Count > s.ActiveCap) Bad("Vượt đàn hoạt động", $"{s.Dragons.Count}/{s.ActiveCap}");
         if (before == null) return;
@@ -237,9 +244,114 @@ internal sealed class Island : IDisposable
                 Bad("OBS_002 completed before deadline", after.Now.ToString());
             gold["wood"] = gold.GetValueOrDefault("wood") + 100;
         }
+        // Obstacles: gold when the clearing starts, the promised resource once its time is up.
+        foreach (var (id, o) in before.State.Wild.Items)
+        {
+            var def = ObstacleCatalog.Get(o.TypeId);
+            bool there = s.Wild.Items.TryGetValue(id, out var later);
+            if (there && o.ClearAt == 0 && later.ClearAt != 0)
+            {
+                if (!fresh || later.ClearAt != after.Now + def.Seconds) Bad("Dọn chướng ngại sai giờ", id);
+                double era = ObstacleCatalog.EraMultiplier[ResearchState.Era(s.Account.HqLevel) - 1];
+                if (later.Reward != (long)(def.Amount * era)) Bad("Dọn chướng ngại sai thưởng", $"{id}: {later.Reward}");
+                gold["gold"] = gold.GetValueOrDefault("gold") - (long)(def.Gold * era);
+            }
+            if (there) continue;
+            if (o.ClearAt == 0 || o.ClearAt > after.Now) Bad("Chướng ngại biến mất khi chưa dọn xong", id);
+            gold[def.Resource] = gold.GetValueOrDefault(def.Resource) + o.Reward;
+        }
+        if (s.Wild.Items.Values.Sum(o => ObstacleCatalog.Get(o.TypeId).Size * ObstacleCatalog.Get(o.TypeId).Size) > Land.Steps[s.Land.Step].ObstacleCells)
+            Bad("Quá nhiều chướng ngại", s.Wild.Items.Count.ToString());
+        // Growing the island: paid when it starts, one step at a time, when its time is up.
+        var (land, grown) = (before.State.Land, s.Land);
+        if (land.EndAt == 0 && grown.EndAt != 0)
+        {
+            if (!fresh || grown.EndAt != after.Now + grown.Next.Seconds) Bad("Mở rộng đảo sai giờ", grown.EndAt.ToString());
+            foreach (var (res, amount) in grown.Next.Cost) gold[res] = gold.GetValueOrDefault(res) - amount;
+        }
+        if (grown.Step != land.Step && (grown.Step != land.Step + 1 || land.EndAt == 0 || land.EndAt > after.Now)) Bad("Đảo rộng ra khi chưa tới giờ", grown.Step.ToString());
+        // Roads: every cell ever bought is on the ground or kept, and only a place command may add or renew one.
+        static int Cells(IslandState i) => i.Roads.Tiles.Count + i.Roads.Stored.Sum() + i.Account.TutorialFlags.Count(f => f.StartsWith("road:"));
+        if (s.Roads.Tiles.Count + s.Roads.Stored.Sum() != 0)
+        {
+            int bought = Cells(s) - Cells(before.State), renewed = s.Roads.Tiles.Count(t => before.State.Roads.Tiles.TryGetValue(t.Key, out int old) && t.Value > old);
+            if (bought < 0 || bought + renewed != 0 && !fresh) Bad("Số ô đường sai", $"{Cells(before.State)} thành {Cells(s)}");
+            int price = Roads.Prices[ResearchState.Era(s.Account.HqLevel) - 1];
+            gold["gold"] = gold.GetValueOrDefault("gold") - (bought * 2 + renewed) * price / 2;
+        }
+        // Decorations: a piece that is neither on the ground nor put away before has just been bought.
+        foreach (var def in Decorations.All)
+        {
+            int Pieces(IslandState i) => i.Decor.Items.Values.Count(d => d.TypeId == def.Id) + i.Decor.Stored.GetValueOrDefault(def.Id);
+            int bought = Pieces(s) - Pieces(before.State);
+            if (bought != 0 && (bought != 1 || !fresh)) Bad("Số món trang trí sai", $"{def.Id}: {Pieces(before.State)} thành {Pieces(s)}");
+            if (bought != 0) gold["gold"] = gold.GetValueOrDefault("gold") - def.Gold;
+        }
+        // Gene studies are paid in food when they start.
+        foreach (var (id, study) in s.Genome.Studies)
+        {
+            if (before.State.Genome.Studies.TryGetValue(id, out var old) && old.Gene == study.Gene && old.EndAt == study.EndAt) continue;
+            if (!fresh) Bad("Phân tích gen tự chạy", id);
+            gold["food"] = gold.GetValueOrDefault("food") - Genome.Price(study.Gene.EndsWith(Genome.HiddenMark) ? 2 : 1, s.Account.HqLevel);
+        }
+        // An evolution is paid when it starts or joins the line. Leaving the line returns all of it, calling off a running one half.
+        var (was, evo) = (before.State.Evolution, s.Evolution);
+        static HashSet<string> Held(Evolution e) => e.Orders.Select(o => o.DragonId).Concat(e.Ready.Keys)
+            .Concat(e.DragonId == null ? Array.Empty<string>() : new[] { e.DragonId }).ToHashSet();
+        var (held, holds) = (Held(was), Held(evo));
+        static string Form(Evolution e, string id) => e.DragonId == id ? e.NodeId : e.Ready.GetValueOrDefault(id) ?? e.Orders.Find(o => o.DragonId == id)?.NodeId;
+        var things = new Dictionary<string, long>(fresh ? after.Receipt.ItemDelta : new Dictionary<string, long>());
+        void Halves(string id, string node, int count)
+        {
+            var form = Evolution.Nodes.First(n => n.Id == node);
+            var tier = Evolution.Tiers[form.Tier - 1];
+            // The other branch at the same tier costs half the resources and no item.
+            var had = Evolution.Nodes.FirstOrDefault(n => n.Id == before.State.AnyDragon(id)?.Form);
+            if (had?.Tier == form.Tier) tier = tier with { Food = tier.Food / 2, Gold = tier.Gold / 2, Crystal = tier.Crystal / 2, Items = 0 };
+            foreach (var (res, amount) in new[] { ("food", tier.Food), ("gold", tier.Gold), ("crystal", tier.Crystal) })
+                if (amount != 0) gold[res] = gold.GetValueOrDefault(res) + count * amount / 2;
+            if (tier.Items != 0) things[tier.Item] = things.GetValueOrDefault(tier.Item) + Math.Sign(count) * tier.Items; // never halved
+        }
+        // Another try costs one essence.
+        foreach (var d in s.Dragons)
+        {
+            int more = (d.Tries?.Extra ?? 0) - (before.State.AnyDragon(d.Id)?.Tries?.Extra ?? 0);
+            if (more == 0) continue;
+            if (!fresh || more != 1) Bad("Lượt tiến hóa tự mở", d.Id);
+            things[Evolution.ExtraItem] = things.GetValueOrDefault(Evolution.ExtraItem) - more;
+        }
+        foreach (string id in holds.Except(held))
+        {
+            if (!fresh) Bad("Tiến hóa tự bắt đầu", id);
+            Halves(id, Form(evo, id), -2);
+        }
+        foreach (string id in held.Except(holds))
+        {
+            if (was.Orders.Exists(o => o.DragonId == id)) { Halves(id, Form(was, id), 2); continue; }
+            if (!fresh) Bad("Tiến hóa tự mất", id);
+            if (s.AnyDragon(id)?.Form != Form(was, id)) Halves(id, Form(was, id), 1);
+            else if (was.DragonId == id && was.EndAt > after.Now) Bad("Tiến hóa xong khi chưa tới giờ", id);
+        }
+        // Meals the herd took by itself carry no receipt. Fullness says how much must have been eaten and how much can have been.
+        long eaten = before.State.Balance("food") + gold.GetValueOrDefault("food") - s.Balance("food");
+        if (eaten > 0 && before.State.Account.TutorialDone && before.State.Feeding.Enabled)
+        {
+            long least = 0, most = 0, hours = (after.Now - before.Now) / 3600 + 1;
+            foreach (var old in before.State.Dragons.Where(DemoGrowth.IsTracked))
+            {
+                var d = s.AnyDragon(old.Id);
+                bool fedByHand = fresh && after.Receipt.SatietyAfter.ContainsKey(old.Id);
+                int rise = d == null || fedByHand ? 0 : d.Satiety - old.Satiety;
+                least += Math.Max(0, rise) * Rules.FoodPerPoint(old.Age);
+                // A dragon loses at most four points an hour, and a visit can start with a hungry one.
+                most += Math.Max(0, (fedByHand || d == null ? 100 : rise) + 4 * hours) * Rules.FoodPerPoint(d?.Age ?? old.Age);
+            }
+            if (eaten < least || eaten > most || s.Balance("food") < AutoFeed.Reserve(before.State) && gold.GetValueOrDefault("food") >= 0)
+                Bad("Rồng tự ăn sai phần", $"đã trừ {eaten}, phải từ {least} tới {most}, còn {s.Balance("food")}");
+            gold["food"] = gold.GetValueOrDefault("food") - eaten;
+        }
         Compare("Sổ tài nguyên lệch (cộng trùng hoặc mất)", before.State.Balances, s.Balances, gold);
-        Compare("Sổ vật phẩm lệch (cộng trùng hoặc mất)", before.State.Inventory, s.Inventory,
-            fresh ? after.Receipt.ItemDelta : new Dictionary<string, long>());
+        Compare("Sổ vật phẩm lệch (cộng trùng hoặc mất)", before.State.Inventory, s.Inventory, things);
         int claims = s.Quests.Claimed.Count - before.State.Quests.Claimed.Count;
         if (claims != (fresh && after.Receipt.QuestClaimKey != null ? 1 : 0)) Bad("Quyền nhận nhiệm vụ lệch", claims.ToString());
 

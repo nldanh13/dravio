@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Text.Json;
+using Dravio.Domain.Presenters;
 using Dravio.Domain.State;
 
 namespace Dravio.IslandServer.Tests;
@@ -42,6 +43,7 @@ internal static class FeaturePauseTests
 
     internal static void Run(string root)
     {
+        RetryCancelAfterPause(Path.Combine(root, "cancel-retry"));
         var directory = Path.Combine(root, "paused");
         byte[] read = Frame(new IslandRequest());
         var first = Exchange(directory, read).Single();
@@ -71,5 +73,54 @@ internal static class FeaturePauseTests
         foreach (var kv in open[1].State.Balances)
             if (kv.Value != 0) Require(economy.GetProperty("balances").GetProperty(kv.Key).GetInt64() == kv.Value, "Balance " + kv.Key);
         Console.WriteLine("PASS kill switch file refuses only paused endpoints; host economy totals");
+    }
+
+    // Simulate losing the response to a paid upgrade cancellation just before a pause.
+    static void RetryCancelAfterPause(string directory)
+    {
+        const long now = 1800000000;
+        IslandRequest cancel;
+        Dictionary<string, long> expected;
+        using (var session = new IslandSession(directory, () => now))
+        {
+            var first = session.Handle(new IslandRequest());
+            var island = first.State;
+            island.Account.TutorialDone = true;
+            island.Account.LeaderName = "An";
+            expected = new Dictionary<string, long>(island.Balances);
+            var upgrade = new IslandRequest
+            {
+                Id = Guid.NewGuid().ToString("N"), Uid = island.Account.Uid, Sequence = first.Sequence + 1,
+                Endpoint = BuildingPresenter.UpgradeEndpoint, Target = "B_HQ"
+            };
+            var started = session.Handle(upgrade);
+            Require(started.Receipt?.Accepted == true, "HQ upgrade failed: " + started.Receipt?.ErrorCode);
+            var job = started.State.BuildJobOn(upgrade.Target);
+            Require(job.Cost.Length > 0, "Expected paid work");
+            foreach (var (res, amount) in job.Cost)
+            {
+                Require(island.Balance(res) == expected[res] - amount, "Upgrade charge " + res);
+                expected[res] += amount / 2 - amount;
+            }
+            cancel = new IslandRequest
+            {
+                Id = Guid.NewGuid().ToString("N"), Uid = upgrade.Uid, Sequence = upgrade.Sequence + 1,
+                Endpoint = BuildingPresenter.CancelEndpoint, Payload = $"job_id={job.Id}&preview_id=local"
+            };
+            Require(session.Handle(cancel).Receipt?.Accepted == true, "Cancellation failed");
+        }
+        File.WriteAllText(Path.Combine(directory, "paused.json"), JsonSerializer.Serialize(new { prefixes = new[] { cancel.Endpoint } }));
+        using var restarted = new IslandSession(directory, () => now);
+        var saved = restarted.Handle(new IslandRequest());
+        Require(saved.Sequence == cancel.Sequence && saved.State.BuildJobCount == 0 &&
+            expected.All(pair => saved.State.Balance(pair.Key) == pair.Value), "Lost refund after restart");
+        var retry = restarted.Handle(cancel);
+        Require(retry.Receipt?.Accepted == true && retry.Receipt.RequestId == cancel.Id &&
+            retry.Sequence == cancel.Sequence && expected.All(pair => retry.State.Balance(pair.Key) == pair.Value),
+            "A retry during a pause must return the old receipt without another refund");
+        cancel.Sequence++;
+        cancel.Id = Guid.NewGuid().ToString("N");
+        Require(restarted.Handle(cancel).Receipt?.ErrorCode == "FEATURE_LOCKED", "New cancellation bypassed pause");
+        Console.WriteLine("PASS upgrade and cancellation, exact refund after lost reply, restart and pause");
     }
 }

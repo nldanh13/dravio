@@ -5,32 +5,56 @@ extends Control
 const SPEEDS: Array[int] = [1, 2, 4]
 ## Đòn bắt đầu trước lúc trúng chừng này nhịp.
 const LEAD: int = 5
+## Camera hạ vào khung trước nhịp đầu tiên.
+const OPENING_SECONDS: float = 0.7
+## Khoảng chờ sau cú cuối trước khi hiện kết quả.
+const WIN_SECONDS: float = 1.2
+const LOSS_SECONDS: float = 0.7
+const TAG_SECONDS: float = 0.9
+const NAME_SECONDS: float = 2.0
+## Phần trên và dưới màn hình dành cho HUD, camera không đặt đơn vị vào đó.
+const HUD_TOP: float = 92.0
+const HUD_BOTTOM: float = 96.0
+const SIDE_MARGIN: float = 24.0
+## Các chỗ thử lần lượt cho một số nổi, tính từ giữa thân, tới khi không đè số khác.
+const NOTE_SPOTS: Array[Vector2] = [
+	Vector2(0, 8), Vector2(64, -4), Vector2(-64, -4), Vector2(0, -44), Vector2(0, 54), Vector2(76, -50), Vector2(-76, -50), Vector2(76, 44), Vector2(-76, 44),
+]
 
 static var _requested: BattleState
 static var _requested_archive: bool
+static var _requested_title: String = ""
 
 var _battle: BattleState
 var _archived: bool
+var _title: String = ""
 var _replay: BattleReplay
 var _arena: BattleArena
 var _time: float = 0.0
 var _tick: int = 0
+var _delay: float = 0.0
+## Vị trí đọc danh sách lượt ra đòn: đã chuẩn bị, đã báo trước, đã trúng.
 var _ahead: int = 0
-var _ending: bool = false
+var _warned: int = 0
+var _landed: int = 0
+var _ending: Tween
 var _overlay: Control = Control.new()
-var _bars: Array[ProgressBar] = []
-var _cards: Array[ProgressBar] = []
-var _stagger: PackedInt32Array = []
+var _bars: Array[HealthBar] = []
+var _cards: Array[HealthBar] = []
+var _tags: Dictionary[int, Label] = {}
+var _notes: Array[BattleNote] = []
 var _timer: Label
-var _foes: Label
-var _speed: Button
+var _foes: HealthBar
+var _warning: PanelContainer
+var _speeds: Array[Button] = []
 var _controls: Control
 var _result: BattleResult
 
 
-## [param archived] là trận xem lại từ lịch sử.
-static func play(battle: BattleState, archived: bool = false) -> void:
+## [param archived] là trận xem lại từ lịch sử. [param title] thay tên ải khi trận không phải một ải, như bão đảo.
+static func play(battle: BattleState, archived: bool = false, title: String = "") -> void:
 	_requested = battle
+	_requested_title = title
 	_requested_archive = archived
 	Router.open("battle")
 
@@ -42,12 +66,13 @@ static func clock(seconds: int) -> String:
 func _init() -> void:
 	_battle = _requested
 	_archived = _requested_archive
+	_title = _requested_title
 
 
 func _ready() -> void:
 	UiKit.fill(self)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	resized.connect(_place_bars)
+	resized.connect(_frame)
 	I18n.language_changed.connect(_on_language)
 	_start()
 
@@ -58,6 +83,12 @@ func on_back() -> bool:
 		return false
 	_finish()
 	return true
+
+
+func _stage_title() -> String:
+	if not _title.is_empty():
+		return _title
+	return _replay.stage.title() if _replay.stage != null else ""
 
 
 func _start() -> void:
@@ -73,57 +104,123 @@ func _start() -> void:
 	_time = 0.0
 	_tick = 0
 	_ahead = 0
-	_ending = false
+	_warned = 0
+	_landed = 0
+	if _ending != null:
+		_ending.kill()
+		_ending = null
 	_build()
+	_frame()
+	_delay = 0.0
+	if not Settings.reduced_motion:
+		_delay = OPENING_SECONDS
+		_arena.open(OPENING_SECONDS)
 	AudioManager.play_battle()
 	AudioManager.play(AudioManager.Cue.BATTLE_START)
 	set_process(true)
 
 
 func _process(delta: float) -> void:
+	_follow()
+	if _delay > 0.0:
+		_delay -= delta
+		return
+	if _ending != null:
+		return
 	_time += delta * BattleReplay.TICKS_PER_SECOND * Settings.battle_speed
 	var next: int = mini(int(_time), _replay.end_tick())
 	if next == _tick:
 		return
 	_tick = next
+	_warn()
 	_anticipate()
-	for event: BattleState.Event in _replay.advance(_tick):
-		_show(event)
+	_land(_replay.advance(_tick))
 	_refresh()
-	if _tick >= _replay.end_tick() and not _ending:
-		_ending = true
-		set_process(false)
-		get_tree().create_timer(0.7).timeout.connect(_finish)
+	if _tick >= _replay.end_tick():
+		_end()
+
+
+## Trùm sắp ra chiêu: báo trước đúng khoảng thời gian trong dữ liệu ải.
+func _warn() -> void:
+	while _warned < _replay.moves.size():
+		var move: BattleReplay.Move = _replay.moves[_warned]
+		if move.phase != null:
+			if move.tick - ceili(move.phase.telegraph * BattleReplay.TICKS_PER_SECOND) > _tick:
+				return
+			var seconds: float = maxf(0.0, (move.tick - _tick) * _tick_seconds())
+			_arena.warn(move, maxf(seconds, 0.1))
+			_announce(I18n.t("ui.battle.phase." + move.phase.action, {"name": _foe_name(move.actor)}), maxf(seconds, 1.0))
+			AudioManager.play(AudioManager.Cue.SKILL)
+		_warned += 1
 
 
 func _anticipate() -> void:
-	var seconds: float = LEAD * _tick_seconds()
-	while _ahead < _battle.events.size() and _battle.events[_ahead].tick <= _tick + LEAD:
-		var event: BattleState.Event = _battle.events[_ahead]
+	while _ahead < _replay.moves.size() and _replay.moves[_ahead].tick <= _tick + LEAD:
+		var move: BattleReplay.Move = _replay.moves[_ahead]
 		_ahead += 1
-		var actor: int = _replay.actor_of(event)
-		if event.cast or actor < 0 or _replay.hp[actor] == 0 or event.skill_id == BattleReplay.REFLECT or event.skill_id == BattleReplay.DODGE:
+		if _replay.hp[move.actor] == 0:
 			continue
-		_arena.wind_up(actor, _replay.target_of(event), event.heal, seconds)
+		_arena.prepare(move, maxf(0.05, (move.tick - _tick) * _tick_seconds()), _is_crit(move), _crowd(_ahead - 1))
+		var skill: PveCatalog.Skill = PveCatalog.p1().skill(move.skill_id)
+		if skill != null:
+			_tag(move.actor, I18n.name_of(skill.name), TAG_SECONDS)
 
 
-func _show(event: BattleState.Event) -> void:
-	var target: int = _replay.target_of(event)
-	_arena.impact(_replay.actor_of(event), target, event, 4 * _tick_seconds())
-	_float(target, event)
-	var cue: int = AudioManager.battle_cue(event)
-	if cue >= 0:
-		AudioManager.play(cue as AudioManager.Cue)
+func _is_crit(move: BattleReplay.Move) -> bool:
+	for event: BattleState.Event in _battle.events:
+		if event.tick == move.tick and event.crit and _replay.actor_of(event) == move.actor:
+			return true
+	return false
+
+
+## Bao nhiêu kỹ năng ra cùng nhịp với lượt thứ [param index].
+func _crowd(index: int) -> int:
+	var tick: int = _replay.moves[index].tick
+	var count: int = 0
+	for step: int in [-1, 1] as Array[int]:
+		var i: int = index if step < 0 else index + 1
+		while i >= 0 and i < _replay.moves.size() and _replay.moves[i].tick == tick:
+			count += 0 if _replay.moves[i].skill_id.is_empty() else 1
+			i += step
+	return count
+
+
+func _land(events: Array[BattleState.Event]) -> void:
+	var seconds: float = 4 * _tick_seconds()
+	while _landed < _replay.moves.size() and _replay.moves[_landed].tick <= _tick:
+		var move: BattleReplay.Move = _replay.moves[_landed]
+		_landed += 1
+		_arena.land(move, maxf(0.18, seconds), _crowd(_landed - 1))
+	for event: BattleState.Event in events:
+		_arena.react(_replay.actor_of(event), _replay.target_of(event), event, seconds)
+		var cue: int = AudioManager.battle_cue(event)
+		if cue >= 0:
+			AudioManager.play(cue as AudioManager.Cue)
+	for note: BattleReplay.Note in _replay.notes(events):
+		_float(note)
 
 
 static func _tick_seconds() -> float:
 	return 1.0 / (BattleReplay.TICKS_PER_SECOND * Settings.battle_speed)
 
 
+## Bên thắng nhảy mừng rồi mới hiện kết quả. Bỏ qua vẫn dùng được trong lúc này.
+func _end() -> void:
+	if not _battle.timeout:
+		for unit: int in _replay.hp.size():
+			if _replay.hp[unit] > 0 and (unit < _replay.team_size) == _battle.win:
+				_arena.actors[unit].cheer()
+	_ending = create_tween()
+	_ending.tween_interval(WIN_SECONDS if _battle.win else LOSS_SECONDS)
+	_ending.tween_callback(_finish)
+
+
 func _finish() -> void:
 	if _result != null:
 		return
 	set_process(false)
+	if _ending != null:
+		_ending.kill()
 	AudioManager.play_island()
 	_controls.hide()
 	_overlay.hide()
@@ -145,16 +242,10 @@ func _build() -> void:
 	UiKit.fill(_overlay)
 	add_child(_overlay)
 	_bars.clear()
-	_stagger.resize(_replay.hp.size())
-	_stagger.fill(0)
+	_tags.clear()
+	_notes.clear()
 	for unit: int in _replay.hp.size():
-		var bar: ProgressBar = UiKit.bar(1.0)
-		bar.custom_minimum_size = Vector2(110, 16)
-		bar.size = bar.custom_minimum_size
-		if unit >= _replay.team_size:
-			var red: StyleBoxTexture = bar.get_theme_stylebox("fill", "ProgressBar").duplicate()
-			red.modulate_color = Palette.DANGER.lightened(0.15)
-			bar.add_theme_stylebox_override("fill", red)
+		var bar: HealthBar = HealthBar.new(Vector2(104, 15), unit >= _replay.team_size)
 		_overlay.add_child(bar)
 		_bars.append(bar)
 	_controls = SafeArea.new()
@@ -164,7 +255,6 @@ func _build() -> void:
 	_build_top()
 	_build_team()
 	_refresh()
-	_place_bars.call_deferred()
 
 
 func _build_top() -> void:
@@ -173,21 +263,46 @@ func _build_top() -> void:
 	line.offset_left = 20
 	line.offset_right = -20
 	line.offset_top = 14
-	line.add_child(UiKit.panel("StripPanel", UiKit.label(_replay.stage.title() if _replay.stage != null else "", "NumberLabel")))
+	var title: Label = UiKit.trimmed(UiKit.label(_stage_title(), "NumberLabel"), 0)
+	line.add_child(UiKit.panel("StripPanel", title))
 	line.add_child(UiKit.spacer())
-	var state: HBoxContainer = UiKit.row(16)
+	var state: HBoxContainer = UiKit.row(14)
 	_timer = UiKit.label("", "NumberLabel")
 	_timer.custom_minimum_size.x = 56
-	_foes = UiKit.label("", "NumberLabel")
+	_foes = HealthBar.new(Vector2(250, 32), true, " ")
 	state.add_child(_timer)
 	state.add_child(_foes)
 	line.add_child(UiKit.panel("StripPanel", state))
 	line.add_child(UiKit.spacer())
-	_speed = UiKit.button("", _cycle_speed)
-	_speed.custom_minimum_size.x = 90
-	line.add_child(_speed)
+	_speeds.clear()
+	var speeds: HBoxContainer = UiKit.row(4)
+	for speed: int in SPEEDS:
+		var button: Button = UiKit.button("%d×" % speed, _set_speed.bind(speed), "TabButton")
+		button.custom_minimum_size.x = 64
+		button.toggle_mode = true
+		button.accessibility_name = button.text
+		speeds.add_child(button)
+		_speeds.append(button)
+	line.add_child(speeds)
 	line.add_child(UiKit.button(I18n.t("ui.replay.skip"), _finish))
 	_controls.add_child(line)
+	_controls.resized.connect(_fit_title.bind(title, line))
+	_fit_title.call_deferred(title, line)
+	_warning = UiKit.panel("StripPanel", UiKit.label("", "ErrorLabel", HORIZONTAL_ALIGNMENT_CENTER))
+	_warning.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_warning.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_warning.offset_top = HUD_TOP
+	_warning.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_warning.hide()
+	_controls.add_child(_warning)
+
+
+## Tên màn dài thì cắt bớt đúng phần không còn chỗ, để nút Bỏ qua không bị đẩy ra mép.
+func _fit_title(title: Label, line: Control) -> void:
+	var whole: float = title.get_theme_font("font").get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, title.get_theme_font_size("font_size")).x
+	title.custom_minimum_size.x = 0.0
+	var room: float = _controls.size.x - line.offset_left + line.offset_right - line.get_combined_minimum_size().x
+	title.custom_minimum_size.x = clampf(room, 0.0, ceilf(whole) + 1.0)
 
 
 func _build_team() -> void:
@@ -197,7 +312,8 @@ func _build_team() -> void:
 	line.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	line.offset_bottom = -14
 	_cards.clear()
-	for id: String in _battle.team:
+	for unit: int in _battle.team.size():
+		var id: String = _battle.team[unit]
 		var portrait: BattleState.Portrait = _battle.portraits.get(id, BattleState.Portrait.new())
 		var card: HBoxContainer = UiKit.row(8)
 		card.add_child(UiKit.image(Art.species(portrait.species_id), 56))
@@ -207,60 +323,138 @@ func _build_team() -> void:
 		name.custom_minimum_size.x = 150
 		name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		info.add_child(name)
-		var bar: ProgressBar = UiKit.bar(1.0)
-		bar.custom_minimum_size = Vector2(150, 18)
+		var bar: HealthBar = HealthBar.new(Vector2(150, 18))
 		info.add_child(bar)
 		_cards.append(bar)
 		card.add_child(info)
-		line.add_child(UiKit.panel("StripPanel", card))
+		var panel: PanelContainer = UiKit.panel("StripPanel", card)
+		panel.mouse_filter = Control.MOUSE_FILTER_STOP
+		panel.gui_input.connect(_on_card.bind(unit, I18n.name_of(portrait.name)))
+		line.add_child(panel)
 	_controls.add_child(line)
 
 
 func _refresh() -> void:
 	_timer.text = clock(_tick / BattleReplay.TICKS_PER_SECOND)
-	_foes.text = "%s %d/%d" % [I18n.t("ui.prep.enemies"), _replay.foes_standing(), _replay.foe_count()]
-	_speed.text = "%d×" % Settings.battle_speed
-	_speed.accessibility_name = _speed.text
+	var left: int = 0
+	var most: int = 0
+	for unit: int in range(_replay.team_size, _replay.hp.size()):
+		left += _replay.hp[unit]
+		most += _replay.hp_max[unit]
+	_foes.set_ratio(float(left) / maxi(1, most))
+	_foes.set_text("%s %d/%d" % [I18n.t("ui.prep.enemies"), _replay.foes_standing(), _replay.foe_count()])
+	for i: int in SPEEDS.size():
+		_speeds[i].set_pressed_no_signal(SPEEDS[i] == Settings.battle_speed)
 	for unit: int in _bars.size():
 		var ratio: float = float(_replay.hp[unit]) / maxi(1, _replay.hp_max[unit])
-		_bars[unit].value = ratio
+		_bars[unit].set_ratio(ratio)
 		_bars[unit].visible = ratio > 0.0
 		if unit < _cards.size():
-			_cards[unit].value = ratio
-			(_cards[unit].get_parent().get_parent() as Control).modulate.a = 1.0 if ratio > 0.0 else 0.5
+			_cards[unit].set_ratio(ratio)
+			_mark_down(unit, ratio <= 0.0)
+
+
+## Rồng gục: thẻ xám và dấu ✕ trên chân dung.
+func _mark_down(unit: int, down: bool) -> void:
+	var card: Control = _cards[unit].get_parent().get_parent()
+	card.modulate.a = 0.5 if down else 1.0
+	var portrait: Control = card.get_child(0)
+	if down and portrait.get_child_count() == 0:
+		var cross: Label = UiKit.label("✕", "ErrorLabel", HORIZONTAL_ALIGNMENT_CENTER)
+		cross.add_theme_font_size_override("font_size", 44)
+		cross.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		UiKit.fill(cross)
+		portrait.add_child(cross)
+
+
+## Đặt camera theo đội hình và cỡ màn hình, chừa chỗ cho HUD.
+func _frame() -> void:
+	if _arena == null or size.x <= 0.0 or size.y <= 0.0:
+		return
+	var free: Rect2 = Rect2(SIDE_MARGIN, HUD_TOP, size.x - SIDE_MARGIN * 2.0, size.y - HUD_TOP - HUD_BOTTOM)
+	_arena.frame(size.x / size.y, Rect2(free.position / size, free.size / size))
+	_follow()
 
 
 func _above(unit: int) -> Vector2:
 	var actor: BattleActor = _arena.actors[unit]
-	return _arena.camera.unproject_position(actor.global_position + Vector3(0, actor.height + 0.25, 0))
+	return _on_screen(actor.ground() + Vector3(0, actor.height + 0.25, 0))
 
 
-func _place_bars() -> void:
+func _on_screen(at: Vector3) -> Vector2:
+	return _arena.camera.unproject_position(_arena.to_global(at))
+
+
+## Thanh máu và tên chiêu đi theo đơn vị, kể cả khi nó lao tới.
+func _follow() -> void:
 	if _arena == null or not _arena.is_inside_tree():
 		return
 	for unit: int in _bars.size():
-		_bars[unit].position = _above(unit) - Vector2(_bars[unit].size.x / 2, 8)
+		var top: Vector2 = _above(unit)
+		_bars[unit].position = top - Vector2(_bars[unit].size.x / 2, 8)
+		if _tags.has(unit):
+			_tags[unit].position = Vector2(clampf(top.x - _tags[unit].size.x / 2, 4, size.x - _tags[unit].size.x - 4), maxf(HUD_TOP - 10, top.y - 38))
 
 
-func _float(unit: int, event: BattleState.Event) -> void:
-	var label: Label = UiKit.label(BattleReplay.caption(event), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER)
-	label.add_theme_font_size_override("font_size", 34 if event.crit or event.counter else 27)
-	label.add_theme_color_override("font_color", Palette.SELECTED if event.crit else Color("c9f0b0") if event.heal else Palette.TEXT_SCENE)
+## Chữ ngắn trên đầu một đơn vị: tên chiêu đang ra hoặc tên rồng.
+func _tag(unit: int, text: String, seconds: float) -> void:
+	if _tags.has(unit):
+		_tags[unit].queue_free()
+	var label: Label = UiKit.label(text, "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER)
+	label.add_theme_font_size_override("font_size", 20)
+	label.add_theme_color_override("font_color", Palette.SELECTED)
 	_overlay.add_child(label)
 	label.reset_size()
-	var lift: float = 26.0 * (_stagger[unit] % 3)
-	_stagger[unit] += 1
-	label.position = _above(unit) - Vector2(label.size.x / 2, 52 + lift)
-	var seconds: float = maxf(0.45, 1.1 / Settings.battle_speed)
-	var fade: Tween = label.create_tween().set_parallel()
-	if not Settings.reduced_motion:
-		fade.tween_property(label, "position:y", label.position.y - 34, seconds)
-	fade.tween_property(label, "modulate:a", 0.0, seconds * 0.4).set_delay(seconds * 0.6)
-	fade.chain().tween_callback(label.queue_free)
+	_tags[unit] = label
+	_follow()
+	var fade: Tween = label.create_tween()
+	fade.tween_property(label, "modulate:a", 0.0, 0.2).set_delay(seconds)
+	fade.tween_callback(func() -> void:
+		_tags.erase(unit)
+		label.queue_free())
 
 
-func _cycle_speed() -> void:
-	Settings.battle_speed = SPEEDS[(SPEEDS.find(Settings.battle_speed) + 1) % SPEEDS.size()]
+func _on_card(event: InputEvent, unit: int, title: String) -> void:
+	var touch: InputEventMouseButton = event as InputEventMouseButton
+	if touch != null and touch.pressed and _replay.hp[unit] > 0:
+		_tag(unit, title, NAME_SECONDS)
+
+
+func _foe_name(unit: int) -> String:
+	var enemy: PveCatalog.Enemy = PveCatalog.p1().enemy(_battle.enemy_id)
+	if unit - _replay.team_size < _replay.stage.foes.size():
+		enemy = _replay.stage.foes[unit - _replay.team_size].enemy
+	return enemy.title() if enemy != null else ""
+
+
+func _announce(text: String, seconds: float) -> void:
+	(_warning.get_child(0) as Label).text = text
+	_warning.show()
+	_warning.modulate.a = 1.0
+	var fade: Tween = _warning.create_tween()
+	fade.tween_property(_warning, "modulate:a", 0.0, 0.2).set_delay(seconds)
+	fade.tween_callback(_warning.hide)
+
+
+## Số bật ra từ chỗ đứng của đơn vị (không theo cú lao), né những số đang hiện.
+func _float(note: BattleReplay.Note) -> void:
+	var label: BattleNote = BattleNote.new(note)
+	label.tree_exiting.connect(func() -> void: _notes.erase(label))
+	_overlay.add_child(label)
+	label.reset_size()
+	var actor: BattleActor = _arena.actors[note.unit]
+	var middle: Vector2 = _on_screen(actor.position + Vector3(0, actor.height * 0.5, 0)) - label.size / 2.0
+	for spot: Vector2 in NOTE_SPOTS:
+		label.home = Rect2((middle + spot).clamp(Vector2(4, HUD_TOP), size - label.size - Vector2(4, HUD_BOTTOM)), label.size)
+		if not _notes.any(func(other: BattleNote) -> bool: return other.home.intersects(label.home)):
+			break
+	label.position = label.home.position
+	_notes.append(label)
+	label.fly(maxf(0.45, 1.0 / Settings.battle_speed), note.tone == BattleReplay.Tone.CRIT)
+
+
+func _set_speed(speed: int) -> void:
+	Settings.battle_speed = speed
 	Settings.save()
 	_refresh()
 

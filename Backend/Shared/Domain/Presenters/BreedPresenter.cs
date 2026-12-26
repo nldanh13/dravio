@@ -89,7 +89,7 @@ namespace Dravio.Domain.Presenters
         public static float[] ChildRarity(DragonState a, DragonState b) =>
             Array.ConvertAll(DemoInheritance.RarityWeights(a, b), bp => bp / 10000f);
 
-        public static int EggCap(IslandState s) => SpeciesCatalog.EggCap(s.NestLevel);
+        public static int EggCap(IslandState s) => SpeciesCatalog.EggCap(s.NestLevel, s.Specs.ValueOf(s, "BLD_003", "egg_storage_add"));
 
         /// <summary>Trứng trong kho + việc lai đang chạy (mỗi việc giữ 1 ô).</summary>
         public static int EggUsed(IslandState s)

@@ -13,6 +13,10 @@ namespace Dravio.Domain.Presenters
     public static class PvePresenter
     {
         public const string ResolveEndpoint = "UI_pve_resolve";
+        /// <summary>Fights a stage TrialRuns times without prizes, costs or records and only tells how many were won (i-cd-thao-luyen).</summary>
+        public const string TrialEndpoint = "pve.trial";
+        internal const string TrialStat = "formation_practice";
+        internal const int TrialRuns = 20;
         public static readonly string[] Tactics = { "nearest", "lowest_hp", "strongest", "protect_ally" };
 
         // ── Khóa màn ────────────────────────────────────────────────────────────

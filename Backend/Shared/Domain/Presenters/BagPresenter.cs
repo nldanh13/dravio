@@ -226,7 +226,7 @@ namespace Dravio.Domain.Presenters
         }
 
         public static List<JobState> RunningJobs(IslandState s, long now) =>
-            s.Jobs.FindAll(j => (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade) && j.EndAt > now);
+            s.Jobs.FindAll(j => (j.Kind == JobKind.Build || j.Kind == JobKind.Upgrade) && j.EndAt > now && j.EndAt != Workforce.Waiting);
 
         /// <summary>Hộp Sử dụng tăng tốc: số lượng, việc đích, dòng xem trước, cảnh báo dùng dư (S52 §4).</summary>
         public static BagUseVM Use(IslandState s, string itemId, int qty, string targetId, long now, Lang lang, P1Rules rules)

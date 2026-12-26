@@ -16,6 +16,7 @@ var _ground: ShaderMaterial
 var _sea: ShaderMaterial
 ## Đảo đang rộng gấp mấy lần lúc đầu.
 var _factor: float = 1.0
+var _shore: ShoreLife
 
 
 func _ready() -> void:
@@ -45,6 +46,10 @@ func _ready() -> void:
 	_apply_motion()
 
 
+func sea() -> ShaderMaterial:
+	return _sea
+
+
 func set_placing(on: bool) -> void:
 	_ground.set_shader_parameter("grid_strength", GRID_PLACING if on else GRID_CALM)
 
@@ -56,16 +61,16 @@ func grow(grid: int) -> void:
 	if is_equal_approx(change, 1.0):
 		return
 	_factor = factor
+	_shore.grow(factor)
 	var low: float = (Catalog.ISLAND_SIZE - grid) / 2.0
 	_ground.set_shader_parameter("unlocked", Vector4(low, low, grid, grid))
-	_sea.set_shader_parameter("shore_radius", float(_sea.get_shader_parameter("shore_radius")) * change)
+	_sea.set_shader_parameter("shore_radius", waterline_radius() * factor)
 	var spread: Transform3D = Transform3D(Basis.from_scale(Vector3(change, 1, change)), Vector3(CENTER.x, 0, -CENTER.y) * (1.0 - change))
 	for child: Node in get_children():
 		if child is MultiMeshInstance3D:
 			var many: MultiMesh = (child as MultiMeshInstance3D).multimesh
 			for i: int in many.instance_count:
 				var place: Transform3D = many.get_instance_transform(i)
-				# Phần nhô lệch của tán so với gốc cây cũng giãn theo, vài phân thôi nên không thấy.
 				place.origin = spread * place.origin
 				many.set_instance_transform(i, place)
 		elif child is MeshInstance3D and (child as MeshInstance3D).mesh is ArrayMesh:
@@ -85,7 +90,8 @@ static func waterline_radius() -> float:
 	return HALF + SHORE * ((WATER_DEPTH + BEACH_START_Y) / (DEPTH + BEACH_START_Y))
 
 
-static func _reach(angle: float) -> float:
+## Mép đảo xa gấp mấy lần bán kính theo hướng này (hình vuông bo tròn).
+static func reach(angle: float) -> float:
 	return 1.0 / pow(pow(absf(cos(angle)), 3.0) + pow(absf(sin(angle)), 3.0), 1.0 / 3.0)
 
 
@@ -103,7 +109,7 @@ static func _land_mesh() -> ArrayMesh:
 			for corner: Array[Variant] in [[inner, a], [outer, a], [outer, b], [inner, a], [outer, b], [inner, b]] as Array[Array]:
 				var point: Vector3 = corner[0]
 				var angle: float = corner[1]
-				var radius: float = point.x * _reach(angle)
+				var radius: float = point.x * reach(angle)
 				tool.set_uv(Vector2(point.z, 0))
 				tool.add_vertex(Vector3(CENTER.x + cos(angle) * radius, point.y, -CENTER.y + sin(angle) * radius))
 	tool.generate_normals()
@@ -115,81 +121,13 @@ func _scatter() -> void:
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = 20261223
 	var spots: Array[Vector3] = []
-	for i: int in 70:
+	for i: int in 52:
 		var angle: float = random.randf() * TAU
-		var radius: float = random.randf_range(HALF - 2.0, HALF + 0.2) * _reach(angle)
+		var radius: float = random.randf_range(HALF - 2.0, HALF + 0.2) * reach(angle)
 		var spot: Vector3 = Vector3(CENTER.x + cos(angle) * radius, 0, -CENTER.y + sin(angle) * radius)
 		if maxf(absf(spot.x - CENTER.x), absf(spot.z + CENTER.y)) > Catalog.UNLOCKED_GRID / 2.0 + 0.7:
 			spots.append(spot)
-	var trunk: CylinderMesh = CylinderMesh.new()
-	trunk.bottom_radius = 0.16
-	trunk.top_radius = 0.11
-	trunk.height = 0.9
-	trunk.radial_segments = 8
-	var leaf: SphereMesh = SphereMesh.new()
-	leaf.radial_segments = 12
-	leaf.rings = 6
-	var rock: SphereMesh = SphereMesh.new()
-	rock.radial_segments = 7
-	rock.rings = 3
-	var trees: Array[Transform3D] = []
-	var crowns: Array[Transform3D] = []
-	var rocks: Array[Transform3D] = []
-	for i: int in spots.size():
-		var size: float = random.randf_range(0.8, 1.35)
-		if i % 5 == 0:
-			rocks.append(Transform3D(Basis.from_euler(Vector3(0, random.randf() * TAU, 0)).scaled(Vector3(0.9, 0.6, 0.8) * size), spots[i]))
-			continue
-		trees.append(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * size), spots[i] + Vector3(0, 0.42 * size, 0)))
-		crowns.append(Transform3D(Basis.IDENTITY.scaled(crown_scale(i, false) * size), spots[i] + Vector3(0, 1.35 * size, 0)))
-		crowns.append(Transform3D(Basis.IDENTITY.scaled(crown_scale(i, true) * size), spots[i] + Vector3(0.25, 2.0, 0.1) * size))
-	_batch(trunk, Color("956b48"), trees)
-	_batch(leaf, Color("779b4c"), crowns, true)
-	_batch(rock, Color("b0a28c"), rocks)
-
-
-## Biến sắc cố định theo index; không gọi RNG thêm nên vị trí/hình cây giữ nguyên.
-static func scatter_color(base: Color, index: int) -> Color:
-	match index % 4:
-		1:
-			return base.lightened(0.13)
-		2:
-			return base.darkened(0.10)
-		3:
-			return base.lerp(Color("c4a76e"), 0.18)
-	return base
-
-
-## Ba silhouette tán, cùng mesh và hai instance/cây; chiều ngang không vượt kích thước cũ.
-static func crown_scale(index: int, upper: bool) -> Vector3:
-	match index % 3:
-		1:
-			return Vector3(0.78, 1.15, 0.82) if upper else Vector3(1.18, 1.55, 1.22)
-		2:
-			return Vector3(0.95, 0.78, 0.90) if upper else Vector3(1.50, 1.15, 1.35)
-	return Vector3(1.0, 0.95, 1.0) if upper else Vector3(1.5, 1.35, 1.5)
-
-
-## Hai tán của một cây cùng tông; tán trên nhận sắc sáng hơn một chút.
-static func crown_color(base: Color, index: int) -> Color:
-	var tint: Color = scatter_color(base, index / 2)
-	return tint.lightened(0.06) if index % 2 == 1 else tint
-
-
-func _batch(mesh: Mesh, color: Color, places: Array[Transform3D], paired_crowns: bool = false) -> void:
-	var many: MultiMesh = MultiMesh.new()
-	many.transform_format = MultiMesh.TRANSFORM_3D
-	many.use_colors = true
-	many.mesh = mesh
-	many.instance_count = places.size()
-	for i: int in places.size():
-		many.set_instance_transform(i, places[i])
-		many.set_instance_color(i, crown_color(color, i) if paired_crowns else scatter_color(color, i))
-	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
-	node.multimesh = many
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.roughness = 1.0
-	material.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	node.material_override = material
-	add_child(node)
+	for wood: MultiMeshInstance3D in ShoreLife.plant(spots, random):
+		add_child(wood)
+	_shore = ShoreLife.new()
+	add_child(_shore)

@@ -1,0 +1,2313 @@
+{
+ "_comment": "Sinh bởi tools/generate-catalog.mjs từ GameData (release_candidate). Không sửa tay.",
+ "academy": {
+  "id": "BLD_009",
+  "name": [
+   "Học viện",
+   "Academy"
+  ],
+  "footprint": 3,
+  "unlock_hq": 3,
+  "produces": "",
+  "prebuilt": false,
+  "first_build_free": false,
+  "max_instances": 1,
+  "second_hq": 0,
+  "second_cost": {},
+  "levels": [
+   {
+    "min_hq": 3,
+    "cost": {
+     "gold": 400,
+     "wood": 300,
+     "stone": 200
+    },
+    "seconds": 300,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 3,
+    "cost": {
+     "gold": 528,
+     "wood": 396,
+     "stone": 264
+    },
+    "seconds": 375,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 3,
+    "cost": {
+     "gold": 697,
+     "wood": 523,
+     "stone": 348
+    },
+    "seconds": 469,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 4,
+    "cost": {
+     "gold": 920,
+     "wood": 690,
+     "stone": 460
+    },
+    "seconds": 586,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 5,
+    "cost": {
+     "gold": 1210,
+     "wood": 911,
+     "stone": 607
+    },
+    "seconds": 733,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 6,
+    "cost": {
+     "gold": 1600,
+     "wood": 1200,
+     "stone": 801
+    },
+    "seconds": 916,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 7,
+    "cost": {
+     "gold": 2120,
+     "wood": 1590,
+     "stone": 1060
+    },
+    "seconds": 1145,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 8,
+    "cost": {
+     "gold": 2790,
+     "wood": 2090,
+     "stone": 1400
+    },
+    "seconds": 1431,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 9,
+    "cost": {
+     "gold": 3690,
+     "wood": 2770,
+     "stone": 1840
+    },
+    "seconds": 1789,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 10,
+    "cost": {
+     "gold": 4870,
+     "wood": 3650,
+     "stone": 2430
+    },
+    "seconds": 2236,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 11,
+    "cost": {
+     "gold": 6420,
+     "wood": 4820,
+     "stone": 3210
+    },
+    "seconds": 2794,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 12,
+    "cost": {
+     "gold": 8480,
+     "wood": 6360,
+     "stone": 4240
+    },
+    "seconds": 3493,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 13,
+    "cost": {
+     "gold": 11200,
+     "wood": 8390,
+     "stone": 5600
+    },
+    "seconds": 4366,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 14,
+    "cost": {
+     "gold": 14800,
+     "wood": 11100,
+     "stone": 7390
+    },
+    "seconds": 5457,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 15,
+    "cost": {
+     "gold": 19500,
+     "wood": 14600,
+     "stone": 9750
+    },
+    "seconds": 6822,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 16,
+    "cost": {
+     "gold": 25700,
+     "wood": 19300,
+     "stone": 12900
+    },
+    "seconds": 8527,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 17,
+    "cost": {
+     "gold": 34000,
+     "wood": 25500,
+     "stone": 17000
+    },
+    "seconds": 10659,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 18,
+    "cost": {
+     "gold": 44900,
+     "wood": 33600,
+     "stone": 22400
+    },
+    "seconds": 13323,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 19,
+    "cost": {
+     "gold": 59200,
+     "wood": 44400,
+     "stone": 29600
+    },
+    "seconds": 16654,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 20,
+    "cost": {
+     "gold": 78200,
+     "wood": 58600,
+     "stone": 39100
+    },
+    "seconds": 20817,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 21,
+    "cost": {
+     "gold": 103000,
+     "wood": 77400,
+     "stone": 51600
+    },
+    "seconds": 26021,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 22,
+    "cost": {
+     "gold": 136000,
+     "wood": 102000,
+     "stone": 68100
+    },
+    "seconds": 32527,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 23,
+    "cost": {
+     "gold": 180000,
+     "wood": 135000,
+     "stone": 89900
+    },
+    "seconds": 40658,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 24,
+    "cost": {
+     "gold": 237000,
+     "wood": 178000,
+     "stone": 119000
+    },
+    "seconds": 50822,
+    "rate": 0,
+    "capacity": 0
+   },
+   {
+    "min_hq": 25,
+    "cost": {
+     "gold": 313000,
+     "wood": 235000,
+     "stone": 157000
+    },
+    "seconds": 63528,
+    "rate": 0,
+    "capacity": 0
+   }
+  ]
+ },
+ "nodes": [
+  {
+   "id": "TEC_001",
+   "branch": "economy",
+   "era": 1,
+   "unlock_hq": 3,
+   "playable": true,
+   "prerequisites": {},
+   "effects": [
+    {
+     "stat": "food_production",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    }
+   ],
+   "levels": [
+    {
+     "cost": {},
+     "seconds": 0
+    },
+    {
+     "cost": {
+      "wood": 165,
+      "stone": 135
+     },
+     "seconds": 96
+    },
+    {
+     "cost": {
+      "wood": 248,
+      "stone": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "TEC_002",
+   "branch": "economy",
+   "era": 1,
+   "unlock_hq": 3,
+   "playable": true,
+   "prerequisites": {
+    "TEC_001": 1
+   },
+   "effects": [
+    {
+     "stat": "gold_production",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 110,
+      "stone": 90
+     },
+     "seconds": 60
+    },
+    {
+     "cost": {
+      "wood": 165,
+      "stone": 135
+     },
+     "seconds": 96
+    },
+    {
+     "cost": {
+      "wood": 248,
+      "stone": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "TEC_003",
+   "branch": "economy",
+   "era": 1,
+   "unlock_hq": 3,
+   "playable": true,
+   "prerequisites": {
+    "TEC_001": 1
+   },
+   "effects": [
+    {
+     "stat": "build_speed",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 110,
+      "stone": 90
+     },
+     "seconds": 60
+    },
+    {
+     "cost": {
+      "wood": 165,
+      "stone": 135
+     },
+     "seconds": 96
+    },
+    {
+     "cost": {
+      "wood": 248,
+      "stone": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "TEC_004",
+   "branch": "economy",
+   "era": 1,
+   "unlock_hq": 3,
+   "playable": true,
+   "prerequisites": {
+    "TEC_001": 1
+   },
+   "effects": [
+    {
+     "stat": "production_buffer",
+     "values": [
+      3600,
+      7200,
+      10800
+     ],
+     "cap": 21600
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 110,
+      "stone": 90
+     },
+     "seconds": 60
+    },
+    {
+     "cost": {
+      "wood": 165,
+      "stone": 135
+     },
+     "seconds": 96
+    },
+    {
+     "cost": {
+      "wood": 248,
+      "stone": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "TEC_005",
+   "branch": "dragon",
+   "era": 1,
+   "unlock_hq": 3,
+   "playable": true,
+   "prerequisites": {},
+   "effects": [
+    {
+     "stat": "hunger_decay",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 0
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "food": 110,
+      "gold": 90
+     },
+     "seconds": 60
+    },
+    {
+     "cost": {
+      "food": 165,
+      "gold": 135
+     },
+     "seconds": 96
+    },
+    {
+     "cost": {
+      "food": 248,
+      "gold": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "TEC_006",
+   "branch": "dragon",
+   "era": 1,
+   "unlock_hq": 3,
+   "playable": true,
+   "prerequisites": {},
+   "effects": [
+    {
+     "stat": "gene_analysis_level",
+     "values": [
+      1
+     ],
+     "cap": 0
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "food": 275,
+      "gold": 225
+     },
+     "seconds": 90
+    }
+   ]
+  },
+  {
+   "id": "TEC_007",
+   "branch": "dragon",
+   "era": 1,
+   "unlock_hq": 3,
+   "playable": true,
+   "prerequisites": {},
+   "effects": [
+    {
+     "stat": "energy_recovery",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 0
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "food": 110,
+      "gold": 90
+     },
+     "seconds": 60
+    },
+    {
+     "cost": {
+      "food": 165,
+      "gold": 135
+     },
+     "seconds": 96
+    },
+    {
+     "cost": {
+      "food": 248,
+      "gold": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "TEC_008",
+   "branch": "combat",
+   "era": 1,
+   "unlock_hq": 3,
+   "playable": true,
+   "prerequisites": {},
+   "effects": [
+    {
+     "stat": "dragon_attack",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "gold": 110,
+      "stone": 90
+     },
+     "seconds": 60
+    },
+    {
+     "cost": {
+      "gold": 165,
+      "stone": 135
+     },
+     "seconds": 96
+    },
+    {
+     "cost": {
+      "gold": 248,
+      "stone": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "TEC_009",
+   "branch": "combat",
+   "era": 1,
+   "unlock_hq": 3,
+   "playable": true,
+   "prerequisites": {},
+   "effects": [
+    {
+     "stat": "dragon_defense",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "gold": 110,
+      "stone": 90
+     },
+     "seconds": 60
+    },
+    {
+     "cost": {
+      "gold": 165,
+      "stone": 135
+     },
+     "seconds": 96
+    },
+    {
+     "cost": {
+      "gold": 248,
+      "stone": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "TEC_010",
+   "branch": "combat",
+   "era": 1,
+   "unlock_hq": 3,
+   "playable": true,
+   "prerequisites": {},
+   "effects": [
+    {
+     "stat": "formation_practice",
+     "values": [
+      true
+     ],
+     "cap": 0
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "gold": 275,
+      "stone": 225
+     },
+     "seconds": 90
+    }
+   ]
+  },
+  {
+   "id": "TEC_011",
+   "branch": "exploration",
+   "era": 1,
+   "unlock_hq": 3,
+   "playable": true,
+   "prerequisites": {},
+   "effects": [
+    {
+     "stat": "resource_scan_range_tiles",
+     "values": [
+      1,
+      2,
+      3
+     ],
+     "cap": 0
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 110,
+      "food": 90
+     },
+     "seconds": 60
+    },
+    {
+     "cost": {
+      "wood": 165,
+      "food": 135
+     },
+     "seconds": 96
+    },
+    {
+     "cost": {
+      "wood": 248,
+      "food": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "TEC_012",
+   "branch": "exploration",
+   "era": 1,
+   "unlock_hq": 3,
+   "playable": true,
+   "prerequisites": {},
+   "effects": [
+    {
+     "stat": "expedition_cargo",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 110,
+      "food": 90
+     },
+     "seconds": 60
+    },
+    {
+     "cost": {
+      "wood": 165,
+      "food": 135
+     },
+     "seconds": 96
+    },
+    {
+     "cost": {
+      "wood": 248,
+      "food": 203
+     },
+     "seconds": 154
+    }
+   ]
+  },
+  {
+   "id": "TEC_013",
+   "branch": "economy",
+   "era": 2,
+   "unlock_hq": 5,
+   "playable": true,
+   "prerequisites": {
+    "TEC_002": 2
+   },
+   "effects": [
+    {
+     "stat": "wood_production",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 550,
+      "stone": 450
+     },
+     "seconds": 1800
+    },
+    {
+     "cost": {
+      "wood": 825,
+      "stone": 675
+     },
+     "seconds": 2880
+    },
+    {
+     "cost": {
+      "wood": 1238,
+      "stone": 1013
+     },
+     "seconds": 4608
+    }
+   ]
+  },
+  {
+   "id": "TEC_014",
+   "branch": "economy",
+   "era": 2,
+   "unlock_hq": 5,
+   "playable": true,
+   "prerequisites": {
+    "TEC_003": 1
+   },
+   "effects": [
+    {
+     "stat": "building_specialization",
+     "values": [
+      true
+     ],
+     "cap": 0
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 1375,
+      "stone": 1125
+     },
+     "seconds": 2700
+    }
+   ]
+  },
+  {
+   "id": "TEC_015",
+   "branch": "economy",
+   "era": 2,
+   "unlock_hq": 5,
+   "playable": true,
+   "prerequisites": {
+    "TEC_003": 2
+   },
+   "effects": [
+    {
+     "stat": "build_queue_slots",
+     "values": [
+      1
+     ],
+     "cap": 3
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 1375,
+      "stone": 1125
+     },
+     "seconds": 2700
+    }
+   ]
+  },
+  {
+   "id": "TEC_016",
+   "branch": "dragon",
+   "era": 2,
+   "unlock_hq": 5,
+   "playable": true,
+   "prerequisites": {
+    "TEC_005": 1
+   },
+   "effects": [
+    {
+     "stat": "hatch_slots",
+     "values": [
+      1
+     ],
+     "cap": 2
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "food": 1375,
+      "gold": 1125
+     },
+     "seconds": 2700
+    }
+   ]
+  },
+  {
+   "id": "TEC_017",
+   "branch": "dragon",
+   "era": 2,
+   "unlock_hq": 5,
+   "playable": true,
+   "prerequisites": {
+    "TEC_006": 1
+   },
+   "effects": [
+    {
+     "stat": "gene_analysis_level",
+     "values": [
+      2
+     ],
+     "cap": 0
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "food": 1375,
+      "gold": 1125
+     },
+     "seconds": 2700
+    }
+   ]
+  },
+  {
+   "id": "TEC_018",
+   "branch": "combat",
+   "era": 2,
+   "unlock_hq": 5,
+   "playable": true,
+   "prerequisites": {
+    "TEC_009": 1
+   },
+   "effects": [
+    {
+     "stat": "element_resistance",
+     "values": [
+      3,
+      6,
+      9
+     ],
+     "cap": 60
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "gold": 550,
+      "stone": 450
+     },
+     "seconds": 1800
+    },
+    {
+     "cost": {
+      "gold": 825,
+      "stone": 675
+     },
+     "seconds": 2880
+    },
+    {
+     "cost": {
+      "gold": 1238,
+      "stone": 1013
+     },
+     "seconds": 4608
+    }
+   ]
+  },
+  {
+   "id": "TEC_019",
+   "branch": "combat",
+   "era": 2,
+   "unlock_hq": 5,
+   "playable": false,
+   "prerequisites": {
+    "TEC_009": 1
+   },
+   "effects": [],
+   "levels": [
+    {
+     "cost": {
+      "gold": 1375,
+      "stone": 1125
+     },
+     "seconds": 2700
+    }
+   ]
+  },
+  {
+   "id": "TEC_020",
+   "branch": "exploration",
+   "era": 2,
+   "unlock_hq": 5,
+   "playable": true,
+   "prerequisites": {
+    "TEC_011": 1
+   },
+   "effects": [
+    {
+     "stat": "expedition_travel_speed",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 0
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 550,
+      "food": 450
+     },
+     "seconds": 1800
+    },
+    {
+     "cost": {
+      "wood": 825,
+      "food": 675
+     },
+     "seconds": 2880
+    },
+    {
+     "cost": {
+      "wood": 1238,
+      "food": 1013
+     },
+     "seconds": 4608
+    }
+   ]
+  },
+  {
+   "id": "TEC_021",
+   "branch": "exploration",
+   "era": 2,
+   "unlock_hq": 5,
+   "playable": true,
+   "prerequisites": {
+    "TEC_011": 2
+   },
+   "effects": [
+    {
+     "stat": "ruins_tier_2",
+     "values": [
+      true
+     ],
+     "cap": 0
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 1375,
+      "food": 1125
+     },
+     "seconds": 2700
+    }
+   ]
+  },
+  {
+   "id": "TEC_022",
+   "branch": "economy",
+   "era": 3,
+   "unlock_hq": 10,
+   "playable": true,
+   "prerequisites": {
+    "TEC_013": 2,
+    "TEC_050": 2
+   },
+   "effects": [
+    {
+     "stat": "crystal_production",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 2200,
+      "stone": 1800,
+      "crystal": 200
+     },
+     "seconds": 7200
+    },
+    {
+     "cost": {
+      "wood": 3300,
+      "stone": 2700,
+      "crystal": 300
+     },
+     "seconds": 11520
+    },
+    {
+     "cost": {
+      "wood": 4950,
+      "stone": 4050,
+      "crystal": 450
+     },
+     "seconds": 18432
+    }
+   ]
+  },
+  {
+   "id": "TEC_023",
+   "branch": "economy",
+   "era": 3,
+   "unlock_hq": 10,
+   "playable": true,
+   "prerequisites": {
+    "TEC_015": 1
+   },
+   "effects": [
+    {
+     "stat": "research_slots",
+     "values": [
+      1
+     ],
+     "cap": 1
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 5500,
+      "stone": 4500,
+      "crystal": 500
+     },
+     "seconds": 10800
+    }
+   ]
+  },
+  {
+   "id": "TEC_024",
+   "branch": "economy",
+   "era": 3,
+   "unlock_hq": 10,
+   "playable": true,
+   "prerequisites": {
+    "TEC_014": 1
+   },
+   "effects": [
+    {
+     "stat": "gather_speed",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 2200,
+      "stone": 1800,
+      "crystal": 200
+     },
+     "seconds": 7200
+    },
+    {
+     "cost": {
+      "wood": 3300,
+      "stone": 2700,
+      "crystal": 300
+     },
+     "seconds": 11520
+    },
+    {
+     "cost": {
+      "wood": 4950,
+      "stone": 4050,
+      "crystal": 450
+     },
+     "seconds": 18432
+    }
+   ]
+  },
+  {
+   "id": "TEC_025",
+   "branch": "economy",
+   "era": 3,
+   "unlock_hq": 10,
+   "playable": false,
+   "prerequisites": {
+    "TEC_004": 3
+   },
+   "effects": [],
+   "levels": [
+    {
+     "cost": {
+      "wood": 2200,
+      "stone": 1800,
+      "crystal": 200
+     },
+     "seconds": 7200
+    },
+    {
+     "cost": {
+      "wood": 3300,
+      "stone": 2700,
+      "crystal": 300
+     },
+     "seconds": 11520
+    },
+    {
+     "cost": {
+      "wood": 4950,
+      "stone": 4050,
+      "crystal": 450
+     },
+     "seconds": 18432
+    }
+   ]
+  },
+  {
+   "id": "TEC_026",
+   "branch": "dragon",
+   "era": 3,
+   "unlock_hq": 10,
+   "playable": true,
+   "prerequisites": {
+    "TEC_017": 1
+   },
+   "effects": [
+    {
+     "stat": "potential_analysis",
+     "values": [
+      true
+     ],
+     "cap": 0
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "food": 5500,
+      "gold": 4500,
+      "crystal": 500
+     },
+     "seconds": 10800
+    }
+   ]
+  },
+  {
+   "id": "TEC_027",
+   "branch": "dragon",
+   "era": 3,
+   "unlock_hq": 10,
+   "playable": true,
+   "prerequisites": {
+    "TEC_016": 1
+   },
+   "effects": [
+    {
+     "stat": "evolution_queue_slots",
+     "values": [
+      1
+     ],
+     "cap": 0
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "food": 5500,
+      "gold": 4500,
+      "crystal": 500
+     },
+     "seconds": 10800
+    }
+   ]
+  },
+  {
+   "id": "TEC_028",
+   "branch": "dragon",
+   "era": 3,
+   "unlock_hq": 10,
+   "playable": true,
+   "prerequisites": {
+    "TEC_005": 3
+   },
+   "effects": [
+    {
+     "stat": "hatch_speed",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 0
+    },
+    {
+     "stat": "growth_speed",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 0
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "food": 2200,
+      "gold": 1800,
+      "crystal": 200
+     },
+     "seconds": 7200
+    },
+    {
+     "cost": {
+      "food": 3300,
+      "gold": 2700,
+      "crystal": 300
+     },
+     "seconds": 11520
+    },
+    {
+     "cost": {
+      "food": 4950,
+      "gold": 4050,
+      "crystal": 450
+     },
+     "seconds": 18432
+    }
+   ]
+  },
+  {
+   "id": "TEC_029",
+   "branch": "combat",
+   "era": 3,
+   "unlock_hq": 10,
+   "playable": false,
+   "prerequisites": {
+    "TEC_018": 2
+   },
+   "effects": [],
+   "levels": [
+    {
+     "cost": {
+      "gold": 2200,
+      "stone": 1800,
+      "crystal": 200
+     },
+     "seconds": 7200
+    },
+    {
+     "cost": {
+      "gold": 3300,
+      "stone": 2700,
+      "crystal": 300
+     },
+     "seconds": 11520
+    },
+    {
+     "cost": {
+      "gold": 4950,
+      "stone": 4050,
+      "crystal": 450
+     },
+     "seconds": 18432
+    }
+   ]
+  },
+  {
+   "id": "TEC_030",
+   "branch": "combat",
+   "era": 3,
+   "unlock_hq": 10,
+   "playable": false,
+   "prerequisites": {
+    "TEC_019": 1
+   },
+   "effects": [],
+   "levels": [
+    {
+     "cost": {
+      "gold": 5500,
+      "stone": 4500,
+      "crystal": 500
+     },
+     "seconds": 10800
+    }
+   ]
+  },
+  {
+   "id": "TEC_031",
+   "branch": "combat",
+   "era": 3,
+   "unlock_hq": 10,
+   "playable": false,
+   "prerequisites": {
+    "TEC_009": 3
+   },
+   "effects": [],
+   "levels": [
+    {
+     "cost": {
+      "gold": 2200,
+      "stone": 1800,
+      "crystal": 200
+     },
+     "seconds": 7200
+    },
+    {
+     "cost": {
+      "gold": 3300,
+      "stone": 2700,
+      "crystal": 300
+     },
+     "seconds": 11520
+    },
+    {
+     "cost": {
+      "gold": 4950,
+      "stone": 4050,
+      "crystal": 450
+     },
+     "seconds": 18432
+    }
+   ]
+  },
+  {
+   "id": "TEC_032",
+   "branch": "exploration",
+   "era": 3,
+   "unlock_hq": 10,
+   "playable": false,
+   "prerequisites": {
+    "TEC_012": 2,
+    "TEC_020": 2
+   },
+   "effects": [],
+   "levels": [
+    {
+     "cost": {
+      "wood": 2200,
+      "food": 1800,
+      "crystal": 200
+     },
+     "seconds": 7200
+    },
+    {
+     "cost": {
+      "wood": 3300,
+      "food": 2700,
+      "crystal": 300
+     },
+     "seconds": 11520
+    },
+    {
+     "cost": {
+      "wood": 4950,
+      "food": 4050,
+      "crystal": 450
+     },
+     "seconds": 18432
+    }
+   ]
+  },
+  {
+   "id": "TEC_033",
+   "branch": "exploration",
+   "era": 3,
+   "unlock_hq": 10,
+   "playable": true,
+   "prerequisites": {
+    "TEC_021": 1
+   },
+   "effects": [
+    {
+     "stat": "ruins_tier_3",
+     "values": [
+      true
+     ],
+     "cap": 0
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 5500,
+      "food": 4500,
+      "crystal": 500
+     },
+     "seconds": 10800
+    }
+   ]
+  },
+  {
+   "id": "TEC_034",
+   "branch": "economy",
+   "era": 4,
+   "unlock_hq": 18,
+   "playable": true,
+   "prerequisites": {
+    "TEC_024": 2
+   },
+   "effects": [
+    {
+     "stat": "build_speed",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 8250,
+      "stone": 6750,
+      "crystal": 750
+     },
+     "seconds": 28800
+    },
+    {
+     "cost": {
+      "wood": 12375,
+      "stone": 10125,
+      "crystal": 1125
+     },
+     "seconds": 46080
+    },
+    {
+     "cost": {
+      "wood": 18563,
+      "stone": 15188,
+      "crystal": 1688
+     },
+     "seconds": 73728
+    }
+   ]
+  },
+  {
+   "id": "TEC_035",
+   "branch": "economy",
+   "era": 4,
+   "unlock_hq": 18,
+   "playable": false,
+   "prerequisites": {
+    "TEC_025": 2
+   },
+   "effects": [],
+   "levels": [
+    {
+     "cost": {
+      "wood": 8250,
+      "stone": 6750,
+      "crystal": 750
+     },
+     "seconds": 28800
+    },
+    {
+     "cost": {
+      "wood": 12375,
+      "stone": 10125,
+      "crystal": 1125
+     },
+     "seconds": 46080
+    },
+    {
+     "cost": {
+      "wood": 18563,
+      "stone": 15188,
+      "crystal": 1688
+     },
+     "seconds": 73728
+    }
+   ]
+  },
+  {
+   "id": "TEC_036",
+   "branch": "dragon",
+   "era": 4,
+   "unlock_hq": 18,
+   "playable": true,
+   "prerequisites": {
+    "TEC_026": 1
+   },
+   "effects": [
+    {
+     "stat": "advanced_gene_prediction",
+     "values": [
+      true
+     ],
+     "cap": 0
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "food": 20625,
+      "gold": 16875,
+      "crystal": 1875
+     },
+     "seconds": 43200
+    }
+   ]
+  },
+  {
+   "id": "TEC_037",
+   "branch": "dragon",
+   "era": 4,
+   "unlock_hq": 18,
+   "playable": true,
+   "prerequisites": {
+    "TEC_016": 1
+   },
+   "effects": [
+    {
+     "stat": "hatch_slots",
+     "values": [
+      1
+     ],
+     "cap": 2
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "food": 20625,
+      "gold": 16875,
+      "crystal": 1875
+     },
+     "seconds": 43200
+    }
+   ]
+  },
+  {
+   "id": "TEC_038",
+   "branch": "combat",
+   "era": 4,
+   "unlock_hq": 18,
+   "playable": false,
+   "prerequisites": {
+    "TEC_029": 2
+   },
+   "effects": [],
+   "levels": [
+    {
+     "cost": {
+      "gold": 8250,
+      "stone": 6750,
+      "crystal": 750
+     },
+     "seconds": 28800
+    },
+    {
+     "cost": {
+      "gold": 12375,
+      "stone": 10125,
+      "crystal": 1125
+     },
+     "seconds": 46080
+    },
+    {
+     "cost": {
+      "gold": 18563,
+      "stone": 15188,
+      "crystal": 1688
+     },
+     "seconds": 73728
+    }
+   ]
+  },
+  {
+   "id": "TEC_039",
+   "branch": "combat",
+   "era": 4,
+   "unlock_hq": 18,
+   "playable": false,
+   "prerequisites": {
+    "TEC_030": 1
+   },
+   "effects": [],
+   "levels": [
+    {
+     "cost": {
+      "gold": 20625,
+      "stone": 16875,
+      "crystal": 1875
+     },
+     "seconds": 43200
+    }
+   ]
+  },
+  {
+   "id": "TEC_040",
+   "branch": "exploration",
+   "era": 4,
+   "unlock_hq": 18,
+   "playable": false,
+   "prerequisites": {
+    "TEC_032": 2
+   },
+   "effects": [],
+   "levels": [
+    {
+     "cost": {
+      "wood": 8250,
+      "food": 6750,
+      "crystal": 750
+     },
+     "seconds": 28800
+    },
+    {
+     "cost": {
+      "wood": 12375,
+      "food": 10125,
+      "crystal": 1125
+     },
+     "seconds": 46080
+    },
+    {
+     "cost": {
+      "wood": 18563,
+      "food": 15188,
+      "crystal": 1688
+     },
+     "seconds": 73728
+    }
+   ]
+  },
+  {
+   "id": "TEC_041",
+   "branch": "exploration",
+   "era": 4,
+   "unlock_hq": 18,
+   "playable": true,
+   "prerequisites": {
+    "TEC_033": 1
+   },
+   "effects": [
+    {
+     "stat": "ruins_tier_4",
+     "values": [
+      true
+     ],
+     "cap": 0
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 20625,
+      "food": 16875,
+      "crystal": 1875
+     },
+     "seconds": 43200
+    }
+   ]
+  },
+  {
+   "id": "TEC_042",
+   "branch": "economy",
+   "era": 5,
+   "unlock_hq": 25,
+   "playable": true,
+   "prerequisites": {
+    "TEC_034": 2
+   },
+   "effects": [
+    {
+     "stat": "gold_production",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    },
+    {
+     "stat": "food_production",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    },
+    {
+     "stat": "wood_production",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    },
+    {
+     "stat": "stone_production",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    },
+    {
+     "stat": "crystal_production",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 33000,
+      "stone": 27000,
+      "crystal": 3000
+     },
+     "seconds": 57600
+    },
+    {
+     "cost": {
+      "wood": 49500,
+      "stone": 40500,
+      "crystal": 4500
+     },
+     "seconds": 92160
+    },
+    {
+     "cost": {
+      "wood": 74250,
+      "stone": 60750,
+      "crystal": 6750
+     },
+     "seconds": 147456
+    }
+   ]
+  },
+  {
+   "id": "TEC_043",
+   "branch": "economy",
+   "era": 5,
+   "unlock_hq": 25,
+   "playable": false,
+   "prerequisites": {
+    "TEC_025": 3
+   },
+   "effects": [],
+   "levels": [
+    {
+     "cost": {
+      "wood": 33000,
+      "stone": 27000,
+      "crystal": 3000
+     },
+     "seconds": 57600
+    },
+    {
+     "cost": {
+      "wood": 49500,
+      "stone": 40500,
+      "crystal": 4500
+     },
+     "seconds": 92160
+    },
+    {
+     "cost": {
+      "wood": 74250,
+      "stone": 60750,
+      "crystal": 6750
+     },
+     "seconds": 147456
+    }
+   ]
+  },
+  {
+   "id": "TEC_044",
+   "branch": "dragon",
+   "era": 5,
+   "unlock_hq": 25,
+   "playable": true,
+   "prerequisites": {
+    "TEC_036": 1
+   },
+   "effects": [
+    {
+     "stat": "complete_genome_analysis",
+     "values": [
+      true
+     ],
+     "cap": 0
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "food": 82500,
+      "gold": 67500,
+      "crystal": 7500
+     },
+     "seconds": 86400
+    }
+   ]
+  },
+  {
+   "id": "TEC_045",
+   "branch": "dragon",
+   "era": 5,
+   "unlock_hq": 25,
+   "playable": true,
+   "prerequisites": {
+    "TEC_027": 1
+   },
+   "effects": [
+    {
+     "stat": "evolution_queue_slots",
+     "values": [
+      1
+     ],
+     "cap": 0
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "food": 82500,
+      "gold": 67500,
+      "crystal": 7500
+     },
+     "seconds": 86400
+    }
+   ]
+  },
+  {
+   "id": "TEC_046",
+   "branch": "combat",
+   "era": 5,
+   "unlock_hq": 25,
+   "playable": false,
+   "prerequisites": {
+    "TEC_038": 2
+   },
+   "effects": [],
+   "levels": [
+    {
+     "cost": {
+      "gold": 33000,
+      "stone": 27000,
+      "crystal": 3000
+     },
+     "seconds": 57600
+    },
+    {
+     "cost": {
+      "gold": 49500,
+      "stone": 40500,
+      "crystal": 4500
+     },
+     "seconds": 92160
+    },
+    {
+     "cost": {
+      "gold": 74250,
+      "stone": 60750,
+      "crystal": 6750
+     },
+     "seconds": 147456
+    }
+   ]
+  },
+  {
+   "id": "TEC_047",
+   "branch": "combat",
+   "era": 5,
+   "unlock_hq": 25,
+   "playable": false,
+   "prerequisites": {
+    "TEC_039": 1
+   },
+   "effects": [],
+   "levels": [
+    {
+     "cost": {
+      "gold": 82500,
+      "stone": 67500,
+      "crystal": 7500
+     },
+     "seconds": 86400
+    }
+   ]
+  },
+  {
+   "id": "TEC_048",
+   "branch": "exploration",
+   "era": 5,
+   "unlock_hq": 25,
+   "playable": false,
+   "prerequisites": {
+    "TEC_041": 1
+   },
+   "effects": [],
+   "levels": [
+    {
+     "cost": {
+      "wood": 82500,
+      "food": 67500,
+      "crystal": 7500
+     },
+     "seconds": 86400
+    }
+   ]
+  },
+  {
+   "id": "TEC_049",
+   "branch": "exploration",
+   "era": 5,
+   "unlock_hq": 25,
+   "playable": false,
+   "prerequisites": {
+    "TEC_040": 2
+   },
+   "effects": [],
+   "levels": [
+    {
+     "cost": {
+      "wood": 33000,
+      "food": 27000,
+      "crystal": 3000
+     },
+     "seconds": 57600
+    },
+    {
+     "cost": {
+      "wood": 49500,
+      "food": 40500,
+      "crystal": 4500
+     },
+     "seconds": 92160
+    },
+    {
+     "cost": {
+      "wood": 74250,
+      "food": 60750,
+      "crystal": 6750
+     },
+     "seconds": 147456
+    }
+   ]
+  },
+  {
+   "id": "TEC_050",
+   "branch": "economy",
+   "era": 2,
+   "unlock_hq": 5,
+   "playable": true,
+   "prerequisites": {
+    "TEC_002": 2
+   },
+   "effects": [
+    {
+     "stat": "stone_production",
+     "values": [
+      5,
+      10,
+      15
+     ],
+     "cap": 30
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 550,
+      "stone": 450
+     },
+     "seconds": 1800
+    },
+    {
+     "cost": {
+      "wood": 825,
+      "stone": 675
+     },
+     "seconds": 2880
+    },
+    {
+     "cost": {
+      "wood": 1238,
+      "stone": 1013
+     },
+     "seconds": 4608
+    }
+   ]
+  },
+  {
+   "id": "TEC_051",
+   "branch": "economy",
+   "era": 4,
+   "unlock_hq": 18,
+   "playable": true,
+   "prerequisites": {
+    "TEC_015": 1
+   },
+   "effects": [
+    {
+     "stat": "build_queue_slots",
+     "values": [
+      1
+     ],
+     "cap": 3
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 20625,
+      "stone": 16875,
+      "crystal": 1875
+     },
+     "seconds": 43200
+    }
+   ]
+  },
+  {
+   "id": "TEC_052",
+   "branch": "economy",
+   "era": 5,
+   "unlock_hq": 25,
+   "playable": true,
+   "prerequisites": {
+    "TEC_051": 1
+   },
+   "effects": [
+    {
+     "stat": "build_queue_slots",
+     "values": [
+      1
+     ],
+     "cap": 3
+    }
+   ],
+   "levels": [
+    {
+     "cost": {
+      "wood": 82500,
+      "stone": 67500,
+      "crystal": 7500
+     },
+     "seconds": 86400
+    }
+   ]
+  }
+ ],
+ "specializations": [
+  {
+   "id": "BLD_004_output",
+   "type": "BLD_004",
+   "effect": "production_pct",
+   "values": [
+    15,
+    25
+   ]
+  },
+  {
+   "id": "BLD_004_buffer",
+   "type": "BLD_004",
+   "effect": "buffer_hours",
+   "values": [
+    4,
+    8
+   ]
+  },
+  {
+   "id": "BLD_005_output",
+   "type": "BLD_005",
+   "effect": "production_pct",
+   "values": [
+    15,
+    25
+   ]
+  },
+  {
+   "id": "BLD_005_buffer",
+   "type": "BLD_005",
+   "effect": "buffer_hours",
+   "values": [
+    4,
+    8
+   ]
+  },
+  {
+   "id": "BLD_006_output",
+   "type": "BLD_006",
+   "effect": "production_pct",
+   "values": [
+    15,
+    25
+   ]
+  },
+  {
+   "id": "BLD_006_buffer",
+   "type": "BLD_006",
+   "effect": "buffer_hours",
+   "values": [
+    4,
+    8
+   ]
+  },
+  {
+   "id": "BLD_007_output",
+   "type": "BLD_007",
+   "effect": "production_pct",
+   "values": [
+    15,
+    25
+   ]
+  },
+  {
+   "id": "BLD_007_buffer",
+   "type": "BLD_007",
+   "effect": "buffer_hours",
+   "values": [
+    4,
+    8
+   ]
+  },
+  {
+   "id": "BLD_010_output",
+   "type": "BLD_010",
+   "effect": "production_pct",
+   "values": [
+    15,
+    25
+   ]
+  },
+  {
+   "id": "BLD_010_buffer",
+   "type": "BLD_010",
+   "effect": "buffer_hours",
+   "values": [
+    4,
+    8
+   ]
+  },
+  {
+   "id": "BLD_003_hatch",
+   "type": "BLD_003",
+   "effect": "hatch_speed_pct",
+   "values": [
+    10,
+    20
+   ]
+  },
+  {
+   "id": "BLD_003_egg_storage",
+   "type": "BLD_003",
+   "effect": "egg_storage_add",
+   "values": [
+    4,
+    8
+   ]
+  },
+  {
+   "id": "BLD_009_speed",
+   "type": "BLD_009",
+   "effect": "research_duration_reduction_pct",
+   "values": [
+    5,
+    10
+   ]
+  },
+  {
+   "id": "BLD_009_free_finish",
+   "type": "BLD_009",
+   "effect": "research_free_finish_minutes",
+   "values": [
+    5,
+    10
+   ]
+  }
+ ],
+ "specialization_change": {
+  "second_tier_era": 4,
+  "cost_percent": 20,
+  "seconds": [
+   7200,
+   7200,
+   7200,
+   21600,
+   21600
+  ]
+ },
+ "weekend": {
+  "cut": 20,
+  "seconds": 172800
+ },
+ "free_finish": [
+  300,
+  600,
+  900,
+  1200,
+  1800
+ ]
+}

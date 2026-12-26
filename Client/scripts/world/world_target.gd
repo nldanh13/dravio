@@ -1,8 +1,8 @@
 class_name WorldTarget
 extends StaticBody3D
-## Vùng chạm của một công trình, con rồng hoặc ô đất. Camera bắn tia vào đây.
+## Vùng chạm của một công trình, con rồng, chướng ngại hoặc ô đất. Camera bắn tia vào đây.
 
-enum Kind { BUILDING, DRAGON, SPOT }
+enum Kind { BUILDING, DRAGON, SPOT, OBSTACLE, EDGE, DECOR, LEADER }
 
 const LAYER: int = 2
 

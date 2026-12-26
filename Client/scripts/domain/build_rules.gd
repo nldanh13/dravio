@@ -5,9 +5,18 @@ extends RefCounted
 const BUILD: String = "UI_building_build"
 const UPGRADE: String = "UI_building_upgrade"
 const COLLECT: String = "UI_building_collect"
+const CANCEL: String = "UI_building_cancel"
+const MOVE: String = "building.move"
+const QUEUE: String = "build.queue"
+const UNQUEUE: String = "build.unqueue"
+const RAISE: String = "build.raise"
+const QUEUE_BASE: int = 2
+const QUEUE_MAX: int = 5
 
 
 static func build_error(def: Catalog.Building, state: IslandState) -> String:
+	if not is_open(def, state):
+		return "FEATURE_LOCKED"
 	var hq: int = state.account.hq_level
 	var owned: int = state.count_of_type(def.id)
 	if hq < def.unlock_hq or (owned >= def.max_at(hq) and owned < def.max_instances):
@@ -17,6 +26,17 @@ static func build_error(def: Catalog.Building, state: IslandState) -> String:
 	return _affordable(def.build_cost(owned), state)
 
 
+## Đủ mọi điều kiện, chỉ thiếu thợ rảnh: xếp hàng, thợ xong việc sẽ xây.
+static func can_queue_new(def: Catalog.Building, state: IslandState) -> bool:
+	return has_queue(state) and state.build_orders.size() < queue_capacity(state) and build_error(def, state) == "NO_BUILDER" and \
+		_payable(def.build_cost(state.count_of_type(def.id)), state).is_empty()
+
+
+## Học viện chỉ xây được khi máy chủ mở nghiên cứu.
+static func is_open(def: Catalog.Building, state: IslandState) -> bool:
+	return def.id != ResearchCatalog.ACADEMY or state.research.enabled
+
+
 static func upgrade_error(building: BuildingState, state: IslandState) -> String:
 	var def: Catalog.Building = Catalog.p1().building(building.type_id)
 	var next: Catalog.BuildingLevel = def.level(building.level + 1) if def != null else null
@@ -24,21 +44,77 @@ static func upgrade_error(building: BuildingState, state: IslandState) -> String
 		return "MAX_LEVEL"
 	if state.account.hq_level < next.min_hq:
 		return "HQ_LOCKED"
-	if state.construction_job(building.id) != null:
+	if state.construction_job(building.id) != null or waiting(building.id, state) > 0:
 		return "BUSY"
 	return _affordable(next.cost, state)
 
 
-static func build_payload(def: Catalog.Building, cell: Vector2i) -> String:
-	return "type=%s&x=%d&y=%d&rot=0" % [def.id, cell.x, cell.y]
+## Hàng chờ xây mở cùng nghiên cứu.
+static func has_queue(state: IslandState) -> bool:
+	return state.research.enabled and state.account.tutorial_done
 
 
-static func can_place(def: Catalog.Building, cell: Vector2i, state: IslandState) -> bool:
-	var low: int = (Catalog.ISLAND_SIZE - Catalog.UNLOCKED_GRID) / 2
-	var area: Rect2i = Rect2i(cell, Vector2i.ONE * def.footprint)
-	if not Rect2i(low, low, Catalog.UNLOCKED_GRID, Catalog.UNLOCKED_GRID).encloses(area):
+## Đã giữ đất nhưng chưa có thợ nào bắt đầu xây.
+static func is_waiting_new(building: BuildingState, state: IslandState) -> bool:
+	return building.level == 0 and state.construction_job(building.id) == null and waiting(building.id, state) > 0
+
+
+static func queue_capacity(state: IslandState) -> int:
+	return mini(QUEUE_MAX, QUEUE_BASE + ResearchRules.total("build_queue_slots", state))
+
+
+## Số cấp của công trình này đang chờ thợ.
+static func waiting(building_id: String, state: IslandState) -> int:
+	var count: int = 0
+	for order: BuildOrder in state.build_orders:
+		if order.building_id == building_id:
+			count += 1
+	return count
+
+
+## Cấp sẽ xếp tiếp theo, sau việc đang làm và các cấp đã xếp.
+static func queue_level(building: BuildingState, state: IslandState) -> int:
+	return building.level + (1 if state.construction_job(building.id) != null else 0) + waiting(building.id, state) + 1
+
+
+static func queue_error(building: BuildingState, state: IslandState) -> String:
+	var def: Catalog.Building = Catalog.p1().building(building.type_id)
+	var next: Catalog.BuildingLevel = def.level(queue_level(building, state)) if def != null else null
+	if next == null:
+		return "MAX_LEVEL"
+	if state.account.hq_level < next.min_hq:
+		return "HQ_LOCKED"
+	if state.build_orders.size() >= queue_capacity(state):
+		return "QUEUE_FULL"
+	return _payable(next.cost, state)
+
+
+static func order_payload(index: int) -> String:
+	return "index=%d" % index
+
+
+static func build_payload(def: Catalog.Building, cell: Vector2i, turn: int = 0) -> String:
+	return "type=%s&x=%d&y=%d&rot=%d" % [def.id, cell.x, cell.y, turn]
+
+
+## [param moving] là công trình đang dời nên không tự vướng chính nó.
+static func can_place(def: Catalog.Building, cell: Vector2i, state: IslandState, moving: String = "") -> bool:
+	return is_free(Rect2i(cell, Vector2i.ONE * def.footprint), state, moving)
+
+
+## Nằm trong phần đảo đã mở và không vướng công trình, đường, chướng ngại hay trang trí.
+static func is_free(area: Rect2i, state: IslandState, moving: String = "") -> bool:
+	if not LandRules.area(state).encloses(area):
 		return false
+	if ObstacleRules.covers(state, area) or DecorRules.covers(state, area, moving) or area.has_point(JourneyRules.tree_cell(state)) or JourneyRules.road_cells(state).any(area.has_point):
+		return false
+	for x: int in range(area.position.x, area.end.x):
+		for y: int in range(area.position.y, area.end.y):
+			if state.roads.has(Vector2i(x, y)):
+				return false
 	for other: BuildingState in state.buildings:
+		if other.id == moving:
+			continue
 		var other_def: Catalog.Building = Catalog.p1().building(other.type_id)
 		var size: int = other_def.footprint if other_def != null else 3
 		if area.intersects(Rect2i(other.x, other.y, size, size)):
@@ -46,12 +122,107 @@ static func can_place(def: Catalog.Building, cell: Vector2i, state: IslandState)
 	return true
 
 
-## Ô trống gần [param around] nhất, tìm theo vòng vuông nở dần; (-1, -1) nếu hết chỗ.
-static func nearest_free(def: Catalog.Building, around: Vector2i, state: IslandState) -> Vector2i:
-	for radius: int in Catalog.UNLOCKED_GRID:
+## Các loại công trình xây được ở cấp Nhà chính hiện tại, không kể thứ có sẵn từ đầu.
+static func unlocked(state: IslandState) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for def: Catalog.Building in Catalog.p1().buildings:
+		if not def.prebuilt and is_open(def, state) and state.account.hq_level >= def.unlock_hq:
+			out.append(def.id)
+	return out
+
+
+## Lên [param level] thì được gì, mỗi ý một mẩu ngắn. Sản lượng và sức chứa tính cả phần thêm đang có.
+static func gains(building: BuildingState, level: int, state: IslandState) -> PackedStringArray:
+	var def: Catalog.Building = Catalog.p1().building(building.type_id)
+	var before: Catalog.BuildingLevel = def.level(level - 1)
+	var after: Catalog.BuildingLevel = def.level(level)
+	var out: PackedStringArray = []
+	if before == null or after == null:
+		return out
+	if building.type_id == IslandState.HQ:
+		# Thẻ chỉ kể thứ lớn nhất, đủ danh sách thì ở màn Tiến trình.
+		out.append(ProgressRules.unlocks(level, state)[0].text)
+	elif building.type_id == IslandState.NEST:
+		var eggs: int = HatchRules.egg_base_at(level - 1)
+		if HatchRules.egg_base_at(level) > eggs:
+			out.append(_gain("ui.bld.gain.eggs", eggs, HatchRules.egg_base_at(level)))
+	elif after.rate > 0:
+		var now: Catalog.BuildingLevel = def.level(building.level)
+		var scale: float = building.rate_per_hour_milli / 1000.0 / now.rate if now != null and now.rate > 0 else 1.0
+		var extra: float = float(building.buffer_cap - now.capacity) / now.rate if now != null and now.rate > 0 else 0.0
+		out.append(_gain("ui.bld.gain.rate", int(before.rate * scale), int(after.rate * scale)))
+		out.append(_gain("ui.bld.gain.capacity", int(before.capacity + before.rate * extra), int(after.capacity + after.rate * extra)))
+	elif after.protection > 0:
+		out.append(_gain("ui.bld.gain.protection", before.protection, after.protection))
+	return out
+
+
+static func _gain(key: String, before: int, after: int) -> String:
+	return I18n.t(key, {"a": I18n.number(before), "b": I18n.number(after)})
+
+
+## "Thiếu 120 gỗ, 30 đá", rỗng khi đủ.
+static func missing_text(cost: Dictionary[String, int], state: IslandState) -> String:
+	var parts: PackedStringArray = []
+	for id: String in cost:
+		if state.balance(id) < cost[id]:
+			parts.append("%s %s" % [I18n.number(cost[id] - state.balance(id)), I18n.t("res." + id).to_lower()])
+	return I18n.t("ui.bld.short", {"what": ", ".join(parts)}) if not parts.is_empty() else ""
+
+
+## Vì sao không đặt được ở đây, nói bằng chữ (S24 §2.4); rỗng nếu đặt được.
+static func blocked_text(area: Rect2i, state: IslandState, moving: String = "") -> String:
+	if is_free(area, state, moving):
+		return ""
+	if not LandRules.area(state).encloses(area):
+		return I18n.t("ui.place.outside")
+	for other: BuildingState in state.buildings:
+		var def: Catalog.Building = Catalog.p1().building(other.type_id)
+		if other.id != moving and def != null and area.intersects(Rect2i(other.x, other.y, def.footprint, def.footprint)):
+			return I18n.t("ui.place.overlap_building", {"name": I18n.name_of(def.name)})
+	for obstacle: ObstacleState in state.wild.values():
+		if area.intersects(ObstacleRules.footprint(obstacle)):
+			return I18n.t("ui.place.obstacle", {"name": ObstacleRules.name_of(obstacle.type_id)})
+	for item: Decoration in state.decor.values():
+		if item.id != moving and area.intersects(DecorRules.area(item)):
+			return I18n.t("ui.place.overlap_building", {"name": DecorRules.name_of(item.type_id)})
+	if state.roads.keys().any(area.has_point):
+		return I18n.t("ui.place.overlap_road")
+	return I18n.error_text("CELL_OCCUPIED")
+
+
+## Hủy hoàn một nửa, làm tròn xuống.
+static func refund(job: JobState) -> Dictionary[String, int]:
+	var back: Dictionary[String, int] = {}
+	for resource: String in job.cost:
+		if job.cost[resource] > 1:
+			back[resource] = job.cost[resource] / 2
+	return back
+
+
+## Khi hủy cấp đang nâng, các cấp sau của cùng công trình không thể tiếp tục.
+## Tách số đã giữ khỏi khoản hoàn một nửa của việc đang chạy.
+static func released_orders(job: JobState, state: IslandState) -> Dictionary[String, int]:
+	var held: Dictionary[String, int] = {}
+	for order: BuildOrder in state.build_orders:
+		if order.building_id != job.target_id:
+			continue
+		for resource: String in order.cost:
+			held[resource] = held.get(resource, 0) + order.cost[resource]
+	return held
+
+
+## [param turn] là góc xoay theo chiều kim đồng hồ: 0, 90, 180 hoặc 270.
+static func move_payload(cell: Vector2i, turn: int = 0) -> String:
+	return "x=%d&y=%d&rot=%d" % [cell.x, cell.y, turn]
+
+
+## Chỗ trống [param size] ô mỗi cạnh gần [param around] nhất, tìm theo vòng vuông nở dần; (-1, -1) nếu hết chỗ.
+static func nearest_free(size: int, around: Vector2i, state: IslandState) -> Vector2i:
+	for radius: int in LandRules.grid(state):
 		for dy: int in range(-radius, radius + 1):
 			for dx: int in range(-radius, radius + 1):
-				if maxi(absi(dx), absi(dy)) == radius and can_place(def, around + Vector2i(dx, dy), state):
+				if maxi(absi(dx), absi(dy)) == radius and is_free(Rect2i(around + Vector2i(dx, dy), Vector2i.ONE * size), state):
 					return around + Vector2i(dx, dy)
 	return Vector2i(-1, -1)
 
@@ -59,7 +230,41 @@ static func nearest_free(def: Catalog.Building, around: Vector2i, state: IslandS
 static func _affordable(cost: Dictionary[String, int], state: IslandState) -> String:
 	if state.free_builders() < 1:
 		return "NO_BUILDER"
+	return _payable(cost, state)
+
+
+static func _payable(cost: Dictionary[String, int], state: IslandState) -> String:
 	for resource: String in cost:
 		if state.balance(resource) < cost[resource]:
 			return "INSUFFICIENT"
 	return ""
+
+
+## Mã các công trình vừa xây hoặc nâng xong giữa hai bản đảo. Hủy việc thì không tính.
+static func finished(before: IslandState, after: IslandState) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for job: JobState in before.jobs:
+		if not job.is_construction() or job.target_id.is_empty():
+			continue
+		# Hàng chờ có thể đã cho nhà này xây tiếp cấp sau nữa, nên nhìn cấp chứ không nhìn việc.
+		var old: BuildingState = before.building(job.target_id)
+		var building: BuildingState = after.building(job.target_id)
+		if building != null and building.level >= job.target_level and (old == null or old.level < job.target_level):
+			out.append(building.id)
+	return out
+
+
+## Mã các công trình có đệm vơi đi giữa hai bản đảo, tức là vừa được thu.
+static func drained(before: IslandState, after: IslandState, now: int) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for building: BuildingState in after.buildings:
+		var old: BuildingState = before.building(building.id)
+		if old != null and building.is_producer() and old.buffer_at(now) > building.buffer_at(now):
+			out.append(building.id)
+	return out
+
+
+## Thời gian xây mới, hoặc "Xong ngay" khi ngắn tới mức được xong miễn phí (S24 §1.3).
+static func time_text(def: Catalog.Building, state: IslandState) -> String:
+	var seconds: int = ResearchRules.build_seconds(def.level(1).seconds, state)
+	return I18n.t("ui.research.instant") if seconds <= SpecRules.free_seconds(state) else I18n.t("ui.bld.time", {"t": I18n.countdown(seconds)})

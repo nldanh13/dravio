@@ -74,6 +74,8 @@ jobs:
         run: |
           dotnet build Backend/IslandServer -c Release
           npm ci --prefix Backend/Realtime
+      - name: Mô phỏng tạm dừng và nối lại với lệnh đang chờ trong Godot headless
+        run: node Client/tools/check-pause-resume.mjs
       - name: Mở game trên máy ảo Android 14, màn 20:9
         run: |
           set -euo pipefail
@@ -85,12 +87,16 @@ jobs:
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd" PATH="$ANDROID_HOME/platform-tools:$PATH"
           mkdir -p "$ANDROID_AVD_HOME" android-shots
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n phone -k "$image" -d pixel_6 --force
+          # Gradle còn chạy nền sau khi dựng AAB và vẫn ghi vào ~/.gradle; phải tắt hẳn rồi mới xóa được.
+          pkill -f 'GradleDaemon|KotlinCompileDaemon' || true
+          timeout 60 bash -c 'while pgrep -f "[G]radleDaemon|[K]otlinCompileDaemon" > /dev/null; do sleep 1; done'
           # Máy chạy còn ít chỗ: bỏ phần dựng AAB và thu nhỏ bộ nhớ máy ảo.
           rm -rf Client/android Client/build/Dravio.aab "$HOME/.gradle"
           sed -i '/^disk.dataPartition.size/d' "$ANDROID_AVD_HOME/phone.avd/config.ini"
           echo 'disk.dataPartition.size=3G' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
           DRAVIO_ANDROID_ABI=x86_64 node Client/tools/build-android.mjs
-          "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -memory 3072 -gpu swiftshader_indirect > android-shots/emulator.log 2>&1 &
+          # swiftshader_indirect dùng bộ OpenGL cũ không vẽ được cảnh 3D của Godot; swangle là ANGLE trên Vulkan bằng CPU.
+          "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -memory 3072 -gpu swangle_indirect > android-shots/emulator.log 2>&1 &
           emulator=$!
           for _ in $(seq 120); do
             [ "$(timeout 5 adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && booted=1 && break
