@@ -399,11 +399,15 @@ static func bit_mesh(id: FxLibrary.Bit) -> QuadMesh:
 			material.albedo_texture = ImageTexture.create_from_image(_draw_bit(i as FxLibrary.Bit))
 			var mesh: QuadMesh = QuadMesh.new()
 			mesh.material = material
+			if i == FxLibrary.Bit.PUFF:
+				var clay: ShaderMaterial = ShaderMaterial.new()
+				clay.shader = shader("puff")
+				mesh.material = clay
 			_bit_meshes.append(mesh)
 	return _bit_meshes[id]
 
 
-## Vẽ dạng hạt trắng, viền mềm; màu do hệ hạt nhuộm.
+## Vẽ dạng hạt trắng, màu do hệ hạt nhuộm. Hạt hơi (PUFF) có shader riêng: shaders/fx/puff.gdshader.
 static func _draw_bit(id: FxLibrary.Bit) -> Image:
 	var image: Image = Image.create_empty(BIT_PIXELS, BIT_PIXELS, false, Image.FORMAT_RGBA8)
 	for y: int in BIT_PIXELS:
@@ -420,10 +424,6 @@ static func _draw_bit(id: FxLibrary.Bit) -> Image:
 					depth = 0.6 - Vector2(p.x * lerpf(2.4, 1.0, (p.y + 1.0) / 2.0), p.y - 0.25 if p.y > 0.25 else (p.y - 0.25) * 0.5).length()
 				FxLibrary.Bit.LEAF:
 					depth = 1.05 - Vector2(absf(p.x) + 0.62, p.y * 0.95).length()
-				FxLibrary.Bit.PUFF:
-					# Cụm hơi: ba khối mềm chồng nhau.
-					for lobe: Vector3 in [Vector3(-0.25, 0.12, 0.6), Vector3(0.28, 0.05, 0.55), Vector3(0.0, -0.25, 0.5)] as Array[Vector3]:
-						depth = maxf(depth, pow(maxf(0.0, 1.0 - Vector2(p.x - lobe.x, p.y - lobe.y).length() / lobe.z), 1.3) * 0.14)
 				FxLibrary.Bit.BUBBLE:
 					depth = maxf(0.12 - absf(p.length() - 0.72), 0.1 - (p - Vector2(-0.3, -0.32)).length() * 0.5)
 				FxLibrary.Bit.PLUS:
