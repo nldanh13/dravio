@@ -38,7 +38,7 @@ const FACE_FRAME: Dictionary[String, Vector3] = {
 	"DRG_015": Vector3(-0.04, 0.0, 0.83),
 	"DRG_016": Vector3(0.022, 0.0, 1.14),
 	"DRG_017": Vector3(0.0, 0.17, 0.0),
-	"DRG_018": Vector3(0.005, -0.16, 1.03),
+	"DRG_018": Vector3(-0.02, 0.02, 0.92),
 	"DRG_019": Vector3(-0.035, 0.035, 0.83),
 	"DRG_021": Vector3(0.0, -0.045, 0.0),
 	"DRG_022": Vector3(-0.02, -0.03, 0.0),
