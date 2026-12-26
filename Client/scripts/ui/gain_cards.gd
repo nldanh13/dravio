@@ -29,6 +29,17 @@ func _init() -> void:
 	hide()
 
 
+func _ready() -> void:
+	# Thanh tiêu đề và dải tài nguyên cao khác nhau: mở hay đóng cửa sổ thì hàng thẻ đổi chỗ theo.
+	Router.opened.connect(func(_screen: Control) -> void: _settle())
+	Router.emptied.connect(_settle)
+
+
+func _settle() -> void:
+	if in_lane():
+		position.y = top()
+
+
 ## [param at] là chỗ ngón tay vừa chạm; [param aside] là né lên mép trên.
 func pop(list: Array[Reward], at: Vector2, aside: bool = false) -> void:
 	if _tween != null:
@@ -67,7 +78,7 @@ func pop(list: Array[Reward], at: Vector2, aside: bool = false) -> void:
 		card.modulate.a = 0.0
 		card.create_tween().tween_callback(Juice.pop_in.bind(card, 0.7)).set_delay(i * STEP)
 	_tween.tween_interval(STAY + get_child_count() * STEP)
-	_tween.tween_property(self, "position:y", position.y - (70.0 if vertical else 14.0), RISE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_tween.tween_property(self, "position:y", -70.0 if vertical else -14.0, RISE).as_relative().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	_tween.parallel().tween_property(self, "modulate:a", 0.0, RISE)
 	_tween.tween_callback(hide)
 

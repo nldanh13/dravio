@@ -62,6 +62,9 @@ func test_cards_step_aside_while_a_window_is_open() -> void:
 	cards.pop(list, Vector2(640, 500), true)
 	check(is_equal_approx(cards.position.y, GainCards.top()), "in the title bar")
 	equal((cards.get_child(0).find_children("*", "Label", true, false)[0] as Label).text, "+25", "the picture names it in a row")
+	cards.position.y = GainCards.IN_TITLE
+	Router.emptied.emit()
+	check(is_equal_approx(cards.position.y, GainCards.UNDER_HUD), "below the resource bar once the window closes")
 	area.free()
 
 
