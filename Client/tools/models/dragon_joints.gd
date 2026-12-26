@@ -33,7 +33,7 @@ class Chain:
 				total += _step(places[i], places[i + 1]) if i + 1 < places.size() else 0.0
 			_end = total
 		if by_height:
-			return places[0].y - point.y
+			return places[0].y - (point.y if names.size() < 4 else _bird_height(point))
 		var best: float = INF
 		var found: float = 0.0
 		for i: int in places.size() - 1:
@@ -45,6 +45,13 @@ class Chain:
 				best = gap
 				found = _starts[i] + t * way.length()
 		return found
+
+	## Ngón chim xòe xa ống chân nên tính là thấp hơn: cả mặt trên lẫn gan ngón cùng theo một khớp, không bị xé khi nhấc chân.
+	func _bird_height(point: Vector3) -> float:
+		var ankle: Vector3 = places[2]
+		var stalk: Vector3 = ankle.lerp(places[3], clampf((ankle.y - point.y) / (ankle.y - places[3].y), 0.0, 1.0))
+		var away: float = Vector2(point.x - stalk.x, point.z - stalk.z).length() / places[0].y
+		return point.y - maxf(away - 0.05, 0.0) * 2.0 * places[0].y * (1.0 - smoothstep(0.5, 0.95, (point.y - places[3].y) / (ankle.y - places[3].y)))
 
 	func _step(from: Vector3, to: Vector3) -> float:
 		return from.y - to.y if by_height else from.distance_to(to)
@@ -205,12 +212,27 @@ func _leg(tag: String, places: Dictionary[String, Vector3]) -> Chain:
 	var heights: PackedFloat32Array = BIRD_LEG if bird else LEG
 	# Chân sau: gối đưa ra trước, cổ chân lùi. Chân trước ngược lại: khuỷu lùi, cổ tay đưa ra trước.
 	var fore: float = -1.0 if tag.contains("_f") else 1.0
+	# Có loài đuôi chạm đất còn bàn chân cao hơn một chút, nên gốc ngón tính từ gan bàn chân thật.
+	var sole: float = _sole(made.old) if bird else 0.0
 	for i: int in heights.size():
-		var at: Vector3 = _middle(made.old, hip, places[made.old[1]], hip.y * heights[i])
+		var at: Vector3 = _middle(made.old, hip, places[made.old[1]], hip.y * heights[i] + (sole if i == 2 else 0.0))
 		at.z += [0.05, -0.03, 0.0][i] * fore * hip.y
 		made.places.append(at)
 	made.places.append(Vector3(made.places[-1].x, 0.0, made.places[-1].z))
 	return made
+
+
+## Độ cao thấp nhất của phần da theo hẳn xương chân.
+func _sole(old: PackedStringArray) -> float:
+	var low: float = INF
+	for i: int in _points.size():
+		var held: float = 0.0
+		for k: int in range(i * 4, i * 4 + 4):
+			if old.has(_names[_bones[k]]):
+				held += _weights[k]
+		if held > 0.6:
+			low = minf(low, _points[i].y)
+	return low if low < INF else 0.0
 
 
 ## Tâm của ống chân ở độ cao [param height].
@@ -262,8 +284,11 @@ func _weigh(body: MeshInstance3D, entries: PackedStringArray, chains: Array[Chai
 				share[index[title]] = share.get(index[title], 0.0) + _weights[k]
 		for chain: Chain in held.keys():
 			# Da giữa bụng cũng dính chút đùi, gập chân là bụng bị kéo theo. Phần đó trả về cho thân.
+			# Họ chim chỉ từ gối trở lên: ngón chân bên trong cũng gần giữa thân, trả về thì bàn chân bị kéo thành mảng.
 			if chain.by_height:
 				var part: float = held[chain] * (1.0 - smoothstep(0.2, 0.6, _points[i].x / chain.places[0].x))
+				if chain.names.size() > 3:
+					part *= smoothstep(0.45, 0.7, _points[i].y / chain.places[0].y)
 				held[chain] -= part
 				held[chains[0]] = held.get(chains[0], 0.0) + part
 		for chain: Chain in held:

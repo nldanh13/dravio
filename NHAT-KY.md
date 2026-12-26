@@ -13,11 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
-## 26/12/2026 · Lời báo và nút việc kế tiếp đọc được trọn
+## 26/12/2026 · Rồng thở và bước bằng cả đùi, vai
 
-- Thẻ quà và dòng báo ở mép trên thay phiên nhau, không còn đè lên nhau lúc nhận thưởng nhiệm vụ. Câu báo lỗi khi vừa chạm thì hiện ngay.
-- Nút việc kế tiếp trên đảo ghi trọn việc phải làm, dài thì xuống hai dòng. Bước thứ mấy của Hành trình xem trong màn Nhiệm vụ.
-- Máy khựng một nhịp đúng lúc chạm thì cú chạm vẫn được nhận. Trước đây game tưởng là nhấn giữ nên bỏ qua, có lúc làm phần hướng dẫn đứng lại.
+- Ngực và bụng phồng xẹp theo hơi thở, khớp với từng động tác: ngủ thở sâu, thủ thế nín hơi, hít căng ngực rồi mới phun. Là một phép đẩy da trong shader, không thêm khớp.
+- Đùi và vai của 24 loài có chân trước đây dính vào thân nên chỉ cẳng chân động đậy. Nay cả chân đi từ hông (`tools/art/free_legs.py`).
+- Cánh phải DRG_009, cánh và đuôi DRG_021 theo đúng xương của mình (`tools/art/seat_wings.py`). Bàn chân họ chim không còn bị kéo thành mảng khi đi, ngồi. Mí mắt DRG_001 lúc nhắm hết bị đen.
 
 ## 26/12/2026 · Rồng há được miệng, vểnh được tai
 
@@ -102,6 +102,12 @@
 - Android coi đây là ứng dụng mới: gỡ bản cũ rồi chạy `play-android.mjs --new`. Đảo chơi thử trên máy tính giữ nguyên.
 - Trên máy tính, lần mở đầu tiên game tự chuyển cài đặt và lệnh chưa gửi sang thư mục mới.
 - Sau khi cập nhật phải dựng lại máy chủ: `dotnet build -c Release Backend/IslandServer`. Secret ký thử đổi thành `WINGS_TRIAL_KEYSTORE`.
+
+## 26/12/2026 · Lời báo và nút việc kế tiếp đọc được trọn
+
+- Thẻ quà và dòng báo ở mép trên thay phiên nhau, không còn đè lên nhau lúc nhận thưởng nhiệm vụ. Câu báo lỗi khi vừa chạm thì hiện ngay.
+- Nút việc kế tiếp trên đảo ghi trọn việc phải làm, dài thì xuống hai dòng. Bước thứ mấy của Hành trình xem trong màn Nhiệm vụ.
+- Máy khựng một nhịp đúng lúc chạm thì cú chạm vẫn được nhận. Trước đây game tưởng là nhấn giữ nên bỏ qua, có lúc làm phần hướng dẫn đứng lại.
 
 ## 26/12/2026 · Bản đồ quần đảo thoáng hơn
 

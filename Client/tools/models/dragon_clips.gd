@@ -25,6 +25,8 @@ const STAND_INS: Dictionary[String, String] = {"spine_02": "chest", "spine_01": 
 ## Đuôi trong clip viết sẵn chỉ ghi ở đốt đầu: mỗi đốt sau làm lại động tác ấy trễ chừng này giây và nhẹ dần.
 const TAIL_LAG: float = 0.07
 const TAIL_FADE: float = 0.8
+## Hơi thở là một tham số của da (dragon_paint.gdshaderinc), không phải xương.
+const BREATH: NodePath = ^"Skeleton/Body:instance_shader_parameters/breath"
 ## Xương chỉ để kéo giãn theo gen, không chuyển động.
 const STILL: PackedStringArray = ["root", "horns", "tip", "eyes", "lids", "face"]
 ## Tai, mào và chót cánh nhẹ nên tới sau thân chừng này giây.
@@ -80,6 +82,11 @@ func _animation(clip: String, base: Vector3) -> Animation:
 	for key: Vector2 in _eyes(clip, length):
 		animation.scale_track_insert_key(eyes, key.x, SHUT.lerp(Vector3.ONE, key.y))
 		animation.scale_track_insert_key(lids, key.x, Vector3.ONE.lerp(NO_LIDS, key.y))
+	var lungs: int = animation.add_track(Animation.TYPE_VALUE)
+	animation.track_set_path(lungs, BREATH)
+	for step: int in ceili(length * 10.0) + 1:
+		var t: float = minf(step / 10.0, length)
+		animation.track_insert_key(lungs, t, snappedf(_lungs(clip, t / length, length), 0.01))
 	for step: int in steps + 1:
 		var t: float = length * step / steps
 		_pose_at(clip, fposmod(t - LIMP, length) if LOOPS.has(clip) else maxf(t - LIMP, 0.0), length)
@@ -245,6 +252,21 @@ static func _key(t: float, keys: Array[Vector2]) -> float:
 static func _breath(part: float) -> float:
 	var at: float = fposmod(part, 1.0)
 	return smoothstep(0.0, 0.4, at) - smoothstep(0.42, 0.95, at)
+
+
+## Hơi trong lồng ngực ở [param part] của clip: 0 là dáng nghỉ, 1 là hít căng, âm là hóp lại. Shader làm da ngực và bụng phồng theo.
+static func _lungs(clip: String, part: float, length: float) -> float:
+	match clip:
+		"sleep", "sleep_left", "sleep_right": return 1.2 * (0.5 - 0.5 * cos(TAU * part))
+		"walk", "walk_young", "walk_tired", "swim": return 0.45 * _breath(part)
+		"guard": return 0.35 + 0.5 * _breath(part * 2.0)
+		# Hít đầy ngực rồi dồn hết hơi ra theo đòn.
+		"breathe": return _key(part, [Vector2(0, 0), Vector2(0.24, 1.45), Vector2(0.32, 1.5), Vector2(0.8, -0.45), Vector2(1, 0)])
+		"attack": return _key(part, [Vector2(0, 0), Vector2(0.36, 0.9), Vector2(0.52, -0.3), Vector2(1, 0)])
+		"yawn": return _key(part, [Vector2(0, 0), Vector2(0.5, 1.4), Vector2(0.62, 1.4), Vector2(0.9, -0.2), Vector2(1, 0)])
+		"hit": return -0.4 * sin(PI * part)
+		"defeat": return _key(part, [Vector2(0, 0), Vector2(0.4, 0.6), Vector2(1, -0.3)])
+		_: return _breath(part * maxf(roundf(length / 3.0), 1.0))
 
 
 ## Đuôi vung theo [param swing] (giây -> (ngẩng, quay trái)), đốt sau trễ hơn đốt trước [param lag] giây và vung rộng hơn.
