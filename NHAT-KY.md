@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Rồng và người trên đảo không còn che nhà
+
+- Trên đảo, rồng còn 62% cỡ cũ và người còn khoảng 54%, nên thấp hơn hoặc ngang mái nhà. Trong trận, chân dung và các màn khác rồng giữ nguyên cỡ.
+- Đá nhỏ lại một chút. Đảo mở ra ở góc nhìn xa hơn khoảng 12%; ai đã tự thu phóng thì game vẫn giữ mức cũ.
+- Giàn giáo quanh Nhà chính được làm lại với nhiều chi tiết hơn, thanh gỗ không còn rách thành mảnh nhọn.
+
 ## 26/12/2026 · Bốn màn không còn vỡ bố cục khi chữ to hoặc tên dài
 
 - Ở chữ 150%, dòng dự báo ngoại hình của con đẩy cửa sổ Lai rộng quá màn nên cả màn bị thu còn 79%. Nay dòng đó tự xuống hàng.

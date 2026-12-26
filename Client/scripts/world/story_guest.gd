@@ -13,7 +13,7 @@ const LISTEN_REACH: float = 6.0
 ## Cách góc Nhà chính bao xa và lệch sang bên bao nhiêu, mét; lấy chỗ trống đầu tiên.
 const AWAY: Array[float] = [0.8, 1.8, 3.0, 4.5]
 const ASIDE: Array[float] = [2.4, -2.4, 3.8, -3.8]
-const MARK_HEIGHT: float = 2.75
+const MARK_HEIGHT: float = 1.8
 
 static var _mark_mesh: ArrayMesh
 
@@ -76,7 +76,7 @@ func _place(chapter: String, state: IslandState) -> void:
 	if person == null:
 		person = PersonView.new(LOOKS[chapter], _paths, spot)
 		# Nhường cú chạm cho công trình và rồng phía sau như thủ lĩnh.
-		person.add_child(WorldTarget.new(WorldTarget.Kind.LEADER, TARGET, Vector3(1.1, PersonModel.HEIGHT * PersonView.SIZE.y, 1.1)))
+		person.add_child(WorldTarget.new(WorldTarget.Kind.LEADER, TARGET, Vector3(1.1, PersonModel.HEIGHT, 1.1)))
 		add_child(person)
 		_people.guest = person
 		_talk.start(randf_range(TALK.x, TALK.y))
