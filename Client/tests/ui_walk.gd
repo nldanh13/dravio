@@ -31,6 +31,9 @@ func _ready() -> void:
 	ConceptTip.left = 0
 	# Ảnh chụp luôn dưới trời sáng, chạy lúc nào cũng như nhau.
 	DayLight.fixed = 0
+	# Lượt này kiểm cả động tác vuốt rồng và tiếng chân tới tổ. Máy chạy thử có thể đang giảm chuyển động.
+	if not args.is_empty() and args[0] == "specialize":
+		Settings.reduced_motion = false
 	get_tree().create_timer(LIMIT_SECONDS).timeout.connect(_fail.bind("Timed out"))
 	Session.command_rejected.connect(func(code: String) -> void: _fail("Rejected: " + code))
 	_main = (load("res://scenes/Main.tscn") as PackedScene).instantiate()
@@ -1364,6 +1367,8 @@ func _specialize() -> void:
 	await _help_builders()
 	await _level_up()
 	await _meet_leader()
+	if _failed:
+		return
 	await _say_goodbye()
 	await _teach()
 	await _auto_feed()
@@ -2968,17 +2973,24 @@ func _meet_leader() -> void:
 			people.leader.position = beside
 			camera.focus_on(friend.position, IslandCamera.NEAR_DISTANCE)
 			await _wait(0.6)
-			# Rồng đang ngáp hay xin ăn thì chưa vuốt được, thủ lĩnh cũng đợi như người chơi thấy.
-			await _until(func() -> bool: return friend.can_be_petted(), "The dragon never stood still to be petted")
+			# stop() chỉ dừng bước chân. Phát lại pet khi đang vuốt con khác sẽ nối tiếp clip cũ.
+			await _until(func() -> bool: return not people.leader.model.is_acting() and friend.can_be_petted(), "The leader and dragon were never ready to pet")
+			if _failed:
+				return
 			friend._rest.start(20.0)
 			people.leader.stop()
 			people._rest.stop()
 			people.leader.position = friend.position + Vector3(friend.arm_length(), 0, 0)
 			people._pet(friend.dragon_id)
+			var clips: AnimationPlayer = people.leader.model.clips()
+			if clips.current_animation != "pet" or not is_zero_approx(clips.current_animation_position) or friend.clips().current_animation != "happy":
+				_fail("The leader and dragon did not start a new petting gesture together")
+				return
 			await _wait(0.8)
 			await _shot("leader_pet")
-			if not people.leader.model.is_acting():
-				_fail("The leader did not pet the dragon")
+			if clips.current_animation != "pet":
+				_fail("The leader stopped petting the dragon too soon")
+				return
 	# Ra chỗ trống. Thủ lĩnh nhường cú chạm cho rồng đi ngang sau lưng, nên có ai ở đó thì đổi chỗ khác.
 	var middle: Vector2i = IslandPaths.cell_of(camera._focus)
 	var mark: WorldTarget = people.leader.find_children("*", "WorldTarget", false, false)[0]
