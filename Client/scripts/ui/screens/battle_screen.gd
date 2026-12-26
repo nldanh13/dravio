@@ -46,7 +46,7 @@ var _notes: Array[BattleNote] = []
 var _timer: Label
 var _foes: HealthBar
 var _warning: PanelContainer
-var _speeds: Array[Button] = []
+var _speed: Button
 var _controls: Control
 var _result: BattleResult
 
@@ -246,6 +246,10 @@ func _build() -> void:
 	_notes.clear()
 	for unit: int in _replay.hp.size():
 		var bar: HealthBar = HealthBar.new(Vector2(104, 15), unit >= _replay.team_size)
+		# Dấu nguyên tố ở đầu thanh, để biết ai khắc ai mà không phải nhớ hình.
+		var sign: TextureRect = UiKit.image(Art.element(_arena.actors[unit].element), 28)
+		bar.add_child(sign)
+		sign.position = Vector2(-16, -7)
 		_overlay.add_child(bar)
 		_bars.append(bar)
 	_controls = SafeArea.new()
@@ -274,16 +278,10 @@ func _build_top() -> void:
 	state.add_child(_foes)
 	line.add_child(UiKit.panel("StripPanel", state))
 	line.add_child(UiKit.spacer())
-	_speeds.clear()
-	var speeds: HBoxContainer = UiKit.row(4)
-	for speed: int in SPEEDS:
-		var button: Button = UiKit.button("%d×" % speed, _set_speed.bind(speed), "TabButton")
-		button.custom_minimum_size.x = 64
-		button.toggle_mode = true
-		button.accessibility_name = button.text
-		speeds.add_child(button)
-		_speeds.append(button)
-	line.add_child(speeds)
+	# Một nút đổi vòng 1×, 2×, 4× thay cho ba nút.
+	_speed = UiKit.button("", func() -> void: _set_speed(SPEEDS[(SPEEDS.find(Settings.battle_speed) + 1) % SPEEDS.size()]), "TabButton")
+	_speed.custom_minimum_size.x = 84
+	line.add_child(_speed)
 	line.add_child(UiKit.button(I18n.t("ui.replay.skip"), _finish))
 	_controls.add_child(line)
 	_controls.resized.connect(_fit_title.bind(title, line))
@@ -343,8 +341,8 @@ func _refresh() -> void:
 		most += _replay.hp_max[unit]
 	_foes.set_ratio(float(left) / maxi(1, most))
 	_foes.set_text("%s %d/%d" % [I18n.t("ui.prep.enemies"), _replay.foes_standing(), _replay.foe_count()])
-	for i: int in SPEEDS.size():
-		_speeds[i].set_pressed_no_signal(SPEEDS[i] == Settings.battle_speed)
+	_speed.text = "%d×" % Settings.battle_speed
+	_speed.accessibility_name = _speed.text
 	for unit: int in _bars.size():
 		var ratio: float = float(_replay.hp[unit]) / maxi(1, _replay.hp_max[unit])
 		_bars[unit].set_ratio(ratio)

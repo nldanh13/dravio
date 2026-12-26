@@ -7355,6 +7355,10 @@
   "PvE",
   "PvE"
  ],
+ "ui.pve.whole_map": [
+  "Xem cả bản đồ",
+  "See the whole map"
+ ],
  "ui.pve.win": [
   "Giới hạn: {t}",
   "Time limit: {t}"
@@ -7471,6 +7475,10 @@
   "Xếp hàng",
   "Queue"
  ],
+ "ui.queue.after_pause": [
+  "Chờ việc đang tạm dừng",
+  "Waits for the paused work"
+ ],
  "ui.queue.all_free": [
   "Mọi thợ đang rảnh.",
   "Every builder is free."
@@ -7498,6 +7506,14 @@
  "ui.queue.remove": [
   "Bỏ khỏi hàng chờ",
   "Remove from the queue"
+ ],
+ "ui.queue.soon": [
+  "Sắp bắt đầu",
+  "Starting soon"
+ ],
+ "ui.queue.starts": [
+  "Bắt đầu sau khoảng {t}",
+  "Starts in about {t}"
  ],
  "ui.queue.title": [
   "Hàng chờ xây",

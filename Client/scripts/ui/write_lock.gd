@@ -31,7 +31,9 @@ static func guard(node: Button) -> Button:
 	if not node.is_in_group(GROUP):
 		node.add_to_group(GROUP)
 		# Màn thường đặt disabled sau khi thêm nút, nên chờ hết khung hình rồi mới khóa.
-		node.tree_entered.connect(func() -> void: _apply.call_deferred(node))
+		# Màn có thể đóng trước khi hàng đợi chạy. Chỉ lấy lại nút lúc xử lý.
+		var button: WeakRef = weakref(node)
+		node.tree_entered.connect(func() -> void: _apply(button.get_ref() as Button), Object.CONNECT_DEFERRED)
 	return node
 
 

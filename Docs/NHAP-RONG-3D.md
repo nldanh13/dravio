@@ -23,6 +23,8 @@ godot --headless --path Client -s res://tools/export_rigs.gd -- <thư mục nh�
 
 Trong Blender: File → Import → glTF 2.0. Xóa hoặc ẩn thân mẫu, đặt lưới mới vào cùng chỗ, gắn vào khung xương (Armature Deform). Được xoay hướng xương tùy ý; script nhập chỉ dùng **tên** và **vị trí khớp**.
 
+Xà long dựng với khung `pelvis`, `neck_xx`, `tail_07`…`tail_21` thì đổi khung trước: `python3 tools/art/prepare_serpent.py nguon.glb Client/art/dragons/DRG_016.glb`.
+
 ## 2. Quy ước của tệp .glb
 
 | Mục | Yêu cầu | Sai thì |
@@ -41,6 +43,7 @@ Trong Blender: File → Import → glTF 2.0. Xóa hoặc ẩn thân mẫu, đặ
 
 - **Clip chung cả họ:** chỉ clip trong tệp của sáu đại diện được dùng, và thay cho cả năm loài. Tệp của 24 loài còn lại không cần clip. Các cử chỉ khác (ngủ, làm việc, chào, ngáp...) vẫn dùng clip viết bằng code.
 - **Thời điểm chạm đòn** và **bóng của mắt** không kiểm tự động được, hãy xem bằng mắt. Khi bake AO nhớ ẩn mắt và mí, nếu không quanh mắt sẽ có quầng đen lúc rồng ngủ.
+- **Mắt vẽ thẳng lên da:** đo tâm và cỡ hai mắt vào bảng `EYES` của `tools/art/fit_lids.py` rồi chạy `python tools/art/fit_lids.py DRG_xxx`, mí sẽ áp sát da và lấy đúng màu quanh mắt.
 - **ORM:** kênh G là độ nhám, khoảng 0,15 cho mắt và tinh thể, 0,75 cho da. AO bake thẳng vào ảnh màu; kênh R và B không dùng.
 
 Xuất từ Blender: File → Export → glTF 2.0, định dạng glTF Binary, bật +Y Up và Animation, tắt Compression. Trước khi xuất chọn Object → Apply → All Transforms.
