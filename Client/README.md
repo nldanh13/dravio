@@ -57,7 +57,7 @@ node Client/tools/check-toolchain.mjs                         # đúng phiên b�
 | `scripts/core` | Kết nối, mã hóa gói tin, phiên chơi, lưu lệnh đang chờ, ngôn ngữ, cài đặt, âm thanh |
 | `scripts/domain` | Đọc danh mục và tính phần hiển thị: hướng dẫn, nhiệm vụ, ô xây, ấp, lai, kỹ năng, trang bị, túi, thư, luật ra trận, đọc nhật ký trận |
 | `scripts/world` | Đảo 3D, camera, công trình, rồng, sân đấu và kẻ địch |
-| `assets/models` | Công trình và vật trên đảo và kẻ địch nhập từ `art/buildings`, `art/props`, `art/enemies` bằng `tools/import_buildings.gd`; 30 loài rồng và chuyển động sinh bằng `tools/build_models.gd`. Không sửa tay |
+| `assets/models` | Công trình và vật trên đảo và kẻ địch nhập từ `art/buildings`, `art/props`, `art/enemies` bằng `tools/import_buildings.gd`; người từ `art/people` bằng `tools/import_people.gd`; 30 loài rồng và chuyển động sinh bằng `tools/build_models.gd`. Không sửa tay |
 | `scripts/ui` | Bộ khung giao diện, HUD và các màn hình |
 | `assets/icons` | Hình trứng, vật phẩm, trang bị, huy hiệu, dấu mùa, sinh bằng `tools/generate-icons.mjs`, không sửa tay |
 | `data` | `catalog.json`, `pve.json`, `research.json` và `world.json` sinh từ GameData bằng `tools/generate-catalog.mjs`, không sửa tay |
