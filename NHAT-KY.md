@@ -34,6 +34,12 @@
 - Đá nhỏ lại một chút. Đảo mở ra ở góc nhìn xa hơn khoảng 12%; ai đã tự thu phóng thì game vẫn giữ mức cũ.
 - Giàn giáo quanh Nhà chính được làm lại với nhiều chi tiết hơn, thanh gỗ không còn rách thành mảnh nhọn.
 
+## 26/12/2026 · 25 kẻ địch có hình riêng
+
+- Mọi kẻ địch và trùm PvE được nặn lại theo ảnh mẫu của chủ dự án: bọ, cua, nhện, sói, dơi, chim, người đá, linh hồn, rắn và thằn lằn. Trùm đội vương miện. Trước đây chúng là vài khối ghép thô. Chỉ số không đổi.
+- Trong trận, kẻ địch hơi quay về phía người xem nên thấy rõ mặt.
+- Cây đổ là cây sồi nằm thật, có gốc rễ. Trụ đá và cổng đá trang trí có bệ dưới chân. Miệng của người trên đảo nhỏ và nhạt hơn, không còn như bị lem.
+
 ## 26/12/2026 · Bốn màn không còn vỡ bố cục khi chữ to hoặc tên dài
 
 - Ở chữ 150%, dòng dự báo ngoại hình của con đẩy cửa sổ Lai rộng quá màn nên cả màn bị thu còn 79%. Nay dòng đó tự xuống hàng.
