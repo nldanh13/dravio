@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dra2o1whyd4yg"
-path.bptc="res://.godot/imported/DragonEgg.png-f128e548ccb1659db5f3804a01597042.bptc.ctex"
-path.astc="res://.godot/imported/DragonEgg.png-f128e548ccb1659db5f3804a01597042.astc.ctex"
+uid="uid://blrs2aahbvr4p"
+path.bptc="res://.godot/imported/Egg_Dark.png-f3d28ac5903043daff7530a62b5fcf82.bptc.ctex"
+path.astc="res://.godot/imported/Egg_Dark.png-f3d28ac5903043daff7530a62b5fcf82.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/models/buildings/DragonEgg.png"
-dest_files=["res://.godot/imported/DragonEgg.png-f128e548ccb1659db5f3804a01597042.bptc.ctex", "res://.godot/imported/DragonEgg.png-f128e548ccb1659db5f3804a01597042.astc.ctex"]
+source_file="res://assets/models/props/Egg_Dark.png"
+dest_files=["res://.godot/imported/Egg_Dark.png-f3d28ac5903043daff7530a62b5fcf82.bptc.ctex", "res://.godot/imported/Egg_Dark.png-f3d28ac5903043daff7530a62b5fcf82.astc.ctex"]
 
 [params]
 

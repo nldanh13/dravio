@@ -21,13 +21,13 @@ internal static class WorkforceTests
         IslandSession _session;
         internal IslandReply Reply;
         internal long Now;
-        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning, Reacting, Deeper, Studying, Remembering, Packing, Reminiscing, Deepest;
+        internal bool Decorations, Genetics, Story, Evolving, Achieving, Forging, Scrolling, Weekly, Festive, Arranging, Learning, Reacting, Deeper, Studying, Remembering, Packing, Reminiscing, Deepest, Gifting, Branching;
         internal Player(string directory, long now) { _directory = directory; Now = now; Reopen(); }
         internal IslandState S => Reply.State;
         internal void Reopen()
         {
             _session?.Dispose();
-            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: Studying, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning, statuses: Reacting, secondForms: Deeper, history: Remembering, skillSets: Packing, memories: Reminiscing, thirdForms: Deepest);
+            _session = new IslandSession(_directory, () => Now, expeditions: Scrolling, survival: false, research: Studying, decorations: Decorations, genetics: Genetics, story: Story, evolution: Evolving, achievements: Achieving, forge: Forging, scrolls: Scrolling, weekly: Weekly, festivals: Festive, layouts: Arranging, mastery: Learning, statuses: Reacting, secondForms: Deeper, history: Remembering, skillSets: Packing, memories: Reminiscing, thirdForms: Deepest, formRewards: Gifting, branches: Branching);
             Reply = _session.Handle(new IslandRequest());
         }
         internal void At(long time) { Now = time; Reply = _session.Handle(new IslandRequest()); }
@@ -101,6 +101,8 @@ internal static class WorkforceTests
         Evolve(Path.Combine(root, "Tiến hóa"));
         EvolveAgain(Path.Combine(root, "Tiến hóa bậc 2"));
         EvolveThird(Path.Combine(root, "Tiến hóa bậc 3"));
+        EvolveGifts(Path.Combine(root, "Quà tiến hóa"));
+        Branches(Path.Combine(root, "Đổi nhánh"));
         Remembered(Path.Combine(root, "Lịch sử"));
         Packed(Path.Combine(root, "Bộ kỹ năng"));
         Reminded(Path.Combine(root, "Kỷ niệm"));
@@ -2505,6 +2507,194 @@ internal static class WorkforceTests
         p.S.Evolution.ThirdEnabled = true;
         Require(Has(DailyScale.With(p.S, stages.Get("PVE_016"))), "again tomorrow");
         Console.WriteLine("PASS third evolutions");
+    }
+
+    /// <summary>The gift for a form this island never had: once per form, and one more for the first form of a tier.</summary>
+    static void EvolveGifts(string directory)
+    {
+        using var p = new Player(directory, Start) { Gifting = true };
+        p.Reopen();
+        Require(!p.S.Evolution.RewardsEnabled, "nothing opens without evolution");
+        p.Evolving = true;
+        p.Reopen();
+        Prepare(p.S, Start);
+        p.S.Feeding.Enabled = false;
+        p.S.Account.HqLevel = 15;
+        byte[] view = IslandSnapshotCodec.EncodeView(p.S);
+        Require(view[4] == 43 && Save(p.S)[4] < 43 && IslandSnapshotCodec.DecodeView(view).Evolution.RewardsEnabled, "told to the player, never saved");
+        var ways = Evolution.Nodes.Where(n => n.SpeciesId == p.S.Dragon("a").SpeciesId && n.Tier == 1).ToArray();
+        string Bag() => $"{p.S.Inventory.GetValueOrDefault("ITM_006")}/{p.S.Inventory.GetValueOrDefault("ITM_007")}";
+        long Xp(DragonState d) => d.Exp + Enumerable.Range(1, d.Level - 1).Sum(level => (long)Math.Floor(100 * Math.Pow(level, 1.35)));
+        // Everything a dragon needs, then the whole evolution. Returns what it learned.
+        long Evolve(string id, EvolutionNode node)
+        {
+            var d = p.S.Dragon(id);
+            // At the level cap of a common dragon: only the new form lets it learn again.
+            (d.SpeciesId, d.Rarity, d.Level, d.Exp, d.NextXp, d.Age, d.Form) = (node.SpeciesId, "Common", 30, 0, null, AgeStage.Adult, node.From);
+            for (int i = 0; i < d.Inheritance?.Potential.Length; i++) d.Inheritance.Potential[i] = 6;
+            foreach (string res in new[] { "food", "gold", "crystal" }) p.S.Balances[res] = 50000;
+            long before = Xp(d);
+            p.Send(Evolution.StartEndpoint, id, "node=" + node.Id);
+            p.At(p.S.Evolution.EndAt);
+            p.Send(Evolution.ClaimEndpoint, id);
+            Require(p.S.Dragon(id).Form == node.Id, "a new form");
+            return Xp(p.S.Dragon(id)) - before;
+        }
+        var fits = ways.Where(n => Genome.Of(p.S.Dragon("a"), n.Locus) >= n.Least).ToArray();
+        long got = Evolve("a", fits[0]);
+        Require(got == 1000 && Bag() == "2/1", $"a form and a tier: {got} {Bag()}");
+        Require(p.Reply.Receipt.DragonXp["a"] == 1000 && p.Reply.Receipt.ItemDelta["ITM_006"] == 2, "the receipt says so");
+        p.Reopen();
+        p.S.Feeding.Enabled = false;
+        got = Evolve("b", fits[0]);
+        Require(got == 0 && Bag() == "2/1", $"once, also for another dragon: {got} {Bag()}");
+        var other = Evolution.Nodes.First(n => n.Tier == 1 && n.SpeciesId != fits[0].SpeciesId && n.Least <= 0 || n.Tier == 1 && n.Id != fits[0].Id && Genome.Of(new DragonState { Id = "b", SpeciesId = n.SpeciesId, Rarity = "Common" }, n.Locus) >= n.Least);
+        got = Evolve("b", other);
+        Require(got == 1000 && Bag() == "4/1", $"another form, the same tier: {got} {Bag()}");
+        p.Gifting = false;
+        p.Reopen();
+        Require(!p.S.Evolution.RewardsEnabled && Bag() == "4/1", "switched off, nothing is taken back");
+        Console.WriteLine("PASS evolution gifts");
+    }
+
+    /// <summary>The other branch at the same tier for half the price, and lifetime tries with up to three more for essence.</summary>
+    static void Branches(string directory)
+    {
+        using var p = new Player(directory, Start) { Branching = true };
+        p.Reopen();
+        Require(!p.S.Evolution.BranchEnabled, "nothing opens without evolution");
+        (p.Evolving, p.Deeper, p.Deepest, p.Gifting) = (true, true, true, true);
+        p.Reopen();
+        Prepare(p.S, Start);
+        p.S.Feeding.Enabled = false;
+        p.S.Account.HqLevel = 40;
+        DragonState A() => p.S.Dragon("a");
+        EvolutionNode[] Line(string branch) => Evolution.Nodes.Where(n => n.SpeciesId == A().SpeciesId && n.Branch == branch).OrderBy(n => n.Tier).ToArray();
+        var (one, two) = (Line("assault"), Line("guardian"));
+        void Fill(EvolutionTier price, int part)
+        {
+            (p.S.Balances["food"], p.S.Balances["gold"], p.S.Balances["crystal"]) = (price.Food / part, price.Gold / part, price.Crystal / part);
+        }
+        string Left() => $"{p.S.Balance("food")}/{p.S.Balance("gold")}/{p.S.Balance("crystal")}";
+        void Switch(EvolutionNode to, string error = null) => p.Send(Evolution.SwitchEndpoint, "a", "node=" + to.Id, error);
+        void Again() { p.Reopen(); p.S.Feeding.Enabled = false; }
+        var tier = Evolution.Tiers[0];
+        (A().Level, A().Exp, A().NextXp, A().Age, A().Rarity) = (44, 0, null, AgeStage.Adult, "Common");
+        A().Skills.Clear();
+        A().Skills.Add(new DragonSkill { Id = "SKL_001", Level = 5 });
+        var parent = p.S.Dragons.First(d => P1Rules.Default.Breed.Outcomes(A().SpeciesId, d.SpeciesId) != null);
+        string born = parent.Form;
+        parent.Form = Evolution.Nodes.First(n => n.SpeciesId == parent.SpeciesId && n.Tier == 2).Id; // the line for a third form
+        A().Inheritance = new DemoInheritance(_ => 0, A(), parent, P1Rules.Default.Breed, true);
+        parent.Form = born;
+        Array.Fill(A().Inheritance.Potential, 6);
+        Fill(tier, 2);
+        Switch(two[0], "TARGET_INVALID"); // nothing to switch from
+        Require(Save(p.S)[4] < 44 && IslandSnapshotCodec.EncodeView(p.S)[4] == 44, "an untouched island saves as before");
+        A().Form = one[0].Id;
+        p.S.Evolution.Reached.Add(one[0].Id);
+        Switch(one[0], "TARGET_INVALID");
+        Switch(two[1], "TARGET_INVALID"); // a tier up is an evolution
+        Array.Fill(A().Inheritance.Potential, 0);
+        Switch(two[0], "NOT_READY"); // the gene of the other branch still counts
+        Array.Fill(A().Inheritance.Potential, 6);
+        p.S.Balances["food"]--;
+        Switch(two[0], "INSUFFICIENT");
+        p.S.Balances["food"]++;
+
+        // Half the price and twelve hours. Calling it off gives half of that back, and neither try nor wait.
+        Switch(two[0]);
+        Require(Left() == "0/0/0" && p.S.Evolution.EndAt == p.Now + 12 * 3600, "half the price, twelve hours");
+        Again();
+        Require(A().Evolving && A().Form == one[0].Id && Save(p.S)[4] == 44, "a switch survives a restart");
+        p.Send(Evolution.CancelEndpoint, "a");
+        Require(Left() == $"{tier.Food / 4}/{tier.Gold / 4}/0" && A().Tries == null && Evolution.TriesLeft(A()) == 2, "called off");
+        Fill(tier, 2);
+        Switch(two[0]);
+        p.At(p.S.Evolution.EndAt - 1);
+        p.Send(Evolution.ClaimEndpoint, "a", null, "NOT_READY");
+        p.At(p.S.Evolution.EndAt);
+        long rest = p.Now + 7 * 86400;
+        p.S.Quests.Lifetime.Remove("evolve_success");
+        p.Send(Evolution.ClaimEndpoint, "a");
+        Require(A().Form == two[0].Id && Evolution.Steps(A()) == 1 && Evolution.TriesLeft(A()) == 1, "the other branch, one try less");
+        Require(Evolution.Bonus(A().Form) == (two[0].Hp, two[0].Atk, two[0].Def), "the old bonus is gone");
+        Require(!p.S.Quests.Lifetime.ContainsKey("evolve_success"), "a switch is no new evolution");
+        Require(p.Reply.Receipt.ItemDelta["ITM_006"] == 2 && !p.Reply.Receipt.ItemDelta.ContainsKey("ITM_007"), "a form the book did not have, not a new tier");
+        Again();
+        Fill(tier, 2);
+        Switch(one[0], "NOT_READY");
+        p.At(rest - 1);
+        Fill(tier, 2);
+        Switch(one[0], "NOT_READY");
+        p.At(rest);
+        p.S.Feeding.Enabled = false;
+        Fill(tier, 2);
+        Switch(one[0]);
+        p.At(p.S.Evolution.EndAt);
+        p.Send(Evolution.ClaimEndpoint, "a");
+        Require(p.Reply.Receipt.ItemDelta.Count == 0 && p.Reply.Receipt.DragonXp.Count == 0, "back to a known form: no second gift");
+
+        // One evolution and two switches: the tries are gone until essence opens another.
+        tier = Evolution.Tiers[1];
+        Fill(tier, 1);
+        p.Send(Evolution.StartEndpoint, "a", "node=" + one[1].Id, "NO_EVOLUTION_ATTEMPT");
+        p.Send(Evolution.QueueEndpoint, "a", "node=" + one[1].Id, "NO_EVOLUTION_ATTEMPT");
+        p.S.Inventory.Remove("ITM_007");
+        p.Send(Evolution.ExtendEndpoint, "a", null, "ITEM_MISSING");
+        p.S.Inventory["ITM_007"] = 4;
+        for (int i = 1; i <= 3; i++) p.Send(Evolution.ExtendEndpoint, "a");
+        p.Send(Evolution.ExtendEndpoint, "a", null, "NOT_READY");
+        Require(p.S.Inventory["ITM_007"] == 1 && Evolution.TriesLeft(A()) == 3, "three more at most");
+        p.Send(Evolution.StartEndpoint, "a", "node=" + one[1].Id);
+        p.Send(Evolution.QueueEndpoint, "a", "node=" + one[1].Id, "DRAGON_BUSY");
+        p.At(p.S.Evolution.EndAt);
+        p.Send(Evolution.ClaimEndpoint, "a");
+        tier = Evolution.Tiers[2];
+        Fill(tier, 1);
+        p.S.Inventory["ITM_008"] = 1;
+        p.Send(Evolution.StartEndpoint, "a", "node=" + one[2].Id);
+        p.At(p.S.Evolution.EndAt);
+        p.Send(Evolution.ClaimEndpoint, "a");
+        // The top form switches as well, and the one ancient scale has no half.
+        p.At(Math.Max(p.Now, A().Tries.NextSwitchAt));
+        p.S.Feeding.Enabled = false;
+        p.Deepest = false;
+        Again();
+        Switch(two[2], "FEATURE_LOCKED");
+        p.Deepest = true;
+        Again();
+        Fill(tier, 2);
+        p.S.Inventory.Remove("ITM_008");
+        Switch(two[2]);
+        Require(Left() == "0/0/0", "half of the third tier, no item");
+        // Another dragon joins the line: the finished switch waits outside the slot.
+        var b = p.S.Dragon("b");
+        (b.Level, b.Age) = (30, AgeStage.Adult);
+        var way = Evolution.Nodes.First(n => n.SpeciesId == b.SpeciesId && n.Tier == 1 && Genome.Of(b, n.Locus) >= n.Least);
+        Fill(Evolution.Tiers[0], 1);
+        p.Send(Evolution.QueueEndpoint, "b", "node=" + way.Id);
+        p.At(p.S.Evolution.EndAt);
+        Require(p.S.Evolution.Ready["a"] == two[2].Id && p.S.Evolution.DragonId == "b", "done and out of the way");
+        Again();
+        p.Send(Evolution.ClaimEndpoint, "a");
+        Require(A().Form == two[2].Id && Evolution.TriesLeft(A()) == 0, "every try used");
+        p.At(A().Tries.NextSwitchAt);
+        p.Send(Evolution.ClaimEndpoint, "b");
+        Fill(tier, 2);
+        Switch(one[2], "NO_EVOLUTION_ATTEMPT");
+
+        // Off again: nothing new starts, what was opened stays.
+        p.Branching = false;
+        Again();
+        Switch(one[2], "FEATURE_LOCKED");
+        p.Send(Evolution.ExtendEndpoint, "b", null, "FEATURE_LOCKED");
+        Require(A().Tries.Extra == 3 && A().Tries.Switches == 3, "kept");
+        A().Tries.Extra = 4;
+        try { IslandSnapshotCodec.Decode(Save(p.S)); Require(false, "a fourth extra try must not load"); }
+        catch (InvalidDataException) { }
+        A().Tries.Extra = 3;
+        Console.WriteLine("PASS branch switches and extra tries");
     }
 
     /// <summary>One jump over four days gives the same island as looking in every few minutes.</summary>

@@ -1,9 +1,12 @@
 extends SceneTree
-## Đổi .glb công trình trong art/buildings thành lưới có ảnh màu ở assets/models/buildings; game dùng ngay, không sửa code.
+## Đổi .glb trong art/buildings và art/props thành lưới có ảnh màu ở assets/models/buildings và assets/models/props; game dùng ngay, không sửa code.
 ## Chạy: godot --headless --path <thư mục client> -s res://tools/import_buildings.gd [-- BLD_001 ...]
 
-const SOURCE: String = "res://art/buildings/"
-const TARGET: String = "res://assets/models/buildings/"
+const SOURCE: String = "res://art/"
+const TARGET: String = "res://assets/models/"
+const FOLDERS: PackedStringArray = ["buildings/", "props/"]
+## Đã làm nhẹ nhưng game chưa có chỗ đặt, nên chưa đưa vào bản cài.
+const SPARE: PackedStringArray = ["PineTree", "FenceLantern", "ShoreDock", "TreasureChest"]
 const MAX_TRIANGLES: int = 3000
 const MAX_PICTURE: int = 1024
 ## Đáy được lệch mặt đất từng này mét.
@@ -33,16 +36,17 @@ var _failed: bool = false
 func _initialize() -> void:
 	var wanted: PackedStringArray = OS.get_cmdline_user_args()
 	var ready: Dictionary[String, Array] = {}
-	for file: String in DirAccess.get_files_at(SOURCE):
-		var id: String = file.get_basename()
-		if file.get_extension() != "glb" or PROPS.values().any(func(prop: Array) -> bool: return prop[0] == id) or not wanted.is_empty() and not wanted.has(id):
-			continue
-		var parts: Array[Dictionary] = [_read(id, Transform3D.IDENTITY)]
-		if PROPS.has(id):
-			var prop: Array = PROPS[id]
-			parts.append(_read(prop[0] as String, Transform3D(Basis.from_scale(Vector3.ONE * (prop[2] as float)), prop[1] as Vector3)))
-		if parts.all(func(part: Dictionary) -> bool: return not part.is_empty()):
-			ready[id] = parts
+	for folder: String in FOLDERS:
+		for file: String in DirAccess.get_files_at(SOURCE + folder):
+			var id: String = file.get_basename()
+			if file.get_extension() != "glb" or SPARE.has(id) or PROPS.values().any(func(prop: Array) -> bool: return prop[0] == id) or not wanted.is_empty() and not wanted.has(id):
+				continue
+			var parts: Array[Dictionary] = [_read(folder + id, Transform3D.IDENTITY)]
+			if PROPS.has(id):
+				var prop: Array = PROPS[id]
+				parts.append(_read(folder + (prop[0] as String), Transform3D(Basis.from_scale(Vector3.ONE * (prop[2] as float)), prop[1] as Vector3)))
+			if parts.all(func(part: Dictionary) -> bool: return not part.is_empty()):
+				ready[folder + id] = parts
 	# Ảnh phải được Godot nhập xong thì lưới mới trỏ tới bản nén.
 	if OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--import"]) != 0:
 		_fail("Godot không nhập được ảnh")

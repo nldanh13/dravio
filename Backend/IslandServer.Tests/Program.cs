@@ -385,6 +385,8 @@ internal static class Program
             ["DRAVIO_EVOLUTION"] = (s, on) => s.Evolution.Enabled = on,
             ["DRAVIO_EVOLUTION_E2"] = (s, on) => s.Evolution.SecondEnabled = on,
             ["DRAVIO_EVOLUTION_E3"] = (s, on) => s.Evolution.ThirdEnabled = on,
+            ["DRAVIO_EVOLUTION_REWARDS"] = (s, on) => s.Evolution.RewardsEnabled = on,
+            ["DRAVIO_EVOLUTION_BRANCH"] = (s, on) => s.Evolution.BranchEnabled = on,
             ["DRAVIO_ACHIEVEMENTS"] = (s, on) => s.AchievementsEnabled = on,
             ["DRAVIO_EVENTS"] = (s, on) => s.EventsEnabled = on,
             ["DRAVIO_FORGE"] = (s, on) => s.Forge.Enabled = on,
