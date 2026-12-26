@@ -131,6 +131,41 @@ func test_battle_labels_follow_a_lunge_in_the_same_frame() -> void:
 	host.free()
 
 
+func test_five_health_cards_fit_inside_the_phone_safe_area() -> void:
+	var screen := BattleScreen.new()
+	screen._battle = BattleState.new()
+	screen._battle.team = ["A", "B", "C", "D", "E"]
+	for id: String in screen._battle.team:
+		var portrait := BattleState.Portrait.new()
+		portrait.species_id = "DRG_001"
+		portrait.name = Text2.new("Rồng có tên rất dài", "A dragon with a long name")
+		screen._battle.portraits[id] = portrait
+	screen._controls = Control.new()
+	Session.add_child(screen._controls)
+	screen._build_team()
+	var line := screen._controls.get_child(0) as HBoxContainer
+	for width: int in [1190, 1600]:
+		# Khung 1280 chừa 90 cho tai thỏ, sau đó mở rộng trở lại.
+		screen._controls.size = Vector2(width, 720)
+		line.notification(Container.NOTIFICATION_SORT_CHILDREN)
+		var previous := 0.0
+		for bar: HealthBar in screen._cards:
+			var info := bar.get_parent() as VBoxContainer
+			var card := info.get_parent() as HBoxContainer
+			var panel := card.get_parent() as PanelContainer
+			for box: Container in [panel, card, info]:
+				box.notification(Container.NOTIFICATION_SORT_CHILDREN)
+			var bounds := panel.get_global_rect()
+			check(bounds.position.x >= previous and bounds.end.x <= width, "card inside safe area")
+			check(bounds.encloses(bar.get_global_rect()), "health stays inside its card")
+			equal((card.get_child(0) as TextureRect).size.x, 56.0, "portrait width stays unchanged")
+			var expected := 132.4 if width == 1190 else 150.0
+			check(absf(bar.size.x - expected) < 1.0, "equal share with rounding, full width restored")
+			previous = bounds.end.x
+	screen._controls.free()
+	screen.free()
+
+
 func test_replay_folds_to_the_settled_result() -> void:
 	var battle: BattleState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).receipt.battle
 	var replay: BattleReplay = BattleReplay.new(battle)

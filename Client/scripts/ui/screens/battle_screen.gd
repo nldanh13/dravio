@@ -308,16 +308,20 @@ func _build_team() -> void:
 		var card: HBoxContainer = UiKit.row(8)
 		card.add_child(UiKit.image(Art.species(portrait.species_id), 56))
 		var info: VBoxContainer = UiKit.column(2)
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var name: Label = UiKit.label(I18n.name_of(portrait.name), "NumberLabel")
 		name.add_theme_font_size_override("font_size", 20)
-		name.custom_minimum_size.x = 150
 		name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		info.add_child(name)
-		var bar: HealthBar = HealthBar.new(Vector2(150, 18))
+		var bar: HealthBar = HealthBar.new(Vector2(0, 18))
 		info.add_child(bar)
 		_cards.append(bar)
 		card.add_child(info)
 		var panel: PanelContainer = UiKit.panel("StripPanel", card)
+		# Chia đều bề ngang an toàn. Giữ chân dung 56, thu phần tên và HP khi đủ năm rồng.
+		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		panel.custom_maximum_size.x = 246.0  # Chân dung 56, cách 8, HP 150 và hai lề 16.
+		panel.propagate_maximum_size = false
 		panel.mouse_filter = Control.MOUSE_FILTER_STOP
 		panel.gui_input.connect(_on_card.bind(unit, I18n.name_of(portrait.name)))
 		line.add_child(panel)
