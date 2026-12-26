@@ -1,6 +1,6 @@
 // Xuất bản Android.
-//   node Client/tools/build-android.mjs          APK cài thử: Client/build/Dravio.apk
-//   node Client/tools/build-android.mjs --aab    gói Google Play: Client/build/Dravio.aab (cần Android SDK 36)
+//   node Client/tools/build-android.mjs          APK cài thử: Client/build/WingsToLight.apk
+//   node Client/tools/build-android.mjs --aab    gói Google Play: Client/build/WingsToLight.aab (cần Android SDK 36)
 //
 // Biến môi trường:
 //   DRAVIO_ANDROID_ABI                      chỉ cho máy ảo trong CI: kiến trúc mong đợi thay cho arm64-v8a
@@ -35,7 +35,7 @@ const godot = (...args) => {
   if (run.status !== 0) throw Error('Godot dừng với mã ' + run.status);
 };
 
-const output = join(clientRoot, 'build', aab ? 'Dravio.aab' : 'Dravio.apk');
+const output = join(clientRoot, 'build', aab ? 'WingsToLight.aab' : 'WingsToLight.apk');
 const built = join(clientRoot, 'data/server_origins.txt');
 mkdirSync(join(clientRoot, 'build'), { recursive: true });
 rmSync(output, { force: true });
