@@ -532,14 +532,44 @@ func _fit_labels() -> void:
 	var near: bool = _camera.distance() <= LABEL_DISTANCE
 	# Label3D.fixed_size giữ cỡ theo góc nhìn, không theo khoảng cách tới nhà.
 	var unit := _camera.pixel_unit()
+	var labels: Dictionary[BuildingView, Rect2] = {}
 	for id: String in _buildings:
 		var view := _buildings[id]
-		var show_name := near or _lit.has(id)
-		if show_name:
+		if (near or _lit.has(id)) and not view.has_bubble():
 			var point := _camera.unproject_position(view.label_anchor())
 			var half := view.label_half_size / unit
-			show_name = not _hud.covers(point, half) and not _card.covers_label(Rect2(point - half, half * 2.0))
-		view.set_label_visible(show_name)
+			var bounds := Rect2(point - half, half * 2.0)
+			if not _hud.covers(point, half) and not _card.covers_label(bounds):
+				labels[view] = bounds
+				continue
+		view.set_label_visible(false)
+
+	if labels.is_empty():
+		return
+	# Xếp từ dưới lên. Tên nhà phía trên có thể nhích lên một dòng, vẫn ở ngay trên mái.
+	var order := labels.keys()
+	order.sort_custom(func(a: BuildingView, b: BuildingView) -> bool: return labels[a].position.y > labels[b].position.y)
+	var taken: Array[Rect2] = []
+	for view: BuildingView in order:
+		var box := labels[view]
+		var raised := taken.any(box.intersects)
+		if raised:
+			box.position.y -= box.size.y
+			var covered := _hud.covers(box.get_center(), box.size / 2.0) or _card.covers_label(box)
+			if covered or taken.any(box.intersects) or _over_bubble(box):
+				view.set_label_visible(false)
+				continue
+		view.set_label_visible(true, raised)
+		taken.append(box)
+
+
+func _over_bubble(box: Rect2) -> bool:
+	var radius := BubbleLayout.diameter(_camera.distance()) * 0.5
+	for id: String in _bubbles:
+		var center := _bubbles[id]
+		if center.distance_squared_to(center.clamp(box.position, box.end)) < radius * radius:
+			return true
+	return false
 
 
 ## S20 §6. Khi đến từ Nhiệm vụ, thẻ có thể mở trước khi camera tới công trình.
@@ -578,7 +608,6 @@ func _follow_card() -> void:
 
 func _on_camera_moved() -> void:
 	_signs.fit(_camera)
-	_fit_labels()
 	_bubbles.clear()
 	var points: PackedVector2Array = []
 	for id: String in _buildings:
@@ -594,6 +623,7 @@ func _on_camera_moved() -> void:
 		var id: String = _bubbles.keys()[i]
 		_buildings[id].fit_bubble(side, places[i] - points[i], unit)
 		_bubbles[id] = places[i]
+	_fit_labels()
 
 
 ## Công trình có bong bóng dưới ngón tay, null nếu không có.
@@ -971,7 +1001,11 @@ func _face_ghost() -> void:
 	if _shape != null:
 		_shape.basis = DecorView.facing(_placing.turn)
 	if _buildings.has(_placing.moving):
-		_buildings[_placing.moving].place(_ghost_cell, _placing.turn)
+		var view := _buildings[_placing.moving]
+		var before := view.position
+		view.place(_ghost_cell, _placing.turn)
+		if view.position != before:
+			_on_camera_moved()
 
 
 func _turn_ghost() -> void:

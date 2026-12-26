@@ -134,7 +134,10 @@ func label_anchor() -> Vector3:
 	return position + _label.position
 
 
-func set_label_visible(on: bool) -> void:
+func set_label_visible(on: bool, raised: bool = false) -> void:
+	var lift := label_half_size.y * 2.0 / _label.pixel_size if raised else 0.0
+	if not is_equal_approx(_label.offset.y, lift):
+		_label.offset.y = lift
 	_label.visible = on and not _bubble.visible
 
 

@@ -187,10 +187,45 @@ func _check_building_labels() -> void:
 			_check(hall._label.visible == fits, "Tên bị cắt hoặc không hiện lại ở lề %d, đủ chỗ %s" % [inset, fits])
 	island._hud_host.offset_left = 0.0
 	await _check_card_resize(island, store)
+	await _check_nearby_labels(island, store)
 	_check_harvest_targets(island)
 	await _check_harvest_flights(island)
 	island.free()
 	Session.state = null
+
+
+func _label_rect(camera: IslandCamera, view: BuildingView) -> Rect2:
+	var offset := view._label.offset * Vector2(1, -1) * view._label.pixel_size / camera.pixel_unit()
+	var center := camera.unproject_position(view.label_anchor()) + offset
+	var half := view.label_half_size / camera.pixel_unit()
+	return Rect2(center - half, half * 2.0)
+
+
+func _check_nearby_labels(island: IslandScene, store: BuildingView) -> void:
+	var original := get_window().size
+	get_window().size = Vector2i(1280, 720)
+	await get_tree().process_frame
+	var camera := island._camera
+	var wood := island._buildings["B_LUMBER"]
+	var cell := Vector2i(28, 25)
+	_check(BuildRules.can_place(Catalog.p1().building(wood.type_id), cell, Session.state, wood.building_id), "Ô sát kho bị chắn")
+	var title := store._label.text
+	store.set_label(title + " · " + I18n.t("ui.crew.pause"))
+	camera.focus_on(store.position, IslandScene.LABEL_DISTANCE)
+	island._start_moving(wood.building_id, false)
+	island._move_ghost(cell)
+	for depth: float in [IslandScene.LABEL_DISTANCE, IslandCamera.NEAR_DISTANCE, IslandCamera.START_DISTANCE]:
+		if depth != IslandScene.LABEL_DISTANCE:
+			camera.focus_on(store.position, depth)
+		_check(wood._label.visible and store._label.visible, "Mất tên xưởng hoặc kho ở cự ly %s" % depth)
+		_check(not _label_rect(camera, wood).intersects(_label_rect(camera, store)), "Tên xưởng chồng lên trạng thái kho ở cự ly %s" % depth)
+		if depth == IslandCamera.NEAR_DISTANCE:
+			_check(wood._label.offset == Vector2.ZERO and store._label.offset == Vector2.ZERO, "Đã nhìn gần mà tên vẫn lệch")
+	island._card.close()
+	store.set_label(title)
+	island._fit_labels()
+	_check(wood._label.offset == Vector2.ZERO and store._label.offset == Vector2.ZERO, "Hủy dời nhà chưa trả tên về chỗ cũ")
+	get_window().size = original
 
 
 func _check_harvest_after_shaking(island: IslandScene, view: BuildingView) -> void:
