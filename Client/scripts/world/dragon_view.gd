@@ -11,6 +11,13 @@ const SIZE: float = 0.62
 const TOUCH: Vector3 = Vector3(1.3, 1.5, 1.3)
 const SPEED: PackedFloat32Array = [0.6, 0.72, 0.85]
 const TURN_TIME: float = 0.3
+## Xoay tại chỗ: độ mỗi giây (AN03 §1.4 cho tối đa 180) và lâu nhất bao nhiêu giây.
+const TURN_SPEED: float = 260.0
+const TURN_LONGEST: float = 0.7
+## Phải rẽ gắt hơn mức này (độ) khi khởi hành thì xoay người trước rồi mới bước.
+const SHARP: float = 60.0
+## Để ý tới bạn hoặc thủ lĩnh ở gần chừng này.
+const NOTICE: float = 6.0
 ## Đi dạo cách chỗ ở tối đa chừng này ô.
 const WANDER: int = 5
 const TALK_DISTANCE: float = 1.36
@@ -29,6 +36,9 @@ const SAME_HEIGHT: float = 1.3
 const LINGER: float = 8.0
 ## Họ không có chân.
 const SERPENT: String = "FAM_004"
+## Lúc rảnh đứng ngó quanh: dỏng đầu nghe ngóng, đánh hơi, rũ mình. Lúc phô diễn thì tùy tính.
+const OBSERVES: Array[StringName] = [&"alert", &"hungry_sniff", &"shake_dry"]
+const SIGNATURES: Array[Array] = [[&"stretch", &"shake_dry"], [&"happy", &"stretch", &"reveal_roar"], [&"happy", &"reveal_roar", &"happy"]]
 ## Rượt tới gần chừng này thì vồ; vồ tới và né sang bao xa ở cỡ trưởng thành.
 const POUNCE_FROM: float = 2.6
 const POUNCE: float = 1.0
@@ -109,7 +119,7 @@ func _ready() -> void:
 func _on_motion_changed() -> void:
 	if Settings.reduced_motion:
 		if _turn != null and _turn.is_running():
-			_turn.custom_step(TURN_TIME)
+			_turn.custom_step(TURN_LONGEST)
 		if _growth != null and _growth.is_running():
 			_growth.custom_step(GROW_TIME)
 	_next()
@@ -276,6 +286,7 @@ func arm_length() -> float:
 func be_petted(from: Vector3) -> void:
 	_halt()
 	_face(from)
+	_model.spirit().look_at_point(_in_world(from) + Vector3.UP * 1.1, PersonModel.LENGTHS[&"pet"] + 0.5)
 	_model.play(&"happy")
 	_rest.start(PersonModel.LENGTHS[&"pet"] + 1.0)
 
@@ -300,6 +311,8 @@ func bond(friend: DragonView) -> void:
 	var clip: StringName = &"nose_touch" if tall < minf(_model.height, friend._model.height) * SAME_HEIGHT else &"greet_bow"
 	_face(friend.position)
 	friend._face(position)
+	watch(friend, friend._model.height * 0.8, 2.5)
+	friend.watch(self, _model.height * 0.8, 2.5)
 	gesture(clip)
 	friend.gesture(clip)
 
@@ -312,6 +325,7 @@ func gesture_at(yaw: float, clip: StringName) -> void:
 
 func greet_child(child: DragonView) -> void:
 	_face(child.position)
+	watch(child, child._model.height * 0.7, 3.0)
 	gesture(&"parent_greet")
 
 
@@ -320,6 +334,7 @@ func greet(friend: DragonView) -> void:
 	if not is_idle():
 		return
 	_face(friend.position)
+	watch(friend, friend._model.height * 0.8, 3.0)
 	if _sociability == 0 and not kin.has(friend.dragon_id):
 		# Nhút nhát gặp bạn lạ thì quay mặt đi rồi lảng ra chỗ khác.
 		_model.play(&"shy_turn")
@@ -486,6 +501,33 @@ func _lean(other: DragonView) -> void:
 func _wait() -> void:
 	var pause: Vector2 = TemperRules.PAUSE[_activity]
 	_rest.start(_random.randf_range(pause.x, pause.y))
+	_notice()
+
+
+## Có bạn ở gần thì ngoái nhìn bạn một lúc, con càng thân thiện nhìn càng lâu.
+func _notice() -> void:
+	var best: DragonView = null
+	var least: float = NOTICE
+	for id: String in _herd:
+		var friend: DragonView = _herd[id]
+		var far: float = position.distance_to(friend.position)
+		if friend != self and far < least:
+			least = far
+			best = friend
+	if best != null and _random.randf() < 0.6:
+		watch(best, best._model.height * 0.8, 1.5 + _sociability)
+
+
+## Nhìn theo [param other], kể cả khi nó đang đi.
+func watch(other: Node3D, tall: float, seconds: float) -> void:
+	_model.spirit().look_at_node(other, Vector3.UP * tall, seconds)
+
+
+## Người chơi chạm vào: ngẩng lên nhìn thẳng ra màn hình.
+func notice_player() -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	if camera != null:
+		watch(camera, 0.0, 3.0)
 
 
 ## Rảnh thì tìm bạn hoặc tự chơi, nhiều hay ít tùy tính cách. Con nhỏ hay tìm về bố mẹ.
@@ -510,10 +552,13 @@ func _amble() -> void:
 			_turn_to(deg_to_rad(REST_YAW + _random.randf_range(-70.0, 70.0)))
 			if _activity == 0 and MoodRules.is_night(Session.server_now()):
 				_model.play(&"look_sky")
+			else:
+				_model.play(OBSERVES[_random.randi() % OBSERVES.size()])
 			_wait()
 			return
 		TemperRules.Act.SIGNATURE:
-			_model.play(&"happy")
+			var acts: Array = SIGNATURES[_activity]
+			_model.play(acts[_random.randi() % acts.size()])
 			_wait()
 			return
 	var near: Vector2i = IslandPaths.cell_of(home) + Vector2i(_random.randi_range(-WANDER, WANDER), _random.randi_range(-WANDER, WANDER))
@@ -726,6 +771,7 @@ func _meet(friend: DragonView) -> void:
 		return
 	_face(friend.position)
 	if not _is_close_to(friend) or not friend._is_close_to(self):
+		watch(friend, friend._model.height * 0.8, 3.0)
 		_model.play(&"greet_bow")
 		friend.greet(self)
 		return
@@ -779,17 +825,37 @@ func _go(way: PackedVector3Array, pace: float, then: Callable, delay: float = 0.
 	_walk.tween_callback(_first_step).set_delay(delay)
 	var from: Vector3 = position
 	var yaw: float = rotation.y
+	_look_ahead(way)
 	for stop: Vector3 in way:
 		var step: Vector3 = stop - from
 		if step.length() < 0.05:
 			continue
 		var facing: float = yaw + angle_difference(yaw, atan2(step.x, step.z))
 		var seconds: float = step.length() / pace
+		if from == position and absf(angle_difference(yaw, facing)) > deg_to_rad(SHARP):
+			# Quay lưng lại đích: xoay người trước, khỏi trượt lùi.
+			_walk.tween_property(self, "rotation:y", facing, _turning(yaw, facing)).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+			yaw = facing
 		_walk.tween_property(self, "position", stop, seconds)
 		_walk.parallel().tween_property(self, "rotation:y", facing, minf(TURN_TIME, seconds))
 		from = stop
 		yaw = facing
 	_walk.tween_callback(_finish.bind(then))
+
+
+## Mắt và đầu tìm tới đích trước khi chân bước.
+func _look_ahead(way: PackedVector3Array) -> void:
+	if not way.is_empty():
+		_model.spirit().look_at_point(_in_world(way[-1]) + Vector3.UP * _model.height * 0.6, 1.2)
+
+
+func _in_world(spot: Vector3) -> Vector3:
+	var parent: Node3D = get_parent() as Node3D
+	return parent.global_transform * spot if parent != null and is_inside_tree() else spot
+
+
+static func _turning(from: float, to: float) -> float:
+	return clampf(absf(rad_to_deg(angle_difference(from, to))) / TURN_SPEED, TURN_TIME, TURN_LONGEST)
 
 
 func _first_step() -> void:
@@ -805,7 +871,7 @@ func _first_step() -> void:
 ## Gọi qua đây vì model có thể đã thay lúc rồng lớn lên.
 func _step_out(pace: float) -> void:
 	# Chân ngắn hơn thì bước nhanh hơn, khỏi trượt trên cỏ.
-	_model.play(_gait, pace / SIZE)
+	_model.play(_gait, _model.step_rate(_gait, pace))
 
 
 func _finish(then: Callable) -> void:
@@ -830,4 +896,4 @@ func _turn_to(yaw: float) -> void:
 		rotation.y = yaw
 		return
 	_turn = create_tween()
-	_turn.tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, yaw), TURN_TIME)
+	_turn.tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, yaw), _turning(rotation.y, yaw)).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)

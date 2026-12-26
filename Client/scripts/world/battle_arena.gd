@@ -113,6 +113,8 @@ func open(seconds: float) -> void:
 	effects.warm_up(Vector3(0, 1, 0))
 	_opening = create_tween()
 	_opening.tween_property(camera, "position", _home, seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	for i: int in actors.size():
+		actors[i].challenge(0.12 * (i % 5))
 
 
 func shake(strength: float) -> void:
