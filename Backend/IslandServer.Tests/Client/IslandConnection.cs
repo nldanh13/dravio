@@ -60,7 +60,7 @@ namespace Dravio.UI.Navigation
         public static bool IsP1(IslandReply reply) => reply?.State != null &&
             !reply.State.World.Enabled && !reply.State.Core.Enabled && !reply.State.Research.Enabled &&
             !reply.State.Decor.Enabled && !reply.State.Genome.Enabled && !reply.State.StoryEnabled &&
-            !reply.State.Evolution.Enabled && !reply.State.Evolution.SecondEnabled && !reply.State.AchievementsEnabled &&
+            !reply.State.Evolution.Enabled && !reply.State.Evolution.SecondEnabled && !reply.State.Evolution.ThirdEnabled && !reply.State.Evolution.RewardsEnabled && !reply.State.Evolution.BranchEnabled && !reply.State.AchievementsEnabled &&
             !reply.State.EventsEnabled && !reply.State.Forge.Enabled && !reply.State.ScrollsEnabled &&
             !reply.State.MoreWeekly && !reply.State.Festival.Enabled && !reply.State.Layouts.Enabled &&
             !reply.State.Mastery.Enabled && !reply.State.StatusesEnabled && !reply.State.History.Enabled &&

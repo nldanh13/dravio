@@ -33,51 +33,67 @@ func _initialize() -> void:
 
 	# Nút thường: viên lì có chân nổi, nhấn thì lún. Nút vàng chỉ một cái mỗi màn.
 	_button(theme, "Button", bold, 24, _pill(Palette.BUTTON, Palette.BUTTON_EDGE), _pill(Palette.BUTTON.lightened(0.2), Palette.BUTTON_EDGE),
-		_sunk(_pill(Palette.BUTTON.darkened(0.06), Palette.BUTTON_EDGE)), _shut())
+		_sunk(_pill(Palette.BUTTON.darkened(0.05), Palette.BUTTON_EDGE)), _shut())
 	theme.set_type_variation("PrimaryButton", "Button")
-	_button(theme, "PrimaryButton", heading, 28, _slice("button.primary", 40, Color.WHITE), _slice("button.primary", 40, Color(1.04, 1.04, 1.04)),
-		_slice("button.primary", 40, Color(0.9, 0.87, 0.82)), _slice("button.primary", 40, Color(0.86, 0.84, 0.8, 0.6)))
+	_button(theme, "PrimaryButton", heading, 28, _honey(Palette.HONEY), _honey(Palette.HONEY.lightened(0.15)), _sunk(_honey(Palette.HONEY.darkened(0.05))), _shut(28))
 	theme.set_type_variation("RoundButton", "Button")
-	_button(theme, "RoundButton", bold, 20, _slice("button.round", 80, Color.WHITE, 0), _slice("button.round", 80, Color.WHITE, 0),
-		_slice("button.round", 80, Color(0.9, 0.87, 0.82), 0), _slice("button.round", 80, Color(1, 1, 1, 0.5), 0))
+	_button(theme, "RoundButton", bold, 20, _round(Palette.PANEL), _round(Palette.PANEL.lightened(0.5)), _sunk(_round(Palette.RAISED)), _round(Palette.SHUT))
 	theme.set_type_variation("GhostButton", "Button")
 	var empty: StyleBoxEmpty = StyleBoxEmpty.new()
 	_button(theme, "GhostButton", bold, 24, empty, empty, empty, empty)
 	theme.set_type_variation("TabButton", "Button")
 	var tab: Color = Palette.PANEL.darkened(0.03)
 	_button(theme, "TabButton", bold, 24, _pill(tab, Palette.PLANK), _pill(Palette.PANEL, Palette.PLANK),
-		_pill(Palette.HONEY.lightened(0.2), Palette.HONEY_EDGE), _shut())
+		_pill(Palette.HONEY.lightened(0.1), Palette.HONEY_EDGE), _shut())
 
 	# Ô trong lưới: chỉ đậm hơn nền một tông, không viền; ô đang chọn vàng nhạt.
 	theme.set_type_variation("CellButton", "Button")
-	_button(theme, "CellButton", bold, 22, _cell(Palette.RAISED.lightened(0.15), Palette.PLANK), _cell(Palette.RAISED.lightened(0.35), Palette.PLANK),
-		_cell(Palette.SELECTED, Palette.HONEY_EDGE), _flat(Color(Palette.SHUT, 0.45), 14, 0, false))
+	_button(theme, "CellButton", bold, 22, _cell(Palette.CELL, Palette.PLANK), _cell(Palette.CELL.lightened(0.4), Palette.PLANK),
+		_cell(Palette.SELECTED, Palette.HONEY_EDGE), _flat(Color(Palette.SHUT, 0.6), 16, 0, false))
 
-	theme.set_stylebox("panel", "PanelContainer", _flat(Palette.PANEL, 22, 20, true))
+	theme.set_stylebox("panel", "PanelContainer", _sheet(Palette.PANEL, 24, 20))
 	theme.set_type_variation("CardPanel", "PanelContainer")
-	theme.set_stylebox("panel", "CardPanel", _flat(Palette.RAISED, 18, 16, false))
+	theme.set_stylebox("panel", "CardPanel", _card(Palette.CARD, Palette.PLANK))
 	theme.set_type_variation("ReadyPanel", "PanelContainer")
-	var ready: StyleBoxFlat = _flat(Palette.SELECTED, 18, 16, false)
-	ready.border_color = Palette.HONEY
-	ready.border_width_left = 8
-	theme.set_stylebox("panel", "ReadyPanel", ready)
+	theme.set_stylebox("panel", "ReadyPanel", _card(Palette.SELECTED, Palette.HONEY_EDGE.lerp(Palette.HONEY, 0.5)))
+	# Ba bước tuổi của rồng: bước đang có được viền mật, hai bước kia để trần nhưng cùng lề.
+	theme.set_type_variation("AgePanel", "PanelContainer")
+	var stage: PaintedBox = _painted(Palette.SELECTED.lightened(0.35), Palette.SELECTED, 18, 6)
+	stage.edge = Palette.HONEY_EDGE.lerp(Palette.HONEY, 0.5)
+	stage.line = 2
+	theme.set_stylebox("panel", "AgePanel", stage)
+	theme.set_type_variation("PlainPanel", "PanelContainer")
+	var plain: StyleBoxEmpty = StyleBoxEmpty.new()
+	plain.set_content_margin_all(6)
+	theme.set_stylebox("panel", "PlainPanel", plain)
 	theme.set_type_variation("ToastPanel", "PanelContainer")
-	var toast: StyleBoxFlat = _flat(Palette.TOAST, 24, 10, true)
+	var toast: PaintedBox = _painted(Color(Palette.TOAST.lightened(0.08), 0.95), Color(Palette.TOAST, 0.95), 24, 10)
+	toast.rim = Color(Palette.HONEY, 0.3)
+	_drop(toast, 12, 5)
 	toast.content_margin_left = 26
 	toast.content_margin_right = 26
 	theme.set_stylebox("panel", "ToastPanel", toast)
 	theme.set_type_variation("StripPanel", "PanelContainer")
-	var strip: StyleBoxFlat = _flat(Color(Palette.PANEL, 0.88), 26, 6, false)
+	var strip: PaintedBox = _painted(Palette.CARD, Palette.PAPER, 26, 6)
+	strip.edge = Palette.WOOD
+	strip.line = 3
+	strip.foot = 5
+	strip.rim = Color(1, 1, 1, 0.9)
+	_drop(strip, 8, 3)
 	strip.content_margin_left = 16
 	strip.content_margin_right = 16
 	theme.set_stylebox("panel", "StripPanel", strip)
 	theme.set_type_variation("ChipPanel", "PanelContainer")
-	var chip: StyleBoxFlat = _flat(Palette.RAISED, 18, 4, false)
+	var chip: PaintedBox = _painted(Palette.PAPER, Palette.CARD, 18, 4)
+	chip.edge = Palette.WOOD_DARK
+	chip.line = 2
 	chip.content_margin_left = 14
 	chip.content_margin_right = 14
 	theme.set_stylebox("panel", "ChipPanel", chip)
 	theme.set_type_variation("BadgePanel", "PanelContainer")
-	var badge: StyleBoxFlat = _flat(Palette.DANGER, 14, 0, false)
+	var badge: PaintedBox = _painted(Palette.DANGER, Palette.DANGER.darkened(0.1), 14, 0)
+	badge.edge = Palette.CARD
+	badge.line = 2
 	badge.content_margin_left = 8
 	badge.content_margin_right = 8
 	theme.set_stylebox("panel", "BadgePanel", badge)
@@ -88,21 +104,21 @@ func _initialize() -> void:
 	theme.set_type_variation("ScreenPanel", "PanelContainer")
 	theme.set_stylebox("panel", "ScreenPanel", _frame(0))
 	theme.set_type_variation("HeaderPanel", "PanelContainer")
-	var header: StyleBoxFlat = _flat(Palette.WOOD, 0, 6, false)
-	header.corner_radius_top_left = 20
-	header.corner_radius_top_right = 20
-	header.content_margin_left = 24
+	var header: PaintedBox = _painted(Palette.WOOD.lightened(0.1), Palette.WOOD.darkened(0.14), 24, 6)
+	header.grain = load(SKIN + "wood.grain.png")
+	header.rim = Color(1, 0.93, 0.75, 0.55)
+	header.edge = Palette.WOOD_DARK
+	header.foot = 5
+	header.flat_base = true
+	# Phủ qua mép bo của khung để không hở một đường sáng.
+	header.spread = Vector4(7, 7, 7, 0)
+	header.content_margin_left = 20
 	header.content_margin_right = 10
 	header.content_margin_bottom = 11
-	header.border_color = Palette.WOOD_DARK
-	# Phủ qua mép bo của khung để không hở một đường sáng.
-	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT]:
-		header.set_expand_margin(side, 3)
-	header.border_width_bottom = 5
 	theme.set_stylebox("panel", "HeaderPanel", header)
 
-	theme.set_stylebox("background", "ProgressBar", _bar("bar.track", Color.WHITE))
-	theme.set_stylebox("fill", "ProgressBar", _bar("bar.fill", Palette.MOSS.lightened(0.15)))
+	theme.set_stylebox("background", "ProgressBar", _track())
+	theme.set_stylebox("fill", "ProgressBar", _bar(Palette.MOSS))
 	theme.set_font("font", "ProgressBar", bold)
 	theme.set_font_size("font_size", "ProgressBar", 20)
 	theme.set_color("font_color", "ProgressBar", Palette.TEXT)
@@ -185,49 +201,139 @@ func _button(theme: Theme, type: String, font: Font, size: int, normal: StyleBox
 	theme.set_color("font_disabled_color", type, Palette.TEXT_SOFT)
 
 
-func _pill(color: Color, edge: Color) -> StyleBoxFlat:
-	var box: StyleBoxFlat = _flat(color, 22, 9, false)
+## Viên có chân nổi, sáng ở trên và ấm dần xuống dưới.
+func _pill(color: Color, edge: Color) -> PaintedBox:
+	var box: PaintedBox = _painted(color.lightened(0.32), color.darkened(0.02), 22, 9)
 	box.content_margin_left = 22
 	box.content_margin_right = 22
 	box.content_margin_bottom = 14
-	box.border_color = edge
-	box.border_width_bottom = 5
+	box.edge = edge
+	box.foot = 5
+	box.rim = Color(1, 1, 1, 0.75)
+	_drop(box, 4, 3)
+	return box
+
+
+## Nút chính: vàng mật, viền đậm ôm quanh để nổi hẳn khỏi thẻ.
+func _honey(color: Color) -> PaintedBox:
+	var box: PaintedBox = _pill(color, Palette.HONEY_EDGE)
+	box.top = color.lightened(0.4)
+	box.bottom = color.lerp(Color("ff9d2e"), 0.5)
+	box.radius = 28
+	box.line = 3
+	box.foot = 8
+	box.content_margin_left = 26
+	box.content_margin_right = 26
+	box.rim = Color(1, 1, 1, 0.9)
+	_drop(box, 8, 4)
+	return box
+
+
+func _round(color: Color) -> PaintedBox:
+	var box: PaintedBox = _painted(color, color.lerp(Palette.PLANK, 0.55), 100, 0)
+	box.edge = Palette.WOOD
+	box.line = 4
+	box.foot = 8
+	box.rim = Color(1, 1, 1, 0.9)
+	_drop(box, 8, 4)
 	return box
 
 
 ## Nút đang nhấn: mặt hạ xuống sát chân.
-func _sunk(box: StyleBoxFlat) -> StyleBoxFlat:
-	box.border_width_bottom = 1
-	box.expand_margin_top = -4
-	box.content_margin_top += 4
-	box.content_margin_bottom -= 4
+func _sunk(box: PaintedBox) -> PaintedBox:
+	box.foot = maxi(box.line, 1)
+	box.sink = 4
+	box.shade_size = 2
+	if box.content_margin_bottom > 0:
+		box.content_margin_top += 4
+		box.content_margin_bottom -= 4
 	return box
 
 
 ## Nút đang khóa: phẳng và xám, không có chân.
-func _shut() -> StyleBoxFlat:
-	var box: StyleBoxFlat = _pill(Palette.SHUT, Palette.SHUT)
-	box.border_width_bottom = 0
+func _shut(radius: int = 22) -> StyleBoxFlat:
+	var box: StyleBoxFlat = _flat(Palette.SHUT, radius, 9, false)
+	box.content_margin_left = 22
+	box.content_margin_right = 22
+	box.content_margin_bottom = 14
 	return box
 
 
-func _cell(color: Color, edge: Color) -> StyleBoxFlat:
-	var box: StyleBoxFlat = _flat(color, 14, 0, false)
-	box.border_color = edge
-	box.border_width_bottom = 4
+func _cell(color: Color, edge: Color) -> PaintedBox:
+	var box: PaintedBox = _painted(color.lightened(0.5), color, 16, 0)
+	box.edge = edge
+	box.foot = 4
+	box.rim = Color(1, 1, 1, 0.9)
 	return box
 
 
-## Khung gỗ có cạnh dưới dày và bóng đổ mềm.
-func _frame(margin: int) -> StyleBoxFlat:
-	var box: StyleBoxFlat = _flat(Palette.PANEL, 28, margin + 8, true)
-	box.border_color = Palette.WOOD
-	box.set_border_width_all(8)
-	box.border_width_bottom = 12
+## Thẻ sáng nằm trên giấy, mép dưới sẫm hơn một chút thay cho đường viền.
+func _card(color: Color, edge: Color) -> PaintedBox:
+	var box: PaintedBox = _painted(color.lightened(0.3), color, 18, 16)
+	box.edge = edge
+	box.foot = 3
+	_drop(box, 5, 2)
+	return box
+
+
+func _sheet(color: Color, radius: int, margin: int) -> PaintedBox:
+	var box: PaintedBox = _painted(color.lightened(0.4), color.lerp(Palette.PAPER, 0.5), radius, margin)
+	box.edge = Palette.WOOD
+	box.line = 4
+	box.foot = 8
+	box.rim = Color.WHITE
+	_drop(box, 14, 6)
+	return box
+
+
+## Khung gỗ có vân, rãnh tối phía trong rồi tới mặt giấy.
+func _frame(margin: int) -> PaintedBox:
+	var paper: PaintedBox = _painted(Palette.PAPER.lightened(0.25), Palette.PAPER, 22, 0)
+	paper.edge = Palette.WOOD_DARK
+	paper.line = 2
+	var box: PaintedBox = _painted(Palette.WOOD.lightened(0.1), Palette.WOOD.darkened(0.1), 32, margin + 8)
+	box.grain = load(SKIN + "wood.grain.png")
+	box.edge = Palette.WOOD_DARK
+	box.line = 2
+	box.foot = 6
+	box.rim = Color(1, 0.93, 0.75, 0.6)
+	box.inlay = paper
+	box.inlay_margin = Vector4(6, 6, 6, 10)
 	box.content_margin_bottom = margin + 12
-	box.shadow_size = 22
-	box.shadow_offset = Vector2(0, 10)
+	_drop(box, 24, 10)
 	return box
+
+
+func _track() -> PaintedBox:
+	var box: PaintedBox = _painted(Palette.PLANK.darkened(0.22), Palette.PLANK, 15, 16)
+	box.edge = Palette.WOOD_DARK.lerp(Palette.WOOD, 0.4)
+	box.line = 2
+	return box
+
+
+## Ruột thanh thu vào một chút để thấy rãnh quanh nó.
+func _bar(color: Color) -> PaintedBox:
+	var box: PaintedBox = _painted(color.lightened(0.24), color.darkened(0.06), 12, 0)
+	box.spread = Vector4(-3, -3, -3, -3)
+	box.rim = Color(1, 1, 1, 0.55)
+	box.content_margin_left = 12
+	box.content_margin_right = 12
+	return box
+
+
+func _painted(top: Color, bottom: Color, radius: int, margin: int) -> PaintedBox:
+	var box: PaintedBox = PaintedBox.new()
+	box.top = top
+	box.bottom = bottom
+	box.radius = radius
+	box.set_content_margin_all(margin)
+	return box
+
+
+func _drop(box: PaintedBox, size: int, down: float) -> void:
+	box.shade = Palette.SHADOW
+	box.shade_size = size
+	box.shade_drop = down
 
 
 func _flat(color: Color, radius: int, margin: int, shadow: bool) -> StyleBoxFlat:
@@ -241,22 +347,3 @@ func _flat(color: Color, radius: int, margin: int, shadow: bool) -> StyleBoxFlat
 		box.shadow_offset = Vector2(0, 5)
 	return box
 
-
-func _slice(art: String, margin: int, tint: Color, padding: int = 26) -> StyleBoxTexture:
-	var box: StyleBoxTexture = StyleBoxTexture.new()
-	box.texture = load(SKIN + art + ".png")
-	box.set_texture_margin_all(margin if padding > 0 else 0)
-	box.modulate_color = tint
-	box.content_margin_left = padding
-	box.content_margin_right = padding
-	box.content_margin_top = 8 if padding > 0 else 0
-	box.content_margin_bottom = 14 if padding > 0 else 0
-	return box
-
-
-func _bar(art: String, tint: Color) -> StyleBoxTexture:
-	var box: StyleBoxTexture = StyleBoxTexture.new()
-	box.texture = load(SKIN + art + ".png")
-	box.set_texture_margin_all(16)
-	box.modulate_color = tint
-	return box

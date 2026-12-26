@@ -80,7 +80,7 @@ func _slot(dragon: DragonState, slot: int, picked: DragonState.Skill) -> Control
 		content.add_child(Glyph.new("lock", Palette.PLANK, 34))
 		caption = I18n.t("ui.skills.slot_locked", {"n": str(SkillRules.unlock_level(slot))})
 	elif skill != null:
-		content.add_child(_glyph(Catalog.p1().skill(skill.id), 34))
+		content.add_child(sign_of(Catalog.p1().skill(skill.id), 34))
 		caption = I18n.name_of(Catalog.p1().skill(skill.id).name)
 	else:
 		content.add_child(Glyph.new("plus", Palette.WOOD, 34))
@@ -95,7 +95,7 @@ func _slot(dragon: DragonState, slot: int, picked: DragonState.Skill) -> Control
 
 func _card(def: Catalog.Skill, skill: DragonState.Skill, note: String = "") -> Control:
 	var line: HBoxContainer = UiKit.row(10)
-	line.add_child(_glyph(def, 48))
+	line.add_child(sign_of(def, 48))
 	var line_two: String = I18n.t("ui.skills.kind." + def.kind) if note.is_empty() else note
 	if skill != null:
 		line_two = "%s · %s" % [I18n.t("ui.skills.next", {"n": str(skill.level)}),
@@ -112,7 +112,7 @@ func _card(def: Catalog.Skill, skill: DragonState.Skill, note: String = "") -> C
 func _detail(side: VBoxContainer, dragon: DragonState, state: IslandState, def: Catalog.Skill, known: DragonState.Skill) -> void:
 	var info: VBoxContainer = UiKit.column(8)
 	var head: HBoxContainer = UiKit.row()
-	head.add_child(_glyph(def, 64))
+	head.add_child(sign_of(def, 64))
 	var names: VBoxContainer = UiKit.column(0)
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	names.add_child(UiKit.paragraph(I18n.name_of(def.name), "HeadingLabel"))
@@ -179,6 +179,9 @@ func _teach_action(side: VBoxContainer, dragon: DragonState, def: Catalog.Skill,
 	if working:
 		side.add_child(UiKit.paragraph(I18n.t("ui.skills.teacher_busy", {"name": name}), "ErrorLabel"))
 	side.add_child(UiKit.amounts(cost, state))
+	if ready and not working and state.balance("gold") < cost["gold"]:
+		side.add_child(UiKit.flexible(ShortageView.button(cost, _window)))
+		return
 	var teach: Button = UiKit.button(I18n.t("ui.skills.teach", {"name": name}), func() -> void:
 		_window.confirm(I18n.t("ui.skills.learn_title"), func(column: VBoxContainer) -> void:
 			column.add_child(UiKit.paragraph(I18n.t("ui.skills.teach_ask", {"name": name, "skill": I18n.name_of(def.name)}), "NumberLabel"))
@@ -188,7 +191,7 @@ func _teach_action(side: VBoxContainer, dragon: DragonState, def: Catalog.Skill,
 				column.add_child(UiKit.paragraph(I18n.t("ui.skills.not_applied"), "ErrorLabel")),
 			I18n.t("ui.skills.learn"), Session.send.bind(SkillRules.TEACH, dragon.id, SkillRules.teach_payload(dragon, def, teacher))),
 		"PrimaryButton" if main else "")
-	teach.disabled = not ready or working or state.balance("gold") < cost["gold"]
+	teach.disabled = not ready or working
 	side.add_child(UiKit.flexible(teach))
 
 
@@ -212,6 +215,9 @@ func _known_actions(side: VBoxContainer, dragon: DragonState, state: IslandState
 		var short: int = need - state.item_count(SkillRules.BOOK)
 		if short > 0:
 			side.add_child(UiKit.paragraph(I18n.t("ui.skills.short", {"n": str(short)}), "SoftLabel"))
+			if not busy:
+				side.add_child(UiKit.flexible(ShortageView.button({}, _window, {SkillRules.BOOK: need})))
+				return
 		var upgrade: Button = UiKit.button(I18n.t("ui.skills.upgrade", {"n": str(need)}),
 			Session.send.bind(SkillRules.UPGRADE, dragon.id, SkillRules.upgrade_payload(dragon, known)), "PrimaryButton")
 		upgrade.disabled = busy or short > 0
@@ -278,7 +284,7 @@ func _lift(at: Vector2, dragon_id: String, skill: DragonState.Skill) -> Variant:
 	if not _can_land(at, data):
 		return null
 	var ghost: Control = Control.new()
-	var art: Glyph = _glyph(Catalog.p1().skill(skill.id), 72)
+	var art: Glyph = sign_of(Catalog.p1().skill(skill.id), 72)
 	art.position = Vector2(-36, -36)
 	ghost.add_child(art)
 	_window.set_drag_preview(ghost)
@@ -332,7 +338,7 @@ func _compare(side: VBoxContainer, dragon: DragonState, first: Catalog.Skill, se
 	for def: Catalog.Skill in [first, second] as Array[Catalog.Skill]:
 		var head: VBoxContainer = UiKit.column(4)
 		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var art: Glyph = _glyph(def, 52)
+		var art: Glyph = sign_of(def, 52)
 		art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		head.add_child(art)
 		head.add_child(UiKit.centred(I18n.name_of(def.name), "NumberLabel"))
@@ -376,7 +382,7 @@ static func _numbers(def: Catalog.Skill, level: int) -> String:
 	return text
 
 
-static func _glyph(def: Catalog.Skill, side: float) -> Glyph:
+static func sign_of(def: Catalog.Skill, side: float) -> Glyph:
 	var kinds: Dictionary[String, String] = {"active": "sword", "passive": "shield"}
 	return Glyph.new(kinds.get(def.kind, "star") as String, Color("b5562f") if def.kind == "active" else Palette.MOSS, side)
 

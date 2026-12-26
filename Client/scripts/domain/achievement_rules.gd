@@ -4,6 +4,8 @@ extends RefCounted
 
 const CLAIM: String = "achievement.claim"
 const DISPLAY: String = "title.display"
+## Danh sách đã xem trên máy này, trong [SeenItems].
+const TITLES: String = "titles"
 ## Chuỗi này chỉ đếm được khi máy chủ mở tiến hóa.
 const EVOLVE: String = "evolve_success"
 
@@ -60,6 +62,14 @@ static func total(steps: Array[Catalog.Milestone]) -> Array[Reward]:
 	return out
 
 
+## Bậc kế tiếp chưa có danh hiệu của một chuỗi, null khi đã có đủ. Đạt rồi mà chưa nhận thưởng thì vẫn là bậc đó.
+static func next_title(series: Catalog.Achievement, state: IslandState) -> Catalog.Milestone:
+	for step: Catalog.Milestone in series.steps:
+		if not state.account.titles_owned.has(step.id):
+			return step
+	return null
+
+
 ## Tên danh hiệu của một bậc, rỗng nếu không có bậc này.
 static func title_of(id: String) -> String:
 	for series: Catalog.Achievement in Catalog.p1().achievements:
@@ -67,6 +77,11 @@ static func title_of(id: String) -> String:
 			if series.steps[i].id == id:
 				return "%s %d" % [I18n.t("ui.godot.ach." + series.event), i + 1]
 	return ""
+
+
+## Danh hiệu vừa có mà người chơi chưa mở trang Danh hiệu để xem (H03).
+static func new_titles(state: IslandState) -> PackedStringArray:
+	return SeenItems.unseen(TITLES, state, titles(state)) if state.achievements_enabled else PackedStringArray()
 
 
 ## Danh hiệu đã có, bậc cao đứng trước trong mỗi chuỗi.

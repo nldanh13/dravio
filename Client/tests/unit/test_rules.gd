@@ -403,7 +403,7 @@ func test_offspring_forecast() -> void:
 
 
 func test_first_evolution() -> void:
-	equal(Catalog.p1().evolutions.size(), 120)
+	equal(Catalog.p1().evolutions.size(), 180)
 	for i: int in range(1, 31):
 		equal(EvolutionRules.branches("DRG_%03d" % i).size(), 2)
 	var state: IslandState = IslandState.new()
@@ -467,7 +467,7 @@ func test_second_evolution() -> void:
 	state.balances = {"food": 12000, "gold": 6000, "crystal": 200}
 	var first: Catalog.Evolution = EvolutionRules.branches("DRG_001")[0]
 	var second: Catalog.Evolution = EvolutionRules.following(first.id)
-	equal([second.id, second.tier, second.branch, EvolutionRules.following(second.id)], ["EVO_002", 2, first.branch, null], "the branch goes on")
+	equal([second.id, second.tier, second.branch, EvolutionRules.following(second.id).id], ["EVO_002", 2, first.branch, "EVO_003"], "the branch goes on")
 	var dragon: DragonState = DragonState.new()
 	dragon.id = "a"
 	dragon.species_id = "DRG_001"
@@ -499,7 +499,110 @@ func test_second_evolution() -> void:
 	check(not EvolutionRules.can_start(dragon, second, state), "crystal is part of the price")
 	equal([EvolutionRules.refund(second)["crystal"], EvolutionRules.seconds(second)], [100, 43200])
 	dragon.form = second.id
-	equal([EvolutionRules.steps(dragon), EvolutionRules.attempts_left(dragon), EvolutionRules.gained(second.id, "atk"), EvolutionRules.choices(dragon).size()], [2, 1, 32, 0], "bonuses add up")
+	equal([EvolutionRules.steps(dragon), EvolutionRules.attempts_left(dragon), EvolutionRules.gained(second.id, "atk"), EvolutionRules.is_open(EvolutionRules.choices(dragon)[0], state)], [2, 1, 32, false], "bonuses add up")
+
+
+func test_third_evolution() -> void:
+	var state: IslandState = IslandState.new()
+	state.account.hq_level = 18
+	state.balances = {"food": 80000, "gold": 50000, "crystal": 1500}
+	state.inventory["ITM_008"] = 1
+	state.evolution_enabled = true
+	state.second_forms_enabled = true
+	var third: Catalog.Evolution = Catalog.p1().evolution("EVO_003")
+	var dragon: DragonState = DragonState.new()
+	dragon.id = "a"
+	dragon.species_id = "DRG_001"
+	dragon.level = 42
+	dragon.age = DragonState.Age.ADULT
+	dragon.form = third.from
+	state.dragons.append(dragon)
+	check(not EvolutionRules.can_start(dragon, third, state), "its own switch")
+	equal(CodexRules.shown_forms(state).size(), 120, "the book waits too")
+	equal(BagRules.sources(Catalog.p1().item("ITM_008"), state).size(), 1, "no daily scale while closed")
+	state.third_forms_enabled = true
+	equal([CodexRules.shown_forms(state).size(), BagRules.sources(Catalog.p1().item("ITM_008"), state).size()], [180, 2])
+	equal([EvolutionRules.needs(dragon, third, state)[-1].id, EvolutionRules.can_start(dragon, third, state)], ["lineage", false], "blood counts")
+	var mate: DragonState = DragonState.new()
+	mate.id = "b"
+	mate.species_id = "DRG_002"
+	equal(EvolutionRules.child_descends(dragon, mate, state), EvolutionRules.Met.YES, "a parent that evolved twice")
+	equal(EvolutionRules.child_descends(mate, mate, state), EvolutionRules.Met.NO)
+	mate.parent_ids = ["a", "gone"]
+	equal(EvolutionRules.child_descends(mate, mate, state), EvolutionRules.Met.YES, "a grandparent still on the island")
+	mate.parent_ids = ["gone", ""]
+	state.heirs["b"] = true
+	equal(EvolutionRules.child_descends(mate, mate, state), EvolutionRules.Met.UNKNOWN, "the ancestor is out of sight")
+	state.heirs["a"] = true
+	var fits: bool = third.base >= third.least
+	equal(EvolutionRules.can_start(dragon, third, state), fits, "the species decides the potential of a wild dragon")
+	equal(EvolutionRules.reason(dragon, third, state), "", "everything is paid for")
+	state.inventory["ITM_008"] = 0
+	check(EvolutionRules.reason(dragon, third, state).contains("Vảy cổ"), "the missing item is named")
+	state.balances["gold"] = 1
+	check(not EvolutionRules.reason(dragon, third, state).contains("Vảy cổ"), "resources come first")
+	equal([EvolutionRules.items(third), EvolutionRules.refund(third)["gold"], EvolutionRules.seconds(third)], [{"ITM_008": 1} as Dictionary[String, int], 25000, 86400])
+	dragon.form = third.id
+	equal([EvolutionRules.gained(third.id, "atk"), EvolutionRules.attempts_left(dragon), EvolutionRules.choices(dragon).size()], [48, 0, 0], "bonuses add up")
+
+
+func test_branches_and_extra_tries() -> void:
+	var state: IslandState = IslandState.new()
+	state.account.hq_level = 18
+	state.balances = {"food": 750, "gold": 500}
+	state.evolution_enabled = true
+	var ways: Array[Catalog.Evolution] = EvolutionRules.branches("DRG_001")
+	var dragon: DragonState = DragonState.new()
+	dragon.id = "a"
+	dragon.species_id = "DRG_001"
+	dragon.level = 15
+	dragon.age = DragonState.Age.JUVENILE
+	dragon.known_genes = {"hp": "6", "atk": "6", "def": "6"}
+	state.dragons.append(dragon)
+	equal(EvolutionRules.other_branch(dragon), null, "nothing to switch from")
+	dragon.form = ways[0].id
+	equal([EvolutionRules.other_branch(dragon).id, EvolutionRules.can_start(dragon, ways[1], state)], [ways[1].id, false], "its own switch")
+	state.branches_enabled = true
+	check(EvolutionRules.can_start(dragon, ways[1], state), "half the price is enough")
+	state.balances["gold"] = 499
+	check(not EvolutionRules.can_start(dragon, ways[1], state), "and not less")
+	state.balances["gold"] = 500
+	equal([EvolutionRules.refund(ways[1], true)["food"], EvolutionRules.seconds(ways[1], true)], [375, 43200])
+	equal(EvolutionRules.items(Catalog.p1().evolution("EVO_003"), true), {} as Dictionary[String, int], "one scale has no half")
+	dragon.next_switch_at = 100
+	equal([EvolutionRules.can_start(dragon, ways[1], state, 99), EvolutionRules.can_start(dragon, ways[1], state, 100)], [false, true], "a week of rest")
+	state.evolution = EvolutionRules.Running.new()
+	state.evolution.dragon = "b"
+	equal(EvolutionRules.reason(dragon, ways[1], state), I18n.t("ui.evo.switch.busy"), "a switch never waits in line")
+	state.evolution = null
+	# Bậc hai của nhánh kia không đòi gen riêng, nhưng rồng phải đủ gen đã mở ra nhánh đó.
+	dragon.form = EvolutionRules.following(ways[0].id).id
+	dragon.known_genes[ways[1].gene] = str(ways[1].least - 1)
+	var across: Catalog.Evolution = EvolutionRules.other_branch(dragon)
+	check(EvolutionRules.needs(dragon, across, state).any(func(need: EvolutionRules.Need) -> bool: return need.id == "gene" and need.met == EvolutionRules.Met.NO), "the gene of the first form counts")
+	dragon.switches = 1
+	equal([EvolutionRules.attempts_left(dragon), EvolutionRules.can_extend(dragon, state)], [0, true])
+	equal(EvolutionRules.reason(dragon, EvolutionRules.following(dragon.form), state), I18n.error_text("NO_EVOLUTION_ATTEMPT"))
+	dragon.extra_tries = EvolutionRules.extra_max()
+	equal([EvolutionRules.attempts(dragon), EvolutionRules.attempts_left(dragon), EvolutionRules.can_extend(dragon, state)], [6, 3, false], "three more at most")
+
+
+func test_form_gifts() -> void:
+	var state: IslandState = IslandState.new()
+	var first: Catalog.Evolution = Catalog.p1().evolution("EVO_001")
+	var tell := func(node: Catalog.Evolution) -> Array:
+		return EvolutionRules.gifts(node, state).map(func(gift: Reward) -> String: return "%s %d" % [gift.id, gift.qty])
+	var sources := func() -> Array:
+		return BagRules.sources(Catalog.p1().item("ITM_007"), state).map(func(source: Catalog.ItemSource) -> String: return source.kind)
+	equal([tell.call(first), sources.call()], [[], ["recipe"]], "its own switch")
+	state.form_gifts_enabled = true
+	check(sources.call().has("evolution"), "the bag tells where it comes from")
+	equal(tell.call(first), ["dragon_xp 1000", "ITM_006 2", "ITM_007 1"], "the first of its tier")
+	state.codex_forms["EVO_004"] = true
+	equal(tell.call(first), ["dragon_xp 1000", "ITM_006 2"], "the tier is known")
+	equal(tell.call(Catalog.p1().evolution("EVO_003")), ["dragon_xp 8000", "ITM_006 2", "ITM_007 1"])
+	state.codex_forms["EVO_001"] = true
+	equal(tell.call(first), [], "once per form")
 
 
 func test_decorations() -> void:
@@ -532,6 +635,9 @@ func test_decorations() -> void:
 	for kind: Catalog.DecorKind in all:
 		var bounds: AABB = DecorModel.mesh(kind.id).get_aabb()
 		check(maxf(bounds.size.x, bounds.size.z) <= kind.size + 0.1 and bounds.position.y > -0.2, kind.id + " stays on its cells")
+		var node: MeshInstance3D = DecorModel.instance(kind.id)
+		check(node.material_override != null or node.mesh.surface_get_material(0) != null, kind.id + " has its colours")
+		node.free()
 
 
 func test_roads() -> void:
@@ -627,7 +733,7 @@ func test_quest_periods_end_at_utc_midnight() -> void:
 
 ## Tỷ lệ tương phản WCAG: 4,5 cho chữ thường, 3 cho chữ lớn và chữ trên nút khóa.
 func test_text_stands_out_from_its_background() -> void:
-	for ground: Color in [Palette.PANEL, Palette.RAISED, Palette.SELECTED] as Array[Color]:
+	for ground: Color in [Palette.PANEL, Palette.RAISED, Palette.SELECTED, Palette.PAPER, Palette.CARD, Palette.CELL] as Array[Color]:
 		for ink: Color in [Palette.TEXT, Palette.TEXT_SOFT, Palette.DANGER_TEXT, Palette.SUCCESS_TEXT] as Array[Color]:
 			_contrast(ink, ground, 4.5)
 		for rarity: String in Palette.RARITY:

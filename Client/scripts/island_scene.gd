@@ -3,7 +3,8 @@ extends Node3D
 ## Đảo đang chơi: dựng công trình và rồng theo ảnh chụp của máy chủ, biến cú chạm thành lệnh.
 ## Không có _process: mọi thay đổi đến từ signal của Session, camera hoặc một Timer.
 
-const LABEL_DISTANCE: float = 58.0
+const LABEL_DISTANCE: float = 64.0
+const LABEL_POSITIONS: Array[Vector2] = [Vector2.ZERO, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]
 ## Bán kính chạm nhỏ nhất quanh một công trình đang sáng, px.
 const TOUCH_REACH: float = 40.0
 ## Để người chơi thấy đảo trước khi hộp chào hiện lên.
@@ -38,6 +39,20 @@ var _show_stamp: String = ""
 var _guest: StoryGuest = StoryGuest.new(_paths, _people)
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
+var _card_motion: CardMotion
+var _card_target: WorldTarget:
+	set(value):
+		if value == _card_target:
+			return
+		if is_instance_valid(_card_motion):
+			_card_motion.queue_free()
+		_card_motion = null
+		_card_target = value
+		if value != null and value.kind == WorldTarget.Kind.DRAGON:
+			_card_motion = CardMotion.new()
+			_card_motion.moved.connect(_follow_card, CONNECT_DEFERRED)
+			value.add_child(_card_motion, false, Node.INTERNAL_MODE_BACK)
+var _card_seen: bool = false
 var _tutorial: TutorialPanel = TutorialPanel.new()
 var _notice: Notice = Notice.new()
 var _gains: GainCards = GainCards.new()
@@ -71,8 +86,20 @@ var _hatched_before: int = -1
 ## Đọc trước khi lần mở này ghi đè.
 var _last_visit: VisitLog
 var _previous: IslandState
-## Công trình vừa vơi hàng ở bản đảo mới nhất, chờ biên nhận xác nhận là do thu hoạch.
-var _drained: PackedStringArray = []
+## Điểm xuất phát của từng biểu tượng, chờ biên nhận xác nhận là do thu hoạch.
+var _drained_from: Dictionary[String, Vector2] = {}
+
+
+## Rồng có thể tự đi khỏi màn khi camera đứng yên. Chỉ theo dõi con đang mở thẻ.
+class CardMotion extends Node3D:
+	signal moved
+
+	func _init() -> void:
+		set_notify_transform(true)
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_TRANSFORM_CHANGED:
+			moved.emit()
 
 
 ## Vật đang chọn chỗ.
@@ -118,6 +145,7 @@ func _ready() -> void:
 		_hud_host.add_child(part)
 	# Dòng báo nằm trên cả màn con để kết quả lệnh gửi từ đó vẫn thấy được.
 	_screens.get_parent().add_child(_alert_layer(_notice, _gains))
+	_levels.visibility_changed.connect(_gains.step_aside)
 	_bubble_timer.one_shot = true
 	_bubble_timer.timeout.connect(_on_bubble_due)
 	add_child(_bubble_timer)
@@ -132,6 +160,10 @@ func _ready() -> void:
 	_camera.target_tapped.connect(_on_target)
 	_camera.ground_tapped.connect(_on_ground)
 	_camera.moved.connect(_on_camera_moved)
+	_hud.controls_arranged.connect(_fit_labels)
+	_card.visibility_changed.connect(_fit_labels)
+	# Nút đóng chỉ về đúng góc sau khi thẻ xếp lại nội dung.
+	_card.sort_children.connect(_fit_labels)
 	_camera.floating = _bubble_at
 	_camera.hold = _on_hold
 	_camera.grab = _is_on_ghost
@@ -228,6 +260,11 @@ func _exit_tree() -> void:
 
 
 func _on_state(state: IslandState) -> void:
+	# Lưu tâm sau khi tách các bong bóng, trước khi bản đảo mới ẩn hoặc xếp lại chúng.
+	_drained_from.clear()
+	if _previous != null:
+		for id: String in BuildRules.drained(_previous, state, Session.server_now()):
+			_drained_from[id] = _bubbles[id] if _bubbles.has(id) else _camera.unproject_position(_buildings[id].bubble_anchor())
 	BattleWatch.open(state)
 	_terrain.grow(LandRules.grid(state))
 	_camera.fit(LandRules.grid(state))
@@ -289,7 +326,6 @@ func _tell_finished(state: IslandState) -> void:
 	var news: PackedStringArray = HerdRules.news(_previous, state) if _previous != null and state.account.tutorial_done else PackedStringArray()
 	var grown: bool = _previous != null and state.land_step > _previous.land_step
 	var built: PackedStringArray = BuildRules.finished(_previous, state) if _previous != null else PackedStringArray()
-	_drained = BuildRules.drained(_previous, state, Session.server_now()) if _previous != null else PackedStringArray()
 	if _previous != null and state.account.tutorial_done:
 		_levels.follow(_previous, state)
 	if _previous != null:
@@ -362,6 +398,15 @@ func _sync_buildings(state: IslandState) -> void:
 		view.land()
 
 
+## Hệ của quả trứng đang nằm trong ổ, rỗng khi ổ trống.
+func _egg_in_nest(state: IslandState) -> String:
+	var job: JobState = state.hatch_job()
+	if job == null:
+		return BuildingView.EGG_UNKNOWN if _nursery.showing_egg else ""
+	var species: Catalog.Species = Catalog.p1().species(job.species_id)
+	return species.element if species != null else BuildingView.EGG_UNKNOWN
+
+
 ## Bong bóng thu hoạch hiện khi đệm đạt nửa sức chứa; Timer chỉ đánh thức đúng lúc kế tiếp có gì đổi.
 func _refresh_buildings() -> void:
 	var state: IslandState = Session.state
@@ -383,7 +428,7 @@ func _refresh_buildings() -> void:
 			view.set_selected(_lit.has(building.id))
 		view.set_label(label)
 		view.set_building(waits or state.construction_job(building.id) != null)
-		view.set_egg(building.type_id == IslandState.NEST and (state.hatch_job() != null or _nursery.showing_egg))
+		view.set_egg(_egg_in_nest(state) if building.type_id == IslandState.NEST else "")
 		var ready_at: int = building.reaches_at((building.buffer_cap + 1) / 2, now)
 		var ready: bool = state.account.tutorial_done and ready_at >= 0 and ready_at <= now
 		view.set_bubble(def.produces if def != null and ready else "")
@@ -418,7 +463,7 @@ func _on_bubble_due() -> void:
 
 ## Người chơi vừa đổi con nào hiện trên đảo, hoặc đổi mức chất lượng nên trần số con khác đi.
 func _follow_choice() -> void:
-	if _show_stamp != HerdShow.stamp() and Session.state != null:
+	if _show_stamp != HerdShow.stamp() and Session.state != null and _camera.is_inside_tree():
 		_sync_dragons(Session.state)
 
 
@@ -471,6 +516,9 @@ func _sync_dragons(state: IslandState) -> void:
 		view.refresh(dragon, mood, job, post)
 		_dragons[dragon.id] = view
 		_objects.add_child(view)
+	# Khi lớn lên, rồng được thay vùng chạm.
+	if is_instance_valid(_card_target) and _card_target.kind == WorldTarget.Kind.DRAGON and _dragons.has(_card_target.id):
+		_card_target = _dragons[_card_target.id].target()
 	_people.refresh(state, moved)
 	if state.account.tutorial_done:
 		_nursery.refresh(state)
@@ -481,11 +529,93 @@ func _sync_dragons(state: IslandState) -> void:
 	_shades.refresh()
 
 
+func _fit_labels() -> void:
+	var near: bool = _camera.distance() <= LABEL_DISTANCE
+	# Label3D.fixed_size giữ cỡ theo góc nhìn, không theo khoảng cách tới nhà.
+	var unit := _camera.pixel_unit()
+	var labels: Dictionary[BuildingView, Rect2] = {}
+	for id: String in _buildings:
+		var view := _buildings[id]
+		if (near or _lit.has(id)) and not view.has_bubble():
+			var point := _camera.unproject_position(view.label_anchor())
+			var half := view.label_half_size / unit
+			var bounds := Rect2(point - half, half * 2.0)
+			if not _hud.covers(point, half) and not _card.covers_label(bounds):
+				labels[view] = bounds
+				continue
+		view.set_label_visible(false)
+
+	if labels.is_empty():
+		return
+	# Xếp từ dưới lên. Tên nhà phía trên có thể nhích lên một dòng, vẫn ở ngay trên mái.
+	var order := labels.keys()
+	order.sort_custom(func(a: BuildingView, b: BuildingView) -> bool: return labels[a].position.y > labels[b].position.y)
+	var taken: Array[Rect2] = []
+	var radius := BubbleLayout.diameter(_camera.distance()) * 0.5
+	for view: BuildingView in order:
+		var base := labels[view]
+		# Dịch ngang tối đa một phần tư chiều rộng để tên vẫn nằm trên mái nhà mình.
+		var step := Vector2(minf(base.size.x * 0.25, base.size.y), base.size.y)
+		var placed := false
+		for direction: Vector2 in LABEL_POSITIONS:
+			var shift := direction * step
+			var box := Rect2(base.position + shift, base.size)
+			if taken.any(box.intersects) or _over_bubble(box, radius):
+				continue
+			if direction != Vector2.ZERO and (_hud.covers(box.get_center(), box.size / 2.0) or _card.covers_label(box)):
+				continue
+			view.set_label_visible(true, shift * unit)
+			taken.append(box)
+			placed = true
+			break
+		if not placed:
+			view.set_label_visible(false)
+
+
+func _over_bubble(box: Rect2, radius: float) -> bool:
+	for id: String in _bubbles:
+		var center := _bubbles[id]
+		if center.distance_squared_to(center.clamp(box.position, box.end)) < radius * radius:
+			return true
+	return false
+
+
+## S20 §6. Khi đến từ Nhiệm vụ, thẻ có thể mở trước khi camera tới công trình.
+func _track_card(target: WorldTarget) -> void:
+	if not _card.visible:
+		return
+	# Đợi cả hai ngón cập nhật xong để không đóng thẻ theo một góc nhìn trung gian.
+	if not _camera.moved.is_connected(_follow_card):
+		_camera.moved.connect(_follow_card, CONNECT_DEFERRED)
+		# Khung hẹp lại có thể che cả vật dù camera vẫn đứng yên.
+		get_viewport().size_changed.connect(_follow_card, CONNECT_DEFERRED)
+	_card_target = target
+	_card_seen = _target_in_frame()
+
+
+func _target_in_frame() -> bool:
+	if _camera.is_position_in_frustum(_card_target.global_position):
+		return true
+	# Tâm đã qua mép nhưng vẫn có thể thấy một phần vật. Dùng cầu bao vùng chạm.
+	var shape := _card_target.get_child(0) as CollisionShape3D
+	var radius := (shape.shape as BoxShape3D).size.length() * 0.5
+	for plane: Plane in _camera.get_frustum():
+		if plane.distance_to(shape.global_position) > radius:
+			return false
+	return true
+
+
+func _follow_card() -> void:
+	if not _card.visible or not is_instance_valid(_card_target) or not _card.sending.is_empty():
+		return
+	if _target_in_frame():
+		_card_seen = true
+	elif _card_seen:
+		_card.close()
+
+
 func _on_camera_moved() -> void:
 	_signs.fit(_camera)
-	var near: bool = _camera.distance() <= LABEL_DISTANCE
-	for id: String in _buildings:
-		_buildings[id].set_label_visible(near or _lit.has(id))
 	_bubbles.clear()
 	var points: PackedVector2Array = []
 	for id: String in _buildings:
@@ -501,6 +631,7 @@ func _on_camera_moved() -> void:
 		var id: String = _bubbles.keys()[i]
 		_buildings[id].fit_bubble(side, places[i] - points[i], unit)
 		_bubbles[id] = places[i]
+	_fit_labels()
 
 
 ## Công trình có bong bóng dưới ngón tay, null nếu không có.
@@ -521,6 +652,8 @@ func _bubble_at(screen: Vector2) -> WorldTarget:
 		if _bubbles[id].distance_to(screen) <= reach:
 			return _buildings[id].target
 	for id: String in _buildings:
+		if _buildings[id].hits_done(_camera, screen):
+			return _buildings[id].target
 		var mark: Vector3 = _buildings[id].sign_anchor()
 		if mark != Vector3.INF and _camera.unproject_position(mark).distance_to(screen) <= reach * BuildingView.SIGN_SHARE:
 			return _buildings[id].target
@@ -604,7 +737,10 @@ func _on_target(target: WorldTarget) -> void:
 		WorldTarget.Kind.BUILDING:
 			var building: BuildingState = Session.state.building(target.id)
 			if building.buffer_at(Session.server_now()) * 2 >= building.buffer_cap and building.is_producer():
-				Session.send(BuildRules.COLLECT, target.id)
+				# Mất mạng thì chưa thu được gì: bong bóng lắc đầu và nói ngắn "Chờ mạng" (S20 §9).
+				if not Session.send(BuildRules.COLLECT, target.id) and Session.link != Session.Link.ONLINE:
+					_buildings[target.id].refuse()
+					_notice.say(I18n.t("ui.reason.offline"))
 				return
 			if building.type_id == IslandState.NEST and HatchRules.ready_count(Session.state, Session.server_now()) > 0:
 				Router.open("hatch")
@@ -622,9 +758,11 @@ func _on_target(target: WorldTarget) -> void:
 		WorldTarget.Kind.OBSTACLE:
 			_hud.set_bottom_visible(false)
 			_card.show_obstacle(target.id)
+			_track_card(target)
 		WorldTarget.Kind.DECOR:
 			_hud.set_bottom_visible(false)
 			_card.show_decoration(target.id)
+			_track_card(target)
 		WorldTarget.Kind.DRAGON:
 			_hud.set_bottom_visible(false)
 			var dragon: DragonState = Session.state.dragon(target.id)
@@ -633,6 +771,7 @@ func _on_target(target: WorldTarget) -> void:
 			else:
 				AudioManager.play_dragon(dragon.species_id, dragon.age)
 			_card.show_dragon(target.id)
+			_track_card(target)
 
 
 ## Thắp sáng nơi nhận được con rồng đang giao việc, hoặc trả đảo về như cũ.
@@ -658,6 +797,7 @@ func _send_to(site: WorkRules.Site) -> void:
 func _show_building(id: String) -> void:
 	_hud.set_bottom_visible(false)
 	_card.show_building(id)
+	_track_card(_buildings[id].target)
 	_buildings[id].seen()
 	_on_camera_moved()
 	_select(id)
@@ -869,7 +1009,11 @@ func _face_ghost() -> void:
 	if _shape != null:
 		_shape.basis = DecorView.facing(_placing.turn)
 	if _buildings.has(_placing.moving):
-		_buildings[_placing.moving].place(_ghost_cell, _placing.turn)
+		var view := _buildings[_placing.moving]
+		var before := view.position
+		view.place(_ghost_cell, _placing.turn)
+		if view.position != before:
+			_on_camera_moved()
 
 
 func _turn_ghost() -> void:
@@ -913,6 +1057,10 @@ func _confirm_placing() -> void:
 
 
 func _on_card_closed() -> void:
+	if _camera.moved.is_connected(_follow_card):
+		_camera.moved.disconnect(_follow_card)
+		get_viewport().size_changed.disconnect(_follow_card)
+	_card_target = null
 	_select("")
 	if _painter != null:
 		_painter.queue_free()
@@ -932,6 +1080,8 @@ func _on_card_closed() -> void:
 		_ghost = null
 		_shape = null
 		_terrain.set_placing(false)
+		# Sau khi hủy hoặc gửi lệnh dời, bong bóng có thể đổi chỗ dù camera đứng yên.
+		_on_camera_moved()
 	_hud.set_bottom_visible(true)
 
 
@@ -968,9 +1118,10 @@ func _on_receipt(receipt: CommandReceipt) -> void:
 			_dragons[id].eat()
 			_needs.fed(id)
 	if receipt.buildings_collected > 0 and Router.depth() == 0:
-		for i: int in _drained.size():
-			var view: BuildingView = _buildings[_drained[i]]
-			_hud.fly(Catalog.p1().building(view.type_id).produces, _camera.unproject_position(view.bubble_anchor()), i)
+		var order: int = 0
+		for id: String in _drained_from:
+			_hud.fly(Catalog.p1().building(_buildings[id].type_id).produces, _drained_from[id], order)
+			order += 1
 	var text: String = ReceiptText.of(receipt, Session.state)
 	if not text.is_empty():
 		_notice.say(text)
@@ -989,6 +1140,11 @@ func _on_receipt(receipt: CommandReceipt) -> void:
 
 ## Trứng hiếm thì mở bảng mừng, còn lại thì bật thẻ ngay chỗ vừa chạm.
 func _show_gains(receipt: CommandReceipt) -> void:
+	# Quà của hình tiến hóa mới đã nằm sẵn trong cảnh nhận hình, cảnh đó mở ở cuối khung hình này.
+	if not receipt.dragon_xp.is_empty() and not receipt.item_delta.is_empty():
+		await get_tree().process_frame
+		if not is_inside_tree() or Router.is_open("evolved"):
+			return
 	var list: Array[Reward] = ReceiptText.gains(receipt)
 	var egg: EggState = ReceiptText.rare_egg(receipt)
 	if egg != null:
@@ -998,7 +1154,10 @@ func _show_gains(receipt: CommandReceipt) -> void:
 		# Quà của rồng ra đi đợi tiễn xong mới hiện.
 		if Router.is_open("farewell"):
 			await Router.changed
-		_gains.pop(list, at)
+			# Đảo đóng trong lúc còn tiễn rồng.
+			if not _gains.is_inside_tree():
+				return
+		_gains.pop(list, at, Router.depth() > 0 or _levels.visible)
 
 
 func _make_reveal() -> Control:
@@ -1020,7 +1179,12 @@ func _meet_first_dragon() -> void:
 
 func _on_rejected(code: String) -> void:
 	_sync_buildings(Session.state)
-	_notice.say(I18n.error_text(code), 3.0)
+	var target: String = NextStep.screen(code, Router.current())
+	# Đang vẽ đường thì mở màn khác là mất các ô vừa vẽ.
+	if target.is_empty() or _painter != null:
+		_notice.say(I18n.error_text(code), 3.0)
+	else:
+		_notice.offer(I18n.error_text(code), I18n.t(NextStep.TITLES[target]), Router.open.bind(target))
 
 
 func _on_language(_locale: String) -> void:

@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/island_scene.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/world/island_camera.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/world/island_framing.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/world/island_terrain.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/world/tutorial_marker.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="5"]
@@ -10,8 +10,8 @@
 background_mode = 1
 background_color = Color(0.36, 0.64, 0.68, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.86, 0.9, 0.95, 1)
-ambient_light_energy = 0.5
+ambient_light_color = Color(0.88, 0.92, 0.95, 1)
+ambient_light_energy = 0.47
 
 [node name="IslandScene" type="Node3D"]
 script = ExtResource("1")
@@ -20,11 +20,11 @@ script = ExtResource("1")
 environment = SubResource("Env")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-52, 12, 0)
-light_color = Color(1, 0.93, 0.8, 1)
-light_energy = 0.5
+rotation_degrees = Vector3(-61, 12, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 0.42
 shadow_enabled = true
-shadow_opacity = 0.55
+shadow_opacity = 0.42
 shadow_blur = 1.6
 directional_shadow_mode = 0
 directional_shadow_max_distance = 130.0

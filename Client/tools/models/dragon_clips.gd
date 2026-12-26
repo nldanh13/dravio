@@ -4,6 +4,7 @@ extends RefCounted
 ## Clip đời sống lấy thẳng từ animation_keyframes.json (AN11, AN12): sửa số thì sửa ở đó.
 
 const Specs := preload("dragon_specs.gd")
+const Import := preload("dragon_import.gd")
 const RATE: float = 15.0
 const FPS: float = 30.0
 
@@ -21,7 +22,7 @@ const STAND_INS: Dictionary[String, String] = {"spine_02": "chest", "spine_01": 
 const STILL: PackedStringArray = ["root", "horns", "tip", "eyes", "lids"]
 ## Mắt nhắm: cặp mắt ép dẹt lùi vào trong đầu, vệt mi cong hiện ra. Mắt mở thì ngược lại.
 const SHUT: Vector3 = Vector3(0.9, 0.05, 0.75)
-const NO_LIDS: Vector3 = Vector3(0.6, 0.6, 0.6)
+const NO_LIDS: Vector3 = Vector3(0.05, 0.05, 0.05)
 const WALK_CYCLE: PackedFloat32Array = [0.8, 1.0, 1.2, 1.2, 0.6, 1.0]
 
 var _rig: Specs.Rig
@@ -50,7 +51,9 @@ func _animation(clip: String, base: Vector3) -> Animation:
 	var animation: Animation = Animation.new()
 	animation.length = length
 	animation.loop_mode = Animation.LOOP_LINEAR if LOOPS.has(clip) else Animation.LOOP_NONE
-	var steps: int = maxi(roundi(length * RATE * (2.0 if WRITTEN.has(clip) else 1.0)), 6)
+	# Ở 15 Hz đòn đánh bỏ qua mốc chạm 0,5 s giữa hai mẫu 7/15 và 8/15.
+	var rate: float = FPS if Import.CLIPS.has(clip) or WRITTEN.has(clip) else RATE
+	var steps: int = maxi(roundi(length * rate), 6)
 	var tracks: Dictionary[String, int] = {}
 	for title: String in _bones:
 		if not STILL.has(title):

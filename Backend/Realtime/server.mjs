@@ -16,6 +16,9 @@ const { WebSocketTransport } = await import('@colyseus/ws-transport');
 const REQUEST = 1, REPLY = 2, PUSH = 3;
 const REQUEST_LIMIT = 24 * 1024;
 const REPLY_LIMIT = 34 * 1024 * 1024;
+// A live phone answers a WebSocket ping within this, even on a slow network.
+// Under two seconds, so the client's next retry already finds the island free.
+const PROBE_MS = 1800;
 const validToken = token => typeof token === 'string' && /^[a-f0-9]{64}$/.test(token);
 
 // Pipes may split even a four-byte header or coalesce multiple pushes.
@@ -45,7 +48,7 @@ async function readWorker(stream, deliver) {
 
 // Finished post-P1 features a solo loopback server may open. The closed alpha never gets them.
 const FEATURES = { research: 'DRAVIO_RESEARCH', expeditions: 'DRAVIO_EXPEDITIONS', survival: 'DRAVIO_SURVIVAL', decorations: 'DRAVIO_DECORATIONS',
-  genetics: 'DRAVIO_GENETICS', story: 'DRAVIO_STORY', evolution: 'DRAVIO_EVOLUTION', achievements: 'DRAVIO_ACHIEVEMENTS', events: 'DRAVIO_EVENTS', forge: 'DRAVIO_FORGE', scrolls: 'DRAVIO_SCROLLS', weekly: 'DRAVIO_WEEKLY', festivals: 'DRAVIO_FESTIVALS', layouts: 'DRAVIO_LAYOUTS', mastery: 'DRAVIO_MASTERY', statuses: 'DRAVIO_STATUSES', evolution_e2: 'DRAVIO_EVOLUTION_E2', history: 'DRAVIO_HISTORY', skill_sets: 'DRAVIO_SKILL_SETS', memories: 'DRAVIO_MEMORIES' };
+  genetics: 'DRAVIO_GENETICS', story: 'DRAVIO_STORY', evolution: 'DRAVIO_EVOLUTION', achievements: 'DRAVIO_ACHIEVEMENTS', events: 'DRAVIO_EVENTS', forge: 'DRAVIO_FORGE', scrolls: 'DRAVIO_SCROLLS', weekly: 'DRAVIO_WEEKLY', festivals: 'DRAVIO_FESTIVALS', layouts: 'DRAVIO_LAYOUTS', mastery: 'DRAVIO_MASTERY', statuses: 'DRAVIO_STATUSES', evolution_e2: 'DRAVIO_EVOLUTION_E2', history: 'DRAVIO_HISTORY', skill_sets: 'DRAVIO_SKILL_SETS', memories: 'DRAVIO_MEMORIES', evolution_e3: 'DRAVIO_EVOLUTION_E3', evolution_rewards: 'DRAVIO_EVOLUTION_REWARDS', evolution_branch: 'DRAVIO_EVOLUTION_BRANCH' };
 
 function islandRoom({ token, executable, directory, p1Only, features = [], invitations, stats }, firstReply) {
   // A private, one-seat room alone does not prevent a second create(). Keep
@@ -63,8 +66,12 @@ function islandRoom({ token, executable, directory, p1Only, features = [], invit
       if (invitations) {
         if (!admission.has(profile)) admission.set(profile, bucket(6, 1));
         if (!admission.get(profile)()) { stats.throttled++; throw new ServerError(429, 'Try later'); }
-        if (owners.has(profile)) throw new ServerError(409, 'Island in use');
-      } else if (owner) throw new ServerError(409, 'Island in use');
+      }
+      const holder = invitations ? owners.get(profile) : owner;
+      if (holder) {
+        holder.probe();
+        throw new ServerError(409, 'Island in use');
+      }
       delete options.p1_alpha;
       delete options.token; // Keep it out of the stored reservation and join options.
       return { granted: true, profile };
@@ -101,6 +108,7 @@ function islandRoom({ token, executable, directory, p1Only, features = [], invit
     onJoin(client) {
       if (client.auth?.granted !== true) throw new ServerError(403, 'Denied');
       const profile = client.auth.profile;
+      this.seat = client.ref;
       if (invitations) {
         if (owners.has(profile)) throw new ServerError(409, 'Island in use');
         // Static authentication precedes seat reservation; claim again here.
@@ -136,6 +144,21 @@ function islandRoom({ token, executable, directory, p1Only, features = [], invit
     arm(client, delay) {
       clearTimeout(this.timer);
       this.timer = setTimeout(() => this.fail(client), delay);
+    }
+
+    // The same player is asking for the island again. After a phone changes
+    // network the old link is dead but looks open until the transport's own
+    // slower check. Ask it now; a link that still answers keeps the island.
+    probe() {
+      if (!this.seat || this.probing || this.closing) return;
+      const seat = this.seat;
+      const silent = this.probing = setTimeout(() => seat.terminate(), PROBE_MS);
+      seat.once('pong', () => {
+        clearTimeout(silent);
+        this.probing = undefined;
+      });
+      seat.once('close', () => clearTimeout(silent));
+      seat.ping();
     }
 
     fail(client) {

@@ -52,7 +52,7 @@ theme/custom_font="res://assets/fonts/Nunito-SemiBold.ttf"
 
 [importer_defaults]
 
-; Mọi .glb đi qua tools/import_dragon.gd; chỉ art/dragons/DRG_xxx.glb được đổi thành rồng trong game.
+; Rồng .glb ở art/dragons/ và assets/models/raw/ dùng chung bộ kiểm khung, lưới và clip.
 scene={
 "animation/fps": 30,
 "import_script/path": "res://tools/import_dragon.gd"

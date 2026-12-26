@@ -9,7 +9,6 @@ const MADE_SHOWN: int = 4
 const SEARCH_FROM: int = 8
 
 ## Cách xếp giữ tới khi tắt game.
-static var _sort: String = "type"
 
 var _tab: String = "all"
 ## Vật phẩm chưa xem lần nào; xem rồi thì mất chấm.
@@ -42,8 +41,9 @@ func _ready() -> void:
 func _render(state: IslandState) -> void:
 	UiKit.clear(body)
 	_fresh = SeenItems.fresh(state)
+	SeenItems.open_bag(state)
 	var owned: Array[Catalog.Item] = BagRules.owned(_tab, state)
-	var items: Array[Catalog.Item] = BagRules.view(owned, _query, _sort, _fresh, state)
+	var items: Array[Catalog.Item] = BagRules.view(owned, _query, Settings.bag_sort, _fresh, state)
 	var searching: bool = not _query.strip_edges().is_empty()
 	var scrolls: Array[Catalog.Item] = []
 	var others: Array[Catalog.Item] = []
@@ -88,7 +88,8 @@ func _render(state: IslandState) -> void:
 		return
 	else:
 		var grid: GridContainer = GridContainer.new()
-		grid.columns = UiKit.columns(COLUMNS)
+		# Chữ từ 130% thì bớt một cột, không thì từ dài trong tên bị bẻ đôi.
+		grid.columns = COLUMNS if Settings.text_scale < 1.3 else COLUMNS - 1
 		grid.add_theme_constant_override("h_separation", 10)
 		grid.add_theme_constant_override("v_separation", 10)
 		for item: Catalog.Item in shown:
@@ -98,7 +99,7 @@ func _render(state: IslandState) -> void:
 			for item: Catalog.Item in scrolls:
 				count += state.item_count(item.id)
 			grid.add_child(_cell(UiKit.item(scrolls[0], 60), I18n.t("ui.bag.scroll_group"), count, _show_scrolls.bind(true), false, scrolls.any(func(item: Catalog.Item) -> bool: return _fresh.has(item.id))))
-		while grid.get_child_count() < COLUMNS:
+		while grid.get_child_count() < grid.columns:
 			var blank: Control = UiKit.spacer()
 			blank.size_flags_vertical = Control.SIZE_FILL
 			grid.add_child(blank)
@@ -133,13 +134,14 @@ func _draw_search(column: VBoxContainer) -> void:
 	var captions: PackedStringArray = []
 	for sort: String in BagRules.SORTS:
 		captions.append(I18n.t("ui.bag.sort." + sort))
-	column.add_child(UiKit.tabs(BagRules.SORTS, captions, _sort, func(sort: String) -> void:
-		_sort = sort
+	column.add_child(UiKit.tabs(BagRules.SORTS, captions, Settings.bag_sort, func(sort: String) -> void:
+		Settings.bag_sort = sort
+		Settings.save()
 		render()))
 	var show_all: Button = UiKit.button("", close_dialog, "PrimaryButton")
 	column.add_child(show_all)
 	var count: Callable = func() -> void:
-		show_all.text = I18n.t("ui.bag.show", {"n": str(BagRules.view(BagRules.owned(_tab, Session.state), _query, _sort, _fresh, Session.state).size())})
+		show_all.text = I18n.t("ui.bag.show", {"n": str(BagRules.view(BagRules.owned(_tab, Session.state), _query, Settings.bag_sort, _fresh, Session.state).size())})
 	field.text_changed.connect(func(text: String) -> void:
 		_query = text
 		count.call())
@@ -218,6 +220,8 @@ func _detail(side: VBoxContainer, state: IslandState, item: Catalog.Item) -> voi
 			side.add_child(UiKit.button(I18n.t("ui.bag.use_on_dragon"), _choose_dragon.bind("skills", item.id), "PrimaryButton"))
 		"gear.enhance", "gear.socket":
 			side.add_child(UiKit.button(I18n.t("ui.gear.open"), _choose_dragon.bind("gear", item.id), "PrimaryButton"))
+		"evolution.extend" when state.branches_enabled:
+			side.add_child(UiKit.button(I18n.t("ui.bag.use_on_dragon"), _choose_dragon.bind("evo", item.id), "PrimaryButton"))
 		"recipe.craft":
 			var recipe: Catalog.Recipe = CraftRules.using_item(item.id, state)
 			if recipe != null:
@@ -239,7 +243,8 @@ static func source_row(source: Catalog.ItemSource, item: Catalog.Item, state: Is
 
 
 func _choose_dragon(tab: String, item_id: String) -> void:
-	pick_dragon(I18n.t("ui.breed.pick"), Session.state.dragons, func(_dragon: DragonState) -> String: return "",
+	pick_dragon(I18n.t("ui.breed.pick"), Session.state.dragons, func(dragon: DragonState) -> String:
+			return I18n.t("ui.evo.tries.full", {"n": str(EvolutionRules.extra_max())}) if tab == "evo" and not EvolutionRules.can_extend(dragon, Session.state) else "",
 		func(dragon: DragonState) -> bool:
 			Router.open("dragon", {"id": dragon.id, "tab": tab, "scroll": item_id})
 			return true)

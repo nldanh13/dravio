@@ -355,6 +355,10 @@
   "Kim cương",
   "Diamond"
  ],
+ "res.dragon_xp": [
+  "EXP rồng",
+  "Dragon EXP"
+ ],
  "res.food": [
   "Thức ăn",
   "Food"
@@ -764,8 +768,8 @@
   "Prioritize high-damage enemies."
  ],
  "ui.arena.desc.PVE_019": [
-  "Đánh đội hình bốn rồng địch.",
-  "Fight a formation of four enemy dragons."
+  "Đánh đội hình năm rồng địch.",
+  "Fight a formation of five enemy dragons."
  ],
  "ui.arena.desc.PVE_020": [
   "Hoàn thành thử thách lõi của đảo.",
@@ -900,8 +904,8 @@
   "Prioritize high-damage enemies."
  ],
  "ui.arena.tip.PVE_019": [
-  "Đánh đội hình bốn rồng địch.",
-  "Fight a formation of four enemy dragons."
+  "Đánh đội hình năm rồng địch.",
+  "Fight a formation of five enemy dragons."
  ],
  "ui.arena.tip.PVE_020": [
   "Hoàn thành thử thách lõi của đảo.",
@@ -1331,6 +1335,18 @@
   "Đang xử lý trận…",
   "Resolving battle…"
  ],
+ "ui.battle.phase.self_atk_buff": [
+  "{name} đang tụ sức tấn công!",
+  "{name} is powering up its attack!"
+ ],
+ "ui.battle.phase.self_heal": [
+  "{name} đang hồi sinh lực!",
+  "{name} is recovering health!"
+ ],
+ "ui.battle.phase.self_shield": [
+  "{name} đang dựng giáp!",
+  "{name} is raising a shield!"
+ ],
  "ui.battle.reaction.REA_001": [
   "Điện giật (Thủy → Lôi)",
   "Shock (Water → Lightning)"
@@ -1714,6 +1730,18 @@
  "ui.breed.known_genes": [
   "{n} gen ngoại hình",
   "{n} appearance {n|gene|genes}"
+ ],
+ "ui.breed.lineage.maybe": [
+  "Con có thể có. Muốn chắc chắn thì lai với rồng đã tiến hóa hai lần.",
+  "The child may have it. To be sure, breed with a dragon that has evolved twice."
+ ],
+ "ui.breed.lineage.no": [
+  "Con không có. Cần bố, mẹ hoặc ông bà đã tiến hóa hai lần.",
+  "The child will not have it. A parent or grandparent must have evolved twice."
+ ],
+ "ui.breed.lineage.yes": [
+  "Con chắc chắn có, đủ điều kiện huyết thống để tiến hóa lần ba.",
+  "The child will have it and can meet the bloodline need for a third evolution."
  ],
  "ui.breed.looks_secret": [
   "Còn {n} gen chưa đủ thông tin. Phân tích gen ẩn của bố mẹ để xem tỉ lệ.",
@@ -3451,6 +3479,10 @@
   "Nhận lại một nửa tài nguyên, không mất lượt.",
   "Half the resources come back and no attempt is used."
  ],
+ "ui.evo.cancel.back_items": [
+  "Nhận lại một nửa tài nguyên và đủ vật phẩm, không mất lượt.",
+  "Half the resources and every item come back, and no attempt is used."
+ ],
  "ui.evo.cap": [
   "Trần cấp",
   "Level cap"
@@ -3467,13 +3499,29 @@
   "Tăng thêm",
   "Gains"
  ],
+ "ui.evo.gifts": [
+  "Quà lần đầu có hình này",
+  "Gift for your first of this form"
+ ],
+ "ui.evo.gifts_short": [
+  "Quà lần đầu",
+  "First-time gift"
+ ],
  "ui.evo.keep": [
   "Giữ nguyên: cấp, EXP, kỹ năng, kích thước",
   "Unchanged: level, EXP, skills, size"
  ],
+ "ui.evo.keep_gift": [
+  "Giữ nguyên: kỹ năng, kích thước. Cấp và EXP không giảm.",
+  "Unchanged: skills, size. Level and EXP never drop."
+ ],
  "ui.evo.later": [
   "Bậc tiến hóa tiếp theo chưa mở.",
   "The next evolution is not open yet."
+ ],
+ "ui.evo.lineage": [
+  "Huyết thống bậc ba",
+  "Third-form bloodline"
  ],
  "ui.evo.mastery_cap": [
   "Trần thành thạo",
@@ -3487,6 +3535,10 @@
   "Rồng Kinh Cức",
   "Briar Dragon"
  ],
+ "ui.evo.name.EVO_003": [
+  "Rồng Bá Chủ",
+  "Overlord Dragon"
+ ],
  "ui.evo.name.EVO_004": [
   "Rồng Hoa",
   "Blossom Dragon"
@@ -3494,6 +3546,10 @@
  "ui.evo.name.EVO_005": [
   "Rồng Linh Mộc",
   "Spirit Grove Dragon"
+ ],
+ "ui.evo.name.EVO_006": [
+  "Rồng Thần Mộc",
+  "Divine Grove Dragon"
  ],
  "ui.evo.name.EVO_007": [
   "Rồng Gai Rêu",
@@ -3503,6 +3559,10 @@
   "Rồng Thạch Rêu",
   "Mossrock Dragon"
  ],
+ "ui.evo.name.EVO_009": [
+  "Rồng Rêu Vương",
+  "Moss King Dragon"
+ ],
  "ui.evo.name.EVO_010": [
   "Rồng Rêu Êm",
   "Soft Moss Dragon"
@@ -3510,6 +3570,10 @@
  "ui.evo.name.EVO_011": [
   "Rồng Rêu Linh",
   "Spirit Moss Dragon"
+ ],
+ "ui.evo.name.EVO_012": [
+  "Rồng Rêu Tán",
+  "Moss Canopy Dragon"
  ],
  "ui.evo.name.EVO_013": [
   "Rồng Dương Xỉ Gai",
@@ -3519,6 +3583,10 @@
   "Rồng Xỉ Lưỡi",
   "Bladefern Dragon"
  ],
+ "ui.evo.name.EVO_015": [
+  "Rồng Xỉ Vương",
+  "Fern King Dragon"
+ ],
  "ui.evo.name.EVO_016": [
   "Rồng Xỉ Cuộn",
   "Curled Fern Dragon"
@@ -3526,6 +3594,10 @@
  "ui.evo.name.EVO_017": [
   "Rồng Xỉ Tán",
   "Fern Canopy Dragon"
+ ],
+ "ui.evo.name.EVO_018": [
+  "Rồng Xỉ Linh",
+  "Fern Spirit Dragon"
  ],
  "ui.evo.name.EVO_019": [
   "Rồng Nấm Gai",
@@ -3535,6 +3607,10 @@
   "Rồng Nấm Bào Tử",
   "Sporecap Dragon"
  ],
+ "ui.evo.name.EVO_021": [
+  "Rồng Nấm Vương",
+  "Mushroom King Dragon"
+ ],
  "ui.evo.name.EVO_022": [
   "Rồng Nấm Bông",
   "Puffcap Dragon"
@@ -3542,6 +3618,10 @@
  "ui.evo.name.EVO_023": [
   "Rồng Nấm Ngọc",
   "Jadecap Dragon"
+ ],
+ "ui.evo.name.EVO_024": [
+  "Rồng Nấm Linh",
+  "Mushroom Spirit Dragon"
  ],
  "ui.evo.name.EVO_025": [
   "Rồng Mộc Thứ",
@@ -3551,6 +3631,10 @@
   "Rồng Mộc Giáp",
   "Oakplate Dragon"
  ],
+ "ui.evo.name.EVO_027": [
+  "Rồng Mộc Vương",
+  "Oak King Dragon"
+ ],
  "ui.evo.name.EVO_028": [
   "Rồng Rễ Hộ",
   "Rootguard Dragon"
@@ -3558,6 +3642,10 @@
  "ui.evo.name.EVO_029": [
   "Rồng Tán Linh",
   "Spirit Canopy Dragon"
+ ],
+ "ui.evo.name.EVO_030": [
+  "Rồng Thụ Thần",
+  "Divine Tree Dragon"
  ],
  "ui.evo.name.EVO_031": [
   "Rồng Hỏa Nanh",
@@ -3567,6 +3655,10 @@
   "Rồng Hỏa Vũ",
   "Flame Dance Dragon"
  ],
+ "ui.evo.name.EVO_033": [
+  "Rồng Hỏa Vương",
+  "Fire King Dragon"
+ ],
  "ui.evo.name.EVO_034": [
   "Rồng Hỏa Lân",
   "Fire Scale Dragon"
@@ -3574,6 +3666,10 @@
  "ui.evo.name.EVO_035": [
   "Rồng Hỏa Hộ",
   "Fire Guard Dragon"
+ ],
+ "ui.evo.name.EVO_036": [
+  "Rồng Hỏa Minh",
+  "Radiant Fire Dragon"
  ],
  "ui.evo.name.EVO_037": [
   "Rồng Vân Tiễn",
@@ -3583,6 +3679,10 @@
   "Rồng Vân Phong",
   "Cloud Gale Dragon"
  ],
+ "ui.evo.name.EVO_039": [
+  "Rồng Vân Vương",
+  "Cloud King Dragon"
+ ],
  "ui.evo.name.EVO_040": [
   "Rồng Vân Miên",
   "Cloud Down Dragon"
@@ -3590,6 +3690,10 @@
  "ui.evo.name.EVO_041": [
   "Rồng Vân Hộ",
   "Cloud Guard Dragon"
+ ],
+ "ui.evo.name.EVO_042": [
+  "Rồng Vân Linh",
+  "Cloud Spirit Dragon"
  ],
  "ui.evo.name.EVO_043": [
   "Rồng Lôi Nha",
@@ -3599,6 +3703,10 @@
   "Rồng Lôi Chạc",
   "Forked Thunder Dragon"
  ],
+ "ui.evo.name.EVO_045": [
+  "Rồng Lôi Vương",
+  "Thunder King Dragon"
+ ],
  "ui.evo.name.EVO_046": [
   "Rồng Lôi Giáp",
   "Thunder Armor Dragon"
@@ -3606,6 +3714,10 @@
  "ui.evo.name.EVO_047": [
   "Rồng Lôi Hộ",
   "Thunder Guard Dragon"
+ ],
+ "ui.evo.name.EVO_048": [
+  "Rồng Lôi Linh",
+  "Thunder Spirit Dragon"
  ],
  "ui.evo.name.EVO_049": [
   "Rồng Minh Tiễn",
@@ -3615,6 +3727,10 @@
   "Rồng Minh Dực",
   "Dawn Wing Dragon"
  ],
+ "ui.evo.name.EVO_051": [
+  "Rồng Minh Vương",
+  "Dawn King Dragon"
+ ],
  "ui.evo.name.EVO_052": [
   "Rồng Minh Quầng",
   "Dawn Halo Dragon"
@@ -3622,6 +3738,10 @@
  "ui.evo.name.EVO_053": [
   "Rồng Minh Hộ",
   "Dawn Guard Dragon"
+ ],
+ "ui.evo.name.EVO_054": [
+  "Rồng Minh Thần",
+  "Divine Dawn Dragon"
  ],
  "ui.evo.name.EVO_055": [
   "Rồng Tịch Nha",
@@ -3631,6 +3751,10 @@
   "Rồng Tịch Vũ",
   "Dusk Dance Dragon"
  ],
+ "ui.evo.name.EVO_057": [
+  "Rồng Tịch Vương",
+  "Dusk King Dragon"
+ ],
  "ui.evo.name.EVO_058": [
   "Rồng Tịch Vân",
   "Dusk Cloud Dragon"
@@ -3638,6 +3762,10 @@
  "ui.evo.name.EVO_059": [
   "Rồng Tịch Hộ",
   "Dusk Guard Dragon"
+ ],
+ "ui.evo.name.EVO_060": [
+  "Rồng Tịch Linh",
+  "Dusk Spirit Dragon"
  ],
  "ui.evo.name.EVO_061": [
   "Rồng Thạch Nha",
@@ -3647,6 +3775,10 @@
   "Rồng Thạch Chùy",
   "Stone Mace Dragon"
  ],
+ "ui.evo.name.EVO_063": [
+  "Rồng Thạch Vương",
+  "Stone King Dragon"
+ ],
  "ui.evo.name.EVO_064": [
   "Rồng Thạch Thuẫn",
   "Stone Shield Dragon"
@@ -3654,6 +3786,10 @@
  "ui.evo.name.EVO_065": [
   "Rồng Thạch Hộ",
   "Stone Guard Dragon"
+ ],
+ "ui.evo.name.EVO_066": [
+  "Rồng Thạch Thần",
+  "Divine Stone Dragon"
  ],
  "ui.evo.name.EVO_067": [
   "Rồng Quặng Tiễn",
@@ -3663,6 +3799,10 @@
   "Rồng Quặng Trụ",
   "Ore Pillar Dragon"
  ],
+ "ui.evo.name.EVO_069": [
+  "Rồng Quặng Vương",
+  "Ore King Dragon"
+ ],
  "ui.evo.name.EVO_070": [
   "Rồng Quặng Khiên",
   "Ore Shield Dragon"
@@ -3670,6 +3810,10 @@
  "ui.evo.name.EVO_071": [
   "Rồng Quặng Hộ",
   "Ore Guard Dragon"
+ ],
+ "ui.evo.name.EVO_072": [
+  "Rồng Quặng Linh",
+  "Ore Spirit Dragon"
  ],
  "ui.evo.name.EVO_073": [
   "Rồng Nham Nha",
@@ -3679,6 +3823,10 @@
   "Rồng Nham Liệt",
   "Magma Rift Dragon"
  ],
+ "ui.evo.name.EVO_075": [
+  "Rồng Nham Vương",
+  "Magma King Dragon"
+ ],
  "ui.evo.name.EVO_076": [
   "Rồng Nham Thuẫn",
   "Magma Shield Dragon"
@@ -3686,6 +3834,10 @@
  "ui.evo.name.EVO_077": [
   "Rồng Nham Hộ",
   "Magma Guard Dragon"
+ ],
+ "ui.evo.name.EVO_078": [
+  "Rồng Nham Thần",
+  "Divine Magma Dragon"
  ],
  "ui.evo.name.EVO_079": [
   "Rồng Sa Nha",
@@ -3695,6 +3847,10 @@
   "Rồng Sa Trụ",
   "Sand Pillar Dragon"
  ],
+ "ui.evo.name.EVO_081": [
+  "Rồng Sa Vương",
+  "Sand King Dragon"
+ ],
  "ui.evo.name.EVO_082": [
   "Rồng Sa Mạc Hộ",
   "Desert Guard Dragon"
@@ -3702,6 +3858,10 @@
  "ui.evo.name.EVO_083": [
   "Rồng Sa Vân",
   "Sand Cloud Dragon"
+ ],
+ "ui.evo.name.EVO_084": [
+  "Rồng Sa Linh",
+  "Sand Spirit Dragon"
  ],
  "ui.evo.name.EVO_085": [
   "Rồng Băng Nha",
@@ -3711,6 +3871,10 @@
   "Rồng Băng Trụ",
   "Ice Pillar Dragon"
  ],
+ "ui.evo.name.EVO_087": [
+  "Rồng Băng Vương",
+  "Ice King Dragon"
+ ],
  "ui.evo.name.EVO_088": [
   "Rồng Băng Thuẫn",
   "Ice Shield Dragon"
@@ -3718,6 +3882,10 @@
  "ui.evo.name.EVO_089": [
   "Rồng Băng Hộ",
   "Ice Guard Dragon"
+ ],
+ "ui.evo.name.EVO_090": [
+  "Rồng Băng Thần",
+  "Divine Ice Dragon"
  ],
  "ui.evo.name.EVO_091": [
   "Rồng Hà Nha",
@@ -3727,6 +3895,10 @@
   "Rồng Hà Triều",
   "River Tide Dragon"
  ],
+ "ui.evo.name.EVO_093": [
+  "Rồng Hà Vương",
+  "River King Dragon"
+ ],
  "ui.evo.name.EVO_094": [
   "Rồng Hà Vân",
   "River Cloud Dragon"
@@ -3734,6 +3906,10 @@
  "ui.evo.name.EVO_095": [
   "Rồng Hà Hộ",
   "River Guard Dragon"
+ ],
+ "ui.evo.name.EVO_096": [
+  "Rồng Hà Linh",
+  "River Spirit Dragon"
  ],
  "ui.evo.name.EVO_097": [
   "Rồng Lốc Nha",
@@ -3743,6 +3919,10 @@
   "Rồng Lốc Tiễn",
   "Gale Arrow Dragon"
  ],
+ "ui.evo.name.EVO_099": [
+  "Rồng Lốc Vương",
+  "Gale King Dragon"
+ ],
  "ui.evo.name.EVO_100": [
   "Rồng Lốc Vân",
   "Gale Cloud Dragon"
@@ -3750,6 +3930,10 @@
  "ui.evo.name.EVO_101": [
   "Rồng Lốc Hộ",
   "Gale Guard Dragon"
+ ],
+ "ui.evo.name.EVO_102": [
+  "Rồng Lốc Linh",
+  "Gale Spirit Dragon"
  ],
  "ui.evo.name.EVO_103": [
   "Rồng Tinh Nha",
@@ -3759,6 +3943,10 @@
   "Rồng Tinh Tiễn",
   "Star Arrow Dragon"
  ],
+ "ui.evo.name.EVO_105": [
+  "Rồng Tinh Vương",
+  "Star King Dragon"
+ ],
  "ui.evo.name.EVO_106": [
   "Rồng Tinh Quầng",
   "Star Halo Dragon"
@@ -3766,6 +3954,10 @@
  "ui.evo.name.EVO_107": [
   "Rồng Tinh Hộ",
   "Star Guard Dragon"
+ ],
+ "ui.evo.name.EVO_108": [
+  "Rồng Tinh Linh",
+  "Star Spirit Dragon"
  ],
  "ui.evo.name.EVO_109": [
   "Rồng Nguyệt Nha",
@@ -3775,6 +3967,10 @@
   "Rồng Nguyệt Tiễn",
   "Moon Arrow Dragon"
  ],
+ "ui.evo.name.EVO_111": [
+  "Rồng Nguyệt Vương",
+  "Moon King Dragon"
+ ],
  "ui.evo.name.EVO_112": [
   "Rồng Nguyệt Quầng",
   "Moon Halo Dragon"
@@ -3782,6 +3978,10 @@
  "ui.evo.name.EVO_113": [
   "Rồng Nguyệt Hộ",
   "Moon Guard Dragon"
+ ],
+ "ui.evo.name.EVO_114": [
+  "Rồng Nguyệt Linh",
+  "Moon Spirit Dragon"
  ],
  "ui.evo.name.EVO_115": [
   "Rồng Hắc Nha",
@@ -3791,6 +3991,10 @@
   "Rồng Hắc Tiễn",
   "Night Arrow Dragon"
  ],
+ "ui.evo.name.EVO_117": [
+  "Rồng Hắc Vương",
+  "Night King Dragon"
+ ],
  "ui.evo.name.EVO_118": [
   "Rồng Hắc Vân",
   "Night Cloud Dragon"
@@ -3798,6 +4002,10 @@
  "ui.evo.name.EVO_119": [
   "Rồng Hắc Hộ",
   "Night Guard Dragon"
+ ],
+ "ui.evo.name.EVO_120": [
+  "Rồng Hắc Linh",
+  "Night Spirit Dragon"
  ],
  "ui.evo.name.EVO_121": [
   "Rồng Phong Vũ",
@@ -3807,6 +4015,10 @@
   "Rồng Phong Tiễn",
   "Wind Arrow Dragon"
  ],
+ "ui.evo.name.EVO_123": [
+  "Rồng Phong Vương",
+  "Wind King Dragon"
+ ],
  "ui.evo.name.EVO_124": [
   "Rồng Phong Miên",
   "Wind Down Dragon"
@@ -3814,6 +4026,10 @@
  "ui.evo.name.EVO_125": [
   "Rồng Phong Hộ",
   "Wind Guard Dragon"
+ ],
+ "ui.evo.name.EVO_126": [
+  "Rồng Phong Linh",
+  "Wind Spirit Dragon"
  ],
  "ui.evo.name.EVO_127": [
   "Rồng Tuyết Tiễn",
@@ -3823,6 +4039,10 @@
   "Rồng Tuyết Vũ",
   "Snow Dance Dragon"
  ],
+ "ui.evo.name.EVO_129": [
+  "Rồng Tuyết Vương",
+  "Snow King Dragon"
+ ],
  "ui.evo.name.EVO_130": [
   "Rồng Tuyết Bông",
   "Snow Puff Dragon"
@@ -3830,6 +4050,10 @@
  "ui.evo.name.EVO_131": [
   "Rồng Tuyết Hộ",
   "Snow Guard Dragon"
+ ],
+ "ui.evo.name.EVO_132": [
+  "Rồng Tuyết Linh",
+  "Snow Spirit Dragon"
  ],
  "ui.evo.name.EVO_133": [
   "Rồng Chớp Vũ",
@@ -3839,6 +4063,10 @@
   "Rồng Chớp Tiễn",
   "Bolt Arrow Dragon"
  ],
+ "ui.evo.name.EVO_135": [
+  "Rồng Chớp Vương",
+  "Bolt King Dragon"
+ ],
  "ui.evo.name.EVO_136": [
   "Rồng Chớp Quầng",
   "Bolt Halo Dragon"
@@ -3846,6 +4074,10 @@
  "ui.evo.name.EVO_137": [
   "Rồng Chớp Hộ",
   "Bolt Guard Dragon"
+ ],
+ "ui.evo.name.EVO_138": [
+  "Rồng Chớp Linh",
+  "Bolt Spirit Dragon"
  ],
  "ui.evo.name.EVO_139": [
   "Rồng Nhật Vũ",
@@ -3855,6 +4087,10 @@
   "Rồng Nhật Tiễn",
   "Sun Arrow Dragon"
  ],
+ "ui.evo.name.EVO_141": [
+  "Rồng Nhật Vương",
+  "Sun King Dragon"
+ ],
  "ui.evo.name.EVO_142": [
   "Rồng Nhật Quầng",
   "Sun Halo Dragon"
@@ -3862,6 +4098,10 @@
  "ui.evo.name.EVO_143": [
   "Rồng Nhật Hộ",
   "Sun Guard Dragon"
+ ],
+ "ui.evo.name.EVO_144": [
+  "Rồng Nhật Linh",
+  "Sun Spirit Dragon"
  ],
  "ui.evo.name.EVO_145": [
   "Rồng Sương Tiễn",
@@ -3871,6 +4111,10 @@
   "Rồng Sương Vũ",
   "Mist Dance Dragon"
  ],
+ "ui.evo.name.EVO_147": [
+  "Rồng Sương Vương",
+  "Mist King Dragon"
+ ],
  "ui.evo.name.EVO_148": [
   "Rồng Sương Bông",
   "Mist Puff Dragon"
@@ -3878,6 +4122,10 @@
  "ui.evo.name.EVO_149": [
   "Rồng Sương Hộ",
   "Mist Guard Dragon"
+ ],
+ "ui.evo.name.EVO_150": [
+  "Rồng Sương Linh",
+  "Mist Spirit Dragon"
  ],
  "ui.evo.name.EVO_151": [
   "Rồng Thủy Nha",
@@ -3887,6 +4135,10 @@
   "Rồng Thủy Tiễn",
   "Water Arrow Dragon"
  ],
+ "ui.evo.name.EVO_153": [
+  "Rồng Thủy Vương",
+  "Water King Dragon"
+ ],
  "ui.evo.name.EVO_154": [
   "Rồng Thủy Vân",
   "Water Cloud Dragon"
@@ -3894,6 +4146,10 @@
  "ui.evo.name.EVO_155": [
   "Rồng Thủy Hộ",
   "Water Guard Dragon"
+ ],
+ "ui.evo.name.EVO_156": [
+  "Rồng Thủy Linh",
+  "Water Spirit Dragon"
  ],
  "ui.evo.name.EVO_157": [
   "Rồng San Nha",
@@ -3903,6 +4159,10 @@
   "Rồng San Tiễn",
   "Coral Arrow Dragon"
  ],
+ "ui.evo.name.EVO_159": [
+  "Rồng San Vương",
+  "Coral King Dragon"
+ ],
  "ui.evo.name.EVO_160": [
   "Rồng San Hộ",
   "Coral Guard Dragon"
@@ -3910,6 +4170,10 @@
  "ui.evo.name.EVO_161": [
   "Rồng San Ngọc",
   "Coral Pearl Dragon"
+ ],
+ "ui.evo.name.EVO_162": [
+  "Rồng San Linh",
+  "Coral Spirit Dragon"
  ],
  "ui.evo.name.EVO_163": [
   "Rồng Triều Nha",
@@ -3919,6 +4183,10 @@
   "Rồng Triều Tiễn",
   "Tide Arrow Dragon"
  ],
+ "ui.evo.name.EVO_165": [
+  "Rồng Triều Vương",
+  "Tide King Dragon"
+ ],
  "ui.evo.name.EVO_166": [
   "Rồng Triều Vân",
   "Tide Cloud Dragon"
@@ -3926,6 +4194,10 @@
  "ui.evo.name.EVO_167": [
   "Rồng Triều Hộ",
   "Tide Guard Dragon"
+ ],
+ "ui.evo.name.EVO_168": [
+  "Rồng Triều Linh",
+  "Tide Spirit Dragon"
  ],
  "ui.evo.name.EVO_169": [
   "Rồng Hàn Nha",
@@ -3935,6 +4207,10 @@
   "Rồng Hàn Tiễn",
   "Frostsea Arrow Dragon"
  ],
+ "ui.evo.name.EVO_171": [
+  "Rồng Hàn Vương",
+  "Frostsea King Dragon"
+ ],
  "ui.evo.name.EVO_172": [
   "Rồng Hàn Hộ",
   "Frostsea Guard Dragon"
@@ -3942,6 +4218,10 @@
  "ui.evo.name.EVO_173": [
   "Rồng Hàn Ngọc",
   "Frostsea Pearl Dragon"
+ ],
+ "ui.evo.name.EVO_174": [
+  "Rồng Hàn Linh",
+  "Frostsea Spirit Dragon"
  ],
  "ui.evo.name.EVO_175": [
   "Rồng Vực Nha",
@@ -3951,6 +4231,10 @@
   "Rồng Vực Tiễn",
   "Abyss Arrow Dragon"
  ],
+ "ui.evo.name.EVO_177": [
+  "Rồng Vực Vương",
+  "Abyss King Dragon"
+ ],
  "ui.evo.name.EVO_178": [
   "Rồng Vực Giáp",
   "Abyss Armor Dragon"
@@ -3958,6 +4242,10 @@
  "ui.evo.name.EVO_179": [
   "Rồng Vực Hộ",
   "Abyss Guard Dragon"
+ ],
+ "ui.evo.name.EVO_180": [
+  "Rồng Vực Linh",
+  "Abyss Spirit Dragon"
  ],
  "ui.evo.need.adult": [
   "Rồng trưởng thành",
@@ -3982,6 +4270,10 @@
  "ui.evo.need.level": [
   "Rồng cấp {n}",
   "Dragon level {n}"
+ ],
+ "ui.evo.need.lineage": [
+  "Là con hoặc cháu của rồng đã tiến hóa hai lần, hoặc mang gen cổ",
+  "Child or grandchild of a dragon that had evolved twice, or carries the ancient gene"
  ],
  "ui.evo.need.skill": [
   "Một kỹ năng cấp {n}",
@@ -4035,9 +4327,69 @@
   "Bắt đầu",
   "Start"
  ],
+ "ui.evo.switch": [
+  "Đổi nhánh",
+  "Switch branch"
+ ],
+ "ui.evo.switch.ask": [
+  "Đổi sang {name}?",
+  "Switch to {name}?"
+ ],
+ "ui.evo.switch.busy": [
+  "Đang có rồng khác tiến hóa hoặc chờ lượt. Đổi nhánh không xếp hàng được.",
+  "Another dragon is evolving or in line. Switching branches cannot be queued."
+ ],
+ "ui.evo.switch.changes": [
+  "Thay đổi",
+  "Changes"
+ ],
+ "ui.evo.switch.done": [
+  "Đổi nhánh thành công!",
+  "Branch switched!"
+ ],
+ "ui.evo.switch.rule": [
+  "Chỉ số tính lại theo nhánh mới. Đổi xong phải chờ {n} ngày mới đổi lại được.",
+  "Stats are worked out again for the new branch. After a switch, wait {n} {n|day|days} before the next one."
+ ],
+ "ui.evo.switch.wait": [
+  "Đổi nhánh lại được sau {t}",
+  "Can switch again in {t}"
+ ],
+ "ui.evo.switch.warn": [
+  "Rồng này còn {n} bậc phía trước, đổi xong sẽ phải mở thêm lượt mới lên hết được.",
+  "This dragon has {n} more {n|form|forms} ahead and will need extra tries to reach the last one."
+ ],
  "ui.evo.time": [
   "Còn {t}",
   "{t} left"
+ ],
+ "ui.evo.tries": [
+  "Lượt tiến hóa",
+  "Evolution tries"
+ ],
+ "ui.evo.tries.add": [
+  "Thêm lượt",
+  "Add a try"
+ ],
+ "ui.evo.tries.after": [
+  "Số lượt còn lại: {a} → {b}",
+  "Tries left: {a} → {b}"
+ ],
+ "ui.evo.tries.ask": [
+  "Thêm một lượt cho {name}?",
+  "Add a try for {name}?"
+ ],
+ "ui.evo.tries.full": [
+  "Đã thêm đủ {n} lượt",
+  "All extra tries added ({n})"
+ ],
+ "ui.evo.tries.limit": [
+  "Mỗi rồng thêm được nhiều nhất {n} lượt, con này đã thêm {k}.",
+  "Each dragon can gain up to {n} extra {n|try|tries}. This one has gained {k}."
+ ],
+ "ui.evo.tries.rule": [
+  "Còn {n} lượt. Mỗi lần tiến hóa hay đổi nhánh dùng một lượt, dừng giữa chừng thì không mất.",
+  "{n} {n|try|tries} left. Evolving or switching branches uses one. Stopping midway uses none."
  ],
  "ui.evo.waiting": [
   "Đang chờ, lượt thứ {n}",
@@ -4954,6 +5306,10 @@
  "ui.gene.last_page": [
   "Đây là trang cuối của danh sách rồng con.",
   "This is the last page of offspring."
+ ],
+ "ui.gene.lineage": [
+  "Có huyết thống để tiến hóa lần ba",
+  "Has the bloodline for a third evolution"
  ],
  "ui.gene.looks": [
   "Ngoại hình",
@@ -6139,6 +6495,10 @@
   "Thủ lĩnh",
   "Leader"
  ],
+ "ui.leader.titles_ahead": [
+  "Danh hiệu kế tiếp",
+  "Next titles"
+ ],
  "ui.leader.titles_empty": [
   "Chưa có danh hiệu nào. Nhận thưởng thành tựu để có danh hiệu.",
   "No titles yet. Claim achievements to earn them."
@@ -6490,6 +6850,30 @@
  "ui.memory.wins": [
   "Thắng trận thứ {n}",
   "Won {n} {n|battle|battles}"
+ ],
+ "ui.nourish.all": [
+  "Dùng hết {food} thức ăn",
+  "Use all {food} food"
+ ],
+ "ui.nourish.hint": [
+  "Mỗi thức ăn cho 1 XP, rồng no vẫn ăn được.",
+  "Each food gives 1 XP, even to a full dragon."
+ ],
+ "ui.nourish.open": [
+  "Bồi dưỡng",
+  "Nourish"
+ ],
+ "ui.nourish.owned": [
+  "Thức ăn đang có",
+  "Food in store"
+ ],
+ "ui.nourish.step": [
+  "Lên cấp {n} · {food} thức ăn",
+  "To level {n} · {food} food"
+ ],
+ "ui.nourish.title": [
+  "Bồi dưỡng rồng",
+  "Nourish the dragon"
  ],
  "ui.obs.gives": [
   "Dọn xong nhận",
@@ -6863,6 +7247,10 @@
   "Rồng có thể tiến hóa",
   "Dragons can evolve"
  ],
+ "ui.progress.u.evolution_three": [
+  "Rồng có thể tiến hóa lần ba",
+  "Dragons can evolve a third time"
+ ],
  "ui.progress.u.evolution_two": [
   "Rồng có thể tiến hóa lần hai",
   "Dragons can evolve a second time"
@@ -6966,6 +7354,10 @@
  "ui.pve.title": [
   "PvE",
   "PvE"
+ ],
+ "ui.pve.whole_map": [
+  "Xem cả bản đồ",
+  "See the whole map"
  ],
  "ui.pve.win": [
   "Giới hạn: {t}",
@@ -7083,6 +7475,10 @@
   "Xếp hàng",
   "Queue"
  ],
+ "ui.queue.after_pause": [
+  "Chờ việc đang tạm dừng",
+  "Waits for the paused work"
+ ],
  "ui.queue.all_free": [
   "Mọi thợ đang rảnh.",
   "Every builder is free."
@@ -7110,6 +7506,14 @@
  "ui.queue.remove": [
   "Bỏ khỏi hàng chờ",
   "Remove from the queue"
+ ],
+ "ui.queue.soon": [
+  "Sắp bắt đầu",
+  "Starting soon"
+ ],
+ "ui.queue.starts": [
+  "Bắt đầu sau khoảng {t}",
+  "Starts in about {t}"
  ],
  "ui.queue.title": [
   "Hàng chờ xây",
@@ -7982,6 +8386,10 @@
  "ui.reveal.active": [
   "Đã vào Đàn hoạt động",
   "Joined your active roster"
+ ],
+ "ui.reveal.level": [
+  "Cấp",
+  "Level"
  ],
  "ui.reveal.new_codex": [
   "Mới trong Sách rồng",

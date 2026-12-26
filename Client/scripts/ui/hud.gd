@@ -3,6 +3,9 @@ extends Control
 ## HUD gọn của đảo: trạng thái ở trên, mục tiêu dưới trái, điều hướng dưới phải.
 ## Dựng khung một lần; mỗi lần đảo đổi chỉ gán lại chữ, không chạy theo khung hình.
 
+## Các dải nút đã có vị trí thật, kể cả khi hiện lại hoặc đổi ngôn ngữ.
+signal controls_arranged
+
 const RESOURCES: Array[String] = ["gold", "food", "wood", "stone", "crystal", "diamond"]
 const BAG_HQ: int = 2
 const CODEX_HQ: int = 3
@@ -16,6 +19,9 @@ var _name: Label
 var _level: Label
 var _portrait: TextureRect
 var _leader: Button
+var _title_mark: Control
+var _bag_mark: Control
+var _build_mark: Control
 var _counts: Dictionary[String, Label] = {}
 var _balances: Dictionary[String, int] = {}
 ## Số vừa tăng đang chạy từ số dư cũ lên số dư mới.
@@ -29,6 +35,7 @@ var _xp: Control
 var _xp_share: float = 0.0
 var _builders: Label
 var _top: HBoxContainer
+var _label_blockers: Array[Control] = []
 var _resources: HBoxContainer
 var _builder_strip: Control
 var _tick: Timer
@@ -70,13 +77,20 @@ func rebuild() -> void:
 	_pve = _nav_button("pve", "ui.hud.main.pve", "pve")
 	_world = _nav_button("world", "ui.hud.main.world", "world")
 	_nav_button("dragons", "ui.hud.main.dragons", "dragons")
-	_nav_button("build", "ui.hud.main.build", "build")
+	_build_mark = _dot(_nav_button("build", "ui.hud.main.build", "build").get_child(0) as Control, 14)
 	_nav.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	_nav.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_nav.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_nav.position -= Vector2(20, 20)
 	add_child(_nav)
 	_build_side()
+	# Giữ các vùng riêng để khoảng trống giữa mục tiêu và dãy nút vẫn hiện tên nhà.
+	_label_blockers = [_goal, _nav, _side, _event]
+	for part: Control in _top.get_children():
+		if not part is CenterContainer:
+			_label_blockers.append(part)
+	for strip: Container in [_top, _nav, _side, _event]:
+		strip.sort_children.connect(controls_arranged.emit)
 
 
 func refresh(state: IslandState) -> void:
@@ -87,6 +101,7 @@ func refresh(state: IslandState) -> void:
 	_name.visible = not account.leader_name.is_empty()
 	_level.text = I18n.t("ui.hud.level", {"n": str(account.leader_level)})
 	Showcase.dress(_portrait, state)
+	_mark_new(state)
 	_fill_xp(account.leader_xp_ratio())
 	var before: Dictionary[String, int] = _balances.duplicate()
 	for id: String in RESOURCES:
@@ -115,6 +130,34 @@ func refresh(state: IslandState) -> void:
 	_roll_up(before)
 
 
+## Chấm ở ảnh thủ lĩnh, Túi và Xây khi có danh hiệu, món đồ hay công trình chưa xem (H03).
+func _mark_new(state: IslandState) -> void:
+	var done: bool = state.account.tutorial_done
+	_mark(_title_mark, _leader, "ui.leader.title", done and not AchievementRules.new_titles(state).is_empty())
+	_mark(_bag_mark, _bag_mark.get_parent() as Button, "ui.hud.side.bag", done and SeenItems.has_new_items(state))
+	_mark(_build_mark, _build_mark.get_parent() as Button, "ui.hud.main.build",
+			done and not SeenItems.unseen(BuildScreen.BUILDINGS, state, BuildRules.unlocked(state)).is_empty())
+
+
+static func _mark(dot: Control, button: Button, caption: String, on: bool) -> void:
+	dot.visible = on
+	button.accessibility_name = I18n.t(caption) + (", " + I18n.t("ui.bag.new") if on else "")
+
+
+## Chấm đỏ ở góc trên phải của [param host], nằm trên viền để không che hình.
+static func _dot(host: Control, inset: float) -> Control:
+	var dot: Control = Control.new()
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dot.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dot.draw.connect(func() -> void:
+		var at: Vector2 = Vector2(dot.size.x - inset, inset)
+		dot.draw_circle(at, 11, Color.WHITE)
+		dot.draw_circle(at, 8, Palette.DANGER))
+	dot.hide()
+	host.add_child(dot)
+	return dot
+
+
 ## Thợ rảnh; có việc đang xây thì kèm giờ của việc xong sớm nhất.
 func _refresh_builders() -> void:
 	var state: IslandState = Session.state
@@ -127,7 +170,7 @@ func _refresh_builders() -> void:
 			left = job.seconds_left(now) if left == 0 else mini(left, job.seconds_left(now))
 	if state.land_ends_at > now:
 		left = state.land_ends_at - now if left == 0 else mini(left, state.land_ends_at - now)
-	_builders.text = "%s %d/%d" % [I18n.t("ui.hud.builders"), state.free_builders(), state.account.builders_owned]
+	_builders.text = "%d/%d" % [state.free_builders(), state.account.builders_owned]
 	if left == 0:
 		_tick.stop()
 	else:
@@ -139,7 +182,7 @@ func _refresh_builders() -> void:
 	_fit_top()
 
 
-## Màn hẹp hoặc chữ lớn: các tài nguyên đứng sát lại, còn thiếu chỗ nữa thì bớt chữ "Thợ" rồi số việc đang chờ,
+## Màn hẹp hoặc chữ lớn: các tài nguyên đứng sát lại, còn thiếu chỗ nữa thì bớt số việc đang chờ,
 ## sau cùng rút gọn số tài nguyên, để nút Cài đặt không ra ngoài màn.
 func _fit_top() -> void:
 	_write_counts()
@@ -148,8 +191,6 @@ func _fit_top() -> void:
 	if _top_fits():
 		return
 	_resources.add_theme_constant_override("separation", 8)
-	if not _top_fits():
-		_builders.text = _builders.text.trim_prefix(I18n.t("ui.hud.builders") + " ")
 	# Số việc đang chờ vẫn xem được khi chạm vào dải này.
 	var parts: PackedStringArray = _builders.text.split(" · ")
 	if parts.size() > 2 and not _top_fits():
@@ -201,6 +242,20 @@ func _top_fits() -> bool:
 	return width <= room or size.x <= 0.0
 
 
+## Tên công trình phải nằm trọn trong vùng an toàn và không đè lên các dải nút.
+func covers(point: Vector2, half_size: Vector2 = Vector2.ZERO) -> bool:
+	# HUD lấp đầy SafeArea. Cảnh 3D vẫn tràn ra mép màn hình.
+	if not get_global_rect().encloses(Rect2(point - half_size, half_size * 2.0)):
+		return true
+	if not is_visible_in_tree():
+		return false
+	var margin := half_size.max(Vector2(30, 12))
+	for part: Control in _label_blockers:
+		if part.visible and part.get_global_rect().grow_individual(margin.x, margin.y, margin.x, margin.y).has_point(point):
+			return true
+	return false
+
+
 ## Việc đáng làm nhất ngay lúc này; hết việc thì nhiệm vụ gần xong nhất. Gọi lại khi có công trình vừa đầy.
 func refresh_goal(state: IslandState) -> void:
 	var todo: Array[TodoRules.Item] = TodoRules.items(state, Session.server_now())
@@ -244,6 +299,7 @@ func set_bottom_visible(on: bool) -> void:
 	var done: bool = Session.state != null and Session.state.account.tutorial_done
 	_nav.visible = on and done
 	_goal.visible = on and done
+	controls_arranged.emit()
 
 
 func _goal_line(state: IslandState) -> String:
@@ -292,6 +348,11 @@ func _build_top() -> void:
 	_leader.custom_minimum_size = Vector2(68, 68)
 	_leader.accessibility_name = I18n.t("ui.leader.title")
 	corner.add_child(_leader)
+	_title_mark = _dot(ring, 5)
+	# Đóng màn con thì thanh trên hiện lại, lúc đó đồ mới có thể đã xem.
+	visibility_changed.connect(func() -> void:
+		if visible and Session.state != null:
+			_mark_new(Session.state))
 	line.add_child(corner)
 	line.add_child(UiKit.spacer())
 	var cells: HBoxContainer = UiKit.row(20)
@@ -312,7 +373,10 @@ func _build_top() -> void:
 	_builders = UiKit.label("", "NumberLabel")
 	_builder_strip = UiKit.button("", _open_queue, "GhostButton")
 	_builder_strip.accessibility_name = I18n.t("ui.queue.title")
-	_wrap(_builder_strip, _strip(_builders))
+	var crew: HBoxContainer = UiKit.row(6)
+	crew.add_child(UiKit.image(Art.hud("build"), 34))
+	crew.add_child(_builders)
+	_wrap(_builder_strip, _strip(crew))
 	line.add_child(_builder_strip)
 	line.add_child(UiKit.spacer())
 	_settings = UiKit.round_button(Art.hud("settings"), I18n.t("ui.hud.side.settings"), Router.open.bind("settings"), 80)
@@ -352,7 +416,7 @@ func _build_goal() -> void:
 ## Túi, thư và Sách rồng dọc cạnh phải, dưới nút cài đặt.
 func _build_side() -> void:
 	_side = UiKit.column(12)
-	_side_button("bag")
+	_bag_mark = _dot(_side_button("bag").get_child(0) as Control, 11)
 	var mail: Control = _side_button("mail")
 	_mail_count = _badge_label()
 	_mail_badge = _badge_panel(_mail_count)

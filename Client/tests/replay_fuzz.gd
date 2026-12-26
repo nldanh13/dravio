@@ -1,5 +1,6 @@
 extends Node
 ## Phát lại những gì bot của máy chủ (LateFuzzTests) gửi về, vừa mở màn vừa bấm nút ngẫu nhiên. Chạy bằng Client/tools/check-monkey.mjs.
+## Tham số đầu là `live` thì chơi trên máy chủ thật: nút nào sáng mà bấm vào bị từ chối là luật của client lệch với máy chủ.
 
 const SCREENS: Array[String] = [
 	"build", "dragons", "herd_show", "quests", "story", "progress", "pve", "pve_prep", "pve_history", "dragon", "hatch", "breed", "craft",
@@ -12,6 +13,10 @@ var _island: IslandScene
 var _round: String = ""
 ## Lỗi bố cục đã báo, bỏ qua số và tên riêng để mỗi chỗ chỉ hiện một lần.
 var _seen: Dictionary[String, bool] = {}
+var _sent: CommandRequest
+var _count: int = 0
+var _kinds: Dictionary[String, int] = {}
+var _refused: int = 0
 
 
 func _ready() -> void:
@@ -26,6 +31,9 @@ func _ready() -> void:
 	if args.size() > 2:
 		Settings.text_scale = float(args[2])
 	ConceptTip.left = 0
+	if args[0] == "live":
+		await _live(int(args[3]) if args.size() > 3 else 600)
+		return
 	for file: String in DirAccess.get_files_at(args[0]):
 		var reply: IslandReply = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(args[0].path_join(file)))
 		if reply == null or reply.state == null:
@@ -50,6 +58,47 @@ func _ready() -> void:
 			await _look()
 	print("PASS replay" if _seen.is_empty() else "FAIL %d layout faults" % _seen.size())
 	get_tree().quit(0 if _seen.is_empty() else 1)
+
+
+func _live(presses: int) -> void:
+	PendingStore.new().clear()
+	Session.start(ServerConfig.load_config())
+	while Session.link != Session.Link.ONLINE:
+		await get_tree().process_frame
+	var first: IslandReply = IslandReply.new()
+	first.state = Session.state
+	_sent = CommandRequest.new()
+	await _land(first, "live")
+	Session.busy_changed.connect(func(busy: bool) -> void:
+		if busy and Session._write != null:
+			_sent = Session._write
+			_count += 1
+			_kinds[_sent.endpoint] = _kinds.get(_sent.endpoint, 0) + 1)
+	Session.command_rejected.connect(func(code: String) -> void:
+		_refused += 1
+		printerr("REFUSED %s %s target=%s payload=%s" % [code, _sent.endpoint, _sent.target, _sent.payload]))
+	for i: int in presses:
+		match _rand.randi() % 8:
+			0, 1: _visit(Session.state)
+			2:
+				Router.clear()
+				_island._show_building(_one(Session.state.buildings).id)
+			3:
+				Router.clear()
+				_island._card.show_dragon(_one(Session.state.dragons).id)
+			_: _poke()
+		await get_tree().process_frame
+		var wait_until: int = Time.get_ticks_msec() + 15000
+		while (Session.is_busy() or Session.link != Session.Link.ONLINE) and Time.get_ticks_msec() < wait_until:
+			await get_tree().process_frame
+		if Session.link != Session.Link.ONLINE:
+			printerr("FAIL lost the server: " + Session.link_code)
+			get_tree().quit(1)
+			return
+	print("%s live: %d commands of %d kinds, %d refused" % ["PASS" if _refused == 0 else "FAIL", _count, _kinds.size(), _refused])
+	print("SENT ", _kinds)
+	Session.stop()
+	get_tree().quit(0 if _refused == 0 else 1)
 
 
 ## Các hộp chứa cần vài khung hình mới xếp xong, nên lỗi nào còn sau nửa giây mới tính.
@@ -108,7 +157,11 @@ func _visit(state: IslandState) -> void:
 				return
 			args["slot"] = _one(state.layout_plans.keys())
 		"expedition":
-			args["poi"] = _one(WorldCatalog.p2().pois).id
+			# Bản đồ chỉ cho chọn đội ở nơi có việc để làm.
+			var places: Array = WorldCatalog.p2().pois.filter(func(poi: WorldCatalog.Poi) -> bool: return not ExpeditionRules.job_at(poi, state).is_empty() and ExpeditionRules.block(poi, state, Session.server_now()).is_empty())
+			if places.is_empty():
+				return
+			args["poi"] = _one(places).id
 	print("OPEN ", id, " ", args)
 	Router.open(id, args)
 
@@ -118,6 +171,10 @@ func _poke() -> void:
 	buttons = buttons.filter(func(node: Node) -> bool: return (node as BaseButton).is_visible_in_tree() and not (node as BaseButton).disabled and not node is LinkButton)
 	if buttons.is_empty():
 		return
+	# Chơi thật thì ưu tiên nút gửi lệnh, nếu không phần lớn cú bấm chỉ là mở và đóng màn.
+	var writes: Array[Node] = buttons.filter(func(node: Node) -> bool: return node.is_in_group(WriteLock.GROUP))
+	if _sent != null and _rand.randi() % 2 == 0 and not writes.is_empty():
+		buttons = writes
 	var button: BaseButton = _one(buttons)
 	print("PRESS ", Router.current(), " ", button.get("text"), " ", button.name)
 	if button.toggle_mode:

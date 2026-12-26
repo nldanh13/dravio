@@ -3,16 +3,20 @@ extends RefCounted
 ## Khối dựng giao diện dùng chung. Hình dáng nằm ở theme, ở đây chỉ ghép nút, chữ và ảnh.
 
 const TOUCH: float = 80.0
-## Cỡ chữ nhỏ nhất trên nút khi phải co.
+## Cỡ chữ nhỏ nhất trên nút khi phải co và ở chú thích nhỏ.
 const SMALLEST: int = 18
 ## Chữ xuống dòng được thu nhỏ tới phần này để từ dài nhất vừa một dòng.
 const SMALLEST_FIT: float = 0.7
+## Không chữ nào nhỏ hơn mức này ở khung 1280 × 720, chừng 1,5 mm trên điện thoại 6 inch.
+const LEAST_FONT: int = 16
 const FULL_SIZE: StringName = &"full_size"
 const CUSTOM_SIZE: StringName = &"custom_font_size"
 const MANY_TABS: int = 4
 ## Tổng số chữ trên các tab mà quá thì phải chia bề ngang.
 const LONG_TABS: int = 50
 const LEAST_TAB: float = 100.0
+## Bề ngang của một tab dọc hẹp.
+const RAIL: float = 104.0
 const KEEPS_DRAGS: StringName = &"keeps_drags"
 
 static var _fills: Dictionary[Color, StyleBox] = {}
@@ -60,7 +64,7 @@ static func fit_words(node: Label) -> void:
 	var widest: float = 0.0
 	for word: String in node.text.replace("\n", " ").split(" ", false):
 		widest = maxf(widest, node.get_theme_font("font").get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, full).x)
-	var wanted: int = full if widest <= node.size.x else maxi(floori(full * node.size.x / widest), ceili(full * SMALLEST_FIT))
+	var wanted: int = full if widest <= node.size.x else maxi(floori(full * node.size.x / widest), maxi(ceili(full * SMALLEST_FIT), mini(full, LEAST_FONT)))
 	if wanted != node.get_theme_font_size("font_size"):
 		node.add_theme_font_size_override("font_size", wanted)
 
@@ -85,13 +89,45 @@ static func caption(title: String, note: Control) -> VBoxContainer:
 	return info
 
 
+## Tab dọc hẹp: ký hiệu ở trên, tên nhỏ ở dưới, để nội dung có thêm bề ngang.
+static func rail_tab(kind: String, text: String, chosen: bool, action: Callable) -> Button:
+	var node: Button = tab("", chosen, action, RAIL * minf(Settings.text_scale, 1.3))
+	node.accessibility_name = text
+	node.custom_minimum_size.y = 76
+	var stack: VBoxContainer = column(0)
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.add_child(Glyph.new(kind, Palette.HONEY_EDGE if chosen else Palette.WOOD, 32))
+	var name: Label = sized(label(text, "NumberLabel", HORIZONTAL_ALIGNMENT_CENTER), LEAST_FONT + 1)
+	name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name.add_theme_color_override("font_color", Palette.TEXT if chosen else Palette.TEXT_SOFT)
+	stack.add_child(name)
+	node.add_child(stack)
+	fill(stack)
+	stack.offset_left = 2
+	stack.offset_right = -2
+	stack.offset_bottom = -5
+	return node
+
+
+## Ký hiệu và con số; chạm thì hiện tên trong [param hint].
+static func gauge(id: String, ratio: float, text: String, hint: String, marks: Array = []) -> Button:
+	var node: Button = cell(stat_bar(id, ratio, text, marks), func() -> void: pass, false, 0)
+	node.theme_type_variation = "GhostButton"
+	node.toggle_mode = false
+	node.pressed.connect(func() -> void: Hint.above(node, hint))
+	node.accessibility_name = hint
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return node
+
+
 ## Chữ nhỏ tối đa hai dòng ở giữa ô lưới; chỉ xuống dòng giữa hai từ.
 static func small_caption(text: String) -> Label:
 	var node: Label = paragraph(text, "SoftLabel", 84)
 	node.autowrap_mode = TextServer.AUTOWRAP_WORD
-	sized(node, 16)
+	sized(node, SMALLEST)
 	node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	node.custom_minimum_size.y = 46 * Settings.text_scale
+	node.custom_minimum_size.y = 50 * Settings.text_scale
 	node.max_lines_visible = 2
 	node.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	return node
@@ -108,6 +144,7 @@ static func button(text: String, action: Callable, variation: String = "") -> Bu
 		if action.is_valid():
 			action.call())
 	Juice.pressable(node, 0.98 if variation == "CellButton" else 0.94)
+	Juice.explain_lock(node)
 	return WriteLock.guard(node) if WriteLock.sends(action) else node
 
 
@@ -115,7 +152,8 @@ static func button(text: String, action: Callable, variation: String = "") -> Bu
 static func flexible(node: Button, least: float = 130.0) -> Button:
 	var full: int = ThemeDB.get_project_theme().get_font_size("font_size", node.theme_type_variation if not node.theme_type_variation.is_empty() else &"Button")
 	var fit: Callable = func() -> void:
-		var room: float = node.size.x - node.get_theme_stylebox("normal").get_minimum_size().x
+		# Chừa vài px: cỡ chữ là số nguyên nên bề ngang thật không co đúng theo tỷ lệ, sát quá thì mất chữ cuối.
+		var room: float = node.size.x - node.get_theme_stylebox("normal").get_minimum_size().x - 8.0
 		var wide: float = node.get_theme_font("font").get_string_size(node.text, HORIZONTAL_ALIGNMENT_LEFT, -1, full).x
 		node.add_theme_font_size_override("font_size", clampi(floori(full * room / maxf(1.0, wide)), SMALLEST, full))
 	node.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -597,9 +635,7 @@ static func _pattern(node: ProgressBar, tint: Color) -> void:
 ## Ruột thanh theo màu, mỗi màu dựng một lần.
 static func _fill(tint: Color) -> StyleBox:
 	if not _fills.has(tint):
-		var box: StyleBoxTexture = ThemeDB.get_project_theme().get_stylebox("fill", "ProgressBar").duplicate()
-		box.modulate_color = tint
-		_fills[tint] = box
+		_fills[tint] = (ThemeDB.get_project_theme().get_stylebox("fill", "ProgressBar") as PaintedBox).dyed(tint)
 	return _fills[tint]
 
 

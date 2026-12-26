@@ -198,8 +198,7 @@ func _screens() -> void:
 		if id == "settings":
 			await _settings()
 		if id == "quests":
-			# Tab đầu là Việc cần làm; dòng nhiệm vụ có thưởng phải dẫn tới đúng tab.
-			await _press(I18n.t("ui.quest.go"))
+			(_find(func(node: Node) -> bool: return node is QuestScreen) as QuestScreen)._select("main")
 			await _wait(0.2)
 			await _shot("screen_quests_ready")
 			var claim: Button = _find(_is_button.bind(I18n.t("ui.quest.claim")))
@@ -354,10 +353,19 @@ func _weary_dragon() -> void:
 	if mark == null or not mark.visible:
 		_fail("A starving dragon shows no sign")
 		return
-	await _tap(camera.unproject_position(mark.global_position))
-	await _wait(0.4)
-	await _shot("dragon_hungry_card")
 	var card: BottomCard = _find(func(node: Node) -> bool: return node is BottomCard)
+	for attempt: int in 3:
+		dragon = Session.state.dragon(id)
+		dragon.satiety = 5
+		Session.state_changed.emit(Session.state)
+		await _wait(0.2)
+		mark = _find(func(node: Node) -> bool: return node is Sprite3D and not node.is_queued_for_deletion(), view)
+		if mark != null:
+			await _tap(camera.unproject_position(mark.global_position))
+			await _wait(0.4)
+		if card.visible:
+			break
+	await _shot("dragon_hungry_card")
 	if not card.visible:
 		_fail("Tapping the sign did not open the dragon card")
 	card.close()
@@ -532,7 +540,12 @@ func _aids() -> void:
 
 func _flip(key: String, on: bool) -> void:
 	var spoken: String = "%s: %s" % [I18n.t(key), I18n.t("ui.set.on" if on else "ui.set.off")]
-	var button: Button = _find(func(node: Node) -> bool: return node is Button and (node as Button).accessibility_name == spoken)
+	var is_switch: Callable = func(node: Node) -> bool: return node is Button and (node as Button).accessibility_name == spoken
+	var screen: SettingsScreen = _find(func(node: Node) -> bool: return node is SettingsScreen)
+	await _until(func() -> bool: return _find(is_switch) != null, "No switch \"%s\" on tab %s" % [spoken, screen._tab if screen != null else "none"], 3)
+	var button: Button = _find(is_switch)
+	if button == null:
+		return
 	var parent: Node = button
 	while not parent is ScrollContainer:
 		parent = parent.get_parent()
@@ -630,6 +643,8 @@ func _concepts() -> void:
 	eye.focus_on(view.position)
 	await _wait(0.6)
 	view._model.rest = &"idle"
+	# Hết giờ nghỉ đúng lúc này thì rồng có thể đi ngủ và không ngáp nữa.
+	view._rest.stop()
 	HerdHours.spread = 0.1
 	DayLight.fixed = 80 * 60
 	sky.refresh()
@@ -657,13 +672,15 @@ func _show_needs(view: DragonView) -> void:
 	for other: DragonState in Session.state.dragons:
 		needs._shown_at[other.id] = Time.get_ticks_msec()
 	for step: Array in [["beg_food", 15], ["happy", 90]]:
-		dragon.satiety = step[1]
 		needs._fed_at[dragon.id] = Time.get_ticks_msec()
 		var shown: bool = false
 		# Con rồng có thể đang dạo ra khỏi khung hình: đi theo nó tới lúc nó đứng lại.
 		for i: int in 40:
 			eye.focus_on(view.position)
 			await _wait(0.6)
+			# Đảo mới từ máy chủ có thể tới giữa chừng và thay con rồng bằng bản có độ no thật.
+			dragon = Session.state.dragon(view.dragon_id)
+			dragon.satiety = step[1]
 			needs._shown_at.erase(dragon.id)
 			needs.tell()
 			shown = needs._shown_at.has(dragon.id) and view._model._player.current_animation == step[0]
@@ -739,8 +756,8 @@ func _pve() -> void:
 	await _press(I18n.t("ui.pve.quick"))
 	await _until(func() -> bool: return Router.current() == "battle", "Quick fight did not start")
 	# Lần này xem hết trận ở tốc độ nhanh nhất thay vì bỏ qua.
-	await _press_named("1×")
-	await _press_named("2×")
+	while Settings.battle_speed < 4:
+		await _press_named("%d×" % Settings.battle_speed)
 	await _wait(0.3)
 	await _shot("pve_fast")
 	await _until(func() -> bool: return _find(_is_button.bind(I18n.t("ui.result.home"))) != null, "The replay did not reach its result")
@@ -849,7 +866,8 @@ func _todo() -> void:
 		await _press(I18n.t("ui.todo.feed_all"))
 		await _until(func() -> bool: return _todo_item(TodoRules.Kind.FEED) == null, "Feeding from the list did nothing")
 	await _wait(0.2)
-	await _press(I18n.t("ui.quest.go"))
+	var quests: QuestScreen = _find(func(node: Node) -> bool: return node is QuestScreen)
+	quests._select("main")
 	await _wait(0.2)
 	await _shot("todo_quests")
 	var ready: int = QuestRules.claimable("main", Session.state).size()
@@ -857,10 +875,12 @@ func _todo() -> void:
 	await _until(func() -> bool: return QuestRules.claimable("main", Session.state).is_empty(), "Claim all left rewards behind")
 	await _wait(0.2)
 	await _shot("todo_claimed")
-	var quests: QuestScreen = _find(func(node: Node) -> bool: return node is QuestScreen)
-	quests._select("daily")
+	# Phần còn lại nhận thẳng ở "Việc cần làm", không vào từng tab.
+	quests._select(QuestScreen.TODO)
 	await _wait(0.2)
-	await _press(I18n.t("ui.quest.claim"))
+	await _press(I18n.t("ui.quest.claim" if QuestRules.claimable_count(Session.state) == 1 else "ui.mail.claim_all"))
+	await _until(func() -> bool: return QuestRules.claimable_count(Session.state) == 0, "The to-do list left rewards behind")
+	quests._select("daily")
 	await _until(func() -> bool: return not QuestRules.claimed("daily", Session.state).is_empty(), "The daily reward was not claimed")
 	await _wait(0.2)
 	await _shot("todo_daily")
@@ -1184,6 +1204,9 @@ func _build_queue() -> void:
 	await _shot("queue_list")
 	if Session.state.build_orders[0].building_id != last.id or BuildRules.queue_level(farm, Session.state) != farm.level + 2:
 		_fail("The queue holds the wrong level")
+	var ends: Array = Session.state.jobs.filter(func(job: JobState) -> bool: return job.is_construction()).map(func(job: JobState) -> int: return job.end_at)
+	if BuildRules.queue_starts(Session.state, Session.server_now()) != ([ends.min()] as Array[int]):
+		_fail("A queued level should start when the first builder is done")
 	await _press_named(I18n.t("ui.queue.remove"))
 	await _until(func() -> bool: return Session.state.build_orders.is_empty() and Session.state.balance("gold") >= before, "Removing did not pay back in full")
 	await _queue_new_building()
@@ -1248,10 +1271,11 @@ func _claim_titles() -> void:
 		await _until(func() -> bool: return Session.state.account.titles_owned.size() > before, "A milestone was not claimed")
 		await _wait(0.3)
 	await _shot("titles_claimed")
-	await _press(I18n.t("ui.leader.tab.titles"))
+	# Danh hiệu vừa nhận được đếm trên tab và có nhãn Mới; rời trang thì hết.
+	await _press("%s (%d)" % [I18n.t("ui.leader.tab.titles"), AchievementRules.new_titles(Session.state).size()])
 	await _wait(0.3)
 	var best: String = AchievementRules.titles(Session.state)[0]
-	await _press_named(AchievementRules.title_of(best))
+	await _press_named("%s, %s" % [AchievementRules.title_of(best), I18n.t("ui.bag.new")])
 	await _until(func() -> bool: return Session.state.account.equipped_title == best, "The title was not worn")
 	await _wait(0.3)
 	await _shot("titles_worn")
@@ -2073,6 +2097,7 @@ func _herd() -> void:
 	await _wait(0.2)
 	await _press(I18n.t("ui.dlist.clear"))
 	filter.sort = "level"
+	Settings.herd_sort = "level"
 	Router.clear()
 	await _wait(0.2)
 	Router.open("breed")
@@ -2545,10 +2570,15 @@ func _plain_fang() -> void:
 func _evolve() -> void:
 	if not EvolutionRules.finished(Session.state, Session.server_now()).is_empty():
 		await _claim_form()
+		await _switch_branch()
 		return
 	var dragon: DragonState = Session.state.dragons[0]
 	for other: DragonState in Session.state.dragons:
 		if other.level > dragon.level and other.task == null:
+			dragon = other
+	# Trên đảo lớn thì chọn con đang lên được bậc ba.
+	for other: DragonState in Session.state.dragons:
+		if EvolutionRules.steps(other) == 2 and EvolutionRules.can_start(other, EvolutionRules.choices(other)[0], Session.state):
 			dragon = other
 	Router.open("dragon", {"id": dragon.id, "tab": "evo"})
 	await _wait(0.5)
@@ -2572,6 +2602,9 @@ func _evolve() -> void:
 	await _wait(0.3)
 	var gold: int = Session.state.balance("gold")
 	var price: int = EvolutionRules.cost(node)["gold"]
+	var things: Dictionary[String, int] = EvolutionRules.items(node)
+	for id: String in things:
+		things[id] = Session.state.item_count(id)
 	await _start_evolving(dragon.id)
 	if gold - price != Session.state.balance("gold") or absi(Session.state.evolution.end_at - Session.server_now() - EvolutionRules.seconds(node)) > 5:
 		_fail("The screen promised another price or time than the server took")
@@ -2584,6 +2617,9 @@ func _evolve() -> void:
 	await _until(func() -> bool: return Session.state.evolution == null, "The evolution was not cancelled")
 	if gold - price / 2 != Session.state.balance("gold"):
 		_fail("Cancelling should give half back")
+	for id: String in things:
+		if things[id] != Session.state.item_count(id):
+			_fail("Cancelling should give every item back")
 	await _wait(0.3)
 	await _start_evolving(dragon.id)
 	for other: DragonState in Session.state.dragons:
@@ -2638,6 +2674,61 @@ func _start_evolving(id: String) -> void:
 
 
 ## Hình mới nhận từ danh sách việc cần làm, rồi thấy ngay trên đảo.
+## Con vừa lên bậc ba thêm một lượt bằng Tinh hoa rồi đổi sang nhánh kia; ngày hôm sau nhận xong thì phải chờ mới đổi lại được.
+func _switch_branch() -> void:
+	var dragon: DragonState = null
+	for other: DragonState in Session.state.dragons:
+		if EvolutionRules.steps(other) == 3:
+			dragon = other
+	if dragon == null or not Session.state.branches_enabled:
+		_fail("There is no dragon that could switch branches")
+		return
+	var id: String = dragon.id
+	Router.clear()
+	await _wait(0.3)
+	if dragon.switches > 0:
+		Router.open("dragon", {"id": id, "tab": "evo"})
+		await _wait(0.5)
+		await _press(I18n.t("ui.evo.switch"))
+		await _wait(0.3)
+		await _shot("switch_rest")
+		if EvolutionRules.switch_wait(dragon, Session.server_now()) < 5 * 86400:
+			_fail("A switch should be followed by a week of rest")
+		Router.clear()
+		return
+	# Con xếp hàng đang chiếm chỗ: dừng nó lại, đổi nhánh không chờ trong hàng.
+	if Session.state.evolution != null:
+		Session.send(EvolutionRules.CANCEL, Session.state.evolution.dragon, "")
+		await _until(func() -> bool: return Session.state.evolution == null, "The other evolution was not cancelled")
+	Router.open("dragon", {"id": id, "tab": "evo"})
+	await _wait(0.5)
+	await _shot("switch_tries")
+	var held: int = Session.state.item_count(EvolutionRules.essence())
+	await _press(I18n.t("ui.evo.tries.add"))
+	await _wait(0.3)
+	await _shot("switch_add_try")
+	await _press_dialog(I18n.t("ui.evo.tries.add"))
+	await _until(func() -> bool: return Session.state.dragon(id).extra_tries == 1, "The try was not added")
+	if Session.state.item_count(EvolutionRules.essence()) != held - 1:
+		_fail("A try costs one essence")
+	await _wait(0.3)
+	await _press(I18n.t("ui.evo.switch"))
+	await _wait(0.3)
+	await _shot("switch_offer")
+	var node: Catalog.Evolution = EvolutionRules.other_branch(Session.state.dragon(id))
+	var gold: int = Session.state.balance("gold")
+	await _press(I18n.t("ui.evo.switch"))
+	await _wait(0.3)
+	await _shot("switch_ask")
+	await _press_dialog(I18n.t("ui.evo.switch"))
+	await _until(func() -> bool: return Session.state.evolution != null and Session.state.evolution.dragon == id, "The switch did not start")
+	if Session.state.balance("gold") != gold - EvolutionRules.cost(node, true)["gold"] or absi(Session.state.evolution.end_at - Session.server_now() - EvolutionRules.SWITCH_SECONDS) > 5:
+		_fail("The screen promised another price or time than the server took")
+	await _wait(0.3)
+	await _shot("switch_running")
+	Router.clear()
+
+
 func _claim_form() -> void:
 	var id: String = EvolutionRules.finished(Session.state, Session.server_now())[0].dragon
 	if _todo_item(TodoRules.Kind.EVOLVED) == null:
@@ -2647,11 +2738,20 @@ func _claim_form() -> void:
 	await _shot("evolve_ready")
 	var before: DragonState = Session.state.dragon(id)
 	var node: Catalog.Evolution = Catalog.p1().evolution(EvolutionRules.running_of(before, Session.state).node)
+	var gifts: Array[Reward] = EvolutionRules.gifts(node, Session.state)
+	var bag: Dictionary[String, int] = Session.state.inventory.duplicate()
 	await _press(I18n.t("ui.evo.claim"))
 	await _until(func() -> bool: return Session.state.dragon(id).form == node.id, "The new form was not given")
 	if MemoryRules.is_open(Session.state) and not MemoryRules.of(Session.state.dragon(id), Session.state).any(func(moment: DragonMoment) -> bool: return moment.kind == "evolved" and moment.subject == node.id):
 		_fail("The evolution was not remembered")
-	for stat: String in StatRules.SPLIT:
+	for gift: Reward in gifts:
+		if gift.kind == Reward.Kind.ITEM and Session.state.item_count(gift.id) != bag.get(gift.id, 0) + gift.qty:
+			_fail("The gift %s did not arrive" % gift.id)
+	var level: int = Session.state.dragon(id).level
+	if not gifts.is_empty() and level == before.level and Session.state.dragon(id).xp <= before.xp:
+		_fail("The dragon learned nothing from its new form")
+	# EXP của quà có thể nâng cấp ngay, khi đó chỉ số cao hơn lời hứa.
+	for stat: String in StatRules.SPLIT if level == before.level else [] as Array[String]:
 		var promised: int = StatRules.evolved(before, node, stat)
 		var given: int = StatRules.total(Session.state.dragon(id).stats, stat)
 		if absi(promised - given) > (0 if StatRules.is_exact(before, stat) else 3):
@@ -2775,6 +2875,30 @@ func _auto_feed() -> void:
 	await _wait(0.4)
 	await _shot("feed_list_off")
 	Router.clear()
+	await _nourish()
+
+
+## Đổi thức ăn lấy EXP trong hồ sơ rồng cho tới khi lên một cấp.
+func _nourish() -> void:
+	var ready: Array[DragonState] = Session.state.dragons.filter(func(one: DragonState) -> bool:
+		return FeedRules.nourish_block(one).is_empty() and FeedRules.nourish_cost(one, 1) <= Session.state.balance("food"))
+	if ready.is_empty():
+		_fail("No dragon can be nourished")
+		return
+	var dragon: DragonState = ready[0]
+	var level: int = dragon.level
+	var cost: int = FeedRules.nourish_cost(dragon, 1)
+	Router.open("dragon", {"id": dragon.id})
+	await _wait(0.4)
+	await _shot("nourish_profile")
+	await _press(I18n.t("ui.nourish.open"))
+	await _wait(0.4)
+	await _shot("nourish")
+	await _press_dialog(I18n.t("ui.nourish.step", {"n": str(level + 1), "food": I18n.number(cost)}))
+	await _until(func() -> bool: return Session.state.dragon(dragon.id).level == level + 1, "Extra food did not raise the dragon")
+	await _wait(0.4)
+	await _shot("nourish_level")
+	Router.clear()
 
 
 func _open_more(id: String) -> void:
@@ -2844,6 +2968,12 @@ func _meet_leader() -> void:
 			people.leader.position = beside
 			camera.focus_on(friend.position, IslandCamera.NEAR_DISTANCE)
 			await _wait(0.6)
+			# Rồng đang ngáp hay xin ăn thì chưa vuốt được, thủ lĩnh cũng đợi như người chơi thấy.
+			await _until(func() -> bool: return friend.can_be_petted(), "The dragon never stood still to be petted")
+			friend._rest.start(20.0)
+			people.leader.stop()
+			people._rest.stop()
+			people.leader.position = friend.position + Vector3(friend.arm_length(), 0, 0)
 			people._pet(friend.dragon_id)
 			await _wait(0.8)
 			await _shot("leader_pet")
@@ -2937,7 +3067,12 @@ func _nest_scenes(camera: IslandCamera) -> void:
 	near.heard.connect(func(sound: String) -> void: heard.append(sound))
 	state.jobs.append(job)
 	scenes.refresh(state)
-	await _until(func() -> bool: return scenes.has_node("Ring0"), "The parents did not meet at the nest", 25)
+	await _until(func() -> bool:
+		# Đảo mới từ máy chủ không có việc giả này, nên gắn lại.
+		if not Session.state.jobs.has(job):
+			Session.state.jobs.append(job)
+			scenes.refresh(Session.state)
+		return scenes.has_node("Ring0"), "The parents did not meet at the nest", 25)
 	await _wait(0.5)
 	await _shot("nest_bond")
 	if not (heard.has("paw") or heard.has("stomp") or heard.has("slither")):
@@ -3313,10 +3448,12 @@ func _other_site(id: String) -> void:
 
 
 func _until(done: Callable, message: String, seconds: int = 15) -> void:
-	var patience: int = Time.get_ticks_msec() + seconds * 1000
+	# Đếm theo giờ của engine như Timer của game: máy chậm thì giờ này trôi chậm hơn giờ thật.
+	var left: float = seconds
 	while not _failed and not done.call():
 		await get_tree().process_frame
-		if Time.get_ticks_msec() > patience:
+		left -= get_process_delta_time()
+		if left < 0.0:
 			_fail(message)
 
 
@@ -3381,7 +3518,7 @@ func _reach(button: Button, test: Callable, root: Node = _main) -> Vector2:
 
 static func _is_button(node: Node, text: String) -> bool:
 	var button: Button = node as Button
-	return button != null and (button.text == text or button is StageNode and button.name == "Stage" + text) and button.is_visible_in_tree() and not button.disabled
+	return button != null and (button.text == text or button.text.is_empty() and button.accessibility_name == text or button is StageNode and button.name == "Stage" + text) and button.is_visible_in_tree() and not button.disabled
 
 
 func _find(test: Callable, root: Node = _main) -> Node:

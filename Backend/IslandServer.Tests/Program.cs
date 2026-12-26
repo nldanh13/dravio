@@ -384,6 +384,9 @@ internal static class Program
             ["DRAVIO_STORY"] = (s, on) => s.StoryEnabled = on,
             ["DRAVIO_EVOLUTION"] = (s, on) => s.Evolution.Enabled = on,
             ["DRAVIO_EVOLUTION_E2"] = (s, on) => s.Evolution.SecondEnabled = on,
+            ["DRAVIO_EVOLUTION_E3"] = (s, on) => s.Evolution.ThirdEnabled = on,
+            ["DRAVIO_EVOLUTION_REWARDS"] = (s, on) => s.Evolution.RewardsEnabled = on,
+            ["DRAVIO_EVOLUTION_BRANCH"] = (s, on) => s.Evolution.BranchEnabled = on,
             ["DRAVIO_ACHIEVEMENTS"] = (s, on) => s.AchievementsEnabled = on,
             ["DRAVIO_EVENTS"] = (s, on) => s.EventsEnabled = on,
             ["DRAVIO_FORGE"] = (s, on) => s.Forge.Enabled = on,
@@ -1109,6 +1112,7 @@ internal static class Program
                 ProcessRestarts(Path.Combine(root.FullName, "Hồ sơ đảo"));
                 return;
             }
+            if (args.Length == 3 && args[0] == "--seed-late") { LateFuzzTests.Seed(args[1], int.Parse(args[2])); return; }
             if (args.Length == 1 && args[0] == "--fuzz") { FuzzTests.Run(); LateFuzzTests.Run(root.FullName); return; }
             MatchmakingAdmission();
             RoomWorkerTests.Run(root.FullName);

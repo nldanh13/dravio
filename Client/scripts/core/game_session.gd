@@ -14,7 +14,7 @@ enum Link { IDLE, CONNECTING, ONLINE, RECONNECTING, BLOCKED }
 
 ## Chỉ các lệnh máy chủ có và client này thật sự dùng: P1 và nghiên cứu.
 const ENDPOINTS: Array[String] = [
-	LayoutRules.SAVE, LayoutRules.ACTIVATE, LayoutRules.EDIT, DecorRules.PLACE, DecorRules.MOVE, DecorRules.STORE, GeneRules.STUDY, EvolutionRules.START, EvolutionRules.CANCEL, EvolutionRules.CLAIM, EvolutionRules.QUEUE, EvolutionRules.UNQUEUE,
+	LayoutRules.SAVE, LayoutRules.ACTIVATE, LayoutRules.EDIT, DecorRules.PLACE, DecorRules.MOVE, DecorRules.STORE, GeneRules.STUDY, EvolutionRules.START, EvolutionRules.CANCEL, EvolutionRules.CLAIM, EvolutionRules.QUEUE, EvolutionRules.UNQUEUE, EvolutionRules.SWITCH, EvolutionRules.EXTEND,
 	"intro.complete_or_skip", "leader.create", "tutorial.find_egg", "tutorial.place_egg", "tutorial.hatch_complete",
 	"tutorial.dragon_seen", "tutorial.build_farm", "tutorial.feed", "tutorial.complete",
 	"UI_building_collect", "UI_building_build", "UI_building_upgrade", TodoRules.HARVEST_ALL,
@@ -36,6 +36,7 @@ const RETRY_SECONDS: Array[float] = [2.0, 4.0, 8.0]
 const TRANSIENT_ERRORS: Array[String] = ["DISCONNECTED", "SERVER_BUSY"]
 ## Quá chừng này thì thôi tự thử và chờ người chơi bấm Thử lại.
 const GIVE_UP_SECONDS: float = 30.0
+const REVISION: String = "expected_revision="
 
 var state: IslandState = null
 var link: Link = Link.IDLE
@@ -46,6 +47,8 @@ var _socket: IslandSocket
 var _pending_store: PendingStore = PendingStore.new()
 var _sequence: int = 0
 var _write: CommandRequest = null
+## Lệnh vừa rồi là lần gửi lại vì đảo đã sang bản mới; không gửi lại lần thứ ba.
+var _resent: bool = false
 var _retry: Timer
 var _paused: bool = false
 var _retry_on_resume: bool = false
@@ -224,13 +227,26 @@ func _resume_write() -> void:
 
 
 func _finish(receipt: CommandReceipt) -> void:
+	var sent: CommandRequest = _write
 	_write = null
 	_pending_store.clear()
 	busy_changed.emit(false)
+	var again: bool = not _resent and not receipt.accepted and receipt.error_code == "VERSION_MISMATCH" and sent != null and sent.payload.contains(REVISION)
+	_resent = again
 	if receipt.accepted:
 		receipt_received.emit(receipt)
+	elif again and send(sent.endpoint, sent.target, with_revision(sent.payload, state.revision)):
+		pass # Đảo vừa sang giây mới đúng lúc bấm, không phải lỗi của người chơi: gửi lại một lần theo bản vừa nhận.
 	else:
 		command_rejected.emit(receipt.error_code)
+
+
+static func with_revision(payload: String, revision: int) -> String:
+	var parts: PackedStringArray = payload.split("&")
+	for i: int in parts.size():
+		if parts[i].begins_with(REVISION):
+			parts[i] = REVISION + str(revision)
+	return "&".join(parts)
 
 
 func _on_lost(code: String) -> void:

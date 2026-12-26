@@ -31,7 +31,7 @@ namespace Dravio.IslandServer
             bool? research = null, bool? decorations = null, bool? genetics = null, bool? story = null, bool? evolution = null, bool? achievements = null,
             bool? events = null, bool? forge = null, bool? scrolls = null, bool? weekly = null, bool? festivals = null,
             bool? layouts = null, bool? mastery = null, bool? statuses = null, bool? secondForms = null, bool? history = null,
-            bool? skillSets = null, bool? memories = null, bool p1Only = false)
+            bool? skillSets = null, bool? memories = null, bool? thirdForms = null, bool? formRewards = null, bool? branches = null, bool p1Only = false)
         {
             // P1 isolation takes precedence over inherited options in both worker entry points.
             bool Enabled(bool? option, string name) =>
@@ -71,6 +71,9 @@ namespace Dravio.IslandServer
                 _island.StoryEnabled = Enabled(story, "DRAVIO_STORY");
                 _island.Evolution.Enabled = Enabled(evolution, "DRAVIO_EVOLUTION");
                 _island.Evolution.SecondEnabled = _island.Evolution.Enabled && Enabled(secondForms, "DRAVIO_EVOLUTION_E2");
+                _island.Evolution.ThirdEnabled = _island.Evolution.SecondEnabled && Enabled(thirdForms, "DRAVIO_EVOLUTION_E3");
+                _island.Evolution.RewardsEnabled = _island.Evolution.Enabled && Enabled(formRewards, "DRAVIO_EVOLUTION_REWARDS");
+                _island.Evolution.BranchEnabled = _island.Evolution.Enabled && Enabled(branches, "DRAVIO_EVOLUTION_BRANCH");
                 _island.AchievementsEnabled = Enabled(achievements, "DRAVIO_ACHIEVEMENTS");
                 _island.EventsEnabled = Enabled(events, "DRAVIO_EVENTS");
                 _island.ScrollsEnabled = Enabled(scrolls, "DRAVIO_SCROLLS");
@@ -102,6 +105,11 @@ namespace Dravio.IslandServer
             bool opening = _first;
             bool returning = opening && _previousVisit > 0;
             var ages = returning ? _island.Dragons.ConvertAll(d => d.Age) : null;
+            // Counted first: settling clears these.
+            int back = !returning ? 0 :
+                (_island.Core.TendEndsAt > _previousVisit && _island.Core.TendEndsAt <= _now ? 1 : 0) +
+                (_island.Evolution.EndAt > _previousVisit && _island.Evolution.EndAt <= _now ? 1 : 0) +
+                _island.World.Missions.FindAll(m => m.HomeAt > _previousVisit && m.HomeAt <= _now).Count;
             // Buildings that finish before a research level must do so at the old speed and
             // rate, and those after it at the new one, however long the player was away.
             var settled = new List<FakeCompletion>();
@@ -115,6 +123,8 @@ namespace Dravio.IslandServer
                 _island.Research.Refresh(_island);
                 _island.Land.Advance(_island, at);
                 _island.Wild.Advance(_island, at);
+                Expeditions.Advance(_island, at);
+                _island.Core.Advance(_island, at);
                 _island.Feeding.Advance(_island); // before the helpers, so nobody works hungry with food in store
                 _island.Work.Advance(_island, at);
                 _island.Builds.Advance(_island, at); // after research, so a speed bonus finished now counts
@@ -129,9 +139,7 @@ namespace Dravio.IslandServer
                 // Building and breeding jobs leave Jobs when settled. Incubation
                 // remains claimable, so count its deadline only on the first visit.
                 _finished = learned + settled.FindAll(c => !c.Biology && !c.JourneyChanged).Count +
-                    (_island.Core.TendEndsAt > _previousVisit && _island.Core.TendEndsAt <= _now ? 1 : 0) +
-                    (_island.Evolution.EndAt > _previousVisit && _island.Evolution.EndAt <= _now ? 1 : 0) +
-                    _island.World.Missions.FindAll(m => m.HomeAt > _previousVisit && m.HomeAt <= _now).Count +
+                    back +
                     _island.Jobs.FindAll(j => j.Kind == JobKind.Incubate &&
                         j.EndAt > _previousVisit && j.EndAt <= _now).Count;
                 for (int i = 0; i < ages.Count; i++)
@@ -188,6 +196,7 @@ namespace Dravio.IslandServer
                     {
                         var gains = new Dictionary<string, long>();
                         var prizes = new List<QuestReward>();
+                        var lessons = new Dictionary<string, long>(); // experience by dragon
                         string error = q.Endpoint.StartsWith(ResearchState.Prefix, StringComparison.Ordinal)
                             ? _island.Research.Execute(_island, q.Endpoint, q.Payload, _now)
                             : q.Endpoint == IslandLayout.MoveEndpoint
@@ -205,7 +214,7 @@ namespace Dravio.IslandServer
                             : q.Endpoint == Genome.StudyEndpoint
                             ? _island.Genome.Study(_island, q.Target, q.Payload, _now)
                             : Evolution.Handles(q.Endpoint)
-                            ? _island.Evolution.Execute(_island, q.Endpoint, q.Target, q.Payload, _now)
+                            ? _island.Evolution.Execute(_island, q.Endpoint, q.Target, q.Payload, _now, prizes, lessons)
                             : Achievements.Handles(q.Endpoint)
                             ? Achievements.Execute(_island, q.Endpoint, q.Target, prizes)
                             : Festivals.Handles(q.Endpoint)
@@ -235,6 +244,7 @@ namespace Dravio.IslandServer
                             ? new FakeReceipt { RequestId = q.Id, Accepted = true, SettledAt = _now }
                             : Reject(q, error);
                         foreach (var (res, amount) in gains) receipt.BalanceDelta[res] = amount;
+                        foreach (var (id, xp) in lessons) receipt.DragonXp[id] = xp;
                         foreach (var prize in prizes)
                             if (prize.Type == QuestReward.Kind.Item) receipt.ItemDelta[prize.Id] = receipt.ItemDelta.GetValueOrDefault(prize.Id) + prize.Qty;
                             else receipt.LeaderXp += prize.Qty; // an achievement pays nothing else
@@ -321,8 +331,23 @@ namespace Dravio.IslandServer
         long NextStart()
         {
             long next = 0;
-            foreach (long at in new[] { _island.Research.NextEnd(), _island.Builds.NextEnd(_island), _island.Specs.NextEnd(_island), _island.Work.NextEnd(_island), _island.Feeding.NextEnd(_island), _island.Wild.NextEnd(), _island.Land.EndAt, _island.Evolution.NextEnd() })
+            foreach (long at in new[] { _island.Research.NextEnd(), _island.Builds.NextEnd(_island), _island.Specs.NextEnd(_island), _island.Work.NextEnd(_island), _island.Feeding.NextEnd(_island), _island.Wild.NextEnd(), _island.Land.EndAt, _island.Evolution.NextEnd(), NextHome() })
                 if (at != 0 && (next == 0 || at < next)) next = at;
+            // Work settles at the second it ends: it counts for the tasks of that day, a new level gets its bonuses
+            // back at once and the builder moves on. A paused job has no end.
+            foreach (var j in _island.Jobs)
+                if (j.Kind is JobKind.Build or JobKind.Upgrade or JobKind.Breed && (next == 0 || j.EndAt < next)) next = j.EndAt;
+            return next;
+        }
+
+        /// <summary>When the next dragon comes home from a trip, the core or the nest while a building or the evolution line waits for one, or 0.</summary>
+        long NextHome()
+        {
+            long next = 0;
+            if (!_island.Work.Vacant && !_island.Evolution.Idle) return next;
+            foreach (var d in _island.Dragons)
+                if (d.Growth != null && d.Task is { Kind: "expedition" or "core" or "breed" } task && task.EndAt > DemoGrowth.SettledAt(d) &&
+                    (next == 0 || task.EndAt < next)) next = task.EndAt;
             return next;
         }
 

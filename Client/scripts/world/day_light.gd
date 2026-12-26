@@ -109,6 +109,9 @@ func light(state: IslandState) -> void:
 
 
 func refresh() -> void:
+	# Rời đảo lúc còn mở màn con thì màn đó đóng sau khi trời và camera đã ra khỏi cây.
+	if not is_inside_tree():
+		return
 	var state: IslandState = Session.state
 	# Người mới học chơi dưới trời sáng. Sân đấu dùng chung mặt trời này nên trận nào cũng ở ban ngày.
 	var bright: bool = state == null or not state.account.tutorial_done or Router.is_open("battle")
