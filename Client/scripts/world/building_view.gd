@@ -5,6 +5,13 @@ extends Node3D
 const FOLDER: String = "res://assets/models/buildings/"
 const FALLBACK: String = "BLD_008"
 const PROPS: String = "res://assets/models/props/"
+## Hàng chờ thu hoạch bày ở góc trước công trình: hình, cỡ.
+const GOODS: Dictionary[String, Array] = {
+	"BLD_004": ["RipeBerries", 1.1],
+	"BLD_005": ["LogPile", 0.8],
+	"BLD_006": ["CutStonePile", 0.8],
+	"BLD_007": ["GoldMineCart", 0.7],
+}
 ## Đáy trứng trong ổ của model Tổ rồng, theo điểm gắn sk_egg của họa sĩ.
 const NEST: Vector3 = Vector3(0.03, 0.3, -0.01)
 const EGG_SIZE: float = 0.695
@@ -28,6 +35,8 @@ var target: WorldTarget
 var _label: Label3D
 var _scaffold: Node3D
 var _egg: MeshInstance3D
+## Hàng đang chờ thu hoạch.
+var _goods: MeshInstance3D
 var _egg_kind: String = ""
 var _footprint: float
 var _prop: HolidayProp
@@ -131,6 +140,7 @@ func set_label_visible(on: bool) -> void:
 
 
 func set_bubble(resource: String) -> void:
+	_show_goods(not resource.is_empty())
 	if resource.is_empty():
 		_bubble.hide()
 	elif not _bubble.visible:
@@ -140,6 +150,17 @@ func set_bubble(resource: String) -> void:
 	if _done != null:
 		_done.visible = not _bubble.visible
 	_label.visible = not _bubble.visible
+
+
+func _show_goods(on: bool) -> void:
+	if on and _goods == null and GOODS.has(type_id):
+		_goods = MeshInstance3D.new()
+		_goods.mesh = load(PROPS + (GOODS[type_id][0] as String) + ".res")
+		_goods.scale = Vector3.ONE * (GOODS[type_id][1] as float)
+		_goods.position = Vector3(_footprint * 0.36, 0, _footprint * 0.4)
+		_model.add_child(_goods)
+	if _goods != null:
+		_goods.visible = on
 
 
 ## Treo dấu nhỏ [param id] trên nóc, mã rỗng thì cất. Dấu không che tên và nhường chỗ cho dấu ✓.
