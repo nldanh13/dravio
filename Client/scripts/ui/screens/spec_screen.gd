@@ -30,7 +30,7 @@ func _render(state: IslandState) -> void:
 	UiKit.clear(body)
 	var building: BuildingState = _building()
 	if building == null or not SpecRules.is_open(building, state):
-		body.add_child(UiKit.empty(Glyph.new("clock", Palette.PLANK, 110), I18n.t("error.FEATURE_LOCKED")))
+		body.add_child(UiKit.empty(UiKit.clay("clock", 110), I18n.t("error.FEATURE_LOCKED")))
 		return
 	var item: BuildingSpec = state.specs.get(building.id)
 	var choices: Array[ResearchCatalog.Specialization] = SpecRules.options(building.type_id)
@@ -77,8 +77,8 @@ static func _icon(effect: String, building: BuildingState) -> Control:
 	match effect:
 		"production_pct": return UiKit.image(Art.resource_icon(Catalog.p1().building(building.type_id).produces), 84)
 		"buffer_hours": return UiKit.image(Art.building("BLD_008"), 96)
-		"egg_storage_add": return Glyph.new("egg", Palette.PLANK, 84)
-		_: return Glyph.new("clock", Palette.PLANK, 84)
+		"egg_storage_add": return UiKit.clay("egg", 84)
+		_: return UiKit.clay("clock", 84)
 
 
 func _pick(id: String) -> void:

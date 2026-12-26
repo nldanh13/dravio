@@ -9,6 +9,9 @@ func test_everything_the_player_owns_has_a_picture() -> void:
 		check(Art.item(item) != null, "item " + item.id)
 	for recipe: Catalog.Recipe in catalog.recipes:
 		check(recipe.gear.is_empty() or Art.gear(recipe.gear) != null, "gear " + recipe.gear)
+	for kind: String in ["lock", "plus", "clock", "book", "star", "gem", "egg", "sword", "shield", "charm"]:
+		check(Art.clay(kind) != null, "clay " + kind)
+	check(Art.texture("fx.hatch.rays") != null, "hatch rays")
 	equal(Art.egg("DRG_999") == null, true, "unknown egg")
 	var orphans: int = Node.get_orphan_node_ids().size()
 	var fallback: Control = UiKit.egg("DRG_999", 60)

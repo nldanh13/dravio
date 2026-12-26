@@ -69,7 +69,7 @@ static func _face(state: IslandState, owned: DragonState, id: String) -> Control
 		return UiKit.dragon(owned, 56)
 	var node: LineageNode = state.lineage.get(id)
 	if node == null or CodexRules.status(node.species_id, state) == CodexRules.Status.UNKNOWN:
-		return Glyph.new("egg", Palette.PLANK, 52)
+		return UiKit.clay("egg", 52)
 	var art: Control = UiKit.portrait(node.species_id, "Common", 56)
 	art.modulate = Color(0.6, 0.55, 0.5, 0.75)
 	return art

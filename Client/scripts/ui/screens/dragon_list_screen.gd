@@ -261,7 +261,7 @@ static func _vacant(room: int) -> Control:
 	var content: HBoxContainer = UiKit.row(16)
 	content.custom_minimum_size.y = 100
 	content.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_child(Glyph.new("egg", Palette.PLANK, 64))
+	content.add_child(UiKit.clay("egg", 64))
 	content.add_child(UiKit.label(I18n.t("ui.btn.hatch"), "NumberLabel"))
 	content.add_child(UiKit.label("×%d" % room, "SoftLabel"))
 	var card: Button = UiKit.cell(content, Router.open.bind("hatch"))

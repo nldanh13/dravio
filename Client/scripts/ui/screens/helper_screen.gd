@@ -31,7 +31,7 @@ func _render(state: IslandState) -> void:
 		Router.back.call_deferred() # việc vừa xong, bị hủy hoặc tạm dừng
 		return
 	if building == null or not _is_project() and not WorkRules.is_open(building, state):
-		body.add_child(UiKit.empty(Glyph.new("clock", Palette.PLANK, 110), I18n.t("error.FEATURE_LOCKED")))
+		body.add_child(UiKit.empty(UiKit.clay("clock", 110), I18n.t("error.FEATURE_LOCKED")))
 		return
 	var post: WorkPost = (state.work_projects if _is_project() else state.work_posts).get(building.id)
 	var dragons: Array[DragonState] = WorkRules.candidates(building.id, state, _is_project())

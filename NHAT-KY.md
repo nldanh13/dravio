@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Hình đất sét cho ô khóa, chỗ trống và lúc nở trứng
+
+- Mười hình trong gói giao diện đất sét của Duy Anh thay các hình vẽ tạm bằng nét: ổ khóa, trứng chưa gặp, đồng hồ, sách, ngọc Lõi Đảo, khiên, kiếm, bùa, sao và dấu cộng ở màn Lai tạo. Nền và bóng kem đã được tách sạch. Gọi bằng `UiKit.clay`.
+- Lúc nở trứng và nhận trứng hiếm có thêm tia nắng, nhuộm theo màu độ hiếm.
+- Giữ nguyên bản đồ PvE, hình vật phẩm, trang bị, trứng từng loài, và nút đóng, lùi vẽ bằng nét vì chúng rõ hơn ở cỡ nhỏ.
+
 ## 26/12/2026 · Bốn chỗ khó hiểu trên điện thoại
 
 - Thẻ màn PvE báo trước khi cả đàn còn là rồng non, kèm giờ con lớn sớm nhất, thay vì để vào chuẩn bị rồi mới bị chặn.

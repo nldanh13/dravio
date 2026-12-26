@@ -15,7 +15,6 @@ const HUD: Dictionary[String, String] = {
 const GLYPHS: Dictionary[String, String] = {
 	"ui.hatch.title": "egg", "ui.breed.title": "heart", "ui.core.title": "gem", "ui.research.title": "book", "ui.scroll.title": "book", "ui.reward.title": "star",
 }
-const TINTS: Dictionary[String, Color] = {"egg": Palette.HUNGER, "heart": Palette.HEALTH, "gem": Palette.ENERGY, "book": Palette.XP, "star": Palette.HONEY}
 
 
 ## Huy hiệu của màn, null nếu màn đó không có hình riêng.
@@ -23,7 +22,7 @@ static func of(title_key: String) -> Crest:
 	if HUD.has(title_key):
 		return Crest.new(UiKit.image(Art.hud(HUD[title_key]), SIDE * 0.62))
 	if GLYPHS.has(title_key):
-		return Crest.new(Glyph.new(GLYPHS[title_key], TINTS[GLYPHS[title_key]], SIDE * 0.6))
+		return Crest.new(Glyph.new("heart", Palette.HEALTH, SIDE * 0.6) if GLYPHS[title_key] == "heart" else UiKit.clay(GLYPHS[title_key], SIDE * 0.66))
 	return null
 
 

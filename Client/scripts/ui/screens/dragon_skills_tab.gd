@@ -77,7 +77,7 @@ func _slot(dragon: DragonState, slot: int, picked: DragonState.Skill) -> Control
 	var open: bool = slot <= SkillRules.slots_at(dragon.level)
 	var caption: String = I18n.t("ui.skills.slot_empty")
 	if not open:
-		content.add_child(Glyph.new("lock", Palette.PLANK, 34))
+		content.add_child(UiKit.clay("lock", 34))
 		caption = I18n.t("ui.skills.slot_locked", {"n": str(SkillRules.unlock_level(slot))})
 	elif skill != null:
 		content.add_child(sign_of(Catalog.p1().skill(skill.id), 34))

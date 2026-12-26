@@ -27,11 +27,6 @@ static func of_stat(id: String, side: float) -> Glyph:
 		_: return Glyph.new("xp", Palette.XP, side)
 
 
-## Bóng của một ô trang bị còn trống.
-static func of_slot(slot: String, side: float) -> Glyph:
-	return Glyph.new({"attack": "sword", "defense": "shield"}.get(slot, "charm") as String, Palette.PLANK, side)
-
-
 func _draw() -> void:
 	_unit = minf(size.x, size.y) / 100.0
 	var dark: Color = tint.darkened(0.35)

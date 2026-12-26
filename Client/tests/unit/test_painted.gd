@@ -7,7 +7,7 @@ func test_every_named_crest_has_a_picture() -> void:
 		check(Art.hud(Crest.HUD[key]) != null, "no picture for " + key)
 		check(I18n.t(key) != key, "no such title: " + key)
 	for key: String in Crest.GLYPHS:
-		check(Crest.TINTS.has(Crest.GLYPHS[key]), "no colour for " + key)
+		check(Crest.GLYPHS[key] == "heart" or Art.clay(Crest.GLYPHS[key]) != null, "no picture for " + key)
 		check(I18n.t(key) != key, "no such title: " + key)
 	check(Crest.of("ui.nothing") == null, "an unknown screen has no crest")
 

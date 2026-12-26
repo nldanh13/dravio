@@ -537,6 +537,19 @@ static func egg(species_id: String, side: float) -> Control:
 	return _picture(Art.egg(species_id), "egg", side)
 
 
+## Hình đất sét cho ô khóa và chỗ trống, từ 34 px trở lên. Nút bấm, dấu nhỏ và dấu đổi màu theo trạng thái dùng [Glyph] cho rõ.
+static func clay(kind: String, side: float) -> Control:
+	var node: Control = _picture(Art.clay(kind), kind, side)
+	# Ảnh gốc 192 px thu xuống còn một phần tư nên cần mipmap mới không rỗ.
+	node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return node
+
+
+## Hình đất sét của một ô trang bị còn trống.
+static func clay_slot(slot: String, side: float) -> Control:
+	return clay({"attack": "sword", "defense": "shield"}.get(slot, "charm") as String, side)
+
+
 ## Hình ở giữa ô; chưa có hình thì vẽ nét thay.
 static func _picture(texture: Texture2D, spare: String, side: float) -> Control:
 	if texture == null:

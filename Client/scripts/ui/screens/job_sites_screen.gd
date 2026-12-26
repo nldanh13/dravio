@@ -18,7 +18,7 @@ func _render(state: IslandState) -> void:
 		return
 	var sites: Array[WorkRules.Site] = WorkRules.sites(dragon, state, Session.server_now())
 	if sites.is_empty():
-		body.add_child(UiKit.empty(Glyph.new("clock", Palette.PLANK, 110), I18n.t("ui.work.empty")))
+		body.add_child(UiKit.empty(UiKit.clay("clock", 110), I18n.t("ui.work.empty")))
 		return
 	if _picked.is_empty():
 		_picked = str(args.get("pick", ""))
