@@ -3,9 +3,9 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using Dravio.Domain.State;
+using WingsToLight.Domain.State;
 
-namespace Dravio.UI.Navigation
+namespace WingsToLight.UI.Navigation
 {
     /// <summary>One desktop player owns the server and both ends of its private pipes.
     /// Only the worker thread performs IO. No game-state changes happen there.</summary>
@@ -77,10 +77,10 @@ namespace Dravio.UI.Navigation
 
         public static IslandConnection ForGame(string executable, string directory, string realtimeFolder)
         {
-            string url = Environment.GetEnvironmentVariable("DRAVIO_REALTIME_URL");
-            string token = Environment.GetEnvironmentVariable("DRAVIO_REALTIME_TOKEN");
+            string url = Environment.GetEnvironmentVariable("WINGS_REALTIME_URL");
+            string token = Environment.GetEnvironmentVariable("WINGS_REALTIME_TOKEN");
             if (!string.IsNullOrEmpty(url) || !string.IsNullOrEmpty(token))
-                return ForRealm(url, token, Environment.GetEnvironmentVariable("DRAVIO_REALM_SOCIAL_URL"));
+                return ForRealm(url, token, Environment.GetEnvironmentVariable("WINGS_REALM_SOCIAL_URL"));
             return ForLocal(executable, directory, realtimeFolder);
         }
 
@@ -176,7 +176,7 @@ namespace Dravio.UI.Navigation
                     var names = new System.Collections.Generic.List<string>();
                     foreach (string name in start.EnvironmentVariables.Keys) names.Add(name);
                     foreach (string name in names)
-                        if (name.StartsWith("DRAVIO_", StringComparison.OrdinalIgnoreCase))
+                        if (name.StartsWith("WINGS_", StringComparison.OrdinalIgnoreCase))
                             start.EnvironmentVariables.Remove(name);
                 }
                 _server = Process.Start(start) ?? throw new IOException();

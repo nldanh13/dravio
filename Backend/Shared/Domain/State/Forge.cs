@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.Presenters;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.Presenters;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>What one P2 piece rolled when it was made, and the gems in it (null = empty socket).</summary>
     public sealed class GearMake

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Dravio.Core.Network;
+using WingsToLight.Core.Network;
 using NUnit.Framework;
 
-namespace Dravio.Tests.Dotnet
+namespace WingsToLight.Tests.Dotnet
 {
     // replay_v1 C# decoder parity with Backend/vs2/lib/battle-replay.mjs. The
     // golden bytes were produced by simulateBattle (ENGINE_V1, fixed seed) and

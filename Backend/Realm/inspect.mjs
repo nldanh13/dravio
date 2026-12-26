@@ -13,18 +13,18 @@ export async function mergeReadiness(pool, source, target) {
   try {
     await db.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
     const realms = (await db.query(`SELECT r.realm_id AS id,r.capacity,count(p.account_id)::int AS accounts
-      FROM dravio_realms r LEFT JOIN dravio_profiles p USING(realm_id)
+      FROM wings_realms r LEFT JOIN wings_profiles p USING(realm_id)
       WHERE r.realm_id=ANY($1) GROUP BY r.realm_id,r.capacity ORDER BY r.realm_id`, [[source,target]])).rows;
     if (realms.length !== 2) throw Error('Unknown realms');
-    const tables = (await db.query(`SELECT to_regclass('dravio_guilds') IS NOT NULL AS guilds`)).rows[0];
+    const tables = (await db.query(`SELECT to_regclass('wings_guilds') IS NOT NULL AS guilds`)).rows[0];
     let nameConflicts = null;
     if (tables.guilds) {
-      nameConflicts = (await db.query(`SELECT count(*)::int AS n FROM dravio_guilds a
-        JOIN dravio_guilds b ON a.name_key=b.name_key WHERE a.realm_id=$1 AND b.realm_id=$2`,
+      nameConflicts = (await db.query(`SELECT count(*)::int AS n FROM wings_guilds a
+        JOIN wings_guilds b ON a.name_key=b.name_key WHERE a.realm_id=$1 AND b.realm_id=$2`,
         [source,target])).rows[0].n;
     }
-    const uidConflicts = (await db.query(`SELECT count(*)::int AS n FROM dravio_profiles a
-      JOIN dravio_profiles b USING(account_id) WHERE a.realm_id=$1 AND b.realm_id=$2`, [source,target])).rows[0].n;
+    const uidConflicts = (await db.query(`SELECT count(*)::int AS n FROM wings_profiles a
+      JOIN wings_profiles b USING(account_id) WHERE a.realm_id=$1 AND b.realm_id=$2`, [source,target])).rows[0].n;
     const a = realms.find(r=>r.id===source), b = realms.find(r=>r.id===target);
     const result = { source:a, target:b, combinedAccounts:a.accounts+b.accounts,
       remainingCapacity:b.capacity-a.accounts-b.accounts, nameConflicts, uidConflicts,
@@ -53,14 +53,14 @@ async function main() {
     else if (op === 'support' && typeof target === 'string' &&
       /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(target)) {
       const {rows} = await pool.query(`SELECT ticket_id,account_id,category,wire_version,created_at
-        FROM dravio_support_tickets WHERE realm_id=$1 AND ticket_id=$2
+        FROM wings_support_tickets WHERE realm_id=$1 AND ticket_id=$2
           AND created_at>now()-interval '30 days'`,[source,target]);
       console.log(JSON.stringify(rows[0] ?? null,null,2));
     }
     else if (op === 'reports' && target === undefined) {
       // Operator-local output only, deliberately no public route or token.
       const {rows} = await pool.query(`SELECT message_id,reporter,target,body,created_at
-        FROM dravio_chat_reports WHERE realm_id=$1
+        FROM wings_chat_reports WHERE realm_id=$1
         ORDER BY created_at DESC,message_id LIMIT 50`,[source]);
       console.log(JSON.stringify(rows,null,2));
     }

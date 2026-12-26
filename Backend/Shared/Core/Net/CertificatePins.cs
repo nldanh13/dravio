@@ -5,7 +5,7 @@ using System.Net.Security;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
-namespace Dravio.Core.Net
+namespace WingsToLight.Core.Net
 {
     // SPKI pinning with rotation. A pin set must hold at least two distinct
     // SHA-256 SPKI pins (the live key and a backup key kept offline), so a
@@ -34,7 +34,7 @@ namespace Dravio.Core.Net
             _expiresUtc = expiresUtc;
         }
 
-        // DRAVIO_REALM_PINS="pinA,pinB", DRAVIO_REALM_PINS_EXPIRE="2027-06-30".
+        // WINGS_REALM_PINS="pinA,pinB", WINGS_REALM_PINS_EXPIRE="2027-06-30".
         // A mobile build bakes the same two values in at build time.
         public static CertificatePins Parse(string pins, string expires)
         {
@@ -46,8 +46,8 @@ namespace Dravio.Core.Net
         }
 
         public static CertificatePins FromEnvironment() => Parse(
-            Environment.GetEnvironmentVariable("DRAVIO_REALM_PINS"),
-            Environment.GetEnvironmentVariable("DRAVIO_REALM_PINS_EXPIRE"));
+            Environment.GetEnvironmentVariable("WINGS_REALM_PINS"),
+            Environment.GetEnvironmentVariable("WINGS_REALM_PINS_EXPIRE"));
 
         public bool Active(DateTime nowUtc) => nowUtc < _expiresUtc;
 

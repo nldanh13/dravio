@@ -1,8 +1,8 @@
 using System;
-using Dravio.Core.Net;
+using WingsToLight.Core.Net;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     public sealed class RealmInviteTests
     {

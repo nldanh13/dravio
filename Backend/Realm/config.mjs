@@ -103,7 +103,7 @@ export function createConfigWindow({ initial = baseline(), grace = GRACE_SECONDS
 
 // Host side: watch one descriptor file. Errors keep the live version and are
 // reported without the file contents. `onChange` runs after a version change.
-export async function createConfigChannel({ path = process.env.DRAVIO_REALM_CONFIG, onChange = () => {},
+export async function createConfigChannel({ path = process.env.WINGS_REALM_CONFIG, onChange = () => {},
   onError = message => process.stderr.write(message + '\n'), interval = 10000, now, grace } = {}) {
   const freeze = freezeDigest();
   const window = createConfigWindow({ initial: baseline(freeze), now, grace });

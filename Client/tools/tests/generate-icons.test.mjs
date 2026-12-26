@@ -13,7 +13,7 @@ test('hình trứng, vật phẩm và trang bị khớp với công cụ vẽ', 
 });
 
 test('bỏ qua CRLF nhưng vẫn phát hiện hình trứng bị sửa', t => {
-  const root = fs.mkdtempSync(path.join(tmpdir(), 'dravio-icons-'));
+  const root = fs.mkdtempSync(path.join(tmpdir(), 'wings-icons-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const source = path.resolve(path.dirname(tool), '../..');
   for (const file of ['Client/tools/generate-icons.mjs', 'Client/data/catalog.json', 'GameData/GCD-1.0/dragons.json']) {

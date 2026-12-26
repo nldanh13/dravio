@@ -17,7 +17,7 @@ assert.equal(manifest.production_ready,false);
 assert.equal(manifest.deployment_allowed,false);
 assert(Object.values(manifest.modules).every(x=>x===false));
 assert(Object.values(manifest.content_release_policy.flags).every(x=>x===false));
-for(const p of ['../check-release-readiness.mjs','simulate-economy-v3.mjs','simulate-pve-balance-v3.mjs','../../Docs/GDD-2.0/00-Product/DRAVIO-READINESS-V3.md'])assert(existsSync(new URL(p,import.meta.url)),p);
+for(const p of ['../check-release-readiness.mjs','simulate-economy-v3.mjs','simulate-pve-balance-v3.mjs','../../Docs/GDD-2.0/00-Product/WINGS-READINESS-V3.md'])assert(existsSync(new URL(p,import.meta.url)),p);
 console.log('PASS READINESS_V3 inventory/locks; NOT Alpha or production approval');
 
 const opts={encoding:'utf8',maxBuffer:8*1024*1024};

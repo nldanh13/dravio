@@ -18,18 +18,18 @@ test('schema scripts split on top-level semicolons only', () => {
   assert.equal(target(list[1]), null);
   assert.deepEqual(target(list[2]), { kind: 'relation', name: 'a_x' });
   assert.deepEqual(target('CREATE UNIQUE INDEX IF NOT EXISTS u ON a (x) WHERE y IS NULL'), { kind: 'relation', name: 'u' });
-  assert.deepEqual(target('ALTER TABLE dravio_members ADD COLUMN IF NOT EXISTS rank smallint'),
-    { kind: 'column', table: 'dravio_members', name: 'rank' });
+  assert.deepEqual(target('ALTER TABLE wings_members ADD COLUMN IF NOT EXISTS rank smallint'),
+    { kind: 'column', table: 'wings_members', name: 'rank' });
   assert.throws(() => statements("SELECT 'open"), /Unterminated/);
 });
 
-const url = process.env.DRAVIO_TEST_DATABASE_URL;
+const url = process.env.WINGS_TEST_DATABASE_URL;
 const script = `
   CREATE TABLE IF NOT EXISTS t (id int PRIMARY KEY, body text);
   CREATE INDEX IF NOT EXISTS t_body ON t (body);
   ALTER TABLE t ADD COLUMN IF NOT EXISTS extra int`;
 
-test('an up-to-date schema boots without waiting on a busy table', { skip: !url && 'needs DRAVIO_TEST_DATABASE_URL', timeout: 20000 }, async t => {
+test('an up-to-date schema boots without waiting on a busy table', { skip: !url && 'needs WINGS_TEST_DATABASE_URL', timeout: 20000 }, async t => {
   const name = 'schema_' + randomUUID().replaceAll('-', '').slice(0, 12);
   const pool = new pg.Pool({ connectionString: url, max: 4, options: `-c search_path=${name}` });
   const writer = new pg.Client({ connectionString: url, options: `-c search_path=${name}` });

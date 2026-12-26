@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Dravio.Core.Navigation;
-using Dravio.Core.Network;
-using Dravio.Core.Text;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.ViewModels;
+using WingsToLight.Core.Navigation;
+using WingsToLight.Core.Network;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.ViewModels;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     public sealed class AuthoritativeIslandTests
     {

@@ -38,14 +38,14 @@ test('metric and span labels stay bounded', () => {
   assert.equal(label('a'), 'a', 'known values keep their label');
 
   const payload = otlpPayload('s', 'r', [{ traceId: 't', spanId: 's', name: 'n', start: 1n, end: 2n,
-    attributes: { 'dravio.endpoint': 'UI_x', account_id: 'u-1', 'dravio.trace': 'abc' } }]);
+    attributes: { 'wings.endpoint': 'UI_x', account_id: 'u-1', 'wings.trace': 'abc' } }]);
   const keys = payload.resourceSpans[0].scopeSpans[0].spans[0].attributes.map(a => a.key);
-  assert.deepEqual(keys, ['dravio.endpoint']);
+  assert.deepEqual(keys, ['wings.endpoint']);
   assert.ok(SPAN_ATTRIBUTES.every(k => !/account|player|uid|guild|trace/.test(k)));
 });
 
-const url = process.env.DRAVIO_TEST_DATABASE_URL;
-test('two hosts building the same index at boot do not drop each other\'s build', { skip: !url && 'needs DRAVIO_TEST_DATABASE_URL', timeout: 30000 }, async t => {
+const url = process.env.WINGS_TEST_DATABASE_URL;
+test('two hosts building the same index at boot do not drop each other\'s build', { skip: !url && 'needs WINGS_TEST_DATABASE_URL', timeout: 30000 }, async t => {
   const pg = (await import('pg')).default;
   const { randomUUID } = await import('node:crypto');
   const { createIndexConcurrently } = await import('../schema.mjs');

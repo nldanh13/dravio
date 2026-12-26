@@ -3,9 +3,9 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
-using Dravio.Domain.Presenters;
+using WingsToLight.Domain.Presenters;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     // Separate from the Android/Slice vault: this is the existing desktop
     // IslandRequest wire, not a second gameplay transport or an offline queue.
@@ -57,7 +57,7 @@ namespace Dravio.Domain.State
             return Path.Combine(_root, BitConverter.ToString(Hash(uid)).Replace("-", "") + ".pending");
         }
 
-        byte[] Binding(string uid) => Hash("dravio:desktop-pending:v1|" + _scope + "|" + uid);
+        byte[] Binding(string uid) => Hash("wings:desktop-pending:v1|" + _scope + "|" + uid);
 
         // Only existing island gameplay routes. Never persist account proofs,
         // support text, provider operations, chat, tokens or takeover commands.

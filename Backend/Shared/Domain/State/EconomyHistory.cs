@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>What came back when the player called off a job that had started.</summary>
     public sealed class RefundRecord

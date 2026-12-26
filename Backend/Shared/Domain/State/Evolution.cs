@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Dravio.Domain.Fixtures;
+using WingsToLight.Domain.Fixtures;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>
     /// One form a species can take. <c>From</c> is the form before it, null for the body it hatched with. Bonuses are percent

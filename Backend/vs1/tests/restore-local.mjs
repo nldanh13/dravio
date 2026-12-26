@@ -29,12 +29,12 @@ const env={...process.env};
 for(const k of Object.keys(env))if(k.startsWith('PG'))delete env[k];
 Object.assign(env,{PGHOST:url.hostname.replace(/^\[|\]$/g,''),PGPORT:url.port,
  PGDATABASE:'postgres',PGUSER:'postgres',PGPASSWORD:decodeURIComponent(url.password),
- PGSSLMODE:'disable',PGCONNECT_TIMEOUT:'5',PGAPPNAME:'dravio_vs1_restore'});
+ PGSSLMODE:'disable',PGCONNECT_TIMEOUT:'5',PGAPPNAME:'wings_vs1_restore'});
 const args=['-X','-q','-A','-t','-v','ON_ERROR_STOP=1'];
 const sql=async(statement,db='postgres')=>(await exec('psql',[...args,'-d',db,'-c',statement],
  {env,timeout:90000,maxBuffer:16<<20})).stdout.trim();
 const db='vs1_restore_'+randomBytes(8).toString('hex');
-const dir=await mkdtemp(join(tmpdir(),'dravio-restore-'));
+const dir=await mkdtemp(join(tmpdir(),'wings-restore-'));
 const dumpPath=join(dir,'game.sql');
 const quote=s=>"'"+s.replaceAll("'","''")+"'";
 const tables=['accounts','sessions','request_registry','balances','ledger_entries','reward_claims',

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Dravio.Core.Text;
-using Dravio.Domain.Fixtures;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.Fixtures;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>What the player earned in weekly events. Cosmetics only: nothing here changes a number in the game.</summary>
     public sealed class FestivalBook

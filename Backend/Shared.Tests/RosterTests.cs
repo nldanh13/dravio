@@ -1,11 +1,11 @@
 using System.Linq;
-using Dravio.Core.Text;
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     /// <summary>dragon.roster_move: Khu bảo tồn và đổi chỗ (D05-Dragon-Roster-Preservation, S30 §9).</summary>
     public class RosterTests
@@ -13,7 +13,7 @@ namespace Dravio.Tests
         const long Now = 1_800_000_000;
         static readonly P1Rules R = P1Rules.Default;
 
-        static Dravio.Domain.Fixtures.FakeReceipt Send(FakeServer server, IslandState s, string rid, Dravio.Domain.ViewModels.ActionVM a)
+        static WingsToLight.Domain.Fixtures.FakeReceipt Send(FakeServer server, IslandState s, string rid, WingsToLight.Domain.ViewModels.ActionVM a)
         {
             var r = server.Resolve(rid, a.Endpoint, a.TargetId, a.Payload);
             if (r.Accepted) FakeServer.Apply(s, r);

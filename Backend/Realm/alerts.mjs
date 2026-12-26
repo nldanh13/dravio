@@ -7,24 +7,24 @@ import { createBreaker } from './breaker.mjs';
 
 export function createAlerts(env = process.env, { fetchImpl = fetch, log = line => process.stderr.write(line + '\n') } = {}) {
   const targets = [];
-  const slack = env.DRAVIO_ALERT_SLACK_WEBHOOK;
+  const slack = env.WINGS_ALERT_SLACK_WEBHOOK;
   if (slack) {
     const url = new URL(slack);
-    if (url.protocol !== 'https:' || url.hostname !== 'hooks.slack.com') throw Error('DRAVIO_ALERT_SLACK_WEBHOOK');
+    if (url.protocol !== 'https:' || url.hostname !== 'hooks.slack.com') throw Error('WINGS_ALERT_SLACK_WEBHOOK');
     targets.push(text => fetchImpl(url.href, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text }), signal: AbortSignal.timeout(5000) }));
   }
-  const token = env.DRAVIO_ALERT_TELEGRAM_TOKEN, chat = env.DRAVIO_ALERT_TELEGRAM_CHAT;
+  const token = env.WINGS_ALERT_TELEGRAM_TOKEN, chat = env.WINGS_ALERT_TELEGRAM_CHAT;
   if (token || chat) {
-    if (!/^\d+:[A-Za-z0-9_-]{20,}$/.test(token ?? '') || !/^-?\d+$/.test(chat ?? '')) throw Error('DRAVIO_ALERT_TELEGRAM');
+    if (!/^\d+:[A-Za-z0-9_-]{20,}$/.test(token ?? '') || !/^-?\d+$/.test(chat ?? '')) throw Error('WINGS_ALERT_TELEGRAM');
     targets.push(text => fetchImpl('https://api.telegram.org/bot' + token + '/sendMessage', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }), signal: AbortSignal.timeout(5000) }));
   }
   // Test hook: any http(s) URL, only when explicitly named as such.
-  if (env.DRAVIO_ALERT_TEST_WEBHOOK) {
-    const url = new URL(env.DRAVIO_ALERT_TEST_WEBHOOK);
-    if (!['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) throw Error('DRAVIO_ALERT_TEST_WEBHOOK');
+  if (env.WINGS_ALERT_TEST_WEBHOOK) {
+    const url = new URL(env.WINGS_ALERT_TEST_WEBHOOK);
+    if (!['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) throw Error('WINGS_ALERT_TEST_WEBHOOK');
     targets.push(text => fetchImpl(url.href, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text }), signal: AbortSignal.timeout(5000) }));
   }

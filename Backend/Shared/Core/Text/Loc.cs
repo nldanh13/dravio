@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Dravio.Core.Text
+namespace WingsToLight.Core.Text
 {
     /// <summary>
     /// Bảng chuỗi vi/en tối thiểu cho khung UI. Khi LocalizationStore (CLIENT_ARCHITECTURE §3) có runtime

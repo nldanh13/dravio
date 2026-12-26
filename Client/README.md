@@ -62,7 +62,7 @@ node Client/tools/check-toolchain.mjs                         # đúng phiên b�
 | `assets/icons` | Hình trứng, vật phẩm, trang bị, huy hiệu, dấu mùa, sinh bằng `tools/generate-icons.mjs`, không sửa tay |
 | `data` | `catalog.json`, `pve.json`, `research.json` và `world.json` sinh từ GameData bằng `tools/generate-catalog.mjs`, không sửa tay |
 | `assets/audio` | Nhạc và hiệu ứng, sinh bằng `tools/build-audio.mjs`, không sửa tay |
-| `theme` | `dravio_theme.tres` sinh bằng `tools/build_theme.gd` |
+| `theme` | `wings_theme.tres` sinh bằng `tools/build_theme.gd` |
 
 ## Sửa hình rồng và công trình
 

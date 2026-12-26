@@ -18,21 +18,21 @@ Runbook cho vương quốc kín (closed realm). Không phải quyền production
 **Quy trình:**
 
 ```sh
-node config.mjs describe bundle.json 2 https://cdn.example/dravio/config/2.json > config.next
+node config.mjs describe bundle.json 2 https://cdn.example/wings/config/2.json > config.next
 # tải bundle.json lên R2 đúng URL trên, rồi thay file nguyên tử:
-node config.mjs check config.next && mv config.next "$DRAVIO_REALM_CONFIG"
+node config.mjs check config.next && mv config.next "$WINGS_REALM_CONFIG"
 kill -HUP <pid realm>   # hoặc chờ tối đa 10 giây để host tự đọc lại
 ```
 
-`DRAVIO_REALM_CONFIG` trỏ tới file descriptor. Thiếu file thì dùng baseline. File hỏng lúc khởi động thì host từ chối chạy. Phiên bản chỉ được tăng; dùng lại số cũ với gói khác bị từ chối. Đăng bản mới trong lúc đang chuyển giao sẽ bỏ ngay bản cũ nhất (chỉ giữ hai bản).
+`WINGS_REALM_CONFIG` trỏ tới file descriptor. Thiếu file thì dùng baseline. File hỏng lúc khởi động thì host từ chối chạy. Phiên bản chỉ được tăng; dùng lại số cũ với gói khác bị từ chối. Đăng bản mới trong lúc đang chuyển giao sẽ bỏ ngay bản cũ nhất (chỉ giữ hai bản).
 
 ## 2. Tương thích ngược cho dữ liệu JSON cũ (`migrate.mjs`)
 
 - Mọi cục JSONB lưu trong PostgreSQL mang `"schema_ver"` ngay bên trong. Cục cũ không có trường này được coi là v1.
 - Khi bản sau đổi tên trường hoặc thêm thuộc tính, thêm **một hàm nâng cấp** vào `UPGRADERS[kind]`. Lúc đọc, server chạy chuỗi nâng cấp từng bước trên RAM rồi ghi lại bằng compare-and-set (không đè bản mới hơn được lưu trong lúc đó).
 - Cục do bản **mới hơn** ghi bị từ chối (fail closed), để host bị rollback không cắt mất dữ liệu.
-- Đang áp dụng cho `dravio_last_duel.replay` (đọc/nâng cấp/ghi lại) và `dravio_mail.body`.
-- Đảo của người chơi (`dravio_profiles.snapshot`, nơi chứa công trình và rồng thợ) không phải JSON: đó là `IslandSnapshotCodec` nhị phân có byte phiên bản riêng (v1–v4) và trình đọc cho mọi bản cũ. Kiểm thử `SurvivalTests` mở lại save v2/v3. Quy tắc tương đương: **đổi thứ tự trường phải tăng phiên bản và giữ trình đọc bản cũ**.
+- Đang áp dụng cho `wings_last_duel.replay` (đọc/nâng cấp/ghi lại) và `wings_mail.body`.
+- Đảo của người chơi (`wings_profiles.snapshot`, nơi chứa công trình và rồng thợ) không phải JSON: đó là `IslandSnapshotCodec` nhị phân có byte phiên bản riêng (v1–v4) và trình đọc cho mọi bản cũ. Kiểm thử `SurvivalTests` mở lại save v2/v3. Quy tắc tương đương: **đổi thứ tự trường phải tăng phiên bản và giữ trình đọc bản cũ**.
 
 ## 3. Khôi phục chọn lọc theo tài khoản (`restore.mjs`)
 
@@ -43,7 +43,7 @@ Không rollback cả PostgreSQL khi chỉ một nhóm bị hỏng. Quy trình:
 3. Xem kế hoạch (chỉ đọc):
 
    ```sh
-   export DATABASE_URL=<live> DRAVIO_RESTORE_SOURCE_URL=<staging> DRAVIO_REALM_ID=s1
+   export DATABASE_URL=<live> WINGS_RESTORE_SOURCE_URL=<staging> WINGS_REALM_ID=s1
    node restore.mjs plan accounts.txt
    ```
 
@@ -56,11 +56,11 @@ Không rollback cả PostgreSQL khi chỉ một nhóm bị hỏng. Quy trình:
 - Chỉ chép cột `snapshot` của đúng các tài khoản trong danh sách. Không chép mã đăng nhập (`token_digest`), không đụng tài khoản, bảng hay dòng khác. Khi có sổ thanh toán thật, sổ đó phải nằm ngoài snapshot để không bị ảnh hưởng.
 - Staging mở ở chế độ chỉ đọc; URL staging trùng live bị từ chối.
 - Chạy được khi vương quốc đang online: mỗi hồ sơ tăng `version` trong cùng giao dịch, nên phiên đang giữ trạng thái hỏng không ghi đè được (compare-and-set báo `Stale profile`), client kết nối lại và mở đảo đã khôi phục.
-- Ảnh trước khi khôi phục được lưu trong `dravio_restore_items` để hoàn tác.
+- Ảnh trước khi khôi phục được lưu trong `wings_restore_items` để hoàn tác.
 
 ## 4. Thư bồi thường theo bộ lọc (`mail.mjs`)
 
-- Bật bằng `DRAVIO_REALM_MAIL=1`. Thư hiện ở đầu trang Hỗ trợ của màn Vương quốc, tối đa 10 thư trong 30 ngày, chỉ chủ tài khoản thấy.
+- Bật bằng `WINGS_REALM_MAIL=1`. Thư hiện ở đầu trang Hỗ trợ của màn Vương quốc, tối đa 10 thư trong 30 ngày, chỉ chủ tài khoản thấy.
 - Bộ lọc đóng, không nhận SQL tự do: `{accounts:[...]}`, `{restore_id}` hoặc `{updated_from, updated_to}` (tối đa 7 ngày).
 - Gửi cho đúng nhóm vừa khôi phục, mặc định chạy thử, idempotent theo `restore_id`:
 

@@ -1,6 +1,6 @@
 # P1 CARE_COLLECTION_CONTRACT_V1 — bản đề xuất API typed
 
-Ngày 2026-12-07. Phạm vi **thiết kế/offline**, chưa duyệt runtime, không thay manifest, giá, flags, catalog pins, dữ liệu Unity, DB hoặc triển khai. Nguồn: [CURRENT](../../CURRENT.md), [D06 chi tiết](../01-Gameplay/D06-Biology-Detail.md), [D11 chi tiết](../01-Gameplay/D11-Economy-Detail.md), [READINESS V3](../00-Product/DRAVIO-READINESS-V3.md), GameData/GCD-1.0/{screen_actions,mutation_contract,biology_rules,resources,error_catalog}.json. Bốn trong 34 endpoint P1; chưa thay thế contract đã pin.
+Ngày 2026-12-07. Phạm vi **thiết kế/offline**, chưa duyệt runtime, không thay manifest, giá, flags, catalog pins, dữ liệu Unity, DB hoặc triển khai. Nguồn: [CURRENT](../../CURRENT.md), [D06 chi tiết](../01-Gameplay/D06-Biology-Detail.md), [D11 chi tiết](../01-Gameplay/D11-Economy-Detail.md), [READINESS V3](../00-Product/WINGS-READINESS-V3.md), GameData/GCD-1.0/{screen_actions,mutation_contract,biology_rules,resources,error_catalog}.json. Bốn trong 34 endpoint P1; chưa thay thế contract đã pin.
 
 ## 1. Kiểu dữ liệu đề xuất (không suy ra UUID từ tên trường)
 

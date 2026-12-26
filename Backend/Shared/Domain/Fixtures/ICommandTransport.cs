@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Dravio.Core.Network;
+using WingsToLight.Core.Network;
 
-namespace Dravio.Domain.Fixtures
+namespace WingsToLight.Domain.Fixtures
 {
     // Separate capabilities: only the demo interface exposes fake receipt
     // arithmetic/advance. Local transport cannot be used as a demo server.
@@ -12,7 +12,7 @@ namespace Dravio.Domain.Fixtures
     {
         FakeReceipt Resolve(string requestId, string endpoint, string targetId, string payload = null);
         List<FakeCompletion> AdvanceTo(long now);
-        void ApplyReceipt(Dravio.Domain.State.IslandState state, FakeReceipt receipt);
+        void ApplyReceipt(WingsToLight.Domain.State.IslandState state, FakeReceipt receipt);
     }
     public interface IAuthoritativeCommandTransport : ICommandTransport
     {

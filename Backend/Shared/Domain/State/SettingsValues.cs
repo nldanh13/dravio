@@ -1,6 +1,6 @@
 using System;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>
     /// Cài đặt cục bộ (S55, H06 §8: L:, lưu PlayerPrefs, có hiệu lực ngay). Mặc định theo S55 §2.

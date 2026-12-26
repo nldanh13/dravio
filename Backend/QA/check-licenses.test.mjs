@@ -36,7 +36,7 @@ test('SPDX expressions: OR needs one allowed option, AND needs all, copyleft is 
 });
 
 test('flags copyleft npm, unlisted NuGet packages and Godot add-ons, restricted fonts, audio without receipt and new art', t => {
-  const dir = mkdtempSync(join(tmpdir(), 'dravio-license-qa-'));
+  const dir = mkdtempSync(join(tmpdir(), 'wings-license-qa-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const write = (path, value) => { mkdirSync(dirname(join(dir, path)), { recursive: true }); writeFileSync(join(dir, path), value); };
   write('Server/package-lock.json', JSON.stringify({ packages: { '': {}, 'node_modules/ok': { version: '1.0.0', license: 'MIT' } } }));

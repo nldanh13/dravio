@@ -6,7 +6,7 @@ command -v supabase >/dev/null || { echo 'Supabase CLI required' >&2; exit 1; }
 command -v docker >/dev/null || { echo 'Docker required' >&2; exit 1; }
 supabase --version
 docker info >/dev/null
-work="$(mktemp -d "${TMPDIR:-/tmp}/dravio-vs2.XXXXXXXX")"
+work="$(mktemp -d "${TMPDIR:-/tmp}/wings-vs2.XXXXXXXX")"
 started=0
 network_created=0
 network=""
@@ -50,5 +50,5 @@ supabase db lint --local --level warning --fail-on warning
 # Run actual concurrent psql clients only after the private-schema pgTAP/lint suite.
 command -v node >/dev/null || { echo 'Node 22 required for race tests' >&2; exit 1; }
 command -v psql >/dev/null || { echo 'psql required for race tests' >&2; exit 1; }
-DRAVIO_VS2_DISPOSABLE="$work" node "$source_dir/tests/battle-race-local.mjs"
-DRAVIO_VS2_DISPOSABLE="$work" node "$source_dir/tests/stage2-local.mjs"
+WINGS_VS2_DISPOSABLE="$work" node "$source_dir/tests/battle-race-local.mjs"
+WINGS_VS2_DISPOSABLE="$work" node "$source_dir/tests/stage2-local.mjs"

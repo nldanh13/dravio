@@ -13,7 +13,7 @@ const oldFeedHash=readFileSync(new URL('../schema/014_manual_care.sql',import.me
  :'04c2b682ca54c0d2a85c33a698714fd37c24c4c535a504374aa41bfdc3d79237';
 const id='a'.repeat(64),project='fixture_test';
 const container={id,name:'/supabase_db_'+project,running:true,networks:{['supabase_network_'+project]:{}}};
-const options={project:'/tmp/dravio-vs1.test',container:container.name.slice(1),apply:false};
+const options={project:'/tmp/wings-vs1.test',container:container.name.slice(1),apply:false};
 function fixture(kind='current'){
  const expected=expectedInspection()[kind];
  return {meta:{database:'postgres',user:'postgres',tables:Object.fromEntries(tables.map(name=>[name,true])),
@@ -102,16 +102,16 @@ test('local Docker endpoint and exact project/container identity are mandatory',
 });
 
 test('project inspection rejects hosted links, writable directories and aliases',async()=>{
- const root=await mkdtemp(join(tmpdir(),'dravio-vs1.'));
+ const root=await mkdtemp(join(tmpdir(),'wings-vs1.'));
  try{
-  await chmod(root,0o700);await mkdir(join(root,'supabase'));await writeFile(join(root,'.dravio-vs1-disposable'),'');
+  await chmod(root,0o700);await mkdir(join(root,'supabase'));await writeFile(join(root,'.wings-vs1-disposable'),'');
   await writeFile(join(root,'supabase','config.toml'),'project_id = "'+project+'"\n');
   assert.equal((await inspectProject(root)).project,project);
   await chmod(root,0o755);await assert.rejects(inspectProject(root),{safeCode:'PROJECT_NOT_DISPOSABLE'});await chmod(root,0o700);
   await mkdir(join(root,'supabase','.temp'));await writeFile(join(root,'supabase','.temp','project-ref'),'private-hosted-reference');
   await assert.rejects(inspectProject(root),{safeCode:'HOSTED_PROJECT_DENIED'});
   await rm(join(root,'supabase','.temp','project-ref'));
-  await rm(join(root,'.dravio-vs1-disposable'));await symlink(join(root,'supabase','config.toml'),join(root,'.dravio-vs1-disposable'));
+  await rm(join(root,'.wings-vs1-disposable'));await symlink(join(root,'supabase','config.toml'),join(root,'.wings-vs1-disposable'));
   await assert.rejects(inspectProject(root),{safeCode:'PROJECT_NOT_DISPOSABLE'});
  }finally{await rm(root,{recursive:true,force:true});}
 });

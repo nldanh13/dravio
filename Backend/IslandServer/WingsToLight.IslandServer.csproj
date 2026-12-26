@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <UseAppHost>true</UseAppHost>
+    <AssemblyName>WingsToLight.IslandServer</AssemblyName>
+    <RootNamespace>WingsToLight.IslandServer</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/Core/**/*.cs" />
+    <Compile Include="../Shared/Domain/**/*.cs" />
+    <InternalsVisibleTo Include="WingsToLight.IslandServer.Tests" />
+  </ItemGroup>
+</Project>

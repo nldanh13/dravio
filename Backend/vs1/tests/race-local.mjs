@@ -20,7 +20,7 @@ const env={...process.env};
 for(const k of Object.keys(env))if(k.startsWith('PG'))delete env[k];
 Object.assign(env,{PGHOST:url.hostname.replace(/^\[|\]$/g,''),PGPORT:url.port,
   PGDATABASE:'postgres',PGUSER:'postgres',PGPASSWORD:decodeURIComponent(url.password),
-  PGSSLMODE:'disable',PGCONNECT_TIMEOUT:'5',PGAPPNAME:'dravio_vs1_race'});
+  PGSSLMODE:'disable',PGCONNECT_TIMEOUT:'5',PGAPPNAME:'wings_vs1_race'});
 const args=['-X','-q','-A','-t','-v','ON_ERROR_STOP=1'];
 const sql=async statement=>{
   const result=await exec('psql',[...args,'-c',statement],{env,timeout:90000,maxBuffer:1<<20});
@@ -57,7 +57,7 @@ assert.equal((await claim(2,'fixture:duplicate',uidB,sessionB)).status,'committe
 
 // Crash before commit: wait until uncommitted writes are complete, terminate the
 // actual backend from another connection, then retry with the same ID.
-const child=spawn('psql',args,{env:{...env,PGAPPNAME:'dravio_vs1_crash'},stdio:['pipe','pipe','pipe']});
+const child=spawn('psql',args,{env:{...env,PGAPPNAME:'wings_vs1_crash'},stdio:['pipe','pipe','pipe']});
 let output='',stderr='';
 child.stdout.setEncoding('utf8');child.stderr.setEncoding('utf8');
 child.stderr.on('data',v=>stderr+=v);
@@ -70,7 +70,7 @@ const ready=new Promise((resolve,reject)=>{
 child.stdin.end('begin;\n'+claimSQL(300,'fixture:crash')+";\nselect 'UNCOMMITTED_READY';\nselect pg_sleep(60);\ncommit;\n");
 try{
   await ready;
-  assert.equal(await sql("select pg_terminate_backend(pid) from pg_stat_activity where application_name='dravio_vs1_crash' and pid<>pg_backend_pid()"),'t');
+  assert.equal(await sql("select pg_terminate_backend(pid) from pg_stat_activity where application_name='wings_vs1_crash' and pid<>pg_backend_pid()"),'t');
   assert.notEqual(await closed,0);
 }finally{if(child.exitCode===null)child.kill();}
 assert.equal(await sql("select count(*) from game.request_registry where uid='"+uid+"' and request_id='"+id(300)+"'"),'0');

@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 
-namespace Dravio.Core.Text
+namespace WingsToLight.Core.Text
 {
     public enum NumberStyle
     {

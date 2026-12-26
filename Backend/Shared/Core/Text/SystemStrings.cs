@@ -1,6 +1,6 @@
 using System;
 
-namespace Dravio.Core.Text
+namespace WingsToLight.Core.Text
 {
     /// <summary>
     /// Chữ của màn hệ thống P0: khởi động, điều khoản lần đầu, trang pháp lý, yêu cầu xóa tài khoản, popup mạng và mã lỗi

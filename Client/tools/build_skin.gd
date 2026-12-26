@@ -1,7 +1,7 @@
 extends SceneTree
 ## Sinh vân gỗ của khung cửa sổ. Chạy: godot --headless --path <thư mục client> -s res://tools/build_skin.gd rồi --import.
 
-const OUT: String = "res://assets/skins/dravio_v2/wood.grain.png"
+const OUT: String = "res://assets/skins/wings_v2/wood.grain.png"
 const SIZE: Vector2i = Vector2i(1024, 128)
 
 

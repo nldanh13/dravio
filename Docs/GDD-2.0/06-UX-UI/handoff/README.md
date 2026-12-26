@@ -4,7 +4,7 @@
 
 ## Nguồn bố cục chuẩn duy nhất
 
-Khi dựng giao diện Unity (kể cả khi giao cho AI), **chỉ dùng [06-UX-UI](../README.md) (UX01–UX10, `screens/`, `wireframes/`) cùng H01–H08 trong thư mục này làm nguồn bố cục**. Các wireframe thô trong GSD-1.0 (`Dravio-Wireframes-1.5.html`, `GameData/GCD-1.0/wireframes.json`) **không phải nguồn chuẩn**: chúng chỉ minh họa action contract, không được dùng để dựng bố cục, kích thước hay thứ tự phần tử. Khi hai nguồn khác nhau, 06-UX-UI và H01–H08 thắng.
+Khi dựng giao diện Unity (kể cả khi giao cho AI), **chỉ dùng [06-UX-UI](../README.md) (UX01–UX10, `screens/`, `wireframes/`) cùng H01–H08 trong thư mục này làm nguồn bố cục**. Các wireframe thô trong GSD-1.0 (`Wings-Wireframes-1.5.html`, `GameData/GCD-1.0/wireframes.json`) **không phải nguồn chuẩn**: chúng chỉ minh họa action contract, không được dùng để dựng bố cục, kích thước hay thứ tự phần tử. Khi hai nguồn khác nhau, 06-UX-UI và H01–H08 thắng.
 
 ## Thứ tự đọc
 

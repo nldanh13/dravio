@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "id": "dravio_implementation_baseline_v1",
+  "id": "wings_implementation_baseline_v1",
   "status": "implementation_candidate_not_production",
   "source_commit": "16c11e488fd8bf5e7908c138d04b7d7c7ba6f9a8",
   "profile": "release_candidate",
@@ -576,7 +576,7 @@
     {
       "path": "GameData/GCD-1.0/vfx_specs.json",
       "role": "contract",
-      "git_blob_sha": "faed7bedd213a779dec1c0daee10bdbf90c3879d"
+      "git_blob_sha": "c82e78985d17bf7606ab0f4abcb2d90c0af30c72"
     },
     {
       "path": "GameData/GCD-1.0/wireframes.json",
