@@ -247,10 +247,13 @@ namespace WingsToLight.UI.Navigation
             using var greeting = await Receive(socket, new byte[512], 512, cancellation).ConfigureAwait(false);
             if (greeting.ReadByte() != Join) throw new InvalidDataException();
             int size = greeting.ReadByte();
-            if (size <= 0 || size + 7 != greeting.Length) throw new InvalidDataException();
+            // Colyseus 0.18 appends the length of the state reflection. This room has none, so it is 0.
+            if (size <= 0 || (size + 7 != greeting.Length && size + 8 != greeting.Length))
+                throw new InvalidDataException();
             greeting.Position += size;
             if (greeting.ReadByte() != 4 || greeting.ReadByte() != 'n' || greeting.ReadByte() != 'o' ||
                 greeting.ReadByte() != 'n' || greeting.ReadByte() != 'e') throw new InvalidDataException();
+            if (greeting.Position != greeting.Length && greeting.ReadByte() != 0) throw new InvalidDataException();
             await socket.SendAsync(new ArraySegment<byte>(new byte[] { Join }),
                 WebSocketMessageType.Binary, true, cancellation).ConfigureAwait(false);
             // An HTTP response alone is not a working socket. Do not prefer a
