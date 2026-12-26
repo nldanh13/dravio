@@ -1,44 +1,121 @@
 class_name PveScreen
 extends GameWindow
-## Bản đồ ải (S40): quần đảo để chọn ải, bên phải là thẻ ải gọn: đánh ai, được gì, và nút vào trận.
+## Bản đồ ải (S40): bức tranh quần đảo chiếm trọn cửa sổ. Thẻ của ải đang chọn nổi ở phía đối diện để không che ải đó:
+## đánh ai, được gì, và nút vào trận. Chạm ra biển thì thẻ ẩn đi để xem cả bản đồ.
+
+const CARD_WIDTH: float = 392.0
+const CARD_EDGE: float = 14.0
 
 var _stage: PveCatalog.Stage
+var _open: bool = true
+var _field: Control
+var _scroll: ScrollContainer
+var _map: StageMap
+var _panel: PanelContainer
+var _info: VBoxContainer
+## Chỗ đang xem trên bản đồ; âm nghĩa là chưa xem, sẽ đưa ải đang chọn vào giữa phần trống.
+var _seen: Vector2 = -Vector2.ONE
 
 
 func _init() -> void:
 	super("ui.pve.title")
+	broad = true
 
 
 func _render(state: IslandState) -> void:
+	if _scroll != null:
+		_seen = Vector2(_scroll.scroll_horizontal, _scroll.scroll_vertical)
 	UiKit.clear(body)
 	if _stage == null:
 		_stage = PveRules.next_stage(state)
 		for stage: PveCatalog.Stage in PveCatalog.p1().stages:
 			if stage.number == args.get("stage", 0):
 				_stage = stage
-	var split: HBoxContainer = UiKit.row(20)
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var map: StageMap = StageMap.new(state, _stage)
-	# Chữ lớn thì thẻ ải cần thêm bề ngang.
-	map.size_flags_stretch_ratio = 1.5 if Settings.text_scale > 1.2 else 1.65
-	map.chosen.connect(_choose)
-	split.add_child(map)
-	split.add_child(_card(state))
-	body.add_child(split)
+	_field = Control.new()
+	_field.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_field.clip_contents = true
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_scroll.scroll_deadzone = 12
+	UiKit.fill(_scroll)
+	_map = StageMap.new(state, _stage if _open else null)
+	_map.chosen.connect(_choose)
+	_map.missed.connect(_hide_card)
+	UiKit.pass_drags(_map)
+	_scroll.add_child(_map)
+	_field.add_child(_scroll)
+	_panel = _card(state)
+	_panel.visible = _open
+	_field.add_child(_panel)
+	_field.resized.connect(_arrange)
+	_panel.minimum_size_changed.connect(_place_card)
+	_info.minimum_size_changed.connect(_place_card)
+	body.add_child(_field)
 
 
 func _choose(stage: PveCatalog.Stage) -> void:
 	_stage = stage
+	_open = true
 	render()
 
 
-func _card(state: IslandState) -> Control:
+func _hide_card() -> void:
+	if _open:
+		_open = false
+		render()
+
+
+func _arrange() -> void:
+	_map.fit(_field.size)
+	_place_card()
+	_look.call_deferred(_scroll)
+
+
+## Thẻ đứng ở phía đối diện ải đang chọn, cao vừa nội dung.
+func _place_card() -> void:
+	var least: Vector2 = _panel.get_combined_minimum_size()
+	var room: Vector2 = _field.size - Vector2.ONE * CARD_EDGE * 2.0
+	_panel.size = Vector2(maxf(CARD_WIDTH, least.x), clampf(least.y + _info.get_combined_minimum_size().y, least.y, maxf(least.y, room.y)))
+	_panel.position = Vector2(CARD_EDGE if _is_right() else _field.size.x - CARD_EDGE - _panel.size.x, CARD_EDGE)
+
+
+func _is_right() -> bool:
+	return StageMap.SPOTS[_stage.number - 1].x > 800.0
+
+
+## Bản đồ rộng hơn khung: lần đầu đưa ải vào giữa phần trống, các lần sau chỉ dịch vừa đủ để thấy ải.
+func _look(scroll: ScrollContainer) -> void:
+	if not is_instance_valid(scroll) or scroll != _scroll:
+		return
+	var free: Rect2 = Rect2(Vector2.ZERO, _field.size)
+	if _open:
+		free.size.x -= _panel.size.x + CARD_EDGE
+		if _is_right():
+			free.position.x = _panel.size.x + CARD_EDGE
+	var spot: Vector2 = _map.spot(_stage.number - 1)
+	var offset: Vector2 = spot - free.get_center()
+	if _seen.x >= 0.0:
+		var near: Rect2 = free.grow_individual(-StageNode.AREA.x, -StageNode.AREA.y, -StageNode.AREA.x, -StageNode.AREA.y)
+		offset = _seen if not _open else spot - (spot - _seen).clamp(near.position, near.end)
+	_scroll.scroll_horizontal = roundi(offset.x)
+	_scroll.scroll_vertical = roundi(offset.y)
+
+
+func _card(state: IslandState) -> PanelContainer:
 	var now: int = Session.server_now()
 	var card: VBoxContainer = UiKit.column(10)
 	var claimed: bool = state.pve.first_wins.has(_stage.id)
 	var lock: String = PveRules.lock_text(_stage, state)
 	var info: VBoxContainer = UiKit.column(8)
-	info.add_child(UiKit.paragraph(_stage.title(), "HeadingLabel", 280))
+	_info = info
+	var head: HBoxContainer = UiKit.row(8)
+	head.add_child(UiKit.paragraph(_stage.title(), "HeadingLabel", 230))
+	# Mũi tên chỉ về mép mà thẻ sẽ rút vào, để không lẫn với nút đóng cửa sổ.
+	var aside: Button = UiKit.glyph_button("back" if _is_right() else "next", "ui.pve.whole_map", _hide_card)
+	aside.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	head.add_child(aside)
+	info.add_child(head)
 	# Lời dạy chỉ có ích trước lần thắng đầu của một ải đã mở.
 	if lock.is_empty() and not claimed:
 		info.add_child(UiKit.paragraph(I18n.t("ui.arena.desc." + _stage.id), "SoftLabel", 280))
@@ -70,9 +147,7 @@ func _card(state: IslandState) -> Control:
 	prepare.disabled = not lock.is_empty()
 	actions.add_child(prepare)
 	card.add_child(actions)
-	var panel: PanelContainer = UiKit.panel("CardPanel", card)
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	return panel
+	return UiKit.panel("CardPanel", card)
 
 
 func _prepare() -> void:

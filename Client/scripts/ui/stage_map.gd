@@ -1,139 +1,65 @@
 class_name StageMap
 extends Control
-## Bản đồ hai mươi ải là một quần đảo: mỗi vùng cảnh một đảo, đường cát nối các ải, cầu gỗ nối các đảo.
-## Đường đi từ dưới lên, tối đa năm ải một hàng.
+## Bản đồ hai mươi ải trên bức tranh quần đảo của chủ dự án: mỗi ải nằm đúng trên một bệ đá trong tranh.
+## Bản đồ to hơn khung chứa thì kéo để xem tiếp, nên các bệ không bao giờ sát nhau quá mức chạm được.
 
-const MAX_COLUMNS: int = 5
-## Màu đất của từng vùng.
-const SOIL: Dictionary[String, Color] = {
-	"forest": Color("a9d077"), "shore": Color("f5dfa3"), "cave": Color("c99f7d"), "ridge": Color("c3d0d3"), "ruins": Color("bfe0bb"),
-}
-## Biển trống ít nhất chừng này tính từ bờ thì mới đậu thuyền.
-const HARBOUR: float = 26.0
+const PICTURE: String = "res://assets/skins/dravio_v2/map.pve.jpg"
+const RATIO: float = 16.0 / 9.0
+## Hẹp hơn mức này thì hai ải gần nhau nhất sẽ đè vùng chạm.
+const LEAST_WIDTH: float = 1120.0
+## Ngón tay xê dịch dưới mức này vẫn là chạm chứ không phải kéo.
+const TAP: float = 14.0
+## Tâm bệ của từng ải trong tranh, tính theo khung 1600 × 900.
+const SPOTS: Array[Vector2] = [
+	Vector2(127, 812), Vector2(267, 743), Vector2(436, 773), Vector2(562, 670), Vector2(841, 794),
+	Vector2(969, 711), Vector2(1149, 738), Vector2(1310, 615), Vector2(906, 569), Vector2(755, 483),
+	Vector2(537, 432), Vector2(277, 412), Vector2(400, 257), Vector2(521, 191), Vector2(645, 261),
+	Vector2(810, 178), Vector2(893, 278), Vector2(1021, 369), Vector2(1196, 320), Vector2(1313, 233),
+]
 
 signal chosen(stage: PveCatalog.Stage)
+## Chạm vào biển hay đất trống.
+signal missed
 
-var _spots: PackedVector2Array = []
-var _cell: Vector2
-var _reach: float
-var _chart: IsleChart = IsleChart.new()
+var _picture: Texture2D = load(PICTURE)
+var _down: Vector2 = Vector2.INF
 
 
 func _init(state: IslandState, selected: PveCatalog.Stage) -> void:
-	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	clip_contents = true
-	# Con nội bộ, để thứ tự của các nút ải không đổi.
-	add_child(_chart, false, Node.INTERNAL_MODE_FRONT)
+	mouse_filter = Control.MOUSE_FILTER_PASS
 	for stage: PveCatalog.Stage in PveCatalog.p1().stages:
 		add_child(StageNode.new(stage, state, stage == selected, chosen.emit))
-	resized.connect(_layout)
 
 
-func _enter_tree() -> void:
-	_paint.call_deferred()
-
-
-func _layout() -> void:
-	var stages: Array[PveCatalog.Stage] = PveCatalog.p1().stages
-	# Thẻ ải có thể chiếm thêm chiều ngang khi tăng cỡ chữ. Giữ đủ diện tích chạm cho từng nút.
-	var columns := clampi(floori(size.x / StageNode.SIZE), 1, MAX_COLUMNS)
-	var rows := ceili(float(stages.size()) / columns)
-	custom_minimum_size.y = rows * StageNode.SIZE
-	# Chừa mép trên cho mốc của ải trùm ở hàng cao nhất.
-	var top := clampf(size.y - rows * StageNode.SIZE, 0.0, 34.0)
-	_cell = Vector2(size.x / columns, (size.y - top) / rows)
-	var sway := ((_cell - Vector2.ONE * StageNode.SIZE) * 0.5).clamp(Vector2.ZERO, Vector2(9, 15))
-	_spots.clear()
-	for i: int in stages.size():
-		var row: int = i / columns
-		var column: int = i % columns if row % 2 == 0 else columns - 1 - i % columns
-		var spot := Vector2((column + 0.5) * _cell.x + cos(i * 2.6) * sway.x, size.y - (row + 0.5) * _cell.y + sin(i * 1.9) * sway.y).round()
-		_spots.append(spot)
-		(get_child(i) as Control).position = spot - Vector2.ONE * StageNode.SIZE / 2
-	_reach = clampf(minf(_cell.x, _cell.y) * 0.4, 32.0, 50.0)
-	_paint()
+## Phủ kín [param room], giữ đúng tỉ lệ của tranh.
+func fit(room: Vector2) -> void:
+	var width: float = ceilf(maxf(LEAST_WIDTH, maxf(room.x, room.y * RATIO)))
+	custom_minimum_size = Vector2(width, ceilf(width / RATIO))
+	size = custom_minimum_size
+	for i: int in get_child_count():
+		(get_child(i) as Control).position = (spot(i) - StageNode.AREA / 2).round()
 	queue_redraw()
 
 
-func _paint() -> void:
-	if not is_inside_tree() or size.x < 8.0 or size.y < 8.0:
-		return
-	var legs: PackedVector4Array = []
-	var soils: PackedColorArray = []
-	var stages: Array[PveCatalog.Stage] = PveCatalog.p1().stages
-	for i: int in stages.size():
-		# Đường không nối sang đảo kế tiếp; chỗ đó là cầu.
-		var last: bool = i + 1 == stages.size() or stages[i + 1].environment != stages[i].environment
-		var to: Vector2 = _spots[i] if last else _spots[i + 1]
-		legs.append(Vector4(_spots[i].x, _spots[i].y, to.x, to.y))
-		soils.append(SOIL.get(stages[i].environment, Palette.GRASS) as Color)
-	_chart.paint(size, legs, soils, _reach)
+## Tâm của ải thứ [param index] trên bản đồ đang hiện.
+func spot(index: int) -> Vector2:
+	return SPOTS[index] / 1600.0 * size.x
 
 
 func _draw() -> void:
-	if _spots.is_empty():
+	draw_texture_rect(_picture, Rect2(Vector2.ZERO, size), false)
+
+
+func _gui_input(event: InputEvent) -> void:
+	var press: InputEventMouseButton = event as InputEventMouseButton
+	if press == null or press.button_index != MOUSE_BUTTON_LEFT:
 		return
-	var frame: PackedVector2Array = PaintedBox.outline(Rect2(Vector2.ZERO, size), 20)
-	var corners: PackedVector2Array = []
-	for point: Vector2 in frame:
-		corners.append(point / size)
-	draw_polygon(frame, [Color.WHITE], corners, _chart.get_texture())
-	_boats()
-	var stages: Array[PveCatalog.Stage] = PveCatalog.p1().stages
-	for i: int in range(1, stages.size()):
-		if stages[i].environment != stages[i - 1].environment:
-			_bridge(_spots[i - 1], _spots[i])
-	# Màn thấp thì các hàng sát nhau, chỉ còn chỗ cho ải.
-	if _cell.y >= StageNode.SIZE + 12:
-		for i: int in stages.size():
-			var place: String = stages[i].environment
-			if i + 1 == stages.size() or stages[i + 1].environment != place:
-				IsleArt.landmark(self, place, _spots[i] + Vector2(0, -_reach * 0.4), _reach * 0.92)
-			elif absf(_spots[i].x - _spots[i + 1].x) > _cell.x * 0.5:
-				IsleArt.scatter(self, place, (_spots[i] + _spots[i + 1]) / 2 + Vector2(0, -_reach * 0.42), _reach * 0.66)
-	var rim: PackedVector2Array = frame.duplicate()
-	rim.append(frame[0])
-	draw_polyline(rim, Palette.WOOD, 3.0, true)
+	if press.pressed:
+		_down = press.global_position
+	elif _down.distance_to(press.global_position) < TAP and not _on_stage(press.global_position):
+		missed.emit()
 
 
-## Tối đa hai chiếc thuyền ở nơi biển rộng nhất.
-func _boats() -> void:
-	var taken: PackedVector2Array = []
-	for turn: int in 2:
-		var best: Vector2 = Vector2.ZERO
-		var room: float = _reach + HARBOUR
-		for i: int in 200:
-			var at: Vector2 = Vector2((i % 20 + 0.5) / 20, (i / 20 + 0.5) / 10) * (size - Vector2(70, 70)) + Vector2(35, 45)
-			var near: float = INF
-			for j: int in _spots.size():
-				near = minf(near, at.distance_to(_spots[j]))
-				if j > 0:
-					near = minf(near, at.distance_to(Geometry2D.get_closest_point_to_segment(at, _spots[j - 1], _spots[j])))
-			for other: Vector2 in taken:
-				near = minf(near, at.distance_to(other) * 0.4)
-			if near > room:
-				room = near
-				best = at
-		if best == Vector2.ZERO:
-			return
-		taken.append(best)
-		IsleArt.boat(self, best, 34)
-
-
-## Cầu gỗ chỉ bắc qua phần nước, hai đầu gác lên cát.
-func _bridge(from: Vector2, to: Vector2) -> void:
-	var way: Vector2 = (to - from).normalized()
-	var start: Vector2 = from + way * _reach * 0.72
-	var length: float = maxf(12.0, from.distance_to(to) - _reach * 1.44)
-	var side: Vector2 = way.orthogonal() * 10
-	draw_line(start + Vector2(0, 5), start + way * length + Vector2(0, 5), Color(Palette.TEXT, 0.18), 22, true)
-	draw_line(start, start + way * length, Palette.WOOD_DARK, 21, true)
-	for i: int in floori(length / 7.0) + 1:
-		var plank: Vector2 = start + way * (i * 7.0)
-		draw_line(plank - side, plank + side, Palette.PLANK if i % 2 == 0 else Palette.PLANK.darkened(0.08), 5, true)
-	for edge: Vector2 in [side, -side] as Array[Vector2]:
-		draw_line(start + edge, start + edge + way * length, Palette.WOOD_DARK, 2.5, true)
-		for at: float in [0.0, length] as Array[float]:
-			draw_circle(start + edge + way * at, 4.0, Palette.WOOD_DARK, true, -1.0, true)
-			draw_circle(start + edge + way * at - Vector2(0, 1), 2.8, Palette.WOOD, true, -1.0, true)
+## Nút ải để cú chạm đi tiếp lên bản đồ cho kéo được, nên bản đồ phải tự bỏ qua cú chạm vào ải.
+func _on_stage(at: Vector2) -> bool:
+	return get_children().any(func(stage: Control) -> bool: return stage.get_global_rect().has_point(at))

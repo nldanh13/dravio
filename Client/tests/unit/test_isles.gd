@@ -5,15 +5,22 @@ func test_every_piece_of_land_fits_the_shader() -> void:
 	var catalog: WorldCatalog = WorldCatalog.p2()
 	var land: int = catalog.routes.filter(func(route: WorldCatalog.Route) -> bool: return not route.sea).size()
 	check(catalog.pois.size() + land <= IsleChart.MOST, "the world map needs %d pieces" % (catalog.pois.size() + land))
-	check(PveCatalog.p1().stages.size() <= IsleChart.MOST, "the stage map needs one piece per stage")
 
 
-func test_every_region_has_its_own_ground() -> void:
+func test_every_region_has_its_own_shore() -> void:
 	var seen: Dictionary[String, bool] = {}
 	for stage: PveCatalog.Stage in PveCatalog.p1().stages:
-		check(StageMap.SOIL.has(stage.environment), stage.id + " has no ground colour")
 		seen[stage.environment] = true
-	equal(seen.size(), StageMap.SOIL.size(), "no ground colour is left over")
+	for look: Dictionary in [BattleShore.SAND, BattleShore.GRASS, BattleShore.SIDES] as Array[Dictionary]:
+		equal(look.size(), seen.size(), "one entry per region")
+		for place: String in seen:
+			check(look.has(place), place + " has no entry")
+	for place: String in seen:
+		var shore: BattleShore = BattleShore.new(place)
+		equal(shore.get_child_count(), 2, "ground and one merged mesh")
+		var mesh: Mesh = (shore.get_child(1) as MeshInstance3D).mesh
+		check(mesh.get_faces().size() / 3 < 16000, "%s has %d triangles" % [place, mesh.get_faces().size() / 3])
+		shore.free()
 
 
 func test_the_chart_is_drawn_once_and_not_too_wide() -> void:

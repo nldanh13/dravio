@@ -29,6 +29,15 @@
 - Cánh, sừng và vật ở chót đuôi (nấm, tia sét, vây, chùy) nhỏ lúc còn non rồi to dần theo ba tuổi, đủ 30 loài. Tính vào xương nên không thêm model nào.
 - Khối lửa dính liền đuôi của DRG_006 đã được cắt khỏi model (`tools/art/cut_flame.py`), thay bằng lửa động: con non chưa có, con đang lớn có lửa nhỏ, trưởng thành lửa to hơn. Bật Giảm chuyển động thì lửa đứng yên.
 
+## 26/12/2026 · Bản đồ PvE là bức tranh quần đảo, sân đấu là bãi biển
+
+- Bản đồ ải dùng chính bức tranh quần đảo của chủ dự án (`map.pve.jpg`). Hai mươi ải nằm đúng trên hai mươi bệ đá trong tranh, năm trùm ở năm sân lớn. Tranh to hơn cửa sổ thì kéo để xem.
+- Thẻ của ải đang chọn nổi ở phía đối diện ải đó. Mũi tên trên thẻ, hoặc một chạm ra biển, cất thẻ đi để xem cả bản đồ.
+- Sân đấu 3D là bãi biển: sóng và bọt phía sau, ô cát viền nét đứt, đá lát phủ rêu, cọ, hàng rào, san hô. Năm vùng khác nhau ở màu cát và vật hai bên. Cả khung cảnh chỉ tốn hai lượt vẽ.
+- Mỗi con đứng đúng giữa một ô (`BattleReplay.CELL`), ô đó viền xanh cho đội mình, viền đỏ cho địch.
+- Rồng trong trận nhỏ đi khoảng một phần tư, quái nhỏ đi một chút, camera lùi ra. Chỉ đổi hình, không đổi chỉ số hay kết quả trận.
+- Đổi tranh thì sửa tọa độ các bệ ở `StageMap.SPOTS`.
+
 ## 26/12/2026 · Hàng chờ xây không mất giờ, báo khi nào bắt đầu
 
 - Sửa ở máy chủ: xếp hàng nâng Nhà chính trong lúc chăm sóc Lõi Đảo rồi thoát game thì thợ đứng không cho tới khi mở lại. Giờ việc bắt đầu đúng lúc chăm sóc xong, kể cả lúc vắng mặt.
