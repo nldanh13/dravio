@@ -50,6 +50,4 @@ func set_ratio(ratio: float) -> void:
 
 
 static func _tint(bar: ProgressBar, color: Color) -> void:
-	var fill: StyleBoxTexture = bar.get_theme_stylebox("fill", "ProgressBar").duplicate()
-	fill.modulate_color = color
-	bar.add_theme_stylebox_override("fill", fill)
+	bar.add_theme_stylebox_override("fill", (bar.get_theme_stylebox("fill", "ProgressBar") as PaintedBox).dyed(color))

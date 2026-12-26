@@ -29,8 +29,9 @@ func _init(dragon: DragonState, form: String) -> void:
 	_element = dragon.element
 	var glow: Color = Palette.ELEMENTS.get(dragon.element, Palette.PLANK)
 	var back: StyleBoxFlat = StyleBoxFlat.new()
-	back.bg_color = Palette.PANEL.lerp(glow, 0.3)
-	back.border_color = Palette.RARITY[dragon.rarity]
+	back.bg_color = Palette.WOOD_DARK
+	# Bậc Phổ thông màu xám nên dùng khung gỗ cho ấm.
+	back.border_color = Palette.WOOD if dragon.rarity == "Common" else Palette.RARITY[dragon.rarity]
 	back.set_border_width_all(4)
 	back.border_width_bottom = 8
 	back.set_corner_radius_all(24)
@@ -40,6 +41,7 @@ func _init(dragon: DragonState, form: String) -> void:
 	custom_minimum_size.y = HEIGHT
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	accessibility_name = dragon.display_name(I18n.locale)
+	add_child(Vista.behind(dragon.element, 20))
 	# Chừa đỉnh khung cho cú nhảy mừng, kể cả cặp sừng dài.
 	var distance := 4.2 if dragon.known_genes.get("horn", "") in GeneLook.PLAIN else 4.5
 	# Khi quay lưng và nhảy mừng, đèn trên đầu con non vươn cao hơn sừng.

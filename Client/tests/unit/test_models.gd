@@ -378,7 +378,8 @@ func test_profile_updates_rarity_and_name_when_browsing_similar_dragons() -> voi
 		profile.draw_portrait(side, dragon)
 		var stage := profile._stage
 		var frame := stage.get_theme_stylebox("panel") as StyleBoxFlat
-		equal(frame.border_color, Palette.RARITY[dragon.rarity], dragon.rarity + " frame")
+		var border: Color = Palette.WOOD if index == 0 else Palette.RARITY["Epic"]
+		equal(frame.border_color, border, dragon.rarity + " frame")
 		equal(stage.accessibility_name, dragon.nickname, "current name")
 		var body := stage._model.find_child("Body", true, false) as MeshInstance3D
 		var paint := body.material_override as ShaderMaterial
@@ -406,6 +407,9 @@ func test_profile_only_reacts_to_a_tap_inside_the_stage() -> void:
 	var stage := DragonStage.new(dragon, "")
 	Settings.add_child(stage)
 	stage.size = Vector2(332, 300)
+	var sky := stage.get_child(0) as Vista
+	check(sky != null and sky.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the sky lets taps through")
+	check(stage.get_child(-1) is DragonDiorama, "the dragon is drawn in front of the sky")
 	var model := stage._model
 	var player := model._player
 	for trial: String in ["vertical", "turn", "cancel", "outside", "far", "pause", "tab", "tap", "hungry"]:
@@ -587,7 +591,7 @@ func test_profile_keeps_the_lure_and_long_tail_in_frame_at_the_peak_of_happy() -
 					dragon.known_genes["horn"] = "variant"
 				var stage := DragonStage.new(dragon, "")
 				Settings.add_child(stage)
-				var scene := stage.get_child(0) as DragonDiorama
+				var scene := stage.get_child(-1) as DragonDiorama
 				scene.model.rotation_degrees.y = 171.0 if id == "DRG_018" else 165.0
 				scene.model.play(&"happy")
 				# Đỉnh cú nhảy nằm giữa hai khung khóa. Chạy qua cả đoạn pha từ idle.
@@ -612,7 +616,7 @@ func test_turning_on_the_profile_stage_keeps_wings_and_tail() -> void:
 			dragon.age = age as DragonState.Age
 			var stage := DragonStage.new(dragon, "")
 			Settings.add_child(stage)
-			var scene := stage.get_child(0) as DragonDiorama
+			var scene := stage.get_child(-1) as DragonDiorama
 			var view := scene.get_child(0) as SubViewport
 			var camera := view.get_camera_3d()
 			scene.size = Vector2(560, 288)
