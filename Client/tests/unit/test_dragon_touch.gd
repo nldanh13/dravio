@@ -69,6 +69,36 @@ func test_nearest_dragon_and_repeated_taps() -> void:
 	host.free()
 
 
+func test_quick_taps_on_neighboring_signs_before_the_farm() -> void:
+	var host := SubViewport.new()
+	host.own_world_3d = true
+	host.size = Vector2i(1600, 720)
+	Session.add_child(host)
+	var camera := IslandCamera.new()
+	host.add_child(camera)
+	var farm := WorldTarget.new(WorldTarget.Kind.BUILDING, "farm", Vector3(3, 1, 3))
+	farm.position = IslandCamera.CENTER
+	host.add_child(farm)
+	var hungry := WorldTarget.new(WorldTarget.Kind.DRAGON, "hungry", Vector3.ONE)
+	var sick := WorldTarget.new(WorldTarget.Kind.DRAGON, "sick", Vector3.ONE)
+	host.add_child(hungry)
+	host.add_child(sick)
+	# Hai dấu cách nhau 26 px, nằm trong ngưỡng coi là chạm lại cùng chỗ.
+	var fruit := Vector2(787, 360)
+	var heart := Vector2(813, 360)
+	camera.floating = func(point: Vector2) -> WorldTarget: return hungry if point.x < 800 else sick
+	for first: Vector2 in [fruit, heart]:
+		camera._forget_taps()
+		var next := heart if first == fruit else fruit
+		var chosen := hungry if first == fruit else sick
+		check(_tap(camera, first) == chosen, "tap the first sign")
+		check(_tap(camera, next) == (sick if next == heart else hungry), "the other sign still precedes the farm")
+		check(_tap(camera, first) == chosen, "switch back to the first sign")
+		check(_tap(camera, first) == farm, "repeat on that sign to reach the farm")
+		check(_tap(camera, first) == chosen, "after the farm the cycle starts again")
+	host.free()
+
+
 ## _sync_dragons gỡ con rồng khỏi đàn ngay, nhưng va chạm còn tới cuối khung hình.
 func test_departed_dragon_does_not_cover_the_farm() -> void:
 	var host := SubViewport.new()

@@ -343,7 +343,12 @@ func _can_pick(target: WorldTarget) -> bool:
 
 ## Khi tia chạm hụt mới tìm rồng gần nhất. Nhà, bong bóng và mọi vật chạm trúng vẫn nhận trước.
 func _tap_target(screen: Vector2) -> WorldTarget:
-	var hit := _target_at(screen, _passed)
+	# Hai dấu cạnh nhau có thể gần hơn ngưỡng chạm lặp. Đổi dấu thì bắt đầu lại từ dấu mới.
+	var icon := _icon_at(screen, _passed)
+	if icon != null:
+		_passed.clear()
+		return icon
+	var hit := _ray_target(screen, _passed)
 	if hit != null or _overview:
 		return hit
 	# UX10 §7. Đường kính 48 dp trên khung điện thoại cao 360 dp.
@@ -363,11 +368,18 @@ func _tap_target(screen: Vector2) -> WorldTarget:
 	return hit
 
 
+func _icon_at(screen: Vector2, passed: Array[RID]) -> WorldTarget:
+	var icon: WorldTarget = floating.call(screen) if floating.is_valid() else null
+	return icon if icon != null and _can_pick(icon) and not passed.has(icon.get_rid()) else null
+
+
 ## Vật dưới ngón tay, bỏ qua những vật trong [param passed]. Biểu tượng nổi đứng trước.
 func _target_at(screen: Vector2, passed: Array[RID] = []) -> WorldTarget:
-	var icon: WorldTarget = floating.call(screen) if floating.is_valid() and passed.is_empty() else null
-	if icon != null and _can_pick(icon):
-		return icon
+	var icon := _icon_at(screen, passed)
+	return icon if icon != null else _ray_target(screen, passed)
+
+
+func _ray_target(screen: Vector2, passed: Array[RID]) -> WorldTarget:
 	var from: Vector3 = project_ray_origin(screen)
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(
 		PhysicsRayQueryParameters3D.create(from, from + project_ray_normal(screen) * far, WorldTarget.LAYER, passed))
@@ -378,7 +390,7 @@ func _target_at(screen: Vector2, passed: Array[RID] = []) -> WorldTarget:
 	if not skip and found.kind != WorldTarget.Kind.LEADER:
 		return found
 	# Bỏ qua vật không chọn được. Thủ lĩnh nhường cú chạm cho công trình hoặc rồng phía sau.
-	var behind: WorldTarget = _target_at(screen, passed + ([found.get_rid()] as Array[RID]))
+	var behind: WorldTarget = _ray_target(screen, passed + ([found.get_rid()] as Array[RID]))
 	if skip:
 		return behind
 	if behind != null and behind.kind == WorldTarget.Kind.LEADER:
