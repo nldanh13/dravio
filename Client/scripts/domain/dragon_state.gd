@@ -49,6 +49,10 @@ var task: Task = null
 var evolving: bool = false
 ## Mã hình đã tiến hóa, rỗng với hình lúc nở.
 var form: String = ""
+## Lượt tiến hóa đã mở thêm bằng Tinh hoa, số lần đã đổi nhánh và lúc được đổi lại.
+var extra_tries: int = 0
+var switches: int = 0
+var next_switch_at: int = 0
 ## Lúc lớn sang tuổi kế tiếp, 0 khi đã trưởng thành hoặc đồng hồ đang dừng.
 var grows_at: int = 0
 ## Số giây một Xúc tác tăng trưởng rút được lúc này, 0 nếu dùng cũng vô ích.

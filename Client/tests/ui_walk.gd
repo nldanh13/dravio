@@ -2566,6 +2566,7 @@ func _plain_fang() -> void:
 func _evolve() -> void:
 	if not EvolutionRules.finished(Session.state, Session.server_now()).is_empty():
 		await _claim_form()
+		await _switch_branch()
 		return
 	var dragon: DragonState = Session.state.dragons[0]
 	for other: DragonState in Session.state.dragons:
@@ -2669,6 +2670,61 @@ func _start_evolving(id: String) -> void:
 
 
 ## Hình mới nhận từ danh sách việc cần làm, rồi thấy ngay trên đảo.
+## Con vừa lên bậc ba thêm một lượt bằng Tinh hoa rồi đổi sang nhánh kia; ngày hôm sau nhận xong thì phải chờ mới đổi lại được.
+func _switch_branch() -> void:
+	var dragon: DragonState = null
+	for other: DragonState in Session.state.dragons:
+		if EvolutionRules.steps(other) == 3:
+			dragon = other
+	if dragon == null or not Session.state.branches_enabled:
+		_fail("There is no dragon that could switch branches")
+		return
+	var id: String = dragon.id
+	Router.clear()
+	await _wait(0.3)
+	if dragon.switches > 0:
+		Router.open("dragon", {"id": id, "tab": "evo"})
+		await _wait(0.5)
+		await _press(I18n.t("ui.evo.switch"))
+		await _wait(0.3)
+		await _shot("switch_rest")
+		if EvolutionRules.switch_wait(dragon, Session.server_now()) < 5 * 86400:
+			_fail("A switch should be followed by a week of rest")
+		Router.clear()
+		return
+	# Con xếp hàng đang chiếm chỗ: dừng nó lại, đổi nhánh không chờ trong hàng.
+	if Session.state.evolution != null:
+		Session.send(EvolutionRules.CANCEL, Session.state.evolution.dragon, "")
+		await _until(func() -> bool: return Session.state.evolution == null, "The other evolution was not cancelled")
+	Router.open("dragon", {"id": id, "tab": "evo"})
+	await _wait(0.5)
+	await _shot("switch_tries")
+	var held: int = Session.state.item_count(EvolutionRules.essence())
+	await _press(I18n.t("ui.evo.tries.add"))
+	await _wait(0.3)
+	await _shot("switch_add_try")
+	await _press_dialog(I18n.t("ui.evo.tries.add"))
+	await _until(func() -> bool: return Session.state.dragon(id).extra_tries == 1, "The try was not added")
+	if Session.state.item_count(EvolutionRules.essence()) != held - 1:
+		_fail("A try costs one essence")
+	await _wait(0.3)
+	await _press(I18n.t("ui.evo.switch"))
+	await _wait(0.3)
+	await _shot("switch_offer")
+	var node: Catalog.Evolution = EvolutionRules.other_branch(Session.state.dragon(id))
+	var gold: int = Session.state.balance("gold")
+	await _press(I18n.t("ui.evo.switch"))
+	await _wait(0.3)
+	await _shot("switch_ask")
+	await _press_dialog(I18n.t("ui.evo.switch"))
+	await _until(func() -> bool: return Session.state.evolution != null and Session.state.evolution.dragon == id, "The switch did not start")
+	if Session.state.balance("gold") != gold - EvolutionRules.cost(node, true)["gold"] or absi(Session.state.evolution.end_at - Session.server_now() - EvolutionRules.SWITCH_SECONDS) > 5:
+		_fail("The screen promised another price or time than the server took")
+	await _wait(0.3)
+	await _shot("switch_running")
+	Router.clear()
+
+
 func _claim_form() -> void:
 	var id: String = EvolutionRules.finished(Session.state, Session.server_now())[0].dragon
 	if _todo_item(TodoRules.Kind.EVOLVED) == null:
