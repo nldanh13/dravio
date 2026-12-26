@@ -20,7 +20,7 @@ unique_name_in_owner = true
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(1, 0.952941, 0.823529, 1)
+color = Color(0.360784, 0.694118, 0.894118, 1)
 
 [node name="Version" type="MarginContainer" parent="Cover/Boot"]
 unique_name_in_owner = true
@@ -36,6 +36,8 @@ grow_horizontal = 0
 grow_vertical = 0
 
 [node name="Center" type="CenterContainer" parent="Cover/Boot"]
+unique_name_in_owner = true
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -47,7 +49,7 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Logo" type="TextureRect" parent="Cover/Boot/Center/Stack"]
-custom_minimum_size = Vector2(520, 240)
+custom_minimum_size = Vector2(560, 216)
 layout_mode = 2
 texture = ExtResource("2")
 expand_mode = 1

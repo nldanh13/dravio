@@ -13,7 +13,7 @@ run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 run/low_processor_mode=false
 run/max_fps=60
-boot_splash/bg_color=Color(0.960784, 0.901961, 0.784314, 1)
+boot_splash/bg_color=Color(0.360784, 0.694118, 0.894118, 1)
 boot_splash/show_image=false
 config/icon="res://assets/icon.png"
 

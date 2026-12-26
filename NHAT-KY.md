@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Màn khởi động mới
+
+- Mở game thấy tranh đảo, logo có cánh và thanh tải dây leo với quả trứng bay ở đầu phần đã xong, theo ảnh mẫu Duy Anh gửi. Nhập mã mời và báo lỗi dùng chung tranh này.
+- Thanh vẫn chạy theo bước thật và không quay lùi. Trứng và mũi tên đứng yên khi bật Giảm chuyển động.
+- Đã chụp thử 4:3, 16:9, 20:9, 21:9 và cỡ chữ 150%. Chưa thử trên điện thoại thật.
+
 ## 26/12/2026 · Hiệu ứng trận cùng chất đất sét với rồng
 
 - Hơi thở, cú nổ, đạn bay, cào, quật, gầm, sóng đất đều là mảng màu phẳng, cạnh gọn, viền sẫm mỏng như rồng và sân. Không còn khói mềm viền mờ; hết chiêu thì teo và đứt mảng.

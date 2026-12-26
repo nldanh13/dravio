@@ -1651,6 +1651,10 @@
   "Cùng một cặp rồng có thể cho ra những rồng con rất khác nhau.",
   "The same pair of dragons can have very different hatchlings."
  ],
+ "ui.boot.tip_lead": [
+  "Mẹo:",
+  "Tip:"
+ ],
  "ui.boot.version": [
   "Bản {v} · {id}",
   "v{v} · {id}"
