@@ -2,10 +2,10 @@ using System;
 using System.Net.Security;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
-using Dravio.Core.Net;
+using WingsToLight.Core.Net;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     public class CertificatePinsTests
     {
@@ -30,7 +30,7 @@ namespace Dravio.Tests
         {
             foreach (bool rsa in new[] { false, true })
             {
-                using var cert = Make("realm.dravio.test", rsa);
+                using var cert = Make("realm.wings.test", rsa);
 #if NET5_0_OR_GREATER
                 using var sha = SHA256.Create();
                 Assert.AreEqual(Convert.ToBase64String(sha.ComputeHash(cert.PublicKey.ExportSubjectPublicKeyInfo())),

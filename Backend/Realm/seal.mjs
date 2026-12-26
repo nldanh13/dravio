@@ -2,7 +2,7 @@
 // strictly increasing `seq` and a truncated HMAC over the exact JSON bytes.
 //
 //   frame = hex(HMAC-SHA256(key, json)[0..16]) + "." + json,  json.seq = last + 1
-//   key   = HMAC-SHA256(token bytes, "dravio-seal-v1|" + nonce)
+//   key   = HMAC-SHA256(token bytes, "wings-seal-v1|" + nonce)
 //
 // The nonce is fresh per connection and the key is never sent, so a captured
 // frame cannot be replayed on this or any later connection, reordered, or
@@ -11,10 +11,10 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 const MAC_BYTES = 16, MAC_HEX = MAC_BYTES * 2;
-export const SEAL_LABEL = 'dravio-seal-v1|';
+export const SEAL_LABEL = 'wings-seal-v1|';
 
-export function sealMode(value = process.env.DRAVIO_REALM_SEAL ?? 'optional') {
-  if (!['off', 'optional', 'required'].includes(value)) throw Error('DRAVIO_REALM_SEAL');
+export function sealMode(value = process.env.WINGS_REALM_SEAL ?? 'optional') {
+  if (!['off', 'optional', 'required'].includes(value)) throw Error('WINGS_REALM_SEAL');
   return value;
 }
 

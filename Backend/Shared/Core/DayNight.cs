@@ -1,6 +1,6 @@
 using System;
 
-namespace Dravio.Core
+namespace WingsToLight.Core
 {
     public enum DayPhase { Day, Dusk, Night, Dawn }
 

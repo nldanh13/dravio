@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Text.Json;
 
-namespace Dravio.IslandServer
+namespace WingsToLight.IslandServer
 {
     // Kill switches chosen by the host (Backend/Realm/killswitch.mjs). The host
     // atomically replaces paused.json in this worker's private directory; the

@@ -34,7 +34,7 @@ test('all Demo parent pairs and species weights match the P1 breeding catalog', 
 });
 
 test('changed inheritance data is rejected before writing the projection', t => {
-  const copy = mkdtempSync(join(tmpdir(), 'dravio-inheritance-'));
+  const copy = mkdtempSync(join(tmpdir(), 'wings-inheritance-'));
   t.after(() => rmSync(copy, {recursive: true, force: true}));
   const paths = [generator, projection, 'GameData/implementation-profile.json', 'GameData/resolve-implementation.mjs',
     ...['genetics_rules', 'genetics', 'genome_expression_rules', 'dragons', 'skills'].map(k => manifest.lookup[k])];

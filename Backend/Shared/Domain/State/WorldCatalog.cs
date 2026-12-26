@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     public sealed class WorldPoi
     {

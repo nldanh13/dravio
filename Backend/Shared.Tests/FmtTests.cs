@@ -1,7 +1,7 @@
-using Dravio.Core.Text;
+using WingsToLight.Core.Text;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     public class FmtTests
     {

@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Dravio.Core.Navigation;
-using Dravio.Core.Network;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.Fixtures;
+using WingsToLight.Core.Navigation;
+using WingsToLight.Core.Network;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.Fixtures;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     public sealed class P1JourneyRegressionTests
     {
@@ -44,12 +44,12 @@ namespace Dravio.Tests
                 new SliceSnapshot.JobRow { Id = "started", State = "started", HasEndAt = true, EndAtMilliseconds = (now - 5) * 1000 }
             };
             s.ActiveDragons[0].SatietyMilli = 24000;
-            Assert.IsEmpty(SystemPresenter.SnapshotWelcome(s, 0, Dravio.Core.Text.Lang.En, 25));
-            Assert.IsEmpty(SystemPresenter.SnapshotWelcome(s, now - 14400, Dravio.Core.Text.Lang.En, 25));
-            var lines = SystemPresenter.SnapshotWelcome(s, now - 14401, Dravio.Core.Text.Lang.En, 25);
+            Assert.IsEmpty(SystemPresenter.SnapshotWelcome(s, 0, WingsToLight.Core.Text.Lang.En, 25));
+            Assert.IsEmpty(SystemPresenter.SnapshotWelcome(s, now - 14400, WingsToLight.Core.Text.Lang.En, 25));
+            var lines = SystemPresenter.SnapshotWelcome(s, now - 14401, WingsToLight.Core.Text.Lang.En, 25);
             CollectionAssert.AreEqual(new[] { "1 jobs finished", "1 dragons hungry" }, lines);
             s.ServerReady = false;
-            Assert.IsEmpty(SystemPresenter.SnapshotWelcome(s, now - 14401, Dravio.Core.Text.Lang.En, 25));
+            Assert.IsEmpty(SystemPresenter.SnapshotWelcome(s, now - 14401, WingsToLight.Core.Text.Lang.En, 25));
         }
 
         [Test]

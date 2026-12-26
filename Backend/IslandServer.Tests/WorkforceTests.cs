@@ -1,8 +1,8 @@
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
 
-namespace Dravio.IslandServer.Tests;
+namespace WingsToLight.IslandServer.Tests;
 
 // D11.19-24 through the same session, clock and save the player uses.
 internal static class WorkforceTests
@@ -799,7 +799,7 @@ internal static class WorkforceTests
         Save("4", "HQ_LOCKED");
         Use("2", "TARGET_INVALID"); // empty
 
-        bool Free(int size, int x, int y) => CatalogPresenter.PlaceBlock(p.S, BuildingCatalog.P1, size, x, y, Dravio.Core.Text.Lang.Vi) == null;
+        bool Free(int size, int x, int y) => CatalogPresenter.PlaceBlock(p.S, BuildingCatalog.P1, size, x, y, WingsToLight.Core.Text.Lang.Vi) == null;
         (int X, int Y) Spot(int size)
         {
             for (int x = p.S.Land.Min; x < p.S.Land.Max; x++)
@@ -852,7 +852,7 @@ internal static class WorkforceTests
         farm = p.Of("BLD_004");
         Require((farm.X, farm.Y) != (home / 64, home % 64) && Math.Abs(farm.X - home / 64) <= 4 && Math.Abs(farm.Y - home % 64) <= 4, "the farm stands beside the rock");
         foreach (var b in p.S.Buildings)
-            Require(CatalogPresenter.PlaceBlock(p.S, BuildingCatalog.P1, BuildingCatalog.P1.Get(b.TypeId).Footprint, b.X, b.Y, Dravio.Core.Text.Lang.Vi, b.Id) == null, b.Id + " stands on free ground");
+            Require(CatalogPresenter.PlaceBlock(p.S, BuildingCatalog.P1, BuildingCatalog.P1.Get(b.TypeId).Footprint, b.X, b.Y, WingsToLight.Core.Text.Lang.Vi, b.Id) == null, b.Id + " stands on free ground");
         Require(p.S.Buildings.Count == buildings && Cells() == cells && Pieces() == pieces && p.S.Balance("gold") == gold, "nothing lost, copied or paid");
 
         // Editing a drawing: the island stays, buildings and rocks block, a road underneath leaves the drawing.

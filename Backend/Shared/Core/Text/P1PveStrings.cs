@@ -1,6 +1,6 @@
 using System;
 
-namespace Dravio.Core.Text
+namespace WingsToLight.Core.Text
 {
     // Candidate VI/EN copy for the pinned P1 stages and enemies; no catalog changes.
     internal static class P1PveStrings

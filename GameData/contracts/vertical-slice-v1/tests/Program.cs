@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Dravio.Contracts.SliceV1;
+using WingsToLight.Contracts.SliceV1;
 // Positive fixture interoperability only: optional presence/unknown rejection needs raw validation.
 static void Match(JsonElement a, JsonElement b, string path)
 {
@@ -30,7 +30,7 @@ int n = 0;
 foreach (var f in doc.RootElement.EnumerateArray())
 {
     var name = f.GetProperty("type").GetString();
-    var type = typeof(SessionBootstrapRequest).Assembly.GetType("Dravio.Contracts.SliceV1." + name, true)!;
+    var type = typeof(SessionBootstrapRequest).Assembly.GetType("WingsToLight.Contracts.SliceV1." + name, true)!;
     var value = f.GetProperty("value");
     var dto = JsonSerializer.Deserialize(value.GetRawText(), type) ?? throw new Exception(name);
     var roundtrip = JsonSerializer.SerializeToElement(dto, type);

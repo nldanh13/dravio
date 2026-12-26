@@ -71,11 +71,11 @@ export function connectionCap({ perPrefix, total }) {
 }
 
 export function edgePolicy(env = process.env) {
-  const trust = env.DRAVIO_REALM_TRUST_PROXY ?? '0';
-  if (trust !== '0' && trust !== '1') throw Error('DRAVIO_REALM_TRUST_PROXY');
+  const trust = env.WINGS_REALM_TRUST_PROXY ?? '0';
+  if (trust !== '0' && trust !== '1') throw Error('WINGS_REALM_TRUST_PROXY');
   return {
     trustProxy: trust === '1',
-    perPrefix: integer(env, 'DRAVIO_REALM_PREFIX_CONNECTIONS', 64, 1, 100000),
+    perPrefix: integer(env, 'WINGS_REALM_PREFIX_CONNECTIONS', 64, 1, 100000),
   };
 }
 

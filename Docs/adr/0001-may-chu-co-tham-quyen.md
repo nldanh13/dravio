@@ -17,7 +17,7 @@
 - Client dự đoán rồi máy chủ sửa lại: cần cơ chế đối soát phức tạp, chưa cần ở nhịp phiên 5–10 phút.
 
 ## Hệ quả
-- Mọi luật gameplay viết một lần trong C# dùng chung (`Dravio.Domain`).
+- Mọi luật gameplay viết một lần trong C# dùng chung (`WingsToLight.Domain`).
 - Cần máy chủ cho cả chế độ chơi đơn. Mất mạng thì chỉ xem, không làm.
 - Hoạt ảnh rồng đi lại trên đảo là trang trí; kết quả chỉ có khi máy chủ xác nhận.
 

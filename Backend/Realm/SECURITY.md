@@ -21,8 +21,8 @@ Máy chủ vương quốc chỉ lắng nghe trên `127.0.0.1`. Khi đưa ra Inte
 
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
-| `DRAVIO_REALM_PREFIX_CONNECTIONS` | `64` | Số kết nối đồng thời tối đa cho mỗi dải /24 (IPv4) hoặc /48 (IPv6). |
-| `DRAVIO_REALM_TRUST_PROXY` | `0` | Đặt `1` khi chạy sau proxy TLS trên cùng máy. Khi đó chỉ tin `X-Forwarded-For` có đúng một giá trị và đến từ loopback. Thiếu hoặc nhiều giá trị thì từ chối. |
+| `WINGS_REALM_PREFIX_CONNECTIONS` | `64` | Số kết nối đồng thời tối đa cho mỗi dải /24 (IPv4) hoặc /48 (IPv6). |
+| `WINGS_REALM_TRUST_PROXY` | `0` | Đặt `1` khi chạy sau proxy TLS trên cùng máy. Khi đó chỉ tin `X-Forwarded-For` có đúng một giá trị và đến từ loopback. Thiếu hoặc nhiều giá trị thì từ chối. |
 
 Vượt giới hạn trả `503` và đóng socket. `/healthz` có thêm `capped` (số lần chặn) và `unsealed` (số khung không hợp lệ). Bộ đếm token toàn cục cho yêu cầu ghép phòng vẫn giữ nguyên.
 
@@ -33,10 +33,10 @@ Vượt giới hạn trả `503` và đóng socket. `/healthz` có thêm `capped
 Socket xã hội hỗ trợ niêm phong phiên (`seal.mjs`, `Backend/Shared/Core/Net/SessionSeal.cs`):
 
 - Client gửi `"seal":1` trong lệnh `auth`. Máy chủ trả `{"op":"seal","nonce":...}` trước mọi trạng thái.
-- Khóa phiên là `HMAC-SHA256(mã tài khoản, "dravio-seal-v1|" + nonce)`. Khóa không bao giờ đi trên mạng.
+- Khóa phiên là `HMAC-SHA256(mã tài khoản, "wings-seal-v1|" + nonce)`. Khóa không bao giờ đi trên mạng.
 - Mỗi lệnh sau đó có dạng `<16 byte MAC dạng hex>.<JSON>`, trong JSON có `seq` tăng đúng 1 đơn vị. Sai MAC, lặp `seq`, nhảy `seq` hay khung chưa niêm phong đều đóng socket với mã `4009`.
 
-`DRAVIO_REALM_SEAL`: `optional` (mặc định, client cũ vẫn vào được), `required` (từ chối client không niêm phong với `CLIENT_UPDATE_REQUIRED`), `off`. Chuyển sang `required` khi mọi bản client đã cập nhật.
+`WINGS_REALM_SEAL`: `optional` (mặc định, client cũ vẫn vào được), `required` (từ chối client không niêm phong với `CLIENT_UPDATE_REQUIRED`), `off`. Chuyển sang `required` khi mọi bản client đã cập nhật.
 
 Lớp này chặn **phát lại, sửa và chèn** gói tin đã bắt được, kể cả giữa hai lần kết nối. Nó không chặn được bot nắm giữ mã tài khoản thật của chính người chơi. Phần đó thuộc về xác thực thiết bị và kiểm tra phía máy chủ. Kết nối đảo (Colyseus) đã có mã yêu cầu và biên nhận bền, gửi lại cùng mã không thực hiện lần hai.
 
@@ -49,7 +49,7 @@ Lớp này chặn **phát lại, sửa và chèn** gói tin đã bắt được,
 - Pin luôn kiểm thêm, không bao giờ nới lỏng kiểm tra chuỗi chứng chỉ thông thường.
 - Ghim theo khóa công khai, không theo chứng chỉ, nên gia hạn chứng chỉ với cùng khóa không cần cập nhật client.
 
-Cấu hình trên Windows: `DRAVIO_REALM_PINS="pinChinh,pinDuPhong"` và `DRAVIO_REALM_PINS_EXPIRE="2027-06-30"`. Bản mobile sẽ nhúng hai giá trị này lúc build. Tính pin của một khóa: `openssl pkey -in khoa.pem -pubout -outform der | openssl dgst -sha256 -binary | base64`.
+Cấu hình trên Windows: `WINGS_REALM_PINS="pinChinh,pinDuPhong"` và `WINGS_REALM_PINS_EXPIRE="2027-06-30"`. Bản mobile sẽ nhúng hai giá trị này lúc build. Tính pin của một khóa: `openssl pkey -in khoa.pem -pubout -outform der | openssl dgst -sha256 -binary | base64`.
 
 Quy trình xoay vòng:
 1. Luôn có sẵn khóa dự phòng B trong bộ pin của bản đang phát hành, cùng khóa đang chạy A.
@@ -65,7 +65,7 @@ Lưu ý: `ClientWebSocketOptions.RemoteCertificateValidationCallback` biên dị
 
 - Thử thách dùng một lần, hết hạn sau 120 giây, gắn với một tài khoản và một thao tác (`guest_create`, `map_unlock`, `event_trade`). Thử thách bị tiêu hủy ngay cả khi bằng chứng sai.
 - **Google Play Integrity**: giải mã qua `decodeIntegrityToken` phía server, rồi kiểm tên gói, chứng chỉ ký, `PLAY_RECOGNIZED`, `MEETS_DEVICE_INTEGRITY` (hoặc `MEETS_STRONG_INTEGRITY`), thời điểm và `requestHash` gắn tài khoản, thao tác, nonce.
-- **Apple App Attest**: đăng ký khóa (kiểm chuỗi chứng chỉ tới Apple App Attestation Root CA, nonce trong phần mở rộng `1.2.840.113635.100.8.2`, key id, App ID, môi trường, bộ đếm 0) và kiểm assertion cho mỗi lần sau (chữ ký ECDSA, App ID, bộ đếm phải tăng, cập nhật kiểu compare-and-set trong bảng `dravio_device_keys`).
+- **Apple App Attest**: đăng ký khóa (kiểm chuỗi chứng chỉ tới Apple App Attestation Root CA, nonce trong phần mở rộng `1.2.840.113635.100.8.2`, key id, App ID, môi trường, bộ đếm 0) và kiểm assertion cho mỗi lần sau (chữ ký ECDSA, App ID, bộ đếm phải tăng, cập nhật kiểu compare-and-set trong bảng `wings_device_keys`).
 - Ba chế độ `off`, `monitor` (ghi lỗi nhưng cho qua, để đo tỉ lệ chặn nhầm), `enforce`.
 
 Việc còn lại trước khi bật:
@@ -80,9 +80,9 @@ Việc còn lại trước khi bật:
 `admin.mjs` là công cụ dòng lệnh cho người vận hành. Không có route HTTP quản trị. Quy tắc nằm trong trigger PostgreSQL, nên kể cả người gõ SQL tay cũng phải tuân theo:
 
 - Mỗi người vận hành có mã riêng (lưu băm), vai trò `maker`, `checker` hoặc `both`. Vô hiệu hóa người nghỉ việc bằng `disable-operator`.
-- Đề xuất đền bù (`propose`) tính giá trị theo bảng chính sách `DRAVIO_ADMIN_POLICY_FILE`. Loại vật phẩm không có trong bảng thì không đền được. Mỗi loại có trần số lượng.
+- Đề xuất đền bù (`propose`) tính giá trị theo bảng chính sách `WINGS_ADMIN_POLICY_FILE`. Loại vật phẩm không có trong bảng thì không đền được. Mỗi loại có trần số lượng.
 - Từ ngưỡng `threshold` trở lên, lệnh phải được **một người khác** có quyền `checker` duyệt. Người đề xuất không tự duyệt được. Lệnh chờ quá 72 giờ tự hết hạn khi có người xử lý.
-- Lệnh đã quyết định không sửa, không xóa được. Bảng `dravio_admin_audit_logs` chặn UPDATE, DELETE, TRUNCATE. Mỗi dòng chứa băm của dòng trước. `node admin.mjs verify` phát hiện nếu ai đó tắt trigger rồi sửa dữ liệu.
+- Lệnh đã quyết định không sửa, không xóa được. Bảng `wings_admin_audit_logs` chặn UPDATE, DELETE, TRUNCATE. Mỗi dòng chứa băm của dòng trước. `node admin.mjs verify` phát hiện nếu ai đó tắt trigger rồi sửa dữ liệu.
 
 Ví dụ bảng chính sách:
 
@@ -94,14 +94,14 @@ Ví dụ bảng chính sách:
 
 Khi vận hành thật:
 - Ứng dụng game dùng role PostgreSQL riêng, **không** sở hữu các bảng quản trị và không có quyền ALTER/DROP trigger. Chỉ role migration sở hữu schema.
-- Đẩy `dravio_admin_audit_logs` sang kho chỉ ghi thêm bên ngoài (R2/S3 Object Lock chế độ compliance) định kỳ, kèm băm đầu chuỗi từ `verify`.
+- Đẩy `wings_admin_audit_logs` sang kho chỉ ghi thêm bên ngoài (R2/S3 Object Lock chế độ compliance) định kỳ, kèm băm đầu chuỗi từ `verify`.
 
 ### Bí mật trong KMS/Vault (đã có)
 
 `secrets.mjs` đọc `DATABASE_URL`, `REDIS_URL` và mã người vận hành từ file qua biến `TÊN_FILE`:
 
 - File phải là đường dẫn tuyệt đối, chỉ chủ sở hữu đọc được (chmod 600), không quá 8 KiB.
-- Đặt `DRAVIO_REALM_SECRETS=file` trên máy production: khi đó giá trị đặt thẳng trong biến môi trường bị từ chối.
+- Đặt `WINGS_REALM_SECRETS=file` trên máy production: khi đó giá trị đặt thẳng trong biến môi trường bị từ chối.
 - File được Vault Agent, Secrets Store CSI driver, `systemd LoadCredential` hoặc Docker secrets ghi vào tmpfs từ HashiCorp Vault, AWS KMS/Secrets Manager hay GCP Secret Manager. Khóa R2 và khóa xác minh IAP sau này cũng theo cách này.
 - Môi trường phát triển cục bộ (`local.mjs`) vẫn dùng biến môi trường như trước.
 
@@ -109,7 +109,7 @@ Khi vận hành thật:
 
 ```sh
 cd Backend/Realm
-DRAVIO_TEST_DATABASE_URL=... DRAVIO_TEST_REDIS_URL=... node --test test/defense.test.mjs
+WINGS_TEST_DATABASE_URL=... WINGS_TEST_REDIS_URL=... node --test test/defense.test.mjs
 cd ../Shared.Tests && dotnet test --filter "FullyQualifiedName~SessionSealTests|FullyQualifiedName~CertificatePinsTests"
 ```
 

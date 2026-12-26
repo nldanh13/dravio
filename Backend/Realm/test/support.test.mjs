@@ -5,7 +5,7 @@ import pg from 'pg';
 import {ensureAccounts,leaseRealm,provision} from '../accounts.mjs';
 import {createSupport} from '../support.mjs';
 
-const database=process.env.DRAVIO_TEST_DATABASE_URL;
+const database=process.env.WINGS_TEST_DATABASE_URL;
 test('support accepts only structured private requests; retries, limits, stale fences and retention',
   {skip:!database,timeout:15000},async t=>{
     const schema='support_'+randomUUID().replaceAll('-','');
@@ -39,10 +39,10 @@ test('support accepts only structured private requests; retries, limits, stale f
     assert.equal(results.filter(x=>x.status==='fulfilled').length,2);
     assert.equal((await support.list(a)).length,3);
     assert.equal(await support.submit(a,first,2),ids[0]);
-    await pool.query("UPDATE dravio_support_tickets SET created_at=now()-interval '31 days' WHERE ticket_id=$1",[ids[0]]);
+    await pool.query("UPDATE wings_support_tickets SET created_at=now()-interval '31 days' WHERE ticket_id=$1",[ids[0]]);
     assert.equal((await support.list(a)).length,2);
     const next=await createSupport({pool,realmId:realm,fence:lease.fence});services.push(next);
-    assert.equal((await pool.query('SELECT 1 FROM dravio_support_tickets WHERE ticket_id=$1',[ids[0]])).rowCount,0);
+    assert.equal((await pool.query('SELECT 1 FROM wings_support_tickets WHERE ticket_id=$1',[ids[0]])).rowCount,0);
     await lease.release();
     const replacement=await leaseRealm(pool,realm,assert.fail);leases.push(replacement);
     await assert.rejects(support.submit(a,req(),2),e=>/hết hạn/.test(e.publicMessage));

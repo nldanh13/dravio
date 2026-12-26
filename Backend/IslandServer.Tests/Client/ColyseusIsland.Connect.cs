@@ -10,9 +10,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Dravio.Core.Net;
+using WingsToLight.Core.Net;
 
-namespace Dravio.UI.Navigation
+namespace WingsToLight.UI.Navigation
 {
     internal sealed partial class ColyseusIsland
     {

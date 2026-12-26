@@ -1,4 +1,4 @@
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>
     /// One dragon teaching another (D10-Detail §2) and what the work skills add (§4). The numbers are those of

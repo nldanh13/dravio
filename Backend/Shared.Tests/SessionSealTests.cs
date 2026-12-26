@@ -1,8 +1,8 @@
 using System;
-using Dravio.Core.Net;
+using WingsToLight.Core.Net;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     public class SessionSealTests
     {
@@ -13,7 +13,7 @@ namespace Dravio.Tests
         {
             using var seal = new SessionSeal(Token, Nonce);
             // Same vector as Backend/Realm/test/defense.test.mjs.
-            Assert.AreEqual("4ce2601ad41dce1196532165135d60df.{\"seq\":1,\"op\":\"refresh\"}", seal.Seal("{\"op\":\"refresh\"}"));
+            Assert.AreEqual("361530df6ba9c5568013456e73853177.{\"seq\":1,\"op\":\"refresh\"}", seal.Seal("{\"op\":\"refresh\"}"));
             StringAssert.EndsWith(".{\"seq\":2}", seal.Seal("{}"));
             StringAssert.Contains("{\"seq\":3,\"op\":\"watch\",\"x\":1", seal.Seal("{\"op\":\"watch\",\"x\":1,\"y\":2}"));
             Assert.AreEqual(3, seal.Sequence);

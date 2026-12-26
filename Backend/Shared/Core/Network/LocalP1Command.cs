@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 
-namespace Dravio.Core.Network
+namespace WingsToLight.Core.Network
 {
     // Explicit disposable Editor capability. This is not a general endpoint
     // dispatcher and is never implemented by the Android transport.

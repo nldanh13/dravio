@@ -34,8 +34,8 @@ test('friendly battles repeat from the same snapshot and respect primary affinit
   assert.equal(result.rounds.at(-1).right, 0);
 });
 
-const {DRAVIO_TEST_DATABASE_URL: database, DRAVIO_TEST_REDIS_URL: redis,
-  DRAVIO_REALM_TEST_DLL: dll, DRAVIO_ISLAND_SERVER: worker} = process.env;
+const {WINGS_TEST_DATABASE_URL: database, WINGS_TEST_REDIS_URL: redis,
+  WINGS_REALM_TEST_DLL: dll, WINGS_ISLAND_SERVER: worker} = process.env;
 
 test('C# transports play two real islands, AOI, consent, alliance, chat, raid and resume',
   {skip: !database || !redis || !dll || !worker, timeout: 55000}, async t => {
@@ -53,10 +53,10 @@ test('C# transports play two real islands, AOI, consent, alliance, chat, raid an
     const scoped = new URL(database);
     scoped.searchParams.set('options','-c search_path=' + schema);
     const env = {...process.env, DATABASE_URL:scoped.href, REDIS_URL:redis,
-      DRAVIO_REALM_ID:realm, DRAVIO_REALM_PORT:'0', DRAVIO_REALM_SOCIAL_PORT:'0', DRAVIO_REALM_WORKERS:'2',
-      DRAVIO_REALM_MIN_CLIENT:'2', DRAVIO_REALM_AMBIENT:'1', DRAVIO_REALM_FTUE:'1', DRAVIO_REALM_SUPPORT:'1', DRAVIO_REALM_GOVERNANCE:'1',
-      DRAVIO_REALM_ECONOMY:'1', DRAVIO_ECONOMY_FLUSH_SECONDS:'1', DRAVIO_REALM_ANALYTICS:'1',
-      DRAVIO_ANALYTICS_SALT:randomBytes(32).toString('hex'), DRAVIO_REALM_MAIL:'1'};
+      WINGS_REALM_ID:realm, WINGS_REALM_PORT:'0', WINGS_REALM_SOCIAL_PORT:'0', WINGS_REALM_WORKERS:'2',
+      WINGS_REALM_MIN_CLIENT:'2', WINGS_REALM_AMBIENT:'1', WINGS_REALM_FTUE:'1', WINGS_REALM_SUPPORT:'1', WINGS_REALM_GOVERNANCE:'1',
+      WINGS_REALM_ECONOMY:'1', WINGS_ECONOMY_FLUSH_SECONDS:'1', WINGS_REALM_ANALYTICS:'1',
+      WINGS_ANALYTICS_SALT:randomBytes(32).toString('hex'), WINGS_REALM_MAIL:'1'};
     const game = config => execFileSync('dotnet', [resolve(dll), '--realm-test'],
       {cwd,input:JSON.stringify(config)+'\n',timeout:25000,encoding:'utf8'});
     game({seed:root});
@@ -83,14 +83,14 @@ test('C# transports play two real islands, AOI, consent, alliance, chat, raid an
       assert.deepEqual(health.paused, []);
       assert.ok(health.analytics.emitted > 0 && health.analytics.dropped === 0);
       // Imported HQ5 fixtures must not inflate the new-user cohort.
-      const check = await admin.query('SELECT eligible FROM '+schema+'.dravio_ftue');
+      const check = await admin.query('SELECT eligible FROM '+schema+'.wings_ftue');
       assert.equal(check.rowCount,2);
       assert.ok(check.rows.every(row=>!row.eligible));
-      const tickets=await admin.query('SELECT category,wire_version,count(*)::int AS n FROM '+schema+'.dravio_support_tickets GROUP BY category,wire_version');
+      const tickets=await admin.query('SELECT category,wire_version,count(*)::int AS n FROM '+schema+'.wings_support_tickets GROUP BY category,wire_version');
       assert.deepEqual(tickets.rows,[{category:'progress',wire_version:2,n:1}]);
       // The friendly duel left an input that replays to the same rounds.
       // So did the PvE battle, replayed by the same C# build.
-      const inputs = await admin.query('SELECT input_id,kind FROM '+schema+'.dravio_battle_inputs ORDER BY kind');
+      const inputs = await admin.query('SELECT input_id,kind FROM '+schema+'.wings_battle_inputs ORDER BY kind');
       assert.deepEqual(inputs.rows.map(r => r.kind), ['duel','pve']);
       await admin.query('SET search_path=' + schema);
       for (const {input_id} of inputs.rows) {
@@ -102,7 +102,7 @@ test('C# transports play two real islands, AOI, consent, alliance, chat, raid an
       await exited;
       // Economy marks are the baseline for both islands; analytics stayed in
       // Redis and never carried a token.
-      const marks = await admin.query('SELECT count(*)::int AS n FROM '+schema+'.dravio_economy_marks');
+      const marks = await admin.query('SELECT count(*)::int AS n FROM '+schema+'.wings_economy_marks');
       assert.equal(marks.rows[0].n, 2);
       const store = createClient({url:redis});
       await store.connect();

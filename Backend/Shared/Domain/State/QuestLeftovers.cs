@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.ViewModels;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.ViewModels;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>
     /// Finished daily and weekly tasks that nobody claimed go to the mailbox when their period ends (D20.19,

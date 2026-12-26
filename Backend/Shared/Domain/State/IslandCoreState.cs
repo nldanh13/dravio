@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.Presenters;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.Presenters;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     public enum CorePhase { Dormant, Awakening, Calm, Tending, Warning, Storm, Recovery }
 

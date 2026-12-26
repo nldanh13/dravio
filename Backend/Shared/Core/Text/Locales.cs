@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace Dravio.Core.Text
+namespace WingsToLight.Core.Text
 {
     public enum TextDirection
     {

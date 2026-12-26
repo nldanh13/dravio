@@ -12,8 +12,8 @@ const bytes=v=>Buffer.from(JSON.stringify(v));
 let phase='guard';
 try {
   const root=process.cwd();
-  assert.equal(process.env.DRAVIO_VS2_DISPOSABLE,root);
-  assert.match(root,/\/dravio-vs2\.[A-Za-z0-9]+$/);
+  assert.equal(process.env.WINGS_VS2_DISPOSABLE,root);
+  assert.match(root,/\/wings-vs2\.[A-Za-z0-9]+$/);
   const db=await disposableDatabase();
   const run=steps=>db.transact(steps,JSON.parse);
   const {identity}=await provisionLocalTutorial(db);

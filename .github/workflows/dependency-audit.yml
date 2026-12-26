@@ -41,9 +41,9 @@ jobs:
         run: |
           set -euo pipefail
           fail=0
-          for proj in Backend/IslandServer/Dravio.IslandServer.csproj \
-                      Backend/IslandServer.Tests/Dravio.IslandServer.Tests.csproj \
-                      Backend/Shared.Tests/Dravio.Shared.Tests.csproj; do
+          for proj in Backend/IslandServer/WingsToLight.IslandServer.csproj \
+                      Backend/IslandServer.Tests/WingsToLight.IslandServer.Tests.csproj \
+                      Backend/Shared.Tests/WingsToLight.Shared.Tests.csproj; do
             dotnet restore "$proj" >/dev/null
             out=$(dotnet list "$proj" package --vulnerable --include-transitive)
             echo "$out"

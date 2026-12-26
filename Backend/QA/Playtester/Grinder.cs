@@ -1,11 +1,11 @@
 using System.Text;
 using System.Text.Json;
-using Dravio.Core.Text;
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
 
-namespace Dravio.QA.Playtester;
+namespace WingsToLight.QA.Playtester;
 
 /// <summary>
 /// Cày đều: 3 sessions of 10 minutes a day for 30 virtual days. The first session of each day starts at

@@ -2,7 +2,7 @@
 
 ## Current status
 
-The ordinary Editor bridge still disables `battle.resolve`. The explicit disposable battle stack has executed real local Auth/HTTP/PostgreSQL/.NET pending, retry, BUSY, takeover, stale-session and abort/release paths. PR #238 head `35b0297c826fc7d61d6d8476a009f4ef89882e30`, merge checkout `e2d2b17cf16db9f971723bef82313a23aa460a54`, recorded four stages and `engine:false`, `reward_settlement:false`; see [the raw job](https://github.com/nldanh13/dravio/actions/runs/48858054376/job/150241099031) and [execution evidence](BATTLE_HTTP_EVIDENCE.md). Missing runner logs described below are historical and no longer describe that tested baseline.
+The ordinary Editor bridge still disables `battle.resolve`. The explicit disposable battle stack has executed real local Auth/HTTP/PostgreSQL/.NET pending, retry, BUSY, takeover, stale-session and abort/release paths. PR #238 head `35b0297c826fc7d61d6d8476a009f4ef89882e30`, merge checkout `e2d2b17cf16db9f971723bef82313a23aa460a54`, recorded four stages and `engine:false`, `reward_settlement:false`; see [the raw job](https://github.com/nldanh13/wingstolight/actions/runs/48858054376/job/150241099031) and [execution evidence](BATTLE_HTTP_EVIDENCE.md). Missing runner logs described below are historical and no longer describe that tested baseline.
 
 Run `node --test Backend/vs2/tests/*.test.mjs` under Node 22. For the private PostgreSQL path run `bash Backend/vs2/run-local-db.sh` with Docker, Supabase CLI and psql. It constructs a fresh VS1 001–014 database with the VS2 schema, then runs pgTAP, lint, concurrent psql clients and the Stage 2 Auth scenario.
 

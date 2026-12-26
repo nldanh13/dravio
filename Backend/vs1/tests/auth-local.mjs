@@ -1,5 +1,5 @@
 // Local fake accounts ONLY. Password login here exercises Supabase Auth itself,
-// not a proposed production login method for Dravio.
+// not a proposed production login method for Wings to Light.
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { randomUUID,randomBytes } from 'node:crypto';
@@ -15,7 +15,7 @@ assert.equal(db.pathname,'/postgres');assert.equal(decodeURIComponent(db.usernam
 const env={...process.env};
 for(const k of Object.keys(env))if(k.startsWith('PG'))delete env[k];
 Object.assign(env,{PGHOST:db.hostname.replace(/^\[|\]$/g,''),PGPORT:db.port,PGDATABASE:'postgres',PGUSER:'postgres',
-  PGPASSWORD:decodeURIComponent(db.password),PGSSLMODE:'disable',PGCONNECT_TIMEOUT:'5',PGAPPNAME:'dravio_auth_fixture'});
+  PGPASSWORD:decodeURIComponent(db.password),PGSSLMODE:'disable',PGCONNECT_TIMEOUT:'5',PGAPPNAME:'wings_auth_fixture'});
 const sql=async s=>(await exec('psql',['-X','-qAt','-v','ON_ERROR_STOP=1','-c',s],{env,timeout:90000})).stdout.trim();
 const quote=s=>"'"+s.replaceAll("'","''")+"'";
 const email='vs1-'+randomUUID()+'@example.invalid', password=randomBytes(24).toString('base64url')+'Aa1!';

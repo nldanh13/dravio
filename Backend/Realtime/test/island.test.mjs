@@ -13,11 +13,11 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { Client } from '@colyseus/sdk';
 import { startServer } from '../../../Client/tools/local-server.mjs';
 
-const root = mkdtempSync(join(tmpdir(), 'Dravio realtime '));
-const executable = join(root, 'bin', process.platform === 'win32' ? 'Dravio.IslandServer.exe' : 'Dravio.IslandServer');
+const root = mkdtempSync(join(tmpdir(), 'Wings realtime '));
+const executable = join(root, 'bin', process.platform === 'win32' ? 'WingsToLight.IslandServer.exe' : 'WingsToLight.IslandServer');
 
 before(() => {
-  const project = resolve(import.meta.dirname, '../../IslandServer/Dravio.IslandServer.csproj');
+  const project = resolve(import.meta.dirname, '../../IslandServer/WingsToLight.IslandServer.csproj');
   execFileSync('dotnet', ['publish', project, '-c', 'Release', '--artifacts-path', join(root, 'obj'),
     '-o', join(root, 'bin'), '--no-self-contained', '-p:NuGetAudit=false'], { timeout: 120000 });
 });
@@ -27,7 +27,7 @@ async function start(t, name, p1Only = false, features = undefined) {
   const directory = join(root, name);
   const token = randomBytes(32).toString('hex');
   const child = spawn(process.execPath, ['server.mjs', '--managed'], {
-    cwd: resolve(import.meta.dirname, '..'), env: { ...process.env, DEBUG: 'colyseus:*', DRAVIO_EXPEDITIONS: p1Only ? '1' : '0', DRAVIO_SURVIVAL: p1Only ? '1' : '0' },
+    cwd: resolve(import.meta.dirname, '..'), env: { ...process.env, DEBUG: 'colyseus:*', WINGS_EXPEDITIONS: p1Only ? '1' : '0', WINGS_SURVIVAL: p1Only ? '1' : '0' },
   });
   const exited = once(child, 'exit');
   let errors = '', stdout = '';
@@ -210,7 +210,7 @@ test('P1 staging has separate admission and resumes the same save after carrier-
 test('Android QA counts only the first successful sync of each local session', { timeout: 30000 }, async t => {
   const host = await startServer(join(root, 'phone'), { executable, features: [], observeSessions: true });
   t.after(() => host.stop());
-  const client = new Client(host.env.DRAVIO_REALTIME_URL);
+  const client = new Client(host.env.WINGS_REALTIME_URL);
   const connect = async () => {
     for (let n = 0; ; n++) {
       try {

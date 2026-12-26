@@ -80,11 +80,11 @@ function summary(samples) {
 let stage = 'configuration';
 async function withHost(root, action) {
   const env = {
-    DRAVIO_DEPLOYMENT: 'alpha-p1', DRAVIO_REALTIME_P1: '1',
-    DRAVIO_ALPHA_ROOT: root, DRAVIO_REALTIME_PORT: '0',
-    DRAVIO_EXPEDITIONS: '1', DRAVIO_SURVIVAL: '1', DRAVIO_BATTLE_CAPTURE: '1',
+    WINGS_DEPLOYMENT: 'alpha-p1', WINGS_REALTIME_P1: '1',
+    WINGS_ALPHA_ROOT: root, WINGS_REALTIME_PORT: '0',
+    WINGS_EXPEDITIONS: '1', WINGS_SURVIVAL: '1', WINGS_BATTLE_CAPTURE: '1',
   };
-  for (const key of ['PATH','HOME','TMPDIR','DOTNET_ROOT','DOTNET_ROOT_X64','DRAVIO_ISLAND_SERVER'])
+  for (const key of ['PATH','HOME','TMPDIR','DOTNET_ROOT','DOTNET_ROOT_X64','WINGS_ISLAND_SERVER'])
     if (process.env[key]) env[key] = process.env[key];
   const host = spawn(process.execPath,['server.mjs'],{cwd:resolve(import.meta.dirname,'..'),env,stdio:['ignore','pipe','pipe']});
   const exited = once(host,'exit');
@@ -118,9 +118,9 @@ async function withHost(root, action) {
 async function run() {
   process.umask(0o077);
   const n = Number(process.argv[2] ?? 20), seconds = Number(process.argv[3] ?? 180);
-  assert.ok(process.platform==='linux' && isAbsolute(process.env.DRAVIO_ISLAND_SERVER));
+  assert.ok(process.platform==='linux' && isAbsolute(process.env.WINGS_ISLAND_SERVER));
   assert.ok(Number.isInteger(n) && n>=2 && n<=50 && Number.isInteger(seconds) && seconds>=5 && seconds<=600);
-  const parent = mkdtempSync(join(tmpdir(),'dravio-alpha-load-'));
+  const parent = mkdtempSync(join(tmpdir(),'wings-alpha-load-'));
   const live = join(parent,'live'), archive=join(parent,'archive'), recovered=join(parent,'recovered');
   const users = Array.from({length:n},(_,i)=>({ id:'tester-'+i, token:randomBytes(32).toString('hex'), requestId: randomUUID().replaceAll('-','') }));
   const latencies = { open:[], write:[], read:[], restore:[], retry:[] }, samples=[];

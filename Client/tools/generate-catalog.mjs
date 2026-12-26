@@ -79,7 +79,7 @@ const quests = [
   quest('daily', daily.claim_all_id, 'daily_claimed', daily.required_completed, daily.claim_all),
   ...weekly.milestones.map(t => quest('weekly', t.id, t.trigger, t.threshold, t.reward)),
   quest('weekly', materials.id, materials.trigger, materials.threshold, materials.reward),
-  // Còn là đề xuất trong GameData: chỉ hiện khi máy chủ mở DRAVIO_WEEKLY.
+  // Còn là đề xuất trong GameData: chỉ hiện khi máy chủ mở WINGS_WEEKLY.
   ...MORE_WEEKLY.map(id => quest('weekly', id, tables[id].trigger, tables[id].threshold, tables[id].reward, { extra: true })),
 ];
 const stages = data('pve_stages').filter(isP1), details = new Map(data('item_details').map(d => [d.id, d]));
@@ -112,7 +112,7 @@ const itemSources = refs => {
 };
 // Các chuỗi thành tựu mà máy chủ có đếm. Chuỗi tiến hóa chỉ hiện khi máy chủ mở tiến hóa; ba thành tựu lẻ chưa có bộ đếm.
 const ACHIEVEMENT_EVENTS = ['owned_species_discovered', 'breed_eggs', 'build_steps', 'pve_first_wins', 'evolve_success'];
-// Trang bị bậc cao (P2) còn khóa trong bảng phát hành nên đọc thẳng tệp nguồn; `forge` đánh dấu thứ chỉ hiện khi máy chủ mở DRAVIO_FORGE.
+// Trang bị bậc cao (P2) còn khóa trong bảng phát hành nên đọc thẳng tệp nguồn; `forge` đánh dấu thứ chỉ hiện khi máy chủ mở WINGS_FORGE.
 // Gói bản địa hóa chưa có tên tiếng Anh của trang bị P2: ghép từ tên chất liệu và loại món đã có ở P1.
 const MATERIALS = { 'Gỗ': 'Wooden', 'Đá': 'Stone', 'Đồng': 'Bronze', 'Bạc': 'Silver', 'Tinh thể': 'Crystal', 'Cổ': 'Ancient', 'Mây': 'Cloud', 'Sóng': 'Wave', 'Lá': 'Leaf', 'Sương': 'Mist', 'Cổ đại': 'Elder', 'Thần thoại': 'Mythic', 'Nguyên thủy': 'Primordial' };
 const PIECES = { 'Nanh': 'Fang', 'Giáp': 'Armor', 'Bùa': 'Charm' };
@@ -124,7 +124,7 @@ const gearName = vi => {
 const isForge = row => row.feature === 'P2', upgrades = new Map(source('gear_upgrade_paths.json').map(p => [p.source_definition_id, p.eligible_output_ids]));
 const [formGifts, tierGifts] = ['EVOLUTION_CODEX', 'EVOLUTION_MILESTONES'].map(id => source('reward_tables.json').find(t => t.id === id));
 const forgeGifts = ['P2_WEEKLY_CRAFT', 'P2_BLUEPRINT'].map(id => source('reward_tables.json').find(t => t.id === id));
-// Kỹ năng thám hiểm (P2) và cuộn của chúng, cũng còn khóa: chỉ có khi máy chủ mở DRAVIO_SCROLLS.
+// Kỹ năng thám hiểm (P2) và cuộn của chúng, cũng còn khóa: chỉ có khi máy chủ mở WINGS_SCROLLS.
 const weeklyScroll = source('reward_tables.json').find(t => t.id === 'WEEKLY_SCROLL_CHOICE'), fieldSkills = source('skills.json').filter(s => s.feature === 'P2');
 const skillOnly = new Map(source('skill_effect_specs.json').map(s => [s.id, /^(?:cargo_kind|gather_node_type)_(\w+)$/.exec(s.activation_guard)?.[1]]));
 const skillGifts = source('pve_stages.json').flatMap(s => s.first_win.extra_claims ?? []);

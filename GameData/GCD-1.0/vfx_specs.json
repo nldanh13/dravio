@@ -3,7 +3,7 @@
   "catalog_id": "vfx_specs",
   "status": "candidate_design_only",
   "production_allowed": false,
-  "source": "User supplied dravio-bo-sung-tai-lieu-v1.zip; identity/timing references reconciled against pinned skills and skill_effect_specs. Timing quantized to 0.1 s and particle ceilings aligned with animation_specs from dravio-bo-sung-tai-lieu-v2.zip (2026-12-08).",
+  "source": "User supplied wings-bo-sung-tai-lieu-v1.zip; identity/timing references reconciled against pinned skills and skill_effect_specs. Timing quantized to 0.1 s and particle ceilings aligned with animation_specs from wings-bo-sung-tai-lieu-v2.zip (2026-12-08).",
   "global_limits": {
     "low_tier_max_concurrent_vfx": 6,
     "mid_tier_max_concurrent_vfx": 12,

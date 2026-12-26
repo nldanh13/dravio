@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Dravio.Core.Text
+namespace WingsToLight.Core.Text
 {
     /// <summary>
     /// Đường duy nhất đổi mã lỗi thành chữ cho người chơi. Mã có trong error_catalog dùng <c>error.&lt;mã&gt;</c>; mã của lớp kết nối

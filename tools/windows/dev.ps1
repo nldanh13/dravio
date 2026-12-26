@@ -23,8 +23,8 @@ function Require-Command([string]$Name) {
     }
 }
 function Require-Idle {
-    $active = Get-CimInstance Win32_Process -Filter "Name = 'node.exe' OR Name = 'Dravio.IslandServer.exe'" |
-        Where-Object { $_.Name -eq 'Dravio.IslandServer.exe' -or
+    $active = Get-CimInstance Win32_Process -Filter "Name = 'node.exe' OR Name = 'WingsToLight.IslandServer.exe'" |
+        Where-Object { $_.Name -eq 'WingsToLight.IslandServer.exe' -or
             $_.CommandLine -match 'play-local\.mjs|check-live\.mjs|Realtime[\\/]server\.mjs' }
     if ($active) { throw 'Close the running game, backend or live test first. No processes were killed.' }
 }
@@ -142,7 +142,7 @@ try {
             Require-Idle
             Require-Toolchain
             $env:GODOT = Get-Godot
-            if (-not (Test-Path -LiteralPath 'Backend/IslandServer/bin/Release/net8.0/Dravio.IslandServer.exe')) { Build-Backend }
+            if (-not (Test-Path -LiteralPath 'Backend/IslandServer/bin/Release/net8.0/WingsToLight.IslandServer.exe')) { Build-Backend }
             if (-not (Test-Path -LiteralPath 'Backend/Realtime/node_modules')) { Install-Realtime }
             Run 'node.exe' @('Client/tools/play-local.mjs')
         }
