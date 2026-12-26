@@ -63,6 +63,21 @@ func test_swapping_slots() -> void:
 	equal(",".join(PveRules.swapped(["a", "", "b"], 2, 2)), "a,,b", "onto itself")
 
 
+func test_a_young_herd_is_told_before_preparing() -> void:
+	var state: IslandState = IslandState.new()
+	equal(PveRules.age_text(state), "", "no dragon, nothing to wait for")
+	state.dragons = [_dragon("late", 2, "fire"), _dragon("soon", 2, "wood")]
+	for dragon: DragonState in state.dragons:
+		dragon.age = DragonState.Age.BABY
+		dragon.nickname = dragon.id
+	equal(PveRules.age_text(state), I18n.t("ui.godot.pve_age"), "the clock is paused")
+	state.dragons[0].grows_at = NOW + 7200
+	state.dragons[1].grows_at = NOW + 3600
+	equal(PveRules.age_text(state), I18n.t("ui.godot.pve_age_at", {"name": "soon", "t": I18n.clock(NOW + 3600)}), "the first to grow up")
+	state.dragons[0].age = DragonState.Age.JUVENILE
+	equal(PveRules.age_text(state), "", "one dragon is old enough")
+
+
 func test_one_reason_blocks_a_dragon() -> void:
 	var dragon: DragonState = _dragon("A", 5, "fire")
 	equal(PveRules.blocked_key(dragon, NOW), "", "ready")
