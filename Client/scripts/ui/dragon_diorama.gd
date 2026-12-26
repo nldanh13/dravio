@@ -22,6 +22,7 @@ var reach: float
 var _view: SubViewport
 var _camera := Camera3D.new()
 var _middle: Vector3
+var _breath: DragonBreath = DragonBreath.new(2)
 
 
 ## [param distance] là khoảng cách máy quay tính theo vóc rồng.
@@ -36,6 +37,7 @@ func _init(dragon: DragonState, form: String, distance: float = 3.8) -> void:
 	_view = view
 	texture = view.get_texture()
 	resized.connect(_resize_view)
+	view.add_child(_breath)
 	_stand(dragon, form)
 	reach = maxf(model.height, 1.4)
 	var sun: DirectionalLight3D = DirectionalLight3D.new()
@@ -123,6 +125,7 @@ func _stand(dragon: DragonState, form: String) -> void:
 	RarityGlow.dress(model, dragon)
 	model.rotation_degrees.y = 28
 	_view.add_child(model)
+	_breath.watch([model])
 
 
 func veil(light: Color) -> void:
