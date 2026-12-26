@@ -1203,6 +1203,9 @@ func _build_queue() -> void:
 	await _shot("queue_list")
 	if Session.state.build_orders[0].building_id != last.id or BuildRules.queue_level(farm, Session.state) != farm.level + 2:
 		_fail("The queue holds the wrong level")
+	var ends: Array = Session.state.jobs.filter(func(job: JobState) -> bool: return job.is_construction()).map(func(job: JobState) -> int: return job.end_at)
+	if BuildRules.queue_starts(Session.state, Session.server_now()) != ([ends.min()] as Array[int]):
+		_fail("A queued level should start when the first builder is done")
 	await _press_named(I18n.t("ui.queue.remove"))
 	await _until(func() -> bool: return Session.state.build_orders.is_empty() and Session.state.balance("gold") >= before, "Removing did not pay back in full")
 	await _queue_new_building()
