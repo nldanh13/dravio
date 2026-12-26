@@ -19,6 +19,10 @@
 - Đội ba con trở lên: con giữa hàng trước đứng sát vạch giữa sân, các con khác lùi ra sau nên không che nhau.
 - Đá lát nhỏ lại, chín phiến một ô. Chỉ đổi hình, không đổi kết quả trận.
 
+## 26/12/2026 · Bóng dưới chân trên sân đấu
+
+- Mọi rồng và quái trên sân đấu đều có vệt bóng mờ dưới chân, không còn trông như lơ lửng. Trước đây chỉ sáu loài rồng có. Vệt bóng đi theo khi lao tới, thu nhỏ khi nhảy và biến mất cùng quái bị hạ. Cả sân chỉ tốn một lượt vẽ.
+
 ## 26/12/2026 · Bộ trang trí Sương và vật cảnh sân đấu dùng model của Duy Anh
 
 - Sáu món Sương (DEC_025 đến DEC_030) thay hình dựng từ khối, nên cả 30 món trang trí đều là model của Duy Anh. Đoạn code dựng tạm đã bỏ.

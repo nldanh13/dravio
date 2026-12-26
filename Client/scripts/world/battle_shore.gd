@@ -135,10 +135,10 @@ func _stand(at: Vector2, sand: Color) -> void:
 			var out: Vector2 = Vector2(1 if corner in [0, 3] else -1, 1 if corner < 2 else -1)
 			for step: int in 4:
 				edge.append(out * (room - Vector2.ONE * CUT) + Vector2.from_angle((corner + step / 3.0) * PI / 2) * CUT)
-		_toys.patch(Vector3(at.x, 0.01 + (layer[0] as float) * 0.1, at.y), edge, layer[1] as Color)
+		_toys.patch(Vector3(at.x, 0.01 + (layer[0] as float) * 0.06, at.y), edge, layer[1] as Color)
 
 
-## Vài ô sân lát đá vụn phủ rêu, chín phiến vừa khít trong vạch của ô.
+## Vài ô sân lát đá vụn phủ rêu, chín phiến vừa khít trong vạch của ô. Thấp hơn vệt bóng của [BattleShades].
 func _paving(stands: PackedVector2Array, stone: Color, moss: Color) -> void:
 	var room: Vector2 = BattleReplay.CELL - Vector2.ONE * 0.3
 	for column: int in range(-REACH.x, REACH.x):
@@ -155,7 +155,7 @@ func _paving(stands: PackedVector2Array, stone: Color, moss: Color) -> void:
 					var middle: Vector2 = at - room / 2 + part.get_center()
 					var tint: Color = moss if _random.randf() < 0.2 else stone
 					_toys.patch(Vector3(middle.x, 0.012, middle.y), _slab(part.size / 2 - Vector2.ONE * 0.012), tint.darkened(0.24))
-					_toys.patch(Vector3(middle.x, 0.022, middle.y - 0.015), _slab(part.size / 2 - Vector2.ONE * 0.04), tint.lightened(_random.randf_range(0.0, 0.12)))
+					_toys.patch(Vector3(middle.x, 0.016, middle.y - 0.015), _slab(part.size / 2 - Vector2.ONE * 0.04), tint.lightened(_random.randf_range(0.0, 0.12)))
 				high += deep
 
 

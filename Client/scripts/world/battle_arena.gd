@@ -72,6 +72,7 @@ func _init(replay: BattleReplay) -> void:
 	camera.environment.ambient_light_color = Color(0.9, 0.9, 0.93)
 	camera.environment.ambient_light_energy = 0.42
 	add_child(camera)
+	add_child(BattleShades.new(actors))
 
 
 static func ground_color(place: String) -> Color:
