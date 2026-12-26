@@ -27,6 +27,7 @@
 - Rồng rảnh lúc đứng, lúc ngồi, lúc nằm ườn, lúc nhấp nhổm, tùy tính cách. Trước đây phần lớn chỉ có một dáng đứng.
 - Rồng có cánh khép cánh ôm hai bên sườn khi nghỉ và đi, chỉ giang ra khi mừng, đánh, dọa. Lưng cong theo khi rẽ, mắt liếc tới trước rồi đầu mới quay theo.
 - Trong trận, cả sáu họ đứng thế thủ thay cho dáng nghỉ trên đảo.
+- Một con lấy đà thì cả đội ngoái đầu nhìn theo. Khi phun hơi, đầu rồng giữ hướng về phía địch.
 - Chưa đo trên điện thoại thật. Cách dựng lại: [Nhập rồng 3D](Docs/NHAP-RONG-3D.md).
 
 ## 26/12/2026 · Bấm vào rồng hiện nút gợi ý chơi cùng
