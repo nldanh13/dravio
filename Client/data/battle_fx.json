@@ -2,10 +2,9 @@
  "_comment": "Công thức hiệu ứng trận, sửa tay. Cách sửa: scripts/world/fx/README.md. Chỉ là hình: không đổi sát thương hay nhịp trận.",
  "figures": {
   "ring": "ground", "bloom": "ground", "warning": "ground", "rune": "ground", "crack": "ground", "vortex": "ground", "residue": "ground",
-  "flame": "standing", "blast": "standing", "lightning": "standing", "shard": "standing", "wave": "standing", "whirl": "standing", "pillar": "standing", "vine": "standing", "rocks": "standing",
+  "blast": "standing", "lightning": "standing", "shard": "standing", "wave": "standing", "whirl": "standing", "pillar": "standing", "vine": "standing", "rocks": "standing",
   "claw": "floating", "slash": "floating", "star": "floating", "shield": "floating", "glow": "floating", "void": "floating",
-  "beam": "line", "breath": "line",
-  "muzzle": "line", "roar": "line", "comet": "line"
+  "beam": "line", "breath": "line", "muzzle": "line", "roar": "line", "comet": "line"
  },
  "styles": {
   "fire": {"color": "f0531f", "core": "ffe27a", "heat": 1.0, "bit": "drop", "pull": 3.0, "rough": 0.45, "form": "fire", "signature": "blast", "mark": "residue"},
@@ -182,9 +181,13 @@
   }
  },
  "skills": {
-  "SKL_003": "roar", "SKL_051": "roar",
-  "SKL_019": "sweep", "SKL_021": "sweep",
-  "SKL_011": "blow", "SKL_013": "blow", "SKL_016": "blow",
+  "SKL_003": "roar",
+  "SKL_051": "roar",
+  "SKL_019": "sweep",
+  "SKL_021": "sweep",
+  "SKL_011": "blow",
+  "SKL_013": "blow",
+  "SKL_016": "blow",
   "SKL_018": "slam",
   "SKL_022": "dance"
  }

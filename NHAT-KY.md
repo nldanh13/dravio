@@ -42,6 +42,18 @@
 - Chỉ hiện trò con rồng làm được ngay lúc đó. Rồng đang ngủ, đang làm việc hoặc khi bật Giảm chuyển động thì còn Vuốt ve. Con rồng đứng lại chờ trong lúc bạn chọn.
 - Chỉ để vui, không đổi chỉ số và không gửi gì lên máy chủ. Mã ở `Client/scripts/ui/dragon_menu.gd`, bài kiểm ở `test_dragon_menu.gd`.
 
+## 26/12/2026 · Hiệu ứng chọc phá trên đảo cùng một chất với trong trận
+
+- Rồng phun nhau trên đảo giờ dùng đúng luồng hơi trong trận: hẹp ở miệng, dừng ở con bị trúng, mỗi hệ một dáng. Chỉnh màu trong `EFFECTS.bat` thì trên đảo đổi theo.
+- Khói, hơi nước, bụi và hơi thở là cục đất sét gọn cạnh có mặt sáng mặt tối, mòn dần rồi hết, không còn đám mờ (`Client/shaders/fx/puff.gdshader`).
+- Mã: `Client/scripts/world/prank_stream.gd`, `prank_fx.gd`. Chưa thử trên điện thoại thật.
+
+## 26/12/2026 · Phòng thử hiệu ứng
+
+- Bấm đúp `EFFECTS.bat` để mở: chọn rồng, chọn chiêu, kéo thanh chỉnh màu, cỡ, độ bung, tốc độ, viền và thấy ngay, bấm Lưu là vào game. Xem chậm được tới 0,1×.
+- Bảy núm chỉnh mới cho mỗi nguyên tố nằm trong `Client/data/battle_fx.json`, không phải sửa code. Bảng "muốn đổi gì thì sửa ở đâu" nằm trong `Client/scripts/world/fx/README.md`.
+- Hồi máu, khiên, dải chuyền máu, tia sét, chớp trúng đòn, lốc xoáy và vệt dưới đất cũng chuyển sang mảng phẳng cạnh gọn. Hồi máu không còn cột trắng che kín rồng.
+
 ## 26/12/2026 · Ném bóng cho rồng nhặt
 
 - Thêm nút Ném bóng trên đầu con rồng vừa chạm. Bóng bay vòng cung rồi nảy hai cái, rồng dõi theo, chạy tới cúi ngậm, mang về chỗ cũ, nhả ra và mừng.

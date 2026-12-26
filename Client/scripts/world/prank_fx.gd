@@ -1,79 +1,74 @@
 class_name PrankFx
 extends CPUParticles3D
-## Hạt của một trò chọc phá: luồng phun, khói, lá, tia điện. Tung ra rồi tự dọn.
+## Hạt của một trò chọc phá: khói, bụi, lá, tia điện. Tung ra rồi tự dọn. Luồng phun nằm ở [PrankStream].
 
 enum Kind { FIRE, SMOKE, STEAM, WATER, ICE, SPARK, WIND, DUST, LEAF, GLOW, SHADE, HEART }
 
-## Màu đầu, màu cuối, trọng lực, cỡ hạt, có phải đám mềm không.
-const LOOKS: Dictionary[Kind, Array] = {
-	Kind.FIRE: [Color(1.0, 0.8, 0.35, 0.95), Color(0.95, 0.25, 0.05, 0.0), 1.6, 0.5, true],
-	Kind.SMOKE: [Color(0.36, 0.33, 0.32, 0.5), Color(0.5, 0.48, 0.47, 0.0), 1.3, 0.5, true],
-	Kind.STEAM: [Color(1.0, 1.0, 1.0, 0.6), Color(1.0, 1.0, 1.0, 0.0), 1.5, 0.6, true],
-	Kind.WATER: [Color("bfe6ee"), Color("8fd0e2"), -5.0, 0.16, false],
-	Kind.ICE: [Color("e4f7ff"), Color("9ed8f0"), -6.0, 0.18, false],
-	Kind.SPARK: [Color(1.0, 0.97, 0.6, 1.0), Color(1.0, 0.8, 0.2, 0.0), 0.0, 0.36, true],
-	Kind.WIND: [Color(0.93, 1.0, 0.95, 0.5), Color(0.8, 0.95, 0.88, 0.0), 0.2, 0.6, true],
-	Kind.DUST: [Color(0.72, 0.58, 0.42, 0.7), Color(0.78, 0.66, 0.5, 0.0), 0.4, 0.6, true],
-	Kind.LEAF: [Color("7cc457"), Color("e8b64c"), -1.6, 0.17, false],
-	Kind.GLOW: [Color(1.0, 0.95, 0.7, 0.9), Color(1.0, 0.85, 0.45, 0.0), 0.3, 0.45, true],
-	Kind.SHADE: [Color(0.27, 0.2, 0.42, 0.75), Color(0.2, 0.15, 0.32, 0.0), 0.7, 0.6, true],
-	Kind.HEART: [Color(0.96, 0.3, 0.42, 1.0), Color(1.0, 0.45, 0.55, 0.0), 0.8, 0.34, true],
+## Vẻ của một loại hạt. Cục hơi (PUFF) mòn dần rồi hết; các hạt khác nhỏ dần.
+class Look extends RefCounted:
+	var bit: FxLibrary.Bit
+	var from: Color
+	var to: Color
+	var pull: float
+	var size: float
+
+	func _init(p_bit: FxLibrary.Bit, p_from: Color, p_to: Color, p_pull: float, p_size: float) -> void:
+		bit = p_bit
+		from = p_from
+		to = Color(p_to, 0.0)
+		pull = p_pull
+		size = p_size
+
+static var LOOKS: Dictionary[Kind, Look] = {
+	Kind.FIRE: Look.new(FxLibrary.Bit.DROP, Color("ffd25e"), Color("f0531f"), 1.6, 0.24),
+	Kind.SMOKE: Look.new(FxLibrary.Bit.PUFF, Color("7b6a66"), Color("a89a94"), 1.3, 0.42),
+	Kind.STEAM: Look.new(FxLibrary.Bit.PUFF, Color("f7fbfb"), Color("ffffff"), 1.5, 0.5),
+	Kind.WATER: Look.new(FxLibrary.Bit.DOT, Color("bfe6ee"), Color("8fd0e2"), -5.0, 0.18),
+	Kind.ICE: Look.new(FxLibrary.Bit.SHARD, Color("e4f7ff"), Color("9ed8f0"), -6.0, 0.32),
+	Kind.SPARK: Look.new(FxLibrary.Bit.SHARD, Color("fff59a"), Color("ffcc33"), 0.0, 0.3),
+	Kind.WIND: Look.new(FxLibrary.Bit.PUFF, Color("e4f7ea"), Color("c8ecd8"), 0.2, 0.42),
+	Kind.DUST: Look.new(FxLibrary.Bit.PUFF, Color("c9a878"), Color("d9bf97"), 0.4, 0.46),
+	Kind.LEAF: Look.new(FxLibrary.Bit.LEAF, Color("7cc457"), Color("e8b64c"), -1.6, 0.34),
+	Kind.GLOW: Look.new(FxLibrary.Bit.DOT, Color("fff0a8"), Color("ffd973"), 0.3, 0.16),
+	Kind.SHADE: Look.new(FxLibrary.Bit.PUFF, Color("5b4488"), Color("3f2f66"), 0.7, 0.44),
+	Kind.HEART: Look.new(FxLibrary.Bit.DOT, Color("f54d6b"), Color("ff738c"), 0.8, 0.34),
 }
 
-static var _soft: QuadMesh
-static var _bit: SphereMesh
 static var _love: QuadMesh
 
 
 func _init(kind: Kind, many: int, seconds: float, size: float) -> void:
-	var look: Array = LOOKS[kind]
-	var soft: bool = look[4]
-	mesh = _heart() if kind == Kind.HEART else _puff() if soft else _drop()
+	var look: Look = LOOKS[kind]
+	var puffy: bool = look.bit == FxLibrary.Bit.PUFF
+	mesh = _heart() if kind == Kind.HEART else FxPool.bit_mesh(look.bit)
 	amount = many
 	lifetime = seconds
 	one_shot = true
 	emitting = false
 	local_coords = false
-	gravity = Vector3(0, look[2], 0)
+	gravity = Vector3(0, look.pull, 0)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if kind != Kind.HEART:
+		angle_min = -180.0
+		angle_max = 180.0
 	var ramp: Gradient = Gradient.new()
-	ramp.set_color(0, look[0])
-	ramp.set_color(1, look[1])
+	ramp.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	ramp.colors = PackedColorArray([look.from, look.from.lerp(Color(look.to, 1.0), 0.6), look.to])
 	color_ramp = ramp
-	scale_amount_min = (look[3] as float) * size * 0.6
-	scale_amount_max = (look[3] as float) * size
+	# Vài hạt to, nhiều hạt nhỏ, để không đều như chấm bi.
+	scale_amount_min = look.size * size * 0.4
+	scale_amount_max = look.size * size
 	var grow: Curve = Curve.new()
-	grow.add_point(Vector2(0, 0.45 if soft else 1.0))
-	grow.add_point(Vector2(0.5, 1.0))
-	grow.add_point(Vector2(1, 1.25 if soft else 0.0))
 	grow.max_value = 1.25
+	grow.add_point(Vector2(0, 0.45 if puffy else 1.0))
+	grow.add_point(Vector2(0.4, 1.0))
+	grow.add_point(Vector2(1, 1.15 if puffy else 0.2))
 	scale_amount_curve = grow
-
-
-static func _puff() -> QuadMesh:
-	if _soft == null:
-		_soft = QuadMesh.new()
-		var spot: GradientTexture2D = GradientTexture2D.new()
-		spot.fill = GradientTexture2D.FILL_RADIAL
-		spot.fill_from = Vector2(0.5, 0.5)
-		spot.fill_to = Vector2(1.0, 0.5)
-		spot.gradient = Gradient.new()
-		spot.gradient.set_color(0, Color.WHITE)
-		spot.gradient.set_color(1, Color(1, 1, 1, 0))
-		var paint: StandardMaterial3D = StandardMaterial3D.new()
-		paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		paint.vertex_color_use_as_albedo = true
-		paint.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-		paint.billboard_keep_scale = true
-		paint.albedo_texture = spot
-		_soft.material = paint
-	return _soft
 
 
 static func _heart() -> QuadMesh:
 	if _love == null:
-		_love = _puff().duplicate() as QuadMesh
+		_love = FxPool.bit_mesh(FxLibrary.Bit.DOT).duplicate() as QuadMesh
 		var paint: StandardMaterial3D = _love.material.duplicate()
 		var side: int = 48
 		var picture: Image = Image.create_empty(side, side, false, Image.FORMAT_RGBA8)
@@ -87,31 +82,17 @@ static func _heart() -> QuadMesh:
 	return _love
 
 
-static func _drop() -> SphereMesh:
-	if _bit == null:
-		_bit = SphereMesh.new()
-		_bit.radius = 0.5
-		_bit.height = 1.0
-		_bit.radial_segments = 6
-		_bit.rings = 3
-		var paint: StandardMaterial3D = StandardMaterial3D.new()
-		paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		paint.vertex_color_use_as_albedo = true
-		_bit.material = paint
-	return _bit
-
-
-## Luồng phun từ [param from] tới vừa quá [param to], kéo dài [param seconds].
-static func stream(parent: Node, kind: Kind, from: Vector3, to: Vector3, seconds: float) -> PrankFx:
+## Hạt lẻ bay dọc luồng phun từ [param from] tới [param to] trong [param seconds] giây.
+static func ride(parent: Node, kind: Kind, from: Vector3, to: Vector3, seconds: float) -> PrankFx:
 	var way: Vector3 = to - from
 	var life: float = 0.45
-	var fx: PrankFx = PrankFx.new(kind, 26, life, 0.8)
+	var fx: PrankFx = PrankFx.new(kind, 8, life, 0.9)
 	parent.add_child(fx)
 	fx.position = from
 	fx.direction = way.normalized()
-	fx.spread = 9.0
-	fx.initial_velocity_max = (way.length() + 0.3) / life
-	fx.initial_velocity_min = fx.initial_velocity_max * 0.8
+	fx.spread = 16.0
+	fx.initial_velocity_max = way.length() / life
+	fx.initial_velocity_min = fx.initial_velocity_max * 0.6
 	fx.gravity *= 0.3
 	fx.one_shot = false
 	fx.emitting = true
@@ -127,7 +108,9 @@ static func stream(parent: Node, kind: Kind, from: Vector3, to: Vector3, seconds
 static func burst(parent: Node, kind: Kind, at: Vector3, radius: float, many: int = 16, force: float = 1.6) -> PrankFx:
 	var fx: PrankFx = PrankFx.new(kind, many, 0.9, clampf(radius * 1.3, 0.6, 1.4))
 	parent.add_child(fx)
-	fx.position = at
+	# Nhích về phía máy quay để thân rồng to không nuốt mất cụm hạt.
+	var camera: Camera3D = fx.get_viewport().get_camera_3d()
+	fx.position = at + (camera.global_basis.z * radius * 1.6 if camera != null else Vector3.ZERO)
 	fx.explosiveness = 0.9
 	fx.direction = Vector3.UP
 	fx.spread = 100.0

@@ -20,12 +20,12 @@ void fragment() {
 		vec2 at = vec2(turn + t * 2.6 + seed, h * 1.15 - turn * 0.55 - t * 0.7);
 		float gust = texture(grain, at * vec2(1.0, 1.3)).r;
 		float thread = texture(grain, at * vec2(1.0, 4.0) + 0.37).r;
-		float band = smoothstep(0.42, 0.62, gust * 0.65 + thread * 0.35);
+		float band = smoothstep(0.5, 0.54, gust * 0.65 + thread * 0.35);
 		float own = band * (i == 0 ? 0.45 : 0.9);
 		// Mép ống dày hơn vì nhìn xiên qua lớp gió.
-		own = max(own, smoothstep(0.7, 1.0, abs(x)) * 0.5);
+		own = max(own, smoothstep(0.93, 0.95, abs(x)) * 0.6);
 		body = mix(body, 1.0, own);
-		hot = mix(hot, i == 0 ? 0.0 : smoothstep(0.55, 0.72, thread) * 0.8 + 0.2, own);
+		hot = mix(hot, i == 0 ? 0.0 : smoothstep(0.54, 0.58, thread) * 0.55 + 0.25, own);
 	}
 	body *= inside * smoothstep(1.0, 0.72, h) * smoothstep(0.0, 0.05, h) * life_ * color.a;
 	ALBEDO = mix(color.rgb, core.rgb, clamp(hot, 0.0, 1.0)) * body;

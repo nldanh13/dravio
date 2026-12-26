@@ -251,9 +251,8 @@ func _show_off(view: DragonView) -> void:
 		if view.held or view.clips().current_animation != "breathe":
 			return
 		var from: Vector3 = mouth(view)
-		var kind: PrankFx.Kind = STREAMS.get(view.model().element(), PrankFx.Kind.WIND)
 		_sounds.play_prank("puff", view)
-		PrankFx.stream(self, kind, from, from + view.basis.z * 1.8 + Vector3.UP * 0.35, POUR))
+		_spout(view, from, from + view.basis.z * 1.8 + Vector3.UP * 0.35))
 
 
 ## Lửa thích đốt rồng mộc; các hệ khác chọn con gần nhất khác hệ mình.
@@ -323,9 +322,13 @@ func _begin(joker: DragonView, victim: DragonView) -> void:
 
 func _pour(from: DragonView, to: DragonView) -> void:
 	_sounds.play_prank("puff", from)
-	PrankFx.stream(self, STREAMS.get(from.model().element(), PrankFx.Kind.WIND), mouth(from), _middle(to), POUR)
-	if from.model().element() == "lightning":
-		PrankBolt.strike(self, mouth(from), _middle(to))
+	_spout(from, mouth(from), _middle(to))
+
+
+## Luồng phun và vài hạt riêng của hệ bay dọc theo.
+func _spout(view: DragonView, from: Vector3, to: Vector3) -> void:
+	PrankStream.pour(self, view, to, POUR)
+	PrankFx.ride(self, STREAMS.get(view.model().element(), PrankFx.Kind.WIND), from, to, POUR)
 
 
 ## Mũi rồng theo dáng đang diễn.

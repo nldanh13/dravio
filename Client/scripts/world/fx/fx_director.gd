@@ -96,7 +96,7 @@ func _layer(move: BattleReplay.Move, layer: FxLibrary.Layer, kind: FxLibrary.Sty
 	var from: BattleActor = _actors[move.actor]
 	var seconds: float = maxf(0.12, layer.seconds * unit_seconds)
 	var delay: float = layer.delay * unit_seconds
-	var size: float = layer.size
+	var size: float = layer.size * kind.knobs["scale"]
 	if layer.reach:
 		size += from.position.distance_to(_furthest(move))
 	match layer.draw:
@@ -153,7 +153,7 @@ func _march(move: BattleReplay.Move, layer: FxLibrary.Layer, kind: FxLibrary.Sty
 		var way: Vector3 = _actors[target].ground() - from
 		for i: int in STEPS:
 			var foot: Vector3 = from + way * (0.24 + 0.22 * i)
-			var size: float = layer.size * (0.6 + 0.2 * i)
+			var size: float = layer.size * kind.knobs["scale"] * (0.6 + 0.2 * i)
 			var late: float = (layer.delay + layer.stagger * i) * unit_seconds
 			if layer.draw == "roll" or kind.signature == "blast":
 				_pool.blast(foot + Vector3(0, size * 0.3, 0), way, size * 1.5, kind, seconds, late)
@@ -172,7 +172,7 @@ func _breathe(move: BattleReplay.Move, figure: String, kind: FxLibrary.Style, se
 			var unit: BattleActor = _actors[target]
 			var end: Callable = func() -> Vector3: return from.muzzle().lerp(unit.center(), 1.0 / JET_CONTACT)
 			var long: float = from.muzzle().distance_to(unit.center()) / JET_CONTACT
-			_pool.breathe(figure, from.muzzle, end, clampf(long * 0.25, 1.0, 1.9), kind, seconds, delay)
+			_pool.breathe(figure, from.muzzle, end, clampf(long * 0.25, 1.0, 1.9) * kind.knobs["scale"], kind, seconds, delay)
 			_after(delay + seconds * 0.12, func() -> void: _pool.ride(from.muzzle(), unit.center(), kind, seconds * 0.4))
 		return
 	var mouth: Vector3 = from.muzzle()

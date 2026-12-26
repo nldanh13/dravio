@@ -81,6 +81,31 @@ func test_the_ground_lights_up_again_after_a_skill() -> void:
 	dusk.free()
 
 
+## Mọi núm chỉnh phải thật sự tới được shader hoặc dàn cảnh, và tệp không ghi số ngoài khoảng.
+func test_every_knob_turns_something() -> void:
+	var code: String = ""
+	for file: String in DirAccess.get_files_at("res://shaders/fx"):
+		if file.get_extension().begins_with("gdshader"):
+			code += FileAccess.get_file_as_string("res://shaders/fx/" + file)
+	for file: String in ["fx_director", "fx_pool"]:
+		code += FileAccess.get_file_as_string("res://scripts/world/fx/%s.gd" % file)
+	for knob: String in FxLibrary.KNOBS:
+		check(code.contains("uniform float %s " % knob) or code.contains("knobs[\"%s\"]" % knob), knob + " is used")
+	var rows: Dictionary = (load(FxLibrary.PATH) as JSON).data["styles"]
+	for id: String in rows:
+		for key: String in rows[id]:
+			check(FxLibrary.STYLE_KEYS.has(key) or FxLibrary.KNOBS.has(key), "%s knows %s" % [id, key])
+			if FxLibrary.KNOBS.has(key):
+				check(rows[id][key] >= FxLibrary.KNOBS[key][0] and rows[id][key] <= FxLibrary.KNOBS[key][1], "%s of %s in range" % [key, id])
+
+
+## Phòng thử lưu lại mà không chỉnh gì thì tệp không đổi một chữ.
+func test_the_lab_writes_the_file_back_as_it_was() -> void:
+	var text: String = FileAccess.get_file_as_string(FxLibrary.PATH)
+	var lab: GDScript = load("res://tools/fx_lab.gd")
+	equal(lab.call("written", JSON.parse_string(text)), text.replace("\r\n", "\n"), "same file")
+
+
 func test_particle_budget() -> void:
 	check(FxPool.EMITTERS <= 20 and FxPool.EMITTERS * FxPool.BITS_EACH <= 300, "low-end particle budget")
 

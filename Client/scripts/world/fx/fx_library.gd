@@ -9,6 +9,23 @@ const SPECIAL: PackedStringArray = ["signature", "mark", "gather", "dust", "rise
 const PLACES: PackedStringArray = ["caster", "target", "each", "middle", "mouth"]
 const KEYS: PackedStringArray = ["draw", "at", "size", "reach", "seconds", "delay", "stagger", "extra"]
 
+## Núm chỉnh của một phong cách: [nhỏ nhất, lớn nhất, mặc định]. Không ghi trong styles thì lấy mặc định.
+## Mỗi núm được đưa thẳng vào uniform cùng tên của mọi shader. Thêm núm mới: thêm một dòng ở đây và một uniform trong shader,
+## phòng thử tự hiện thanh kéo.
+const KNOBS: Dictionary[String, Array] = {
+	# Cỡ chung của mọi hình và cỡ hạt.
+	"scale": [0.5, 1.6, 1.0],
+	"bits": [0.3, 2.0, 1.0],
+	# Luồng phun: bề hẹp ở miệng, độ bung ở đích, tốc độ chảy.
+	"mouth": [0.02, 0.25, 0.05],
+	"spread": [0.15, 0.8, 0.46],
+	"flow": [0.3, 2.0, 1.0],
+	# Chất đất sét: viền sẫm dày hay mỏng, phần sáng nhiều hay ít.
+	"outline": [0.0, 0.15, 0.045],
+	"shine": [-0.3, 0.3, 0.0],
+}
+const STYLE_KEYS: PackedStringArray = ["color", "core", "heat", "bit", "pull", "rough", "form", "signature", "mark"]
+
 ## Nét riêng của từng nguyên tố trong shaders/fx/comet và residue; số thứ tự ở đây là uniform form.
 const FORMS: PackedStringArray = ["fire", "wood", "earth", "lightning", "water", "ice", "wind", "light", "dark"]
 
@@ -31,6 +48,7 @@ class Style extends RefCounted:
 	var form: int
 	var signature: String
 	var mark: String
+	var knobs: Dictionary[String, float] = {}
 
 class Layer extends RefCounted:
 	var draw: String
@@ -60,18 +78,27 @@ var _by_skill: Dictionary[String, String] = {}
 
 static func main() -> FxLibrary:
 	if _instance == null:
-		_instance = FxLibrary.new()
+		_instance = FxLibrary.new((load(PATH) as JSON).data)
 	return _instance
 
 
-func _init() -> void:
-	var root: Dictionary = (load(PATH) as JSON).data
+## Dùng bộ công thức khác thay cho tệp, cho phòng thử hiệu ứng.
+static func use(root: Dictionary) -> void:
+	_instance = FxLibrary.new(root)
+
+
+func _init(root: Dictionary) -> void:
 	figures.assign(root["figures"])
 	_by_skill.assign(root["skills"])
 	var rows: Dictionary = root["styles"]
 	for id: String in rows:
 		var row: Dictionary = rows[id]
 		var made: Style = Style.new()
+		for key: String in row:
+			if not STYLE_KEYS.has(key) and not KNOBS.has(key):
+				push_error("Unknown style key: " + key)
+		for knob: String in KNOBS:
+			made.knobs[knob] = clampf(row.get(knob, KNOBS[knob][2]), KNOBS[knob][0], KNOBS[knob][1])
 		made.color = Color(str(row["color"]))
 		made.core = Color(str(row["core"]))
 		made.heat = row.get("heat", 0.5)
@@ -90,12 +117,17 @@ func _init() -> void:
 		recipes[id] = recipe
 
 
+## Tên công thức mà một kỹ năng dùng.
+func recipe_id(skill_id: String) -> String:
+	return _by_skill.get(skill_id, PveCatalog.p1().skill(skill_id).shape)
+
+
 ## Chiêu phun từ miệng: người đánh giữ thế và người trúng bị ép suốt lúc luồng còn phun.
 func is_breath(skill_id: String) -> bool:
 	var skill: PveCatalog.Skill = PveCatalog.p1().skill(skill_id)
 	if skill == null:
 		return false
-	var plan: Recipe = recipes.get(_by_skill.get(skill_id, skill.shape))
+	var plan: Recipe = recipes.get(recipe_id(skill_id))
 	return plan != null and plan.has("breath")
 
 
@@ -110,7 +142,7 @@ func recipe(move: BattleReplay.Move, ranged: bool) -> Recipe:
 	var skill: PveCatalog.Skill = PveCatalog.p1().skill(move.skill_id)
 	if skill == null:
 		return recipes["shot" if ranged else "basic"]
-	return recipes[_by_skill.get(move.skill_id, skill.shape)]
+	return recipes[recipe_id(move.skill_id)]
 
 
 ## Kỹ năng hỗ trợ có màu theo tác dụng, đòn đánh theo nguyên tố của người ra đòn.

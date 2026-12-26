@@ -20,7 +20,7 @@ void fragment() {
 	star *= step(r, 0.7);
 	float drawn = smoothstep(0.0, 0.1, t * 1.7 - fract((a + 3.14159) / 6.28318));
 	body = (max(max(outer, inner), max(ticks, star * 0.8)) * drawn + 0.22 * smoothstep(1.0, 0.0, r)) * smoothstep(1.0, 0.8, t);
-	hot = max(outer, star) * 0.7 + t * 0.3;
+	hot = max(outer, star) * 0.35 + t * 0.2;
 	body = clamp(body, 0.0, 1.0) * color.a;
 	hot = clamp(hot, 0.0, 1.0);
 	// Màu đã nhân độ đục: phần nóng cộng thêm ánh sáng, phần còn lại che nền như thường.

@@ -13,7 +13,7 @@ void fragment() {
 	float fine = texture(grain, p * 0.8 - seed).r;
 	float spread = 0.88 * ease_out(min(t * 6.0, 1.0));
 	// Mép loang lổ, không tròn đều.
-	float patch_ = smoothstep(0.0, 0.22, spread - r - (cloud - 0.5) * 0.7);
+	float patch_ = smoothstep(0.0, 0.035, spread - r - (cloud - 0.5) * 0.7);
 	float fade = smoothstep(1.0, 0.5, t);
 	float body = 0.0;
 	float hot = 0.0;

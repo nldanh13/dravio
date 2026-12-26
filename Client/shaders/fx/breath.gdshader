@@ -6,6 +6,10 @@ render_mode unshaded, cull_disabled, depth_draw_never, blend_premul_alpha, shado
 // mỗi nguyên tố một dáng: lửa thành lưỡi, nước và gió thành dải, băng thành phiến, tối thành đốm mực, sét gãy khúc.
 uniform sampler2D grain : filter_linear, repeat_enable;
 uniform int form = 0;
+// Núm chỉnh theo phong cách, khai trong FxLibrary.KNOBS.
+uniform float mouth = 0.05;
+uniform float spread = 0.46;
+uniform float flow = 1.0;
 
 // Đốm tròn nối đuôi nhau từ miệng tới đích, to dần. Trả về khoảng cách vào trong, dương là trong.
 float blobs(vec2 p, float corner, float when) {
@@ -14,8 +18,8 @@ float blobs(vec2 p, float corner, float when) {
 		float own = float(i);
 		float luck = hash(vec2(own, floor(seed * 40.0)));
 		float way = fract(own / 16.0 + when * 1.5);
-		float size = mix(0.07, 0.3, way) * mix(0.7, 1.15, luck) * smoothstep(1.0, 0.86, way);
-		vec2 at = vec2(way * 3.15 + 0.05, (fract(luck * 7.3) - 0.5) * 0.62 * way);
+		float size = mix(mouth * 1.4, spread * 0.65, way) * mix(0.7, 1.15, luck) * smoothstep(1.0, 0.86, way);
+		vec2 at = vec2(way * 3.15 + 0.05, (fract(luck * 7.3) - 0.5) * 1.35 * spread * way);
 		vec2 q = p - at;
 		float a = atan(q.y, q.x) * corner / 6.28318 + luck * 4.0;
 		// corner = 0 thì tròn, lớn hơn thì là đa giác.
@@ -37,11 +41,11 @@ void fragment() {
 	vec2 p = vec2(x * 4.0, 1.0 - UV.y * 2.0);
 	float reach = clamp(x / 0.72, 0.0, 1.0);
 	// Hẹp bằng khe miệng ở gốc rồi mới bung nón; chụm tròn lại ngay sau mục tiêu.
-	float cone = mix(0.05, 0.46, pow(reach, 1.5));
+	float cone = mix(mouth, spread, pow(reach, 1.5));
 	cone *= sqrt(max(0.0, 1.0 - pow(max(x - 0.62, 0.0) / 0.19, 2.0)));
 	float front = t * 5.5;
 	float tail = smoothstep(0.62, 1.0, t) * 0.95;
-	float rush = t * 5.0;
+	float rush = t * 5.0 * flow;
 	float broad = texture(grain, vec2(p.x * 0.13 - rush * 0.2 + seed, p.y * 0.3 + seed)).r;
 	float fine = texture(grain, vec2(p.x * 0.24 - rush * 0.42 - seed, p.y * 0.62 - seed)).r;
 	float deep;
@@ -77,7 +81,7 @@ void fragment() {
 		deep = (cone * (0.42 + 0.3 * abs(sin(p.x * 1.7 - rush * 3.0))) - abs(p.y)) / max(cone, 0.05);
 		tone = deep * 1.6 + 0.1;
 	} else if (form == 8 || form == 2 || form == 5) {
-		deep = blobs(p, form == 8 ? 0.0 : form == 2 ? 5.0 : 4.0, t);
+		deep = blobs(p, form == 8 ? 0.0 : form == 2 ? 5.0 : 4.0, t * flow);
 		tone = deep * 1.6 + p.y / max(cone, 0.1) * 0.25 + 0.1;
 	} else {
 		// Lưỡi lửa bong ra ở hai mép, hai nhịp to nhỏ chồng nhau; càng gần đích càng bung.
