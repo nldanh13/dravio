@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://cpjyx58anti1t"
-valid=false
+path="res://.godot/imported/DRG_011.glb-10b62170f893a9fd92390105c6f3d51a.scn"
 
 [deps]
 
 source_file="res://art/dragons/DRG_011.glb"
+dest_files=["res://.godot/imported/DRG_011.glb-10b62170f893a9fd92390105c6f3d51a.scn"]
 
 [params]
 
