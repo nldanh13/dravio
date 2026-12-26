@@ -89,6 +89,7 @@ Công thức chiêu, phong cách nguyên tố và hình vẽ tách riêng; cách
 ## Sửa giao diện
 
 - Hình dáng nút, thẻ, cửa sổ nằm ở `tools/build_theme.gd`, màu ở `scripts/ui/palette.gd`. Sửa xong chạy `godot --headless --path Client -s res://tools/build_theme.gd`.
+- Nền có chiều sâu là `scripts/ui/painted_box.gd` (chuyển sắc, vệt sáng, chân nổi, vân gỗ), vẽ bằng nét nên không cần ảnh. Vân gỗ sinh bằng `tools/build_skin.gd`. Huy hiệu tiêu đề của từng màn ở `scripts/ui/crest.gd`, phông trời ở `scripts/ui/vista.gd`.
 - Mỗi màn nhiều nhất một nút vàng (`PrimaryButton`). Vùng chạm tối thiểu 64 × 64 px ở khung 1280 × 720.
 - Chuyển động phản hồi đi qua `scripts/ui/juice.gd`, tự tắt khi bật Giảm chuyển động. Màn trống dùng `UiKit.empty`, phần thưởng dùng `UiKit.reward_flow`.
 - Lượt chơi `--ui` và `--pve` đo bố cục ở mỗi điểm chụp và báo dòng `LAYOUT` khi nút ra khỏi màn hình, đè nhau, quá nhỏ hoặc chữ bị cắt mất.

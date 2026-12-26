@@ -6,7 +6,7 @@ extends RefCounted
 const INK: Color = Palette.TEXT
 const EDGE: int = 3
 const ERROR_INK: Color = Color("7d1f10")
-## Nút vẽ bằng ảnh được thay bằng viên phẳng có viền.
+## Màu mặt của những nút chuyển sắc mạnh, khi chỉ còn một màu phẳng.
 const FACES: Dictionary[String, Color] = {"PrimaryButton": Palette.HONEY, "RoundButton": Palette.PANEL}
 
 static var _on: bool = false
@@ -68,12 +68,10 @@ static func _solid(old: StyleBox, type: String, id: String) -> StyleBoxFlat:
 	var box: StyleBoxFlat = null
 	if old is StyleBoxFlat:
 		box = old.duplicate()
-	elif old is StyleBoxTexture and FACES.has(type):
-		box = StyleBoxFlat.new()
-		box.bg_color = Palette.SHUT if id == "disabled" else FACES[type].darkened(0.12) if id.contains("pressed") else FACES[type]
-		box.set_corner_radius_all(100 if type == "RoundButton" else 24)
-		for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-			box.set_content_margin(side, old.get_content_margin(side))
+	elif old is PaintedBox:
+		box = (old as PaintedBox).plain()
+		if FACES.has(type):
+			box.bg_color = FACES[type].darkened(0.12) if id.contains("pressed") else FACES[type]
 	else:
 		return null
 	box.bg_color.a = 1.0

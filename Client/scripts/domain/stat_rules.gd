@@ -36,14 +36,14 @@ static func after(state: IslandState, dragon: DragonState, item: GearState) -> i
 ## Chỉ số sau khi tiến hóa theo [param node]: hình mới là phần thân rồng nên cộng trước trang bị, và các bậc cộng dồn
 ## trên thân gốc (D08-Detail §4.1). -1 nếu chưa tính được.
 static func evolved(dragon: DragonState, node: Catalog.Evolution, stat: String) -> int:
-	if dragon.stats == null or dragon.stats.body.is_empty() or dragon.form != node.from or not node.gains.has(stat):
+	if dragon.stats == null or dragon.stats.body.is_empty() or not node.gains.has(stat) or dragon.form != node.from and not EvolutionRules.is_switch(dragon, node):
 		return -1
 	var body: int = dragon.stats.body[stat]
 	var base: int = body + dragon.stats.gear[stat]
 	var had: int = EvolutionRules.gained(dragon.form, stat)
 	# Máy chủ cộng từ thân gốc; ở đây chỉ biết thân đã cộng các bậc trước.
 	var plain: int = body if had == 0 else roundi(body * 100.0 / (100 + had))
-	return total(dragon.stats, stat) * (base - body + plain + plain * (had + node.gains[stat]) / 100) / base if base > 0 else -1
+	return total(dragon.stats, stat) * (base - body + plain + plain * EvolutionRules.gained(node.id, stat) / 100) / base if base > 0 else -1
 
 
 ## Đúng tuyệt đối khi không có phần cộng theo phần trăm nào, kể cả của hình đang có; nếu có thì lệch nhiều nhất vài điểm vì làm tròn.

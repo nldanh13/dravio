@@ -2,12 +2,17 @@ class_name EvolutionRules
 extends RefCounted
 ## Ba bậc tiến hóa đầu (D08-Detail, S38): mỗi lần một rồng, không tăng tốc, hủy nhận lại một nửa tài nguyên và đủ vật phẩm.
 ## Cấp, EXP, kỹ năng và kích thước giữ nguyên; hình mới cộng chỉ số và nâng trần cấp.
+## Đổi sang nhánh kia cùng bậc tốn nửa giá bậc đó. Cả đời mỗi rồng có số lượt giới hạn, mở thêm bằng Tinh hoa (D08-Detail §5, §6).
 
 const START: String = "UI_evolve_confirm"
 const CANCEL: String = "UI_evolve_cancel"
 const CLAIM: String = "UI_evolve_claim"
 const QUEUE: String = "evolve.queue"
 const UNQUEUE: String = "evolve.unqueue"
+const SWITCH: String = "UI_evolve_change_branch"
+const EXTEND: String = "UI_evolve_add_attempt"
+const SWITCH_SECONDS: int = 12 * 3600
+const SWITCH_REST_DAYS: int = 7
 const QUEUE_SLOTS: String = "evolution_queue_slots"
 const QUEUE_BASE: int = 1
 const QUEUE_MAX: int = 3
@@ -67,6 +72,12 @@ static func is_open(node: Catalog.Evolution, state: IslandState) -> bool:
 	return state.third_forms_enabled
 
 
+## Số bậc còn lên được sau hình này trên máy chủ này.
+static func tiers_ahead(node: Catalog.Evolution, state: IslandState) -> int:
+	var next: Catalog.Evolution = following(node.id)
+	return 0 if next == null or not is_open(next, state) else 1 + tiers_ahead(next, state)
+
+
 ## Số lần rồng đã tiến hóa.
 static func steps(dragon: DragonState) -> int:
 	return 0 if dragon.form.is_empty() else Catalog.p1().evolution(dragon.form).tier
@@ -91,25 +102,42 @@ static func name_of(node_id: String) -> String:
 	return I18n.name_of(Catalog.p1().evolution(node_id).name)
 
 
-static func cost(node: Catalog.Evolution) -> Dictionary[String, int]:
+## Hình cùng bậc ở nhánh kia; null khi rồng chưa tiến hóa.
+static func other_branch(dragon: DragonState) -> Catalog.Evolution:
+	for node: Catalog.Evolution in Catalog.p1().evolutions:
+		if node.species_id == dragon.species_id and is_switch(dragon, node):
+			return node
+	return null
+
+
+## Từ hình đang có sang [param node] là đổi nhánh chứ không phải lên bậc.
+static func is_switch(dragon: DragonState, node: Catalog.Evolution) -> bool:
+	return not dragon.form.is_empty() and node.id != dragon.form and node.tier == steps(dragon)
+
+
+## [param change]: giá đổi nhánh, bằng nửa giá của bậc.
+static func cost(node: Catalog.Evolution, change: bool = false) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
 	var row: Dictionary = _tier(node.tier)["cost"]
 	for id: String in row:
-		out[id] = int(row[id])
+		out[id] = int(row[id]) / (2 if change else 1)
 	return out
 
 
 ## Vật phẩm phải bỏ ra cùng với tài nguyên; hủy thì nhận lại đủ.
-static func items(node: Catalog.Evolution) -> Dictionary[String, int]:
+## Một món không chia đôi được nên đổi nhánh không lấy vật phẩm.
+static func items(node: Catalog.Evolution, change: bool = false) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
+	if change:
+		return out
 	var row: Dictionary = _tier(node.tier).get("items", {})
 	for id: String in row:
 		out[id] = int(row[id])
 	return out
 
 
-static func refund(node: Catalog.Evolution) -> Dictionary[String, int]:
-	var out: Dictionary[String, int] = cost(node)
+static func refund(node: Catalog.Evolution, change: bool = false) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = cost(node, change)
 	for id: String in out:
 		out[id] /= 2
 	return out
@@ -137,20 +165,34 @@ static func _gift(kind: Reward.Kind, id: String, qty: int) -> Reward:
 	return out
 
 
-static func seconds(node: Catalog.Evolution) -> int:
-	return int(_tier(node.tier)["seconds"])
+static func seconds(node: Catalog.Evolution, change: bool = false) -> int:
+	return SWITCH_SECONDS if change else int(_tier(node.tier)["seconds"])
 
 
 static func cap_bonus() -> int:
 	return int(_rules()["cap"])
 
 
-static func attempts() -> int:
-	return int(_rules()["attempts"])
+## Tổng số lượt cả đời của con rồng này, gồm cả lượt đã mở thêm.
+static func attempts(dragon: DragonState) -> int:
+	return int(_rules()["attempts"]) + dragon.extra_tries
 
 
 static func attempts_left(dragon: DragonState) -> int:
-	return attempts() - steps(dragon)
+	return attempts(dragon) - steps(dragon) - dragon.switches
+
+
+## Số lượt mở thêm nhiều nhất cho mỗi rồng.
+static func extra_max() -> int:
+	return int(_rules()["extra"])
+
+
+static func essence() -> String:
+	return _rules()["essence"]
+
+
+static func can_extend(dragon: DragonState, state: IslandState) -> bool:
+	return state.branches_enabled and dragon.extra_tries < extra_max()
 
 
 static func level_cap(dragon: DragonState) -> int:
@@ -171,10 +213,14 @@ static func needs(dragon: DragonState, node: Catalog.Evolution, state: IslandSta
 		Need.new("level", I18n.t("ui.evo.need.level", {"n": str(level)}), _met(dragon.level >= level)),
 		Need.new("age", I18n.t("ui.evo.need.adult" if age == DragonState.Age.ADULT else "ui.evo.need.age"), _met(dragon.age >= age)),
 	]
-	if not node.gene.is_empty():
-		var fit: Met = _fits(dragon, node)
+	# Bậc hai không đòi gen riêng, nhưng muốn sang nhánh này thì phải đủ gen đã mở ra nó từ bậc đầu.
+	var gene: Catalog.Evolution = node
+	while is_switch(dragon, node) and gene.gene.is_empty() and not gene.from.is_empty():
+		gene = Catalog.p1().evolution(gene.from)
+	if not gene.gene.is_empty():
+		var fit: Met = _fits(dragon, gene)
 		out.append(Need.new("gene", I18n.t("ui.evo.need.gene_unknown" if fit == Met.UNKNOWN else "ui.evo.need.gene",
-				{"name": GeneRules.name_of(node.gene), "n": str(node.least)}), fit))
+				{"name": GeneRules.name_of(gene.gene), "n": str(gene.least)}), fit))
 	var skill: int = int(_tier(node.tier)["skill"])
 	if skill > 0:
 		out.append(Need.new("skill", I18n.t("ui.evo.need.skill", {"n": str(skill)}), _met(dragon.skills.any(func(known: DragonState.Skill) -> bool: return known.level >= skill))))
@@ -246,26 +292,39 @@ static func finished(state: IslandState, now: int) -> Array[Running]:
 
 ## Lý do chưa bắt đầu được, rỗng nếu được. Yêu cầu chưa đạt đã nằm trong danh sách nên chỉ khóa nút, không nhắc lại.
 static func reason(dragon: DragonState, node: Catalog.Evolution, state: IslandState) -> String:
+	var change: bool = is_switch(dragon, node)
+	if attempts_left(dragon) < 1:
+		return I18n.error_text("NO_EVOLUTION_ATTEMPT")
+	if change and must_wait(state):
+		return I18n.t("ui.evo.switch.busy")
 	if must_wait(state):
 		if state.evolution_queue.size() >= queue_capacity(state):
 			return I18n.t("ui.evo.queue_full", {"n": str(queue_capacity(state))})
 	elif dragon.task != null:
 		return I18n.error_text("DRAGON_BUSY")
-	return shortage(node, state)
+	return shortage(node, state, change)
 
 
 ## Còn thiếu gì để trả giá, rỗng nếu đủ; thiếu tài nguyên thì nói trước, đủ rồi mới tới vật phẩm.
-static func shortage(node: Catalog.Evolution, state: IslandState) -> String:
-	var short: String = BuildRules.missing_text(cost(node), state)
-	var price: Dictionary[String, int] = items(node)
+static func shortage(node: Catalog.Evolution, state: IslandState, change: bool = false) -> String:
+	var short: String = BuildRules.missing_text(cost(node, change), state)
+	var price: Dictionary[String, int] = items(node, change)
 	for id: String in price:
 		if short.is_empty() and state.item_count(id) < price[id]:
 			short = I18n.t("ui.bld.short", {"what": "%d %s" % [price[id] - state.item_count(id), I18n.name_of(Catalog.p1().item(id).name)]})
 	return short
 
 
-static func can_start(dragon: DragonState, node: Catalog.Evolution, state: IslandState) -> bool:
-	return is_open(node, state) and dragon.form == node.from and reason(dragon, node, state).is_empty() and \
+## Còn bao nhiêu giây nữa mới được đổi nhánh lại, 0 nếu được ngay.
+static func switch_wait(dragon: DragonState, now: int) -> int:
+	return maxi(0, dragon.next_switch_at - now)
+
+
+static func can_start(dragon: DragonState, node: Catalog.Evolution, state: IslandState, now: int = 0) -> bool:
+	var way: bool = dragon.form == node.from
+	if is_switch(dragon, node):
+		way = state.branches_enabled and switch_wait(dragon, now) == 0
+	return is_open(node, state) and way and reason(dragon, node, state).is_empty() and \
 			needs(dragon, node, state).all(func(need: Need) -> bool: return need.met != Met.NO)
 
 
