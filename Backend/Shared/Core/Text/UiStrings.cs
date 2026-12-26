@@ -1,6 +1,6 @@
 using System;
 
-namespace Dravio.Core.Text
+namespace WingsToLight.Core.Text
 {
     /// <summary>
     /// Chuỗi giao diện cho khung UI. Khóa trùng gói GameData phải giữ đúng VI/EN.
@@ -292,8 +292,8 @@ namespace Dravio.Core.Text
             add("ui.local_p1.quote.InstanceLimit", "Đã đủ số công trình loại này được phép ở cấp Nhà chính hiện tại.", "The current Main Hall level already has the allowed number of this building type.");
             add("ui.local_p1.quote.UnpublishedConstruction", "Có công trình đang xây chưa có đủ thông tin trong dữ liệu đảo. Đồng bộ sau khi công việc hoàn tất rồi xem lại giá.", "A building under construction is not fully described in the island state yet. Refresh after it finishes, then review the price.");
             add("ui.local_p1.quote.LevelUnavailable", "Chưa có giá đã kiểm tra cho cấp này. Không thể xác nhận nâng cấp.", "No checked price is available for this level. The upgrade cannot be confirmed.");
-            add("ui.local_diag.title", "DRAVIO — LOCAL (Editor / disposable)", "DRAVIO — LOCAL (Editor / disposable)");
-            add("ui.local_diag.setup", "Để dùng backend local, dừng Play và chọn Dravio → Local Tutorial Bridge.", "To use the local backend, stop Play and choose Dravio → Local Tutorial Bridge.");
+            add("ui.local_diag.title", "WINGS TO LIGHT — LOCAL (Editor / disposable)", "WINGS TO LIGHT — LOCAL (Editor / disposable)");
+            add("ui.local_diag.setup", "Để dùng backend local, dừng Play và chọn Wings to Light → Local Tutorial Bridge.", "To use the local backend, stop Play and choose Wings to Light → Local Tutorial Bridge.");
             add("ui.local_diag.demo", "Chọn đảo cá nhân và dừng Play", "Select my island and stop Play");
             add("ui.local_diag.play_again", "Nhấn Play lần nữa để mở đảo cá nhân.", "Press Play again to open your island.");
             add("ui.campaign.invite_title", "Vào vương quốc thử nghiệm", "Join the test realm");

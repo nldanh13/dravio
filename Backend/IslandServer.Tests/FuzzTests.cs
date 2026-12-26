@@ -1,9 +1,9 @@
 using System.Text;
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
 
-namespace Dravio.IslandServer.Tests;
+namespace WingsToLight.IslandServer.Tests;
 
 // Seeded fuzzing of what an island process parses and executes. One process
 // owns one island and one thread serializes every command (RoomWorker), so the
@@ -11,7 +11,7 @@ namespace Dravio.IslandServer.Tests;
 // what remains is an unexpected exception that marks the session failed. The
 // frame decoder may only refuse; game rules may only accept or reject.
 //
-// Longer local run: DRAVIO_FUZZ_ITERATIONS=200000 DRAVIO_FUZZ_SEED=7 dotnet ...Tests.dll
+// Longer local run: WINGS_FUZZ_ITERATIONS=200000 WINGS_FUZZ_SEED=7 dotnet ...Tests.dll
 internal static class FuzzTests
 {
     static void Require(bool ok, string message)
@@ -24,8 +24,8 @@ internal static class FuzzTests
 
     internal static void Run()
     {
-        int iterations = Setting("DRAVIO_FUZZ_ITERATIONS", 4000);
-        int seed = Setting("DRAVIO_FUZZ_SEED", 20261221);
+        int iterations = Setting("WINGS_FUZZ_ITERATIONS", 4000);
+        int seed = Setting("WINGS_FUZZ_SEED", 20261221);
         Frames(new Random(seed), iterations * 5, seed);
         Commands(new Random(seed + 1), iterations, seed);
         Console.WriteLine($"PASS fuzz frames and commands (seed {seed}, {iterations} commands)");

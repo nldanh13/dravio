@@ -9,7 +9,7 @@ Văn bản tự do và ảnh do người chơi gửi cần kiểm duyệt, lưu 
 
 ## Quyết định
 - Phiếu hỗ trợ chỉ có danh mục cố định (`account`, `progress`, `connection`, `other`). Không nhận văn bản, email, mã máy, biên nhận thanh toán hay log thô. Hết hạn sau 30 ngày.
-- Chat liên minh mặc định chỉ có câu dựng sẵn, tối đa 3 lần trong 10 giây. `DRAVIO_REALM_CHAT=private` mở văn bản 200 ký tự với bộ lọc cơ bản, chỉ cho nhóm kín đã thống nhất cách quản lý.
+- Chat liên minh mặc định chỉ có câu dựng sẵn, tối đa 3 lần trong 10 giây. `WINGS_REALM_CHAT=private` mở văn bản 200 ký tự với bộ lọc cơ bản, chỉ cho nhóm kín đã thống nhất cách quản lý.
 - Không có tải ảnh đại diện hay cờ do người chơi tạo.
 
 ## Đừng gỡ nếu chưa

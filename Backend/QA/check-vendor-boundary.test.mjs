@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { checkVendorBoundary } from './check-vendor-boundary.mjs';
 
 test('vendor SDKs and outbound calls stay inside providers/', t => {
-  const dir = mkdtempSync(join(tmpdir(), 'dravio-vendor-qa-'));
+  const dir = mkdtempSync(join(tmpdir(), 'wings-vendor-qa-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const write = (path, value) => { mkdirSync(dirname(join(dir, path)), { recursive: true }); writeFileSync(join(dir, path), value); };
   const policy = { servers: ['Srv'], providers_dir: 'Srv/providers', infrastructure: ['pg'], provider_packages: ['vendor-push'],

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Dravio.Domain.Presenters;
+using WingsToLight.Domain.Presenters;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     public sealed class PveStageDef
     {

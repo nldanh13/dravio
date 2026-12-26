@@ -1,10 +1,10 @@
-using Dravio.Core.Text;
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
-using Dravio.IslandServer;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
+using WingsToLight.IslandServer;
 
-namespace Dravio.QA.Playtester;
+namespace WingsToLight.QA.Playtester;
 
 /// <summary>
 /// Phá game: seeded abuse of the real server process. The books in <see cref="Island"/> are checked after

@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {checkAdFree} from './check-ad-free.mjs';
 test('detects bundled ad add-ons, Gradle dependencies and advertising ID permission',t=>{
- const dir=mkdtempSync(join(tmpdir(),'dravio-ad-qa-'));
+ const dir=mkdtempSync(join(tmpdir(),'wings-ad-qa-'));
  t.after(()=>rmSync(dir,{recursive:true,force:true}));
  mkdirSync(join(dir,'scripts'));mkdirSync(join(dir,'android'));mkdirSync(join(dir,'.godot'));
  const write=(path,value)=>writeFileSync(join(dir,path),value);

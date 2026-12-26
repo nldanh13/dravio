@@ -1,9 +1,9 @@
 using System.Linq;
 using System.Text.RegularExpressions;
-using Dravio.Core.Text;
+using WingsToLight.Core.Text;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     public class LocTests
     {
@@ -34,20 +34,20 @@ namespace Dravio.Tests
                 Assert.IsTrue(Loc.Has("ui.sync_error.title." + code));
                 Assert.AreNotEqual(Loc.Get("error.BATTLE_BUSY", lang), Loc.Get("error.BATTLE_ABORTED", lang));
                 Assert.AreEqual(lang == Lang.Vi ? "Đồng bộ lại" : "Sync State", Loc.Get(key + ".cta", lang));
-                Assert.IsTrue(Dravio.Domain.Presenters.SystemPresenter.IsSyncModal(code));
+                Assert.IsTrue(WingsToLight.Domain.Presenters.SystemPresenter.IsSyncModal(code));
             }
         }
 
         [Test]
         public void Takeover_and_offline_frames_cannot_open_writes_or_change_wallet()
         {
-            var state = new Dravio.Core.Network.GameState();
+            var state = new WingsToLight.Core.Network.GameState();
             var snapshot = BattleTestData.Snapshot();
-            Assert.IsTrue(state.Apply(new Dravio.Core.Network.LocalTransportFrame
+            Assert.IsTrue(state.Apply(new WingsToLight.Core.Network.LocalTransportFrame
             { HasSnapshot = true, Snapshot = snapshot, CanStart = true }));
             foreach (bool takeover in new[] { true, false })
             {
-                Assert.IsTrue(state.Apply(new Dravio.Core.Network.LocalTransportFrame
+                Assert.IsTrue(state.Apply(new WingsToLight.Core.Network.LocalTransportFrame
                 { TakeoverRequired = takeover, Pending = true, Status = takeover ? "takeover_required" : "offline" }));
                 Assert.IsFalse(state.CanWrite);
                 Assert.IsFalse(state.Allows("battle.resolve"));
@@ -55,7 +55,7 @@ namespace Dravio.Tests
                 Assert.IsTrue(state.Pending);
                 Assert.AreEqual(snapshot.Revision, state.Snapshot.Revision);
                 Assert.AreEqual(snapshot.Wallet.Select(x => x.Amount), state.Snapshot.Wallet.Select(x => x.Amount));
-                Assert.IsFalse(state.Apply(new Dravio.Core.Network.LocalTransportFrame
+                Assert.IsFalse(state.Apply(new WingsToLight.Core.Network.LocalTransportFrame
                 { HasSnapshot = true, Snapshot = snapshot, CanStart = true, Pending = true, TakeoverRequired = takeover }));
                 Assert.IsFalse(state.CanWrite);
             }

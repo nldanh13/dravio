@@ -24,7 +24,7 @@ export async function disposableDatabase(){
  const env={...process.env};
  for(const k of Object.keys(env))if(k.startsWith('PG'))delete env[k];
  Object.assign(env,{PGHOST:db.hostname.replace(/^\[|\]$/g,''),PGPORT:db.port,PGDATABASE:'postgres',PGUSER:'postgres',
-  PGPASSWORD:decodeURIComponent(db.password),PGSSLMODE:'disable',PGCONNECT_TIMEOUT:'5',PGAPPNAME:'dravio_http_fixture'});
+  PGPASSWORD:decodeURIComponent(db.password),PGSSLMODE:'disable',PGCONNECT_TIMEOUT:'5',PGAPPNAME:'wings_http_fixture'});
  const args=['-X','-qAt','-v','ON_ERROR_STOP=1','-v','VERBOSITY=terse'];
  const sql=async q=>(await exec('psql',[...args,'-c',q],{env,timeout:90000,maxBuffer:4*MAX})).stdout.trim();
  // Keep transaction open until candidate response passes the exact wire validator.

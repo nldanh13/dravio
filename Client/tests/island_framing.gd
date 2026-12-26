@@ -69,7 +69,7 @@ func _ready() -> void:
 
 
 func _check_isolated_island() -> void:
-	var profile := OS.get_environment("DRAVIO_FRAMING_PROFILE")
+	var profile := OS.get_environment("WINGS_FRAMING_PROFILE")
 	if not profile.is_empty():
 		if ProjectSettings.globalize_path("user://").trim_suffix("/") != profile:
 			_check(false, "Sai thư mục hồ sơ thử đảo")

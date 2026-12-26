@@ -2,9 +2,9 @@ class_name ServerConfig
 extends RefCounted
 ## Địa chỉ và mã mời của máy chủ. Mã mời không nằm trong repo hay log: lấy từ biến môi trường hoặc người chơi dán vào.
 
-const URL_ENV: String = "DRAVIO_REALTIME_URL"
-const TOKEN_ENV: String = "DRAVIO_REALTIME_TOKEN"
-const URL_SETTING: String = "dravio/server/origins"
+const URL_ENV: String = "WINGS_REALTIME_URL"
+const TOKEN_ENV: String = "WINGS_REALTIME_TOKEN"
+const URL_SETTING: String = "wings/server/origins"
 ## Bản Android mang sẵn địa chỉ máy chủ; tools/build-android.mjs ghi tệp này lúc xuất rồi xóa.
 const BUILT_IN: String = "res://data/server_origins.txt"
 const SAVE_PATH: String = "user://server.cfg"

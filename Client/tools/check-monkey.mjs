@@ -13,7 +13,7 @@ import { clientRoot, runGodot, startServer } from './local-server.mjs';
 const live = process.argv[2] === '--live';
 const [commands = '800', seed = '1', text = '1'] = process.argv.slice(live ? 3 : 2);
 const botProject = ['run', '-c', 'Release', '--project', join(clientRoot, '..', 'Backend', 'IslandServer.Tests'), '--'];
-const work = mkdtempSync(join(tmpdir(), 'dravio-monkey-'));
+const work = mkdtempSync(join(tmpdir(), 'wings-monkey-'));
 const home = { XDG_DATA_HOME: join(work, 'home'), APPDATA: join(work, 'home') };
 async function playLive() {
   mkdirSync(home.XDG_DATA_HOME);
@@ -31,7 +31,7 @@ async function playLive() {
 function replay() {
   const frames = join(work, 'frames');
   const made = spawnSync('dotnet', [...botProject, '--fuzz'],
-    { stdio: 'inherit', env: { ...process.env, DRAVIO_FUZZ_FRAMES: frames, DRAVIO_FUZZ_ITERATIONS: commands, DRAVIO_FUZZ_SEED: seed } });
+    { stdio: 'inherit', env: { ...process.env, WINGS_FUZZ_FRAMES: frames, WINGS_FUZZ_ITERATIONS: commands, WINGS_FUZZ_SEED: seed } });
   if (made.status !== 0) throw Error('Bot máy chủ không chạy xong.');
   return runGodot(['--headless', 'res://tests/replay_fuzz.tscn', '--', frames, seed, text], home);
 }

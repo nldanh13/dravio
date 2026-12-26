@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Dravio.Core.Net
+namespace WingsToLight.Core.Net
 {
     // Primary + fallback realm origins ("https://a/,https://b/"). A carrier
     // with a broken IPv6 route can stall one name for many seconds; each

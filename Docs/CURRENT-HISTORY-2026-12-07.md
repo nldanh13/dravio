@@ -2,7 +2,7 @@
 
 Bản lưu nguyên văn từ commit 11f52f3f789e564e3657da925e97e5788728b3c6. Đọc [CURRENT](CURRENT.md) cho luật hiện hành. Không áp dụng nội dung bên dưới như lớp override hoặc catalog.
 
-# Dravio — CURRENT: luật và cấu hình triển khai (v1)
+# Wings to Light — CURRENT: luật và cấu hình triển khai (v1)
 
 **Baseline lập trình/test, không production.** [Manifest duy nhất](../GameData/implementation-profile.json) khóa profile, cờ, vai trò và blob từng catalog. [AGENTS](../AGENTS.md) hướng dẫn người và AI. Không tạo tầng ưu tiên thứ tám: đây là điểm vào và bản phân giải các ngoại lệ đã nhận diện; luật người dùng đã chốt không bị hạ quyền.
 
@@ -156,8 +156,8 @@ Sách trong túi tích lũy tới giá cố định 1/2/3/5 cho Lv2/3/4/5. Thanh
 ## SYSTEM_REVIEW_V2
 [Đặc tả](GDD-2.0/00-Product/SYSTEM-REVIEW-V2.md) bổ sung asset phase/animation metadata, offline pipeline plan, 25 HQ daily reward rows, 41 craft candidate rows, Academy 27 nodes/53 levels, market/chat/shop/expedition/CDN/support candidates. system_review_v2 là experiment, không import runtime; phase/subflags/production unchanged.
 
-## DRAVIO_READINESS_V3 — cổng chất lượng trước Alpha
-[Đặc tả](GDD-2.0/00-Product/DRAVIO-READINESS-V3.md) và `node GameData/check-release-readiness.mjs` phân biệt hồi quy với đủ điều kiện phát hành; `--require-alpha` phải fail khi thiếu evidence. Thử nghiệm PvE/kinh tế không thay catalog, flags, 10 Hz, 64 KiB, sàn HQ25 hay quyền production. API audit, catalog distribution, region benchmark, replay, art, E1, trải nghiệm, privacy và integration là các gate cần chứng minh. Merge tài liệu không duyệt runtime, chi phí hoặc rollout.
+## WINGS_READINESS_V3 — cổng chất lượng trước Alpha
+[Đặc tả](GDD-2.0/00-Product/WINGS-READINESS-V3.md) và `node GameData/check-release-readiness.mjs` phân biệt hồi quy với đủ điều kiện phát hành; `--require-alpha` phải fail khi thiếu evidence. Thử nghiệm PvE/kinh tế không thay catalog, flags, 10 Hz, 64 KiB, sàn HQ25 hay quyền production. API audit, catalog distribution, region benchmark, replay, art, E1, trải nghiệm, privacy và integration là các gate cần chứng minh. Merge tài liệu không duyệt runtime, chi phí hoặc rollout.
 
 
 ## P1 wire / international readiness — design-only, merged #84/#85
@@ -174,6 +174,6 @@ Sách trong túi tích lũy tới giá cố định 1/2/3/5 cho Lv2/3/4/5. Thanh
 - Reconnect offline model now preserves the session-replaced barrier against delayed network callbacks, rejects stale snapshots and other UID responses, requires explicit verified session transition, keeps same unresolved request for same UID, clears prior view on account change. Not an Android client or real auth test.
 - See [P1 closure ledger](GDD-2.0/00-Product/P1-CLOSURE-V1.md) for what is resolved at design level versus evidence required before activation. No Unity, backend, migration, production, balance or phase changes.
 
-## DRAVIO_LEAGUE_V1 — seasonal rank candidate
+## WINGS_LEAGUE_V1 — seasonal rank candidate
 
-[Design](GDD-2.0/04-Business-LiveOps/DRAVIO-LEAGUE-V1.md) and [candidate config](../GameData/design/dravio-league-v1.json): five HQ divisions, seven rank tiers, 28-day season, logical competition pools, permanent ownership and cosmetic-only rank rewards. HQ5 minimum, P3 disabled; P0–P2 remain solo. Separate from D14 raid/loot, no manifest promotion, no production or extra infrastructure. Offline boundary checks only; thresholds/matchmaking/engine/retention need evidence.
+[Design](GDD-2.0/04-Business-LiveOps/WINGS-LEAGUE-V1.md) and [candidate config](../GameData/design/wings-league-v1.json): five HQ divisions, seven rank tiers, 28-day season, logical competition pools, permanent ownership and cosmetic-only rank rewards. HQ5 minimum, P3 disabled; P0–P2 remain solo. Separate from D14 raid/loot, no manifest promotion, no production or extra infrastructure. Offline boundary checks only; thresholds/matchmaking/engine/retention need evidence.

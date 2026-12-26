@@ -45,17 +45,17 @@ function integer(env, name, fallback, min, max) {
   return Number(value);
 }
 
-// DRAVIO_PROVIDER_<PORT>=primary,fallback selects an ordered chain. Unknown
+// WINGS_PROVIDER_<PORT>=primary,fallback selects an ordered chain. Unknown
 // names stop the host at startup instead of silently running without a vendor.
 export function createProviders({ env = process.env, adapters = ADAPTERS, onEvent, now, ...context } = {}) {
   const shared = {
-    failures: integer(env, 'DRAVIO_PROVIDER_FAILURES', 3, 1, 100),
-    cooldownMs: integer(env, 'DRAVIO_PROVIDER_COOLDOWN_MS', 30000, 1000, 3600000),
+    failures: integer(env, 'WINGS_PROVIDER_FAILURES', 3, 1, 100),
+    cooldownMs: integer(env, 'WINGS_PROVIDER_COOLDOWN_MS', 30000, 1000, 3600000),
     onEvent, now,
   };
   const ports = {};
   for (const [port, methods] of Object.entries(PORTS)) {
-    const raw = env['DRAVIO_PROVIDER_' + port.toUpperCase()] ?? DEFAULTS[port];
+    const raw = env['WINGS_PROVIDER_' + port.toUpperCase()] ?? DEFAULTS[port];
     const names = raw.split(',').map(s => s.trim());
     if (!names.length || names.some(n => !/^[a-z0-9-]{1,32}$/.test(n)) || new Set(names).size !== names.length)
       throw Error(`Invalid provider chain for ${port}`);
@@ -64,7 +64,7 @@ export function createProviders({ env = process.env, adapters = ADAPTERS, onEven
       if (!factory) throw Error(`Unknown ${port} provider ${name}`);
       return { name, impl: factory(context) };
     });
-    const timeoutMs = integer(env, `DRAVIO_PROVIDER_${port.toUpperCase()}_TIMEOUT_MS`, TIMEOUTS[port], 100, 30000);
+    const timeoutMs = integer(env, `WINGS_PROVIDER_${port.toUpperCase()}_TIMEOUT_MS`, TIMEOUTS[port], 100, 30000);
     ports[port] = withFallback(port, methods, chain, { ...shared, timeoutMs });
   }
   return Object.freeze(ports);

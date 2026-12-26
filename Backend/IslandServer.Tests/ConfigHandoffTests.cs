@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
-using Dravio.Domain.State;
+using WingsToLight.Domain.State;
 
-namespace Dravio.IslandServer.Tests;
+namespace WingsToLight.IslandServer.Tests;
 
 // Client half of the realm config hand-off: silent fetch, verify, switch at a transition.
 internal static class ConfigHandoffTests

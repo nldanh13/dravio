@@ -22,7 +22,7 @@ function attribute(key, value) {
 // (account id, guild id, trace id) as a label turns every player into a new
 // time series and takes the monitoring backend down within hours. Those go
 // to logs or to the trace id itself. Keys outside this list are dropped.
-export const SPAN_ATTRIBUTES = Object.freeze(['dravio.endpoint', 'dravio.paused']);
+export const SPAN_ATTRIBUTES = Object.freeze(['wings.endpoint', 'wings.paused']);
 const allowed = new Set(SPAN_ATTRIBUTES);
 
 // The island endpoint name arrives in the client's request frame, so a
@@ -43,9 +43,9 @@ export function labelSet(max = 256) {
 export function otlpPayload(service, realmId, spans) {
   return {
     resourceSpans: [{
-      resource: { attributes: [attribute('service.name', service), attribute('dravio.realm', realmId)] },
+      resource: { attributes: [attribute('service.name', service), attribute('wings.realm', realmId)] },
       scopeSpans: [{
-        scope: { name: 'dravio-realm' },
+        scope: { name: 'wings-realm' },
         spans: spans.map(s => ({
           traceId: s.traceId, spanId: s.spanId, ...(s.parentSpanId ? { parentSpanId: s.parentSpanId } : {}),
           name: s.name, kind: s.parentSpanId ? 1 : 2,
@@ -61,7 +61,7 @@ export function otlpPayload(service, realmId, spans) {
 // endpoint: OTLP/HTTP base URL, e.g. http://127.0.0.1:4318 (collector on the
 // same host or private network). Without one the tracer only feeds the slow
 // command log and analytics events.
-export function createTracer({ endpoint = '', service = 'dravio-realm', realmId = 'home',
+export function createTracer({ endpoint = '', service = 'wings-realm', realmId = 'home',
   flushMs = 5000, max = 4096, slowMs = 1000, log = line => process.stderr.write(line + '\n') } = {}) {
   let queue = [], dropped = 0, exported = 0, failed = 0, sending = null;
   const url = endpoint ? new URL('/v1/traces', endpoint).href : null;
@@ -120,13 +120,13 @@ export function commandTrace(tracer, endpoint) {
       const at = nowNs();
       close(at);
       phase = { traceId: root.traceId, spanId: spanId(), parentSpanId: root.spanId, name, start: at,
-        attributes: { 'dravio.endpoint': name } };
+        attributes: { 'wings.endpoint': name } };
     },
     end({ error = false, paused = null } = {}) {
       const at = nowNs();
       close(at);
       tracer.record({ ...root, name: 'island.command', end: at, error,
-        attributes: { 'dravio.endpoint': name, ...(paused ? { 'dravio.paused': paused } : {}) } });
+        attributes: { 'wings.endpoint': name, ...(paused ? { 'wings.paused': paused } : {}) } });
       const ms = k => Math.round((phases[k] ?? 0) * 100) / 100;
       const summary = { trace_id: root.traceId, endpoint, worker_ms: ms('worker.compute'),
         commit_ms: ms('pg.commit'), publish_ms: ms('realm.publish'),

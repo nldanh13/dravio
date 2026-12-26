@@ -6,9 +6,9 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Dravio.Core.Network;
+using WingsToLight.Core.Network;
 
-namespace Dravio.Integration.SliceWire;
+namespace WingsToLight.Integration.SliceWire;
 
 // Local fixture only, not production TLS/auth/provider configuration.
 // Caller owns the verified UID binding and main-thread callback fencing.

@@ -4,9 +4,9 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Dravio.Core.Network;
+using WingsToLight.Core.Network;
 
-namespace Dravio.Integration.SliceWire;
+namespace WingsToLight.Integration.SliceWire;
 
 // Local-only async transport driver. Caller owns verified binding installation,
 // UI thread/serialized lifecycle, explicit takeover and the HTTP client's lifetime.

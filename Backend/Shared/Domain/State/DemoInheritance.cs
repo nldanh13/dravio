@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Catalog = Dravio.Domain.State.DemoInheritanceCatalog;
+using Catalog = WingsToLight.Domain.State.DemoInheritanceCatalog;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>
     /// Kết quả khóa ở máy chủ lúc bắt đầu lai (D07 §3). Không gắn vào wire hoặc ViewModel.

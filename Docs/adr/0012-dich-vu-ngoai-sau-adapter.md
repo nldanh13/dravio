@@ -11,7 +11,7 @@ Lưu ý: repo không có server Go. Máy chủ vương quốc là Node.js (`Back
 
 ## Quyết định
 - `providers/index.mjs` khai báo các cổng: `identity.verify`, `push.send`, `translate.translate`. Mã nghiệp vụ chỉ nhận cổng từ `createProviders()`.
-- Mỗi cổng là một chuỗi adapter theo thứ tự, chọn bằng `DRAVIO_PROVIDER_<CỔNG>=chinh,du_phong`. Tên lạ làm máy chủ dừng khi khởi động.
+- Mỗi cổng là một chuỗi adapter theo thứ tự, chọn bằng `WINGS_PROVIDER_<CỔNG>=chinh,du_phong`. Tên lạ làm máy chủ dừng khi khởi động.
 - `providers/resilience.mjs`: mỗi adapter có timeout (identity 10 giây, còn lại 3 giây), ngắt mạch sau 3 lỗi liền trong 30 giây, 429 thì nghỉ đúng `Retry-After`, rồi chuyển adapter kế. Hết adapter thì trả `ERR_PROVIDER_UNAVAILABLE`.
 - Kết quả trả về (kể cả `null`) là câu trả lời, không thử adapter khác. Lỗi đánh dấu `definitive` không thử lại. Điều này bắt buộc với `identity`: "mã không hợp lệ" ở nhà cung cấp chính không được rơi sang nhà cung cấp phụ để thử vận may.
 - Mặc định hiện nay: `identity=local` (mã do realm cấp, ADR 0003), `push=none`, `translate=none`.

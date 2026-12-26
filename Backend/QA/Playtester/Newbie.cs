@@ -1,9 +1,9 @@
-using Dravio.Core.Text;
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
 
-namespace Dravio.QA.Playtester;
+namespace WingsToLight.QA.Playtester;
 
 /// <summary>
 /// Tân thủ: the tutorial runs on the real server process and the machine clock. At every step the bot first

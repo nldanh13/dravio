@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Dravio.Core.Network;
+using WingsToLight.Core.Network;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     // Synthetic read model for logic tests only, not evidence of a live account.
     internal static class BattleTestData

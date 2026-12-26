@@ -5,12 +5,12 @@ import { fileErrors, loadAlignment, loadPolicy, parsePermissions, permissionErro
 const policy = loadPolicy();
 
 test('chỉ đọc quyền được yêu cầu', () => {
-  const found = parsePermissions(`package: com.dravio.game
+  const found = parsePermissions(`package: com.wingstolight.game
 uses-permission: name='android.permission.INTERNET'
-permission: com.dravio.game.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
-uses-permission: name='com.dravio.game.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+permission: com.wingstolight.game.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='com.wingstolight.game.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
 `);
-  assert.deepEqual(found, ['android.permission.INTERNET', 'com.dravio.game.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION']);
+  assert.deepEqual(found, ['android.permission.INTERNET', 'com.wingstolight.game.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION']);
   assert.deepEqual(permissionErrors(found, policy), []);
 });
 

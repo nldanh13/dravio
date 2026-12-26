@@ -6,11 +6,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runGodot } from './local-server.mjs';
 
-const home = mkdtempSync(join(tmpdir(), 'dravio-unit-'));
+const home = mkdtempSync(join(tmpdir(), 'wings-unit-'));
 try {
   const gpu = process.argv.includes('--gpu');
   const dataDir = root => process.platform === 'darwin' ? join(root, 'Library', 'Application Support') : root;
-  const saved = root => join(dataDir(root), 'godot', 'app_userdata', 'Dravio');
+  const saved = root => join(dataDir(root), 'godot', 'app_userdata', 'WingsToLight');
   const profile = saved(home);
   mkdirSync(profile, { recursive: true });
   const samples = {
@@ -30,7 +30,7 @@ try {
   const log = join(home, 'unit.log');
   const code = await runGodot([...mode, '--log-file', log, 'res://tests/run_tests.tscn'], {
     HOME: root, XDG_DATA_HOME: dataDir(root), APPDATA: dataDir(root),
-    DRAVIO_UNIT_PROFILE: saved(root).replaceAll('\\', '/'),
+    WINGS_UNIT_PROFILE: saved(root).replaceAll('\\', '/'),
   });
   const output = readFileSync(log, 'utf8');
   assert.ok(!output.includes('_save_to_cache'), 'Godot không ghi được bộ nhớ đệm shader');

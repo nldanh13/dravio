@@ -1,4 +1,4 @@
-namespace Dravio.Core.Text
+namespace WingsToLight.Core.Text
 {
     /// <summary>Cạnh bố cục theo logic đọc: Start là đầu dòng (trái khi LTR, phải khi RTL).</summary>
     public enum LogicalEdge

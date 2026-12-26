@@ -13,7 +13,7 @@ func _ready() -> void:
 	Session.command_rejected.connect(_on_rejected)
 	var config: ServerConfig = ServerConfig.load_config()
 	if not config.ready():
-		_fail("Missing DRAVIO_REALTIME_URL or DRAVIO_REALTIME_TOKEN")
+		_fail("Missing WINGS_REALTIME_URL or WINGS_REALTIME_TOKEN")
 	else:
 		PendingStore.new().clear()
 		Session.start(config)

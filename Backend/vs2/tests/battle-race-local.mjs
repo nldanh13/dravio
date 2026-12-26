@@ -14,9 +14,9 @@ catch(e) {
 }
 async function run(){
  const root=process.cwd();
- assert.ok(/\/dravio-vs2\.[A-Za-z0-9]+$/.test(root));
- assert.equal(process.env.DRAVIO_VS2_DISPOSABLE,root);
- assert.match(readFileSync('supabase/config.toml','utf8'),/^project_id = "dravio-vs2\.[A-Za-z0-9]+"$/m);
+ assert.ok(/\/wings-vs2\.[A-Za-z0-9]+$/.test(root));
+ assert.equal(process.env.WINGS_VS2_DISPOSABLE,root);
+ assert.match(readFileSync('supabase/config.toml','utf8'),/^project_id = "wings-vs2\.[A-Za-z0-9]+"$/m);
  const exec=promisify(execFile);
  const clean={...process.env};
  for(const k of Object.keys(clean))if(k.startsWith('PG')||k.startsWith('SUPABASE_'))delete clean[k];
@@ -29,7 +29,7 @@ async function run(){
  assert.equal(db.search,'');assert.equal(db.hash,'');assert.match(db.port,/^\d+$/);
  const env={...clean,PGHOST:db.hostname.replace(/^\[|\]$/g,''),PGPORT:db.port,
   PGDATABASE:'postgres',PGUSER:'postgres',PGPASSWORD:decodeURIComponent(db.password),PGSSLMODE:'disable',
-  PGCONNECT_TIMEOUT:'5',PGAPPNAME:'dravio_vs2_race'};
+  PGCONNECT_TIMEOUT:'5',PGAPPNAME:'wings_vs2_race'};
  const args=['-X','-qAt','-v','ON_ERROR_STOP=1'];
  const sql=async q=>(await exec('psql',[...args,'-c',q],{env,timeout:30000,maxBuffer:1048576})).stdout.trim();
  const json=async q=>JSON.parse(await sql(q));
@@ -96,7 +96,7 @@ async function run(){
  // Kill the real local PostgreSQL backend after uncommitted statements,
  // not just the psql client; verify rollback then retry same identity.
  async function crash(statement){
-  const app='dravio_vs2_crash_'+randomUUID().replaceAll('-','');
+  const app='wings_vs2_crash_'+randomUUID().replaceAll('-','');
   const child=spawn('psql',args,{env:{...env,PGAPPNAME:app},stdio:['pipe','pipe','ignore']});
   let output='',timer;
   child.stdout.setEncoding('utf8');

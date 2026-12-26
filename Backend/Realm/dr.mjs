@@ -90,7 +90,7 @@ export async function drill({ base, wal, target = null, maxRtoSeconds = 1800, qu
   base = resolve(base); wal = resolve(wal);
   if (!existsSync(join(base, 'PG_VERSION')) || !existsSync(wal)) throw Error('Missing base backup or WAL archive');
   if (target !== null && Number.isNaN(Date.parse(target))) throw Error('Invalid target');
-  const root = mkdtempSync(join(tmpdir(), 'dravio-drill-'));
+  const root = mkdtempSync(join(tmpdir(), 'wings-drill-'));
   const data = join(root, 'data'), socket = join(root, 'run');
   let started_pg = false;
   try {
@@ -101,7 +101,7 @@ export async function drill({ base, wal, target = null, maxRtoSeconds = 1800, qu
     writeFileSync(join(data, 'recovery.signal'), '');
     run('mkdir', ['-p', socket]);
     appendFileSync(join(data, 'postgresql.auto.conf'), [
-      '', '# dravio drill',
+      '', '# wings drill',
       `restore_command = ${quote(`cp "${wal}/%f" "%p"`)}`,
       "archive_mode = 'off'", "listen_addresses = ''", `unix_socket_directories = ${quote(socket)}`,
       "port = 5432", "recovery_target_action = 'promote'", "recovery_target_timeline = 'latest'",
@@ -117,13 +117,13 @@ export async function drill({ base, wal, target = null, maxRtoSeconds = 1800, qu
       if ((Date.now() - started) / 1000 > maxRtoSeconds) throw Error('Recovery did not finish within RTO');
       await new Promise(r => setTimeout(r, 250));
     }
-    const database = process.env.DRILL_PGDATABASE ?? 'dravio';
+    const database = process.env.DRILL_PGDATABASE ?? 'wings';
     const scalar = sql => run(bin('psql'), ['-h', socket, '-p', '5432', '-d', database, '-XAtq', '-c', sql],
       { env: { ...process.env, PGUSER: process.env.DRILL_PGUSER ?? 'postgres' } }).trim();
-    const has = scalar("SELECT to_regclass('dravio_profiles') IS NOT NULL") === 't';
+    const has = scalar("SELECT to_regclass('wings_profiles') IS NOT NULL") === 't';
     const realms = has ? scalar(`SELECT coalesce(json_agg(r ORDER BY realm_id),'[]') FROM (SELECT realm_id,
       count(*)::int AS profiles, count(snapshot)::int AS islands, max(updated_at) AS last_write
-      FROM dravio_profiles GROUP BY realm_id) r`) : '[]';
+      FROM wings_profiles GROUP BY realm_id) r`) : '[]';
     const custom = query ? scalar(query) : null;
     const rto = (Date.now() - started) / 1000;
     const recoveredTo = JSON.parse(realms).reduce((m, r) => r.last_write > m ? r.last_write : m, null);
@@ -147,7 +147,7 @@ async function main() {
     const databaseUrl = await secret('DATABASE_URL');
     if (!databaseUrl) throw Error('Usage');
     const { default: pg } = await import('pg');
-    const client = new pg.Client({ connectionString: databaseUrl, application_name: 'dravio-dr' });
+    const client = new pg.Client({ connectionString: databaseUrl, application_name: 'wings-dr' });
     await client.connect();
     try {
       const status = await archiverStatus(client, Number(o['max-rpo'] ?? 60));

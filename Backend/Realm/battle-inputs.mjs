@@ -19,23 +19,23 @@ export const DUEL_RULES = 'duel-v1';
 export const digest = value => createHash('sha256').update(value).digest('hex');
 export const duelDigest = rounds => digest(JSON.stringify(rounds));
 
-export async function createBattleInputs({ pool, realmId, build = process.env.DRAVIO_BUILD || 'dev',
+export async function createBattleInputs({ pool, realmId, build = process.env.WINGS_BUILD || 'dev',
   hours = RETENTION_HOURS, onError = () => {} }) {
-  await ensureSchema(pool, `CREATE TABLE IF NOT EXISTS dravio_battle_inputs (
+  await ensureSchema(pool, `CREATE TABLE IF NOT EXISTS wings_battle_inputs (
       input_id uuid PRIMARY KEY, realm_id text NOT NULL, account_id uuid NOT NULL,
       kind text NOT NULL CHECK (kind IN ('pve','duel')), build text NOT NULL,
       capture bytea CHECK (octet_length(capture) <= ${MAX_CAPTURE_BYTES}),
       duel jsonb, result_sha256 text NOT NULL,
       created_at timestamptz NOT NULL DEFAULT now(),
       CHECK ((kind = 'pve') = (capture IS NOT NULL AND duel IS NULL)));
-    CREATE INDEX IF NOT EXISTS dravio_battle_inputs_expiry ON dravio_battle_inputs (created_at);
-    CREATE INDEX IF NOT EXISTS dravio_battle_inputs_player ON dravio_battle_inputs (realm_id,account_id,created_at)`);
+    CREATE INDEX IF NOT EXISTS wings_battle_inputs_expiry ON wings_battle_inputs (created_at);
+    CREATE INDEX IF NOT EXISTS wings_battle_inputs_player ON wings_battle_inputs (realm_id,account_id,created_at)`);
   const stats = { recorded: 0, skipped: 0, failed: 0 };
 
   async function insert(accountId, kind, capture, duel, result) {
     const id = randomUUID();
     try {
-      await pool.query(`INSERT INTO dravio_battle_inputs
+      await pool.query(`INSERT INTO wings_battle_inputs
           (input_id,realm_id,account_id,kind,build,capture,duel,result_sha256) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
         [id, realmId, accountId, kind, build, capture, duel, result]);
       stats.recorded++;
@@ -61,8 +61,8 @@ export async function createBattleInputs({ pool, realmId, build = process.env.DR
     async prune() {
       let removed = 0;
       for (;;) {
-        const { rowCount } = await pool.query(`DELETE FROM dravio_battle_inputs WHERE input_id IN (
-            SELECT input_id FROM dravio_battle_inputs WHERE created_at < now() - make_interval(hours => $1)
+        const { rowCount } = await pool.query(`DELETE FROM wings_battle_inputs WHERE input_id IN (
+            SELECT input_id FROM wings_battle_inputs WHERE created_at < now() - make_interval(hours => $1)
             LIMIT 1000 FOR UPDATE SKIP LOCKED)`, [hours]);
         removed += rowCount;
         if (rowCount < 1000) return removed;
@@ -74,6 +74,6 @@ export async function createBattleInputs({ pool, realmId, build = process.env.DR
 export async function loadBattleInput(pool, inputId) {
   const { rows } = await pool.query(`SELECT input_id AS id, realm_id AS "realmId", account_id AS "accountId",
       kind, build, capture, duel, result_sha256 AS result, created_at AS "createdAt"
-    FROM dravio_battle_inputs WHERE input_id=$1`, [inputId]);
+    FROM wings_battle_inputs WHERE input_id=$1`, [inputId]);
   return rows[0] ?? null;
 }

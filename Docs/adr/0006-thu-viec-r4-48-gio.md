@@ -1,6 +1,6 @@
 # 0006. Sĩ quan R4 thử việc 48 giờ và quota kick
 
-- Trạng thái: Đang áp dụng trong vương quốc kín (`DRAVIO_REALM_GOVERNANCE=1`)
+- Trạng thái: Đang áp dụng trong vương quốc kín (`WINGS_REALM_GOVERNANCE=1`)
 - Ngày: 2026-12-21 (PR #298)
 - Phạm vi: `Backend/Realm/governance.mjs`
 

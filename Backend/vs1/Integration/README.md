@@ -10,17 +10,17 @@ Tutorial/Auth/HTTP/PostgreSQL/.NET integration is implemented and the historical
 
 The disposable Editor descriptor can additionally advertise `collect_all: true`, `pve_engine: "ENGINE_V1"` and `supports_hatch: true` independently. Only the last field enables `allowHatch` alongside local P1. After the tutorial, `egg.hatch_preview` reads the selected egg's offer without reserving a command ID. A free eligible offer binds `egg.hatch_start` to the same checkpoint, egg, slot and preview ID. The client checks `egg.hatch_claim` against the selected job and a verified server clock. Both mutations share one pending store with the tutorial, harvest and battle. An interrupted request retains its original identity for explicit recovery even if a new read already contains the job or newborn.
 
-The Editor Canvas submits selections through `CommandBus` and `LocalP1Command`. The HUD displays assets from verified reads. Hatch receipts identify the job or the newborn and its active or preserved destination. `LocalHatchBridgeTests.cs` exercises checkpoint matching, false capabilities, recovery and both destinations. `AuthoritativeCanvasTests` covers the control-to-transport boundary with scripted frames. Real Windows/HTTP verification follows the [local UI playtest](https://github.com/nldanh13/dravio/blob/archive/unity-client/Client/tools/AUTHORITATIVE-LOCAL-PLAYTEST.md). Android admission is unchanged.
+The Editor Canvas submits selections through `CommandBus` and `LocalP1Command`. The HUD displays assets from verified reads. Hatch receipts identify the job or the newborn and its active or preserved destination. `LocalHatchBridgeTests.cs` exercises checkpoint matching, false capabilities, recovery and both destinations. `AuthoritativeCanvasTests` covers the control-to-transport boundary with scripted frames. Real Windows/HTTP verification follows the [local UI playtest](https://github.com/nldanh13/wingstolight/blob/archive/unity-client/Client/tools/AUTHORITATIVE-LOCAL-PLAYTEST.md). Android admission is unchanged.
 
 Inventory integration tests use a separate internal constructor with the existing `design_candidate_not_runtime` P1 schema. Closed three-slot gear tuples are validated with draft 2020-12 `prefixItems`/`items:false`; ordinary codec methods remain closed for those actions. `P1FixtureProbe` covers actual local HTTP skill learn/upgrade/equip, craft preview/commit, enhance preview/commit, expired earned mail claim, exact/late replay, stale preview revision/epoch, takeover and authoritative wallet/skill deltas. Node separately checks items, gear and ledger/claim state because a full bag projection is still absent.
 
 ```sh
 dotnet build Backend/vs1/Integration/TutorialE2E/TutorialE2E.csproj --configuration Release
-export DRAVIO_E2E_DLL="$PWD/Backend/vs1/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll"
+export WINGS_E2E_DLL="$PWD/Backend/vs1/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll"
 bash Backend/vs1/run-local.sh --p1-e2e
 ```
 
-The ordinary Lv2 founder must reject gear equip. The historical PR #240 [P1 inventory job](https://github.com/nldanh13/dravio/actions/runs/48900205827/job/150388998570) used a separate synthetic level/XP phase within its disposable account for positive equip/unequip and then restored its constraint; its ordinary phase recorded 6 commits, 5 rejections and 22 exact retries, and its seeded gear phase recorded 2 commits, 2 rejections and 8 exact retries. With migration 014, the current positive gear probe instead supplies explicitly synthetic, ledger-backed food to its isolated account and uses the manual-feed transaction to reach the required level; it does not bypass the history guard. Its C# output identifies this phase with `gear_fixture`; Node reports the synthetic food input and verifies the manual-feed journal. That injected-food scenario remains separate from the ordinary-account care scenario below. Full bag projection, Unity and production are separate acceptance work.
+The ordinary Lv2 founder must reject gear equip. The historical PR #240 [P1 inventory job](https://github.com/nldanh13/wingstolight/actions/runs/48900205827/job/150388998570) used a separate synthetic level/XP phase within its disposable account for positive equip/unequip and then restored its constraint; its ordinary phase recorded 6 commits, 5 rejections and 22 exact retries, and its seeded gear phase recorded 2 commits, 2 rejections and 8 exact retries. With migration 014, the current positive gear probe instead supplies explicitly synthetic, ledger-backed food to its isolated account and uses the manual-feed transaction to reach the required level; it does not bypass the history guard. Its C# output identifies this phase with `gear_fixture`; Node reports the synthetic food input and verifies the manual-feed journal. That injected-food scenario remains separate from the ordinary-account care scenario below. Full bag projection, Unity and production are separate acceptance work.
 
 ## Manual care after tutorial
 
@@ -30,7 +30,7 @@ This is the bounded migration-014 manual DRG_001 history described in [backend s
 
 ```sh
 dotnet build Backend/vs1/Integration/TutorialE2E/TutorialE2E.csproj --configuration Release
-export DRAVIO_E2E_DLL="$PWD/Backend/vs1/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll"
+export WINGS_E2E_DLL="$PWD/Backend/vs1/Integration/TutorialE2E/bin/Release/net8.0/TutorialE2E.dll"
 bash Backend/vs1/run-local.sh --care-e2e
 ```
 
@@ -42,7 +42,7 @@ The scenario deliberately terminates a feed transport child after the server com
 
 ## Session and recovery architecture
 
-SessionBarrier is an engine-independent main-thread state machine in Dravio.Core.
+SessionBarrier is an engine-independent main-thread state machine in WingsToLight.Core.
 It does not replace FakeServer, CommandBus or Bootstrap. The demo stays explicitly fake.
 No new Unity package, API activation or production client.
 

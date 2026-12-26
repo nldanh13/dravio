@@ -8,10 +8,10 @@ import { provisionLocalTutorial } from '../tests/local-tutorial-account.mjs';
 import { authCall } from '../lib/local-auth.mjs';
 
 function requireDisposableRoot(){
- const root=realpathSync(process.cwd()),expected=process.env.DRAVIO_VS1_DISPOSABLE;
- if(!expected||root!==expected||!/^dravio-vs1\.[A-Za-z0-9]+$/.test(basename(root))||
+ const root=realpathSync(process.cwd()),expected=process.env.WINGS_VS1_DISPOSABLE;
+ if(!expected||root!==expected||!/^wings-vs1\.[A-Za-z0-9]+$/.test(basename(root))||
     (statSync(root).mode&0o077)!==0||
-    !existsSync(join(root,'.dravio-vs1-disposable'))||
+    !existsSync(join(root,'.wings-vs1-disposable'))||
     existsSync(join(root,'supabase','.temp','project-ref')))throw Error('Disposable runner required');
  const config=readFileSync(join(root,'supabase','config.toml'),'utf8');
  if(!/^project_id = "[A-Za-z0-9._-]+"$/m.test(config))throw Error('Missing local config');

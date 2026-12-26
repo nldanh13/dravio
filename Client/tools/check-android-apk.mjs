@@ -63,7 +63,7 @@ export function checkPackage(path, abi) {
     if (!permissions.includes('android.permission.INTERNET')) errors.push('APK thiếu quyền INTERNET');
     errors.push(...permissionErrors(permissions, loadPolicy()));
     const badging = run(aapt2(), ['dump', 'badging', path]);
-    if (!badging.includes("package: name='com.dravio.game'")) errors.push('Sai package id');
+    if (!badging.includes("package: name='com.wingstolight.game'")) errors.push('Sai package id');
     if (Number(/targetSdkVersion:'(\d+)'/.exec(badging)?.[1] ?? 0) < 36) errors.push('targetSdkVersion dưới 36');
     if (/application-debuggable/.test(badging)) errors.push('APK là bản debug');
   }

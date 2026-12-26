@@ -5,14 +5,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runGodot } from './local-server.mjs';
 
-const home = mkdtempSync(join(tmpdir(), 'dravio-preload-'));
+const home = mkdtempSync(join(tmpdir(), 'wings-preload-'));
 try {
   const data = process.platform === 'darwin' ? join(home, 'Library', 'Application Support') : home;
   const mode = process.argv.includes('--gpu') ? ['--rendering-method', 'gl_compatibility'] : ['--headless'];
   const log = join(home, 'preload.log');
   process.exitCode = await runGodot([...mode, '--fixed-fps', '60', '--log-file', log, 'res://tests/island_preload.tscn'], {
     HOME: home, XDG_DATA_HOME: data, APPDATA: data,
-    DRAVIO_PRELOAD_PROFILE: join(data, 'godot', 'app_userdata', 'Dravio').replaceAll('\\', '/'),
+    WINGS_PRELOAD_PROFILE: join(data, 'godot', 'app_userdata', 'WingsToLight').replaceAll('\\', '/'),
   });
   // Đóng cửa sổ giữa lượt nạp cũng cho mã 0. Chỉ cảnh chạy đến cuối mới in dòng xác nhận.
   if (process.exitCode === 0) {

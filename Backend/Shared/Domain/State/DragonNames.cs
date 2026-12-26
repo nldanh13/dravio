@@ -1,6 +1,6 @@
-using Dravio.Domain.Presenters;
+using WingsToLight.Domain.Presenters;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>Names the player gives dragons (S32 §2.1): free, any time, same rule as leader names. Empty brings back the species name.</summary>
     public static class DragonNames

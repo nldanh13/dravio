@@ -20,7 +20,7 @@ test('invite codes: realm-prefixed 130-bit base32 and strict parsing', () => {
   assert.throws(() => redeemer('s1', 'nope'), /Invalid invite/);
 });
 
-const database = process.env.DRAVIO_TEST_DATABASE_URL;
+const database = process.env.WINGS_TEST_DATABASE_URL;
 test('invites route a new account to the inviter realm once, with limits, retries and fences',
   {skip:!database, timeout:20000}, async t => {
     const schema = 'invites_' + randomUUID().replaceAll('-', '');
@@ -52,33 +52,33 @@ test('invites route a new account to the inviter realm once, with limits, retrie
     // Redeeming creates the account and the referral in one transaction.
     const joined = await provision(pool, realm, null, redeemer(realm, x.code.toUpperCase()));
     assert.equal(joined.inviter, a);
-    const ref = await pool.query('SELECT inviter, neighbor_of FROM dravio_referrals WHERE realm_id=$1 AND invitee=$2', [realm, joined.accountId]);
+    const ref = await pool.query('SELECT inviter, neighbor_of FROM wings_referrals WHERE realm_id=$1 AND invitee=$2', [realm, joined.accountId]);
     assert.deepEqual(ref.rows[0], {inviter:a, neighbor_of:a});
     assert.deepEqual(await invites.view(a), {active:[], joined:1});
 
     // Single use: a second redemption creates no account at all.
-    const before = (await pool.query('SELECT count(*)::int AS n FROM dravio_profiles')).rows[0].n;
+    const before = (await pool.query('SELECT count(*)::int AS n FROM wings_profiles')).rows[0].n;
     await assert.rejects(provision(pool, realm, null, redeemer(realm, x.code)), /already used/);
     await assert.rejects(provision(pool, realm, null, redeemer(realm, newCode(realm))), /Unknown invite/);
     assert.throws(() => redeemer(other, x.code), /realm s1/);
-    assert.equal((await pool.query('SELECT count(*)::int AS n FROM dravio_profiles')).rows[0].n, before);
+    assert.equal((await pool.query('SELECT count(*)::int AS n FROM wings_profiles')).rows[0].n, before);
 
     // Active and daily limits.
     for (let i = 0; i < ACTIVE_LIMIT; i++) await invites.issue(a, req(), 5);
     await assert.rejects(invites.issue(a, req(), 5), e => /chưa dùng/.test(e.publicMessage));
     assert.equal((await invites.view(a)).active.length, ACTIVE_LIMIT);
-    await pool.query("UPDATE dravio_invites SET expires_at=now()-interval '1 second' WHERE redeemed_by IS NULL");
+    await pool.query("UPDATE wings_invites SET expires_at=now()-interval '1 second' WHERE redeemed_by IS NULL");
     const remaining = DAILY_LIMIT - 1 - ACTIVE_LIMIT;
     for (let i = 0; i < remaining; i++) await invites.issue(a, req(), 5);
     await assert.rejects(invites.issue(a, req(), 5), e => /hôm nay/.test(e.publicMessage));
 
     // Expired codes cannot be redeemed.
-    const stale = (await pool.query('SELECT code FROM dravio_invites WHERE expires_at<now() LIMIT 1')).rows[0].code;
+    const stale = (await pool.query('SELECT code FROM wings_invites WHERE expires_at<now() LIMIT 1')).rows[0].code;
     await assert.rejects(provision(pool, realm, null, redeemer(realm, stale)), /expired/);
 
     // A replaced host fence refuses new codes from the old service.
     await lease.release();
     const replacement = await leaseRealm(pool, realm, assert.fail); leases.push(replacement);
-    await pool.query("UPDATE dravio_invites SET created_at=now()-interval '2 days'");
+    await pool.query("UPDATE wings_invites SET created_at=now()-interval '2 days'");
     await assert.rejects(invites.issue(a, req(), 5), e => /hết hạn/.test(e.publicMessage));
   });

@@ -1,13 +1,13 @@
 # Local multiplayer development only. Closed P1 Alpha uses Backend/Realtime;
 # do not expose or reuse these test volumes for Alpha.
-name: dravio-local
+name: wings-local
 services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: dravio
-      POSTGRES_DB: dravio
-      POSTGRES_PASSWORD: ${DRAVIO_LOCAL_PG:?Run node local.mjs up}
+      POSTGRES_USER: wings
+      POSTGRES_DB: wings
+      POSTGRES_PASSWORD: ${WINGS_LOCAL_PG:?Run node local.mjs up}
       POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
     # Continuous WAL archiving for point-in-time recovery. archive_timeout
     # forces a segment at least every 60 s, so at most ~1 minute of commits
@@ -29,14 +29,14 @@ services:
       - pg_data:/var/lib/postgresql/data
       - wal_archive:/wal-archive
     healthcheck:
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "dravio", "-d", "dravio"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "wings", "-d", "wings"]
       interval: 3s
       timeout: 3s
       retries: 20
   redis:
     image: redis:7.4-alpine
     environment:
-      REDIS_PASSWORD: ${DRAVIO_LOCAL_REDIS:?Run node local.mjs up}
+      REDIS_PASSWORD: ${WINGS_LOCAL_REDIS:?Run node local.mjs up}
     # Pass the generated password through stdin, never redis-server's command line.
     command:
       - sh

@@ -6,11 +6,11 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Dravio.Core.Network;
-using Dravio.Domain.Fixtures;
+using WingsToLight.Core.Network;
+using WingsToLight.Domain.Fixtures;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     public sealed class BattleTransportWireTests
     {

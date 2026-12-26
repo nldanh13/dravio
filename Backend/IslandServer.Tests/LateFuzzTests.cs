@@ -1,15 +1,15 @@
 using System.Text.RegularExpressions;
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
 
-namespace Dravio.IslandServer.Tests;
+namespace WingsToLight.IslandServer.Tests;
 
 // Random commands against a rich island with every post-P1 feature on, through the session the player uses.
 // Most commands are well formed, so they get past the parsers. Whatever happens:
 //   nothing goes negative, a rejection leaves the island exactly as it was, and reopening the save restores it.
 //
-// Longer local run: DRAVIO_FUZZ_ITERATIONS=200000 DRAVIO_FUZZ_SEED=7 dotnet run -c Release --project Backend/IslandServer.Tests -- --fuzz
+// Longer local run: WINGS_FUZZ_ITERATIONS=200000 WINGS_FUZZ_SEED=7 dotnet run -c Release --project Backend/IslandServer.Tests -- --fuzz
 internal static class LateFuzzTests
 {
     const long Start = 1_800_000_000;
@@ -66,13 +66,13 @@ internal static class LateFuzzTests
 
     internal static void Run(string root)
     {
-        int iterations = Setting("DRAVIO_FUZZ_ITERATIONS", 4000), seed = Setting("DRAVIO_FUZZ_SEED", 20261225);
+        int iterations = Setting("WINGS_FUZZ_ITERATIONS", 4000), seed = Setting("WINGS_FUZZ_SEED", 20261225);
         var accepted = new SortedDictionary<string, int>(StringComparer.Ordinal);
         KnownAbsences(root);
         for (int round = 0; round * 1000 < iterations; round++)
             Play(Path.Combine(root, "Phá " + round), new Random(seed + round), Math.Min(1000, iterations - round * 1000), $"seed {seed} round {round}", accepted);
         string[] never = Shapes.Select(s => s.Split('|')[0]).Distinct().Where(e => !accepted.ContainsKey(e)).ToArray();
-        if (Environment.GetEnvironmentVariable("DRAVIO_FUZZ_ITERATIONS") != null) foreach (string kind in never) Console.WriteLine($"never accepted: {kind} {string.Join(", ", Refusals.Where(r => r.Key.StartsWith(kind + " ")).Select(r => $"{r.Key.Split(' ')[1]} {r.Value}"))}");
+        if (Environment.GetEnvironmentVariable("WINGS_FUZZ_ITERATIONS") != null) foreach (string kind in never) Console.WriteLine($"never accepted: {kind} {string.Join(", ", Refusals.Where(r => r.Key.StartsWith(kind + " ")).Select(r => $"{r.Key.Split(' ')[1]} {r.Value}"))}");
         Require(iterations < 4000 || accepted.Count >= 68, $"only {accepted.Count} kinds of command got through");
         Console.WriteLine($"PASS late fuzz (seed {seed}, {iterations} commands, {accepted.Count} kinds accepted)");
     }
@@ -128,7 +128,7 @@ internal static class LateFuzzTests
                 byte[] before = IslandSnapshotCodec.Encode(s);
                 try { reply = session.Handle(q); }
                 catch (Exception e) { throw new InvalidOperationException("Late fuzz: " + where, e); }
-                if (Environment.GetEnvironmentVariable("DRAVIO_FUZZ_FRAMES") is { Length: > 0 } frames)
+                if (Environment.GetEnvironmentVariable("WINGS_FUZZ_FRAMES") is { Length: > 0 } frames)
                 {
                     // What the player's phone receives, for Client/tools/check-monkey.mjs.
                     Directory.CreateDirectory(frames);

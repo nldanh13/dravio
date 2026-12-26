@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using Dravio.Domain.Presenters;
+using WingsToLight.Domain.Presenters;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>One step waiting for a builder: an upgrade, or the first step of a building that already holds its ground. Its price has already left the balance.</summary>
     public sealed class BuildOrder

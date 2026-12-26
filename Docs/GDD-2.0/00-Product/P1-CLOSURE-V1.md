@@ -29,4 +29,4 @@ Còn localizable UI copy ngoài các pack: story đang gated, notification copy/
 | PvP/defense | proposed 2700-battle matrix not run | P3 off; do not spend P1 time, validate spatial strategy only before P3 promotion |
 | Release | readiness report BLOCKED | verified evidence registry and user approval; no production activation |
 
-All gates continue in [DRAVIO_READINESS_V3](DRAVIO-READINESS-V3.md). Avoid another speculative redesign pass: once these small design/data repairs pass CI, the remaining high-value work requires an executable build and explicit implementation scope approval. No claim of completed runtime, legal or gameplay QA.
+All gates continue in [WINGS_READINESS_V3](WINGS-READINESS-V3.md). Avoid another speculative redesign pass: once these small design/data repairs pass CI, the remaining high-value work requires an executable build and explicit implementation scope approval. No claim of completed runtime, legal or gameplay QA.
