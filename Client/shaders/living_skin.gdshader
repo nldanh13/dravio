@@ -11,6 +11,9 @@ uniform float bright = 0.6;
 // 0 là thở chậm như dung nham, 1 là chớp như sét.
 uniform float flash = 0.0;
 uniform float power = 0.6;
+// Lửa ở chót đuôi hắt ánh ấm lên da quanh đó.
+uniform vec3 fire_at = vec3(0.0);
+uniform float fire = 0.0;
 uniform float speed = 1.0;
 uniform float seed = 0.0;
 
@@ -42,5 +45,7 @@ void fragment() {
 	float beat = floor(clock * 1.1);
 	float run = fract(clock * 1.1) * 4.2 - 1.6;
 	float bolt = smoothstep(0.35, 0.0, abs(spot.z + run - hash(beat) * 0.6)) + 0.12;
-	ALBEDO = glow.rgb * lit * mix(breath, bolt, flash) * power;
+	float near = max(1.0 - distance(spot, fire_at) / 0.62, 0.0);
+	float flicker = 0.8 + 0.12 * sin(clock * 11.0) + 0.08 * sin(clock * 17.3);
+	ALBEDO = glow.rgb * (lit * mix(breath, bolt, flash) * power + near * near * flicker * fire);
 }

@@ -16,7 +16,8 @@
 ## 26/12/2026 · Dung nham, vân sét và đốm biển sâu chuyển động
 
 - Phần phát sáng vẽ sẵn trên da của DRG_008, DRG_013 và DRG_030 nay sáng lên theo nhịp: sét chạy dọc thân, dung nham và đốm sáng thở chậm. Con non sáng yếu, trưởng thành sáng rực.
-- Chót đuôi DRG_008 có tia điện nhảy từ lúc đang lớn. Bật Giảm chuyển động thì các lớp này đứng yên.
+- Lửa đuôi DRG_006 vẽ lại cho bớt giả: viền mềm, lưỡi lửa tách rời, có tàn lửa và ánh ấm hắt lên da đuôi.
+- Chót đuôi DRG_008 lóe tia điện rồi tắt, từ lúc đang lớn. Bật Giảm chuyển động thì các lớp này đứng yên.
 
 ## 26/12/2026 · Rồng lớn dần rõ hơn, rồng lửa có lửa cháy thật ở đuôi
 

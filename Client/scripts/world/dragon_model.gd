@@ -59,6 +59,10 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	_grow(skeleton, "wing_r_upper", AGE_WING[age])
 	_grow(skeleton, "horns", AGE_HORN[age])
 	_fire = TailFire.light(skeleton, id, age)
+	if _living != null and _fire != null and TailFire.SPECIES.has(id):
+		var holder: BoneAttachment3D = skeleton.get_node("sk_tail_tip")
+		_living.set_shader_parameter(&"fire_at", skeleton.get_bone_global_rest(skeleton.find_bone(holder.bone_name)) * (holder.get_node("sk_tail_tip") as Marker3D).position)
+		_living.set_shader_parameter(&"fire", TailFire.HEIGHT[age])
 	if not TailFire.SPECIES.has(id):
 		_grow(skeleton, "tip", AGE_TIP[age])
 	_player = model.get_node("Clips")

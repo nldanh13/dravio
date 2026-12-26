@@ -4,7 +4,8 @@ extends RefCounted
 
 const SHADER: Shader = preload("res://shaders/living_skin.gdshader")
 const LOOKS: Dictionary[String, Dictionary] = {
-	"DRG_008": {"glow": Color("ffc94a"), "hue": 0.125, "width": 0.05, "vivid": 0.6, "bright": 0.75, "flash": 1.0, "power": 1.3},
+	"DRG_006": {"glow": Color("ff7a24"), "power": 0.0},
+	"DRG_008": {"glow": Color("ffc94a"), "hue": 0.14, "width": 0.028, "vivid": 0.6, "bright": 0.75, "flash": 1.0, "power": 1.3},
 	"DRG_013": {"glow": Color("ff8a1e"), "hue": 0.035, "width": 0.06, "vivid": 0.72, "bright": 0.62, "flash": 0.0, "power": 1.3},
 	"DRG_030": {"glow": Color("49e6e0"), "hue": 0.49, "width": 0.05, "vivid": 0.5, "bright": 0.62, "flash": 0.0, "power": 0.7},
 }

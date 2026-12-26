@@ -28,13 +28,13 @@ static func light(skeleton: Skeleton3D, species_id: String, age: DragonState.Age
 func _init(tall: float, sparks: bool) -> void:
 	name = "TailFire"
 	var sheet: QuadMesh = QuadMesh.new()
-	sheet.size = Vector2(1.0, 1.0) if sparks else Vector2(0.8, 1.0)
-	sheet.center_offset = Vector3(0, -0.3 if sparks else 0.4, 0)
+	sheet.size = Vector2(1.0, 1.0) if sparks else Vector2(1.1, 1.15)
+	sheet.center_offset = Vector3(0, -0.3 if sparks else 0.3, 0)
 	mesh = sheet
 	scale = Vector3.ONE * tall
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Tấm được xoay trong shader nên khung bao phải phủ mọi hướng.
-	custom_aabb = AABB(Vector3.ONE * -1.0, Vector3.ONE * 2.0)
+	custom_aabb = AABB(Vector3.ONE * -1.3, Vector3.ONE * 2.6)
 	var paint: ShaderMaterial = ShaderMaterial.new()
 	paint.shader = SPARK if sparks else FIRE
 	paint.set_shader_parameter(&"seed", randf() * 10.0)
