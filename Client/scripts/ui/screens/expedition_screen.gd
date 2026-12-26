@@ -19,7 +19,7 @@ var _sending: bool = false
 
 
 func _init() -> void:
-	super("")
+	super("ui.world.title")
 
 
 func _ready() -> void:

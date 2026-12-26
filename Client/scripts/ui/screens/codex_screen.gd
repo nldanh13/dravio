@@ -22,6 +22,11 @@ func _init() -> void:
 	super("ui.codex.title")
 
 
+func _ready() -> void:
+	_tab = args.get("tab", _tab)
+	super()
+
+
 func _chip_text() -> String:
 	if _tab == "forms":
 		return "%d/%d" % [CodexRules.forms_count(Session.state), CodexRules.shown_forms(Session.state).size()]
@@ -231,7 +236,9 @@ func _render_forms(state: IslandState) -> void:
 		if _form.is_empty():
 			_form = branches[0].id
 		var line: HBoxContainer = UiKit.row(10)
-		line.add_child(UiKit.portrait(species.id, species.rarity, 72))
+		# Chữ từ 130% thì ảnh nhường chỗ cho tên hình; tên loài đã có ở tiêu đề ngay trên.
+		if Settings.text_scale < 1.3:
+			line.add_child(UiKit.portrait(species.id, species.rarity, 72))
 		# Mỗi nhánh một cột, bậc sau nằm dưới bậc trước.
 		var grid: GridContainer = GridContainer.new()
 		grid.columns = 2
@@ -254,7 +261,7 @@ func _render_forms(state: IslandState) -> void:
 func _form_cell(node: Catalog.Evolution, state: IslandState) -> Control:
 	var reached: bool = CodexRules.is_reached(node.id, state)
 	var line: HBoxContainer = UiKit.row(10)
-	line.add_child(_form_art(node, reached, 64))
+	line.add_child(_form_art(node, reached, 64 if Settings.text_scale < 1.3 else 52))
 	var words: VBoxContainer = UiKit.column(0)
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -321,6 +328,9 @@ func _form_detail(side: VBoxContainer, node: Catalog.Evolution, state: IslandSta
 	if not reached:
 		info.add_child(UiKit.centred(I18n.t("ui.codex.forms.how", {"name": EvolutionRules.before(node)}), "SoftLabel"))
 	info.add_child(DragonEvolveTab.gains(node))
+	var gifts: Array[Reward] = EvolutionRules.gifts(node, state)
+	if not gifts.is_empty():
+		info.add_child(DragonEvolveTab.gift_card(gifts))
 	side.add_child(keep_scroll("form", info))
 	if not bearers.is_empty():
 		side.add_child(UiKit.button(I18n.t("ui.codex.view_dragons"), Router.open.bind("dragon", {"id": bearers[0].id})))

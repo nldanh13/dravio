@@ -1,18 +1,25 @@
 // Mirror the first three tiers of evolutions.json in C# (D08-Detail). Run with --write after the source changes.
 // Still gated in the manifest: the server only starts one when DRAVIO_EVOLUTION=1, the second tier also needs DRAVIO_EVOLUTION_E2=1 and the third DRAVIO_EVOLUTION_E3=1.
-// Duy Anh approved E1 and E2 with placeholder looks on 2026-12-24 and E3 on 2026-12-25. EX waits for approval.
+// Duy Anh approved E1 and E2 with placeholder looks on 2026-12-24 and E3 on 2026-12-25, and the gifts for a first form
+// on 2026-12-26 (DRAVIO_EVOLUTION_REWARDS=1), then switching branches and more tries with essence (DRAVIO_EVOLUTION_BRANCH=1),
+// without the try sold for diamonds. EX waits for approval.
 import assert from 'node:assert/strict';
 import {readFileSync, writeFileSync} from 'node:fs';
 
 const source = name => JSON.parse(readFileSync(new URL('../../../GameData/GCD-1.0/' + name, import.meta.url), 'utf8')).data;
 const tiers = ['E1', 'E2', 'E3'].map(tier => source('evolutions.json').filter(n => n.tier === tier));
-const {base_attempts: attempts} = source('evolution_rules.json');
+const {base_attempts: attempts, max_attempts: most, extension_max: extra, extension_essence_item_id: extraItem, attempt_consumed_on_success_only: onSuccess} = source('evolution_rules.json');
+assert.deepEqual([most, onSuccess], [attempts + extra, true]);
 const [first, second, third] = tiers;
+const gifts = ['E1', 'E2', 'E3'].map(tier => source('reward_tables.json').find(t => t.id === 'EVOLUTION_CODEX').reward_by_tier[tier]);
+const [piece] = gifts[0].items, milestone = source('reward_tables.json').find(t => t.id === 'EVOLUTION_MILESTONES'), [essence] = milestone.reward.items;
+for (const gift of gifts) assert.deepEqual([Object.keys(gift), gift.items], [['items', 'dragon_xp'], [piece]]);
+assert.deepEqual([Object.keys(milestone.reward), milestone.reward.items.length, milestone.tiers.slice(0, 3)], [['items'], 1, ['E1', 'E2', 'E3']]);
 const {rules, gene} = source('lineage_rules.json');
 for (const nodes of tiers) {
   for (const n of nodes) {
     for (const key of ['required_hq', 'required_level', 'required_age', 'required_skill_level', 'cost', 'seconds']) assert.deepEqual(n[key], nodes[0][key], n.id);
-    assert.ok(Object.values(n.cost).every(amount => amount % 2 === 0), n.id); // half of it comes back
+    assert.ok(Object.values(n.cost).every(amount => amount % 4 === 0), n.id); // a switch costs half, and half of that comes back
     assert.deepEqual([n.items, n.success_percent, n.level_cap_bonus], [nodes[0].items, 100, first[0].level_cap_bonus], n.id);
     assert.ok(n.items.length <= 1, n.id);
   }
@@ -44,8 +51,12 @@ const expected = [
   '{',
   '    public sealed partial class Evolution',
   '    {',
-  `        public const int CapBonus = ${first[0].level_cap_bonus}, Attempts = ${attempts};`,
+  `        public const int CapBonus = ${first[0].level_cap_bonus}, Attempts = ${attempts}, ExtraAttempts = ${extra};`,
+  `        public const string ExtraItem = "${extraItem}";`,
   `        internal const int AncientNewBp = ${gene.new_mutation_probability * 10000}, AncientInheritBp = ${gene.inherit_probability_per_carrier_parent * 10000};`,
+  `        public const string FormItem = "${piece.id}", TierItem = "${essence.id}";`,
+  `        public const int FormItems = ${piece.qty}, TierItems = ${essence.qty};`,
+  `        public static readonly int[] FormXp = { ${gifts.map(g => g.dragon_xp).join(', ')} };`,
   '        public static readonly EvolutionTier[] Tiers =',
   '        {',
   ...tiers.map(([n]) => `            new EvolutionTier(${n.required_hq}, ${n.required_level}, AgeStage.${AGES[n.required_age]}, ${n.required_skill_level}, ${n.seconds}, ${n.cost.food}, ${n.cost.gold}, ${n.cost.crystal}, ${text(n.items[0]?.id ?? null)}, ${n.items[0]?.qty ?? 0}),`),

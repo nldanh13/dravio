@@ -13,6 +13,83 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Hàng chờ xây không mất giờ, báo khi nào bắt đầu
+
+- Sửa ở máy chủ: xếp hàng nâng Nhà chính trong lúc chăm sóc Lõi Đảo rồi thoát game thì thợ đứng không cho tới khi mở lại. Giờ việc bắt đầu đúng lúc chăm sóc xong, kể cả lúc vắng mặt.
+- Màn Hàng chờ xây ghi mỗi việc còn khoảng bao lâu nữa có thợ nhận, tính theo thợ đang bận, mở đất, chăm Lõi Đảo và thứ tự các cấp. Việc chờ một công trình đang tạm dừng thì ghi rõ như vậy.
+- Cùng màn: tên dài không còn mất số cấp ở cuối, nút không bị kéo cao khi chữ to.
+- `BuildRules.queue_starts` theo đúng cách chia việc của `BuildQueue.Advance`: sửa bên này thì sửa cả bên kia.
+
+## 26/12/2026 · Học viện không còn co nhỏ khi chữ to
+
+- Ở chữ 130%, dòng giải thích thời gian nhanh hơn nhờ đâu đẩy cả màn Học viện thu còn 82%. Nay dòng đó nằm trong phần chi tiết cuộn được, cạnh nút chỉ còn thời gian.
+
+## 26/12/2026 · Màn xếp đội PvE không còn co nhỏ khi có câu báo lỗi dài
+
+- Ở chữ từ 115%, câu báo lỗi chen giữa hàng nút xuống tới bảy tám dòng nên cả cửa sổ bị thu, có lúc còn 76%, và không nở lại. Nay câu đó đứng riêng một hàng phía trên.
+
+## 26/12/2026 · Rồng đổi được nhánh tiến hóa và mở thêm lượt, tắt sẵn trên máy chủ thật
+
+- Rồng đã tiến hóa đổi được sang nhánh kia cùng bậc: nửa giá tài nguyên của bậc đó, 12 giờ, dùng 1 lượt, 7 ngày sau mới đổi lại được. Bậc ba không lấy Vảy cổ vì một món không chia đôi được. Chỉ số tính lại theo nhánh mới; cấp, EXP, kỹ năng và trần cấp giữ nguyên.
+- Mỗi rồng có 3 lượt cả đời, thêm được tối đa 3 lượt, mỗi lượt 1 Tinh hoa tiến hóa. Chưa có mua lượt bằng kim cương và chưa có hoàn nguyên.
+- Đổi nhánh không xếp hàng chờ, không tính vào thành tựu tiến hóa. Hình chưa từng có vẫn được quà lần đầu, đổi qua đổi lại thì không.
+- Cờ `DRAVIO_EVOLUTION_BRANCH`. Bản lưu lên 44 khi có rồng đã mở lượt hoặc đổi nhánh.
+
+## 26/12/2026 · Rồng và người trên đảo không còn che nhà
+
+- Trên đảo, rồng còn 62% cỡ cũ và người còn khoảng 54%, nên thấp hơn hoặc ngang mái nhà. Trong trận, chân dung và các màn khác rồng giữ nguyên cỡ.
+- Đá nhỏ lại một chút. Đảo mở ra ở góc nhìn xa hơn khoảng 12%; ai đã tự thu phóng thì game vẫn giữ mức cũ.
+- Giàn giáo quanh Nhà chính được làm lại với nhiều chi tiết hơn, thanh gỗ không còn rách thành mảnh nhọn.
+
+## 26/12/2026 · Thêm 10 loài rồng dùng model của chủ dự án
+
+- 10 loài (013, 014, 015, 023, 024, 025, 027, 028, 029, 030) trước chỉ có model thô chưa có xương. Nay đã giảm lưới, gắn xương và dùng trong game với đủ động tác của họ. Tổng cộng 26 trên 30 loài dùng model của chủ dự án.
+- Còn 018, 019, 020 và 022 giữ hình tự dựng vì mới có ảnh mẫu.
+
+## 26/12/2026 · Rồng, công trình và bến thuyền dùng model của chủ dự án
+
+- 16 loài rồng (001 đến 012, 016, 017, 021, 026) dùng model có sẵn của chủ dự án thay cho hình tự dựng, giữ đủ động tác của họ. 14 loài còn lại chưa có model nhẹ nên giữ hình cũ.
+- Nhà thợ xây, Tháp canh, Tháp hộ vệ, Trạm hỗ trợ, Bến viễn chinh và Chợ có hình riêng, sẵn cho lúc mở khóa. Trước đây sáu công trình này mượn hình nhà kho.
+- Quanh đảo có bến thuyền, thuyền buồm, hàng rào đèn, rương và rừng sồi, thông. Nông trại, xưởng gỗ, mỏ đá và mỏ vàng bày hàng ở góc sân khi có thể thu hoạch.
+- Rồng họ Xà long có khung riêng được đổi khung bằng `tools/art/prepare_serpent.py`.
+
+## 26/12/2026 · 25 kẻ địch có hình riêng
+
+- Mọi kẻ địch và trùm PvE được nặn lại theo ảnh mẫu của chủ dự án: bọ, cua, nhện, sói, dơi, chim, người đá, linh hồn, rắn và thằn lằn. Trùm đội vương miện. Trước đây chúng là vài khối ghép thô. Chỉ số không đổi.
+- Trong trận, kẻ địch hơi quay về phía người xem nên thấy rõ mặt.
+- Cây đổ là cây sồi nằm thật, có gốc rễ. Trụ đá và cổng đá trang trí có bệ dưới chân. Miệng của người trên đảo nhỏ và nhạt hơn, không còn như bị lem.
+
+## 26/12/2026 · Bốn màn không còn vỡ bố cục khi chữ to hoặc tên dài
+
+- Ở chữ 150%, dòng dự báo ngoại hình của con đẩy cửa sổ Lai rộng quá màn nên cả màn bị thu còn 79%. Nay dòng đó tự xuống hàng.
+- Ở chữ từ 130%, tên hình tiến hóa trong Sách rồng bị bẻ đôi giữa từ. Nay ảnh nhỏ lại để nhường chỗ cho tên.
+- Tên màn dài trong trận PvE tự rút gọn thay vì đẩy nút Bỏ qua ra mép màn. Tên nghiên cứu trong các ô của Học viện luôn xuống hàng thay vì bị cắt cụt.
+
+## 26/12/2026 · Giao diện đẹp và có chiều sâu hơn
+
+- Mọi cửa sổ có khung gỗ vân thật, thẻ sáng nổi trên nền giấy có cành lá chìm. Trước đây khung, thẻ và nút gần như cùng một màu be phẳng.
+- Nút có ánh sáng, chân nổi và bóng đổ; nút vàng chính đậm hơn hẳn các nút khác. Thanh chỉ số có rãnh và chuyển sắc.
+- Thanh tiêu đề của từng màn có huy hiệu tròn riêng. Sau lưng rồng trong hồ sơ là trời, mây và đồi ngả theo nguyên tố.
+- Màn khởi động có phong cảnh trời và đảo bay thay cho nền trơn.
+- Chế độ tương phản cao vẫn dùng nền phẳng có viền sẫm như trước.
+
+## 26/12/2026 · Giàn giáo, trứng và cây đá có hình 3D thật
+
+- Công trình đang xây hoặc nâng cấp được bọc trong giàn giáo gỗ theo đúng cỡ ô đất 2×2, 3×3 hoặc 5×5, dựng từ ảnh mẫu của chủ dự án.
+- Trứng đang ấp trong Tổ rồng có vỏ riêng cho từng hệ. Trứng lai chưa rõ hệ mang vỏ nhiều màu.
+- Bụi rậm, cây cổ thụ, đá lớn và tảng đá khổng lồ trên đảo dùng model mới. Cây đổ giữ hình cũ vì chưa có model.
+
+## 26/12/2026 · Quà cho lần đầu có một hình tiến hóa, tắt sẵn trên máy chủ thật
+
+- Lần đầu đảo có một hình bậc 1, 2, 3 thì con rồng đó nhận 1.000, 3.000, 8.000 EXP và đảo nhận 2 Mảnh Tinh hoa. Hình đầu tiên của mỗi bậc thêm 1 Tinh hoa tiến hóa. Số lấy nguyên từ tài liệu tiến hóa, mỗi hình chỉ thưởng một lần.
+- Quà hiện trước khi bấm tiến hóa, trong Sách rồng và trên thẻ nhận hình mới. Cờ máy chủ `DRAVIO_EVOLUTION_REWARDS`; bản máy chủ gửi cho client lên 43, bản lưu không đổi.
+- Tinh hoa tiến hóa chưa dùng được vào việc gì cho tới khi có phần mở thêm lượt tiến hóa. Danh hiệu cho người đủ mọi hình của một loài cũng chưa làm.
+- Thẻ nhận hình mới vừa màn ở mọi cỡ chữ. Túi đồ bớt một cột từ chữ 130% để tên dài không bị bẻ đôi.
+
+## 26/12/2026 · Hộp thoại dài không còn tràn khỏi màn
+
+- Hộp "Khác" trong hồ sơ rồng có thể cao hơn màn hình khi chữ 115% và có đủ các dòng lý do (bot tìm ra). Trước đây hộp thoại chỉ cuộn được khi chọn chữ 150%. Nay mọi hộp thoại dài hơn màn đều cuộn ở mọi cỡ chữ, hộp vừa màn giữ nguyên như cũ.
+
 ## 25/12/2026 · Màn chuẩn bị trận năm kẻ địch vừa màn
 
 - Bảy màn có năm kẻ địch cao quá màn hình khi chữ 130%, cả cửa sổ bị thu còn 83% (bot tìm ra). Nay hình kẻ địch nhỏ và đứng sát hơn khi có năm con, cửa sổ gần như giữ nguyên cỡ.
@@ -925,6 +1002,16 @@
 - Mỗi nhiệm vụ đang làm có nút Đi tới. Nhận tất cả lấy hết thưởng của tab, kể cả nhiệm vụ vừa mở ra đã đạt. Tab Ngày và Tuần ghi giờ làm mới.
 - Cài đặt có Cỡ chữ 100, 115 và 130%. Test đo tương phản màu chữ và thử màn 4:3.
 - Dùng lệnh P1 đã có, không đổi luật chơi, API hay GameData. Chưa xem trên điện thoại thật.
+
+## 23/12/2026 · Hiệu ứng kỹ năng, camera và cách đọc trận PvE
+
+- Mỗi nguyên tố có hình riêng: lửa bùng, sét giáng, gai băng và đá, nước tóe, lốc xoáy, cột sáng, hố tối. Một chiêu gồm tụ lực, ra đòn, trúng và vết để lại. Đòn gần lao tới mục tiêu. Kỹ năng trúng nhiều con giờ là một lượt, không còn lặp tên trên từng mục tiêu.
+- Camera tự lấy khung một lần theo đội hình và cỡ màn, nên trận một đấu một không còn nhỏ. Giữa trận vẫn không zoom; chỉ rung khi chí mạng và khi trùm vào pha, tắt khi giảm chuyển động.
+- Trùm có vùng cảnh báo và dòng chữ trước mỗi pha, đúng `telegraph_seconds`. Thêm thanh máu tổng của địch, vệt máu vừa mất, ba nút 1×, 2×, 4× và dấu ✕ khi rồng gục. Sát thương cùng nhịp trên một mục tiêu được cộng thành một số.
+- Hiệu ứng tách thành bốn lớp: công thức chiêu và phong cách nguyên tố trong `data/battle_fx.json`, hình vẽ trong `shaders/fx`, dàn cảnh trong `scripts/world/fx`. Nâng cấp theo [hướng dẫn](Client/scripts/world/fx/README.md), không phải sửa màn trận.
+- Đòn mới nối tiếp từ dáng đang có nên rồng không giật về chỗ cũ; trúng đòn không cắt ngang đòn đang ra. Mọi hình được dịch sẵn lúc mở màn. Khi đông chiêu, máy chậm hoặc 4×, lớp phụ tự bỏ.
+- Kẻ địch được gộp lưới để bù cho hiệu ứng mới. Đo ở trận năm đấu bốn: đỉnh lúc cả hai đội cùng mở màn là 390 lượt vẽ, trước khi làm hiệu ứng là 353.
+- Không đổi luật trận, số liệu hay máy chủ. Chưa thử trên điện thoại thật; chưa có tiếng cảnh báo riêng cho trùm.
 
 ## 23/12/2026 · Nâng chất lượng giao diện
 

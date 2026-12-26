@@ -29,7 +29,10 @@ func _draw() -> void:
 		var outer: float = mid + side * (half + TAIL)
 		_fill([inner, 16, outer, 16, outer - side * 22, 16 + tall / 2, outer, 14 + tall, inner, 14 + tall], _color.darkened(0.22))
 		_fill([mid + side * half, tall, inner, tall, inner, tall + 14], _color.darkened(0.45))
-	draw_rect(Rect2(mid - half, 0, half * 2, tall), _color)
+	draw_rect(Rect2(mid - half, tall, half * 2, 5), Color(_color.darkened(0.6), 0.35))
+	var dark: Color = _color.darkened(0.1)
+	var light: Color = _color.lightened(0.14)
+	draw_polygon([Vector2(mid - half, 0), Vector2(mid + half, 0), Vector2(mid + half, tall), Vector2(mid - half, tall)], [light, light, dark, dark])
 	draw_rect(Rect2(mid - half, 6, half * 2, 3), _color.lightened(0.35))
 	draw_rect(Rect2(mid - half, tall - 9, half * 2, 3), _color.lightened(0.35))
 
