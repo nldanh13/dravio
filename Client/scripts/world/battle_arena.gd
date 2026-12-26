@@ -51,7 +51,6 @@ func _init(replay: BattleReplay) -> void:
 		actor.rotation_degrees.y = 90.0 if unit < replay.team_size else -90.0
 		add_child(actor)
 		actors.append(actor)
-	add_child(BattleShades.new(actors))
 	camera.fov = FOV
 	camera.near = 1.0
 	camera.far = 90.0
@@ -65,6 +64,7 @@ func _init(replay: BattleReplay) -> void:
 	camera.environment.ambient_light_color = Color(0.9, 0.9, 0.93)
 	camera.environment.ambient_light_energy = 0.42
 	add_child(camera)
+	add_child(BattleShades.new(actors))
 
 
 static func ground_color(place: String) -> Color:
