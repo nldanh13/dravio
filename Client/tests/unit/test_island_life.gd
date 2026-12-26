@@ -482,6 +482,50 @@ func test_visiting_dragons_stop_at_their_combined_reach() -> void:
 	Settings.reduced_motion = before
 
 
+func test_delayed_yawn_rechecks_the_island_before_interrupting_a_walk() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var host := SubViewport.new()
+	host.own_world_3d = true
+	host.size = Vector2i(1600, 720)
+	Session.add_child(host)
+	var camera := IslandCamera.new()
+	host.add_child(camera)
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var herd: Dictionary[String, DragonView] = {}
+	var view := DragonView.new(_dragon("one"), IslandCamera.CENTER, paths, herd)
+	herd["one"] = view
+	view.roaming = true
+	host.add_child(view)
+	var hours := HerdHours.new(herd)
+	host.add_child(hours)
+	view._go(PackedVector3Array([view.home + Vector3.RIGHT * 3.0]), 0.8, view._arrive)
+	view._walk.custom_step(0.2)
+	check(view.can_gesture(&"yawn") and camera.is_position_in_frustum(view.global_position), "in view at dusk")
+
+	# Trong lúc chờ tới lượt ngáp, người chơi kéo sang bên kia đảo hoặc mở màn che đảo.
+	var start := camera.view()
+	camera.restore(Vector3(44, -20, IslandCamera.NEAR_DISTANCE))
+	check(not camera.is_position_in_frustum(view.global_position), "out of frame after panning")
+	hours._play("one", &"yawn", hours._turn)
+	check(view._is_walking(), "off-screen dragon keeps walking")
+	camera.restore(start)
+	view.process_mode = Node.PROCESS_MODE_DISABLED
+	hours._play("one", &"yawn", hours._turn)
+	check(view._is_walking(), "a frozen island keeps the unfinished trip")
+	view.process_mode = Node.PROCESS_MODE_INHERIT
+	hours._play("one", &"yawn", hours._turn)
+	equal(_clip(view), "yawn", "a visible dragon still yawns")
+
+	Settings.reduced_motion = true
+	check(view._rest.is_stopped(), "no scheduled walk with reduced motion")
+	hours._play("one", &"yawn", hours._turn)
+	check(view._rest.is_stopped(), "a late callback cannot restart the timer")
+	host.free()
+	Settings.reduced_motion = before
+
+
 func test_a_scheduled_yawn_and_a_walk_wait_for_feeding() -> void:
 	var before := Settings.reduced_motion
 	Settings.reduced_motion = false
