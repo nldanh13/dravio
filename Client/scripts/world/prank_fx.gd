@@ -2,7 +2,7 @@ class_name PrankFx
 extends CPUParticles3D
 ## Hạt của một trò chọc phá: luồng phun, khói, lá, tia điện. Tung ra rồi tự dọn.
 
-enum Kind { FIRE, SMOKE, STEAM, WATER, ICE, SPARK, WIND, DUST, LEAF, GLOW, SHADE }
+enum Kind { FIRE, SMOKE, STEAM, WATER, ICE, SPARK, WIND, DUST, LEAF, GLOW, SHADE, HEART }
 
 ## Màu đầu, màu cuối, trọng lực, cỡ hạt, có phải đám mềm không.
 const LOOKS: Dictionary[Kind, Array] = {
@@ -17,16 +17,18 @@ const LOOKS: Dictionary[Kind, Array] = {
 	Kind.LEAF: [Color("7cc457"), Color("e8b64c"), -1.6, 0.17, false],
 	Kind.GLOW: [Color(1.0, 0.95, 0.7, 0.9), Color(1.0, 0.85, 0.45, 0.0), 0.3, 0.45, true],
 	Kind.SHADE: [Color(0.27, 0.2, 0.42, 0.75), Color(0.2, 0.15, 0.32, 0.0), 0.7, 0.6, true],
+	Kind.HEART: [Color(0.96, 0.3, 0.42, 1.0), Color(1.0, 0.45, 0.55, 0.0), 0.8, 0.34, true],
 }
 
 static var _soft: QuadMesh
 static var _bit: SphereMesh
+static var _love: QuadMesh
 
 
 func _init(kind: Kind, many: int, seconds: float, size: float) -> void:
 	var look: Array = LOOKS[kind]
 	var soft: bool = look[4]
-	mesh = _puff() if soft else _drop()
+	mesh = _heart() if kind == Kind.HEART else _puff() if soft else _drop()
 	amount = many
 	lifetime = seconds
 	one_shot = true
@@ -67,6 +69,22 @@ static func _puff() -> QuadMesh:
 		paint.albedo_texture = spot
 		_soft.material = paint
 	return _soft
+
+
+static func _heart() -> QuadMesh:
+	if _love == null:
+		_love = _puff().duplicate() as QuadMesh
+		var paint: StandardMaterial3D = _love.material.duplicate()
+		var side: int = 48
+		var picture: Image = Image.create_empty(side, side, false, Image.FORMAT_RGBA8)
+		for y: int in side:
+			for x: int in side:
+				var at: Vector2 = Vector2((x + 0.5) / side - 0.5, 0.54 - (y + 0.5) / side) * 2.7
+				var inside: float = pow(at.length_squared() - 1.0, 3) - at.x * at.x * pow(at.y, 3)
+				picture.set_pixel(x, y, Color(1, 1, 1, clampf(0.5 - inside * 4.0, 0.0, 1.0)))
+		paint.albedo_texture = ImageTexture.create_from_image(picture)
+		_love.material = paint
+	return _love
 
 
 static func _drop() -> SphereMesh:
