@@ -486,24 +486,41 @@ static func rewards(list: Array[Reward]) -> HFlowContainer:
 
 
 ## Phần thưởng thành ô vuông có hình và số, tự xuống dòng. Chạm một ô để xem tên.
-static func reward_flow(list: Array[Reward]) -> HFlowContainer:
+## Viền trắng bo góc quanh ảnh chân dung vuông, để góc ảnh không lộ ra trên ô bo tròn.
+static func sticker(art: Control) -> Control:
+	var ring: Panel = Panel.new()
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.draw_center = false
+	box.border_color = Palette.PANEL
+	box.set_border_width_all(5)
+	box.set_corner_radius_all(15)
+	box.set_expand_margin_all(2)
+	ring.add_theme_stylebox_override("panel", box)
+	art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	art.add_child(ring)
+	ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return art
+
+
+static func reward_flow(list: Array[Reward], least: float = 76.0) -> HFlowContainer:
 	var flow: HFlowContainer = HFlowContainer.new()
-	flow.add_theme_constant_override("h_separation", 8)
-	flow.add_theme_constant_override("v_separation", 8)
+	flow.add_theme_constant_override("h_separation", 8 if least > 70.0 else 4)
+	flow.add_theme_constant_override("v_separation", 8 if least > 70.0 else 4)
 	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for reward: Reward in list:
-		flow.add_child(reward_tile(reward))
+		flow.add_child(reward_tile(reward, least))
 	return flow
 
 
-static func reward_tile(reward: Reward) -> Button:
+static func reward_tile(reward: Reward, least: float = 76.0) -> Button:
 	var node: Button = button("", func() -> void: pass, "CellButton")
 	node.pressed.connect(func() -> void: Hint.above(node, node.accessibility_name))
 	# Chữ lớn thì ô lớn theo, để số không đè hết hình.
-	var side: float = 76.0 * clampf(Settings.text_scale, 1.0, 1.3)
+	var side: float = least * clampf(Settings.text_scale, 1.0, 1.3)
 	node.custom_minimum_size = Vector2(side, side)
 	node.accessibility_name = "%s ×%s" % [reward_name(reward), I18n.number(reward.qty)]
-	var icon: Control = reward_icon(reward, 46)
+	var icon: Control = reward_icon(reward, least - 30.0)
 	node.add_child(icon)
 	icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	icon.position.y = 6

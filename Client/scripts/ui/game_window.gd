@@ -29,6 +29,7 @@ var _chip: Label
 var _chip_strip: PanelContainer
 var _purse: PanelContainer
 var _close: Button
+var _header: PanelContainer
 var _window: PanelContainer
 var _frame: Control
 var _needed: Vector2 = Vector2.ZERO
@@ -86,7 +87,8 @@ func _ready() -> void:
 	header.add_child(_purse)
 	_close = UiKit.glyph_button("close" if Router.depth() <= 1 else "back", "ui.btn.close" if Router.depth() <= 1 else "ui.btn.back", Router.back)
 	header.add_child(_close)
-	content.add_child(UiKit.panel("HeaderPanel", header))
+	_header = UiKit.panel("HeaderPanel", header)
+	content.add_child(_header)
 	body = UiKit.column()
 	var inner: MarginContainer = MarginContainer.new()
 	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -114,6 +116,13 @@ func _measure() -> void:
 	_frame.scale = Vector2.ONE
 	_frame.size = size
 	set_process(true)
+
+
+## Thanh tiêu đề trên màn hình, chừa nút đóng: chỗ cho lời nhắn ngắn mà không che nội dung.
+func title_room() -> Rect2:
+	var bar: Rect2 = _header.get_global_rect()
+	bar.end.x = _close.get_global_rect().position.x
+	return bar
 
 
 ## Cửa sổ đang thu lại còn bao nhiêu phần.

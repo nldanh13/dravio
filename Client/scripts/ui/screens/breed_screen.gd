@@ -264,7 +264,10 @@ func _forecast(side: VBoxContainer, state: IslandState, a: DragonState, b: Drago
 		cost.alignment = BoxContainer.ALIGNMENT_CENTER
 		side.add_child(cost)
 	else:
-		side.add_child(UiKit.empty(Glyph.new("egg", Palette.PLANK, 150), I18n.t(block)))
+		side.add_child(EggNest.new("", 230))
+		var words: Label = UiKit.centred(I18n.t(block), "SoftLabel")
+		words.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		side.add_child(words)
 		block = "" if block == "ui.breed.need_pair" else block
 	if not block.is_empty():
 		side.add_child(UiKit.centred(I18n.t(block), "ErrorLabel"))

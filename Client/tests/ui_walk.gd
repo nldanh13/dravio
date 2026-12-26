@@ -614,6 +614,11 @@ func _concepts() -> void:
 	await _until(func() -> bool: return tip.visible, "Nobody explains the level", 5)
 	await _wait(0.4)
 	await _shot("concept_level")
+	var window: GameWindow = tip._screen
+	var bar: Rect2 = window.title_room()
+	var told: Rect2 = tip.get_global_rect()
+	if told.intersects(window._close.get_global_rect()) or (not Settings.is_large_text() and told.end.y > bar.end.y + 16.0):
+		_fail("The explanation covers the window: %s over %s" % [told, bar])
 	# Khoảng trống dưới chân dung: không có nút nào ở đó.
 	await _tap(Vector2(130, tip.get_viewport_rect().size.y - 60))
 	if tip.visible or Router.current() != "dragon":
@@ -729,6 +734,9 @@ func _pve() -> void:
 	Router.open("pve")
 	await _wait(0.4)
 	await _shot("pve_map")
+	var map: PveScreen = _find(func(node: Node) -> bool: return node is PveScreen)
+	if not Settings.is_large_text() and map._info.size.y > (map._info.get_parent_control() as Control).size.y + 1.0:
+		_fail("The stage card cuts off its rewards")
 	await _press(I18n.t("ui.pve.prepare"))
 	await _wait(0.4)
 	await _shot("pve_prep")

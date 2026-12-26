@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Màn chuẩn bị trận có bãi biển, thẻ ải thấy trọn phần thưởng
+
+- Màn chuẩn bị trận: sân là bãi biển cùng màu với vùng sắp đánh (`BeachBox`), ô đội mình viền xanh, ô địch viền đỏ như trên sân đấu. Chân dung rồng có viền trắng bo góc. Nút Bắt đầu trận luôn ở góc phải.
+- Thẻ ải trên bản đồ PvE: cả 20 ải thấy đủ phần thưởng ở cỡ chữ thường, trước đây hầu hết bị khuất. Gợi ý cấp nằm ngay dưới tên ải.
+- Lời giải thích khái niệm nằm trong thanh tiêu đề cửa sổ, không che nội dung và nút đóng.
+- Màn ấp và lai tạo: trứng nằm trong tổ giữa cảnh đảo (`EggNest`), thay cho biểu tượng trơ trên nền trống. Chân dung rồng ở mọi thẻ có viền trắng bo góc (`UiKit.sticker`).
+
 ## 26/12/2026 · Rồng thở và bước bằng cả đùi, vai
 
 - Ngực và bụng phồng xẹp theo hơi thở, khớp với từng động tác: ngủ thở sâu, thủ thế nín hơi, hít căng ngực rồi mới phun. Là một phép đẩy da trong shader, không thêm khớp.

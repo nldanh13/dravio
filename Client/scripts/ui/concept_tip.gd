@@ -1,13 +1,13 @@
 class_name ConceptTip
 extends PanelContainer
-## Lời giải thích ngắn hiện trên đầu màn khi người chơi gặp một khái niệm lần đầu. Không chặn thao tác: chạm chỗ khác là đóng.
+## Lời giải thích ngắn nằm đè thanh tiêu đề khi người chơi gặp một khái niệm lần đầu, để nội dung và nút đóng vẫn thấy.
+## Không chặn thao tác: chạm chỗ khác là đóng.
 ## Mỗi lần mở game nói nhiều nhất [constant PER_SESSION] điều, mỗi điều chỉ một lần trên máy này (DRAGON_DISCLOSURE_V1 §3).
 
 const PER_SESSION: int = 2
 const TOPIC: String = "concepts"
 const WAIT: float = 0.7
-const WIDTH: float = 860.0
-const TOP: float = 12.0
+const GAP: float = 8.0
 
 ## Còn được nói mấy điều trong lần mở game này.
 static var left: int = PER_SESSION
@@ -19,7 +19,7 @@ var _context: String = ""
 
 
 func _init() -> void:
-	theme_type_variation = "WindowPanel"
+	theme_type_variation = "CardPanel"
 	hide()
 	_wait = Timer.new()
 	_wait.one_shot = true
@@ -29,10 +29,9 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	Router.opened.connect(_on_opened)
 	Router.changed.connect(_look)
+	resized.connect(_sit)
 
 
 func _on_opened(screen: Control) -> void:
@@ -70,20 +69,40 @@ func _show(concept: String) -> void:
 		if part != _wait:
 			part.queue_free()
 	var line: HBoxContainer = UiKit.row(16)
-	var words: VBoxContainer = UiKit.column(2)
+	var title: Label = UiKit.label(I18n.t("ui.concept.%s.name" % concept), "HeadingLabel")
+	line.add_child(title)
+	# Cỡ này để câu ba dòng ở thứ tiếng dài vẫn vừa thanh tiêu đề.
+	var words: Label = UiKit.sized(UiKit.paragraph(I18n.t("ui.concept.%s.text" % concept), "", 200), 21)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	words.add_child(UiKit.label(I18n.t("ui.concept.%s.name" % concept), "HeadingLabel"))
-	words.add_child(UiKit.paragraph(I18n.t("ui.concept.%s.text" % concept), "", WIDTH - 260))
 	line.add_child(words)
 	var close: Button = UiKit.button(I18n.t("ui.concept.close"), hide)
 	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	line.add_child(close)
 	add_child(line)
-	custom_minimum_size.x = WIDTH
+	words.minimum_size_changed.connect(reset_size, CONNECT_DEFERRED)
+	# Thẻ mỏng hơn thẻ thường để nằm gọn trong thanh tiêu đề. Lấy lại từ giao diện mỗi lần vì tương phản cao đổi kiểu thẻ.
+	remove_theme_stylebox_override("panel")
+	var thin: StyleBox = get_theme_stylebox("panel").duplicate()
+	thin.content_margin_top = 8
+	thin.content_margin_bottom = 10
+	add_theme_stylebox_override("panel", thin)
+	var room: Rect2 = _screen.title_room()
+	custom_minimum_size = Vector2(room.size.x - GAP, room.size.y)
+	# Chữ xuống dòng cần biết bề ngang thật trước, nếu không nó đòi chiều cao của một cột hẹp.
+	words.custom_minimum_size.x = maxf(200, custom_minimum_size.x - get_theme_stylebox("panel").get_minimum_size().x - 32
+		- title.get_combined_minimum_size().x - close.get_combined_minimum_size().x)
+	words.size.x = words.custom_minimum_size.x
 	reset_size()
-	position.y = TOP
+	_sit()
 	show()
 	Juice.slide_in(self, -24)
+
+
+## Đáy ngang đáy thanh tiêu đề: cao hơn thanh thì tràn lên trên, không che nội dung.
+func _sit() -> void:
+	if is_instance_valid(_screen):
+		var room: Rect2 = _screen.title_room()
+		global_position = Vector2(room.position.x, maxf(4.0, room.end.y - size.y))
 
 
 ## Chạm ra ngoài thì đóng, cú chạm vẫn tới nút bên dưới.

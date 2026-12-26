@@ -3,8 +3,10 @@ extends GameWindow
 ## Bản đồ ải (S40): bức tranh quần đảo chiếm trọn cửa sổ. Thẻ của ải đang chọn nổi ở phía đối diện để không che ải đó:
 ## đánh ai, được gì, và nút vào trận. Chạm ra biển thì thẻ ẩn đi để xem cả bản đồ.
 
-const CARD_WIDTH: float = 392.0
+const CARD_WIDTH: float = 420.0
 const CARD_EDGE: float = 14.0
+## Năm ô quà vừa một hàng của thẻ.
+const GIFT: float = 64.0
 
 var _stage: PveCatalog.Stage
 var _open: bool = true
@@ -104,36 +106,40 @@ func _look(scroll: ScrollContainer) -> void:
 
 func _card(state: IslandState) -> PanelContainer:
 	var now: int = Session.server_now()
-	var card: VBoxContainer = UiKit.column(10)
+	var card: VBoxContainer = UiKit.column(8)
 	var claimed: bool = state.pve.first_wins.has(_stage.id)
 	var lock: String = PveRules.lock_text(_stage, state)
 	var info: VBoxContainer = UiKit.column(8)
 	_info = info
 	var head: HBoxContainer = UiKit.row(8)
-	head.add_child(UiKit.paragraph(_stage.title(), "HeadingLabel", 230))
+	var names: VBoxContainer = UiKit.column(2)
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.add_child(UiKit.paragraph(_stage.title(), "HeadingLabel", 230))
+	names.add_child(UiKit.paragraph(I18n.t("ui.pve.suggest", {"lv": str(_stage.level), "n": str(_stage.team)}), "SoftLabel", 230))
+	head.add_child(names)
 	# Mũi tên chỉ về mép mà thẻ sẽ rút vào, để không lẫn với nút đóng cửa sổ.
 	var aside: Button = UiKit.glyph_button("back" if _is_right() else "next", "ui.pve.whole_map", _hide_card)
 	aside.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	head.add_child(aside)
 	info.add_child(head)
-	# Lời dạy chỉ có ích trước lần thắng đầu của một ải đã mở.
-	if lock.is_empty() and not claimed:
+	# Lời dạy chỉ có ích trước lần thắng đầu của một ải đánh được ngay, và nhường chỗ khi đã có đội cũ để đánh nhanh.
+	var young: String = PveRules.age_text(state)
+	if lock.is_empty() and young.is_empty() and not claimed and not PveRules.can_quick(_stage, state):
 		info.add_child(UiKit.paragraph(I18n.t("ui.arena.desc." + _stage.id), "SoftLabel", 280))
 	var foes: HFlowContainer = HFlowContainer.new()
-	foes.add_theme_constant_override("h_separation", 6)
+	foes.add_theme_constant_override("h_separation", 6 if _stage.foes.size() < 5 else 2)
 	for foe: PveCatalog.Foe in _stage.foes:
-		foes.add_child(_foe(foe, 64 if _stage.foes.size() > 3 else 88))
+		foes.add_child(_foe(foe, 64 if _stage.foes.size() > 3 else 76))
 	info.add_child(foes)
-	info.add_child(UiKit.paragraph(I18n.t("ui.pve.suggest", {"lv": str(_stage.level), "n": str(_stage.team)}), "SoftLabel", 280))
 	var gains: VBoxContainer = UiKit.column(6)
 	gains.add_child(UiKit.label(I18n.t("ui.pve.repeat_left", {"n": str(state.pve.repeat_left(now))}) if claimed else I18n.t("ui.pve.first_win"), "NumberLabel"))
-	gains.add_child(UiKit.reward_flow(_stage.repeat_win if claimed else _stage.first_win))
+	gains.add_child(UiKit.reward_flow(_stage.repeat_win if claimed else _stage.first_win, GIFT))
 	info.add_child(gains)
 	card.add_child(UiKit.scroll(info))
 	if not lock.is_empty():
 		card.add_child(UiKit.label(lock, "ErrorLabel"))
-	elif not PveRules.age_text(state).is_empty():
-		card.add_child(UiKit.paragraph(PveRules.age_text(state), "ErrorLabel", 280))
+	elif not young.is_empty():
+		card.add_child(UiKit.paragraph(young, "ErrorLabel", 280))
 	elif PveRules.can_quick(_stage, state):
 		var missing: int = PveRules.quick_missing(state, now)
 		var quick: Button = UiKit.button(I18n.t("ui.pve.quick") if missing == 0 else I18n.t("ui.pve.quick_missing", {"n": str(missing)}),

@@ -177,7 +177,7 @@ func _flight_card(flight: WorldState.Flight, state: IslandState) -> Control:
 	for id: String in flight.dragon_ids.slice(0, 3):
 		var dragon: DragonState = state.any_dragon(id)
 		if dragon != null:
-			head.add_child(Portraits.image(dragon, 52))
+			head.add_child(UiKit.sticker(Portraits.image(dragon, 52)))
 	head.add_child(UiKit.caption(ExpeditionRules.name_of(WorldCatalog.p2().poi(flight.poi_id), state), UiKit.trimmed(UiKit.label(I18n.t("ui.world.phase." + phase), "SoftLabel"))))
 	column.add_child(head)
 	var from: int = flight.start_at
