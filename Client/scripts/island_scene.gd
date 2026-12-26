@@ -1010,6 +1010,8 @@ func _on_card_closed() -> void:
 		_ghost = null
 		_shape = null
 		_terrain.set_placing(false)
+		# Sau khi hủy hoặc gửi lệnh dời, bong bóng có thể đổi chỗ dù camera đứng yên.
+		_on_camera_moved()
 	_hud.set_bottom_visible(true)
 
 

@@ -186,8 +186,40 @@ func _check_building_labels() -> void:
 			_check(hall._label.visible == fits, "Tên bị cắt hoặc không hiện lại ở lề %d, đủ chỗ %s" % [inset, fits])
 	island._hud_host.offset_left = 0.0
 	await _check_card_resize(island, store)
+	_check_harvest_after_moving(island)
 	island.free()
 	Session.state = null
+
+
+func _check_harvest_after_moving(island: IslandScene) -> void:
+	var farm := Session.state.building_of_type(IslandState.FARM)
+	farm.carry_milli = farm.buffer_cap * 1000
+	island._refresh_buildings()
+	var view := island._buildings[farm.id]
+	var home := view.position
+	var camera := island._camera
+	camera.focus_on(home, IslandCamera.START_DISTANCE)
+	island._start_moving(farm.id, false)
+	island._move_ghost(Vector2i(farm.x + 5, farm.y - 5))
+	# Kéo đảo trong lúc chọn chỗ làm vùng chạm đi theo hình xem trước.
+	camera.focus_on((home + view.position) * 0.5)
+	var preview := camera.unproject_position(view.bubble_anchor())
+	island._card.close()
+	var restored := camera.unproject_position(view.bubble_anchor())
+	_check(view.position == home and view.has_bubble(), "Nông trại chưa về chỗ cũ sau khi hủy")
+	_check(island._bubble_at(restored) == view.target, "Chạm hụt bong bóng khi hủy dời nông trại")
+	_check(island._bubble_at(preview) != view.target, "Ô xem trước vẫn nhận thu hoạch sau khi hủy")
+
+	# Lệnh đã gửi, hình đứng ở ô mới trong khi chờ ảnh đảo. Không nối tới máy chủ.
+	camera.focus_on(home, IslandCamera.START_DISTANCE)
+	restored = camera.unproject_position(view.bubble_anchor())
+	island._start_moving(farm.id, false)
+	island._move_ghost(Vector2i(farm.x + 5, farm.y - 5))
+	preview = camera.unproject_position(view.bubble_anchor())
+	island._placing.send = func(_cell: Vector2i, _turn: int) -> bool: return true
+	island._confirm_placing()
+	_check(island._bubble_at(preview) == view.target, "Chạm hụt bong bóng khi đang chờ lệnh dời")
+	_check(island._bubble_at(restored) != view.target, "Ô cũ vẫn nhận thu hoạch sau khi dời")
 
 
 func _check_card_resize(island: IslandScene, store: BuildingView) -> void:
