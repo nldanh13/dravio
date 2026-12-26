@@ -45,6 +45,13 @@
 - Rồng nhìn theo bạn, theo bạn mình và theo con đầu đàn, đuôi và cánh đung đưa trễ theo thân. Muốn đi hướng ngược lại thì xoay người trước rồi mới bước.
 - Chỉ mười con gần nhất có phần nhìn theo và đung đưa. Tắt khi chọn chất lượng thấp hoặc giảm chuyển động. Cách dựng lại: [Nhập rồng 3D](Docs/NHAP-RONG-3D.md).
 
+## 26/12/2026 · Bốn chỗ khó hiểu trên điện thoại
+
+- Thẻ màn PvE báo trước khi cả đàn còn là rồng non, kèm giờ con lớn sớm nhất, thay vì để vào chuẩn bị rồi mới bị chặn.
+- Dòng nâng cấp tính sản lượng bằng số nguyên nên khớp số trên thanh (115/giờ, trước đây ghi 114).
+- Thẻ Nhà chính ghi "Mở khóa ở cấp 4: Màn PvE 6…" để không bị hiểu là phải thắng màn 6. Không đổi điều kiện nâng cấp.
+- Màn đăng nhập: ô địa chỉ trống thì nhắc nhập địa chỉ. Khi báo lỗi, chữ đã nhập được giữ lại.
+
 ## 26/12/2026 · Rồng hết méo, mắt có hồn
 
 - Sừng, tai và đuôi của 28 loài trước đây gắn nhầm vào ngực, cánh hoặc chân, nên cúi đầu là bị kéo dài. Nay chúng đi theo đúng đầu và đuôi (`tools/art/mend_weights.py`). Tên xương và dáng gốc giữ nguyên.
@@ -1355,7 +1362,6 @@
 - Menu Android Alpha staging: ARM64 IL2CPP, Linear, Vulkan → GLES3, ASTC, landscape, Internet, không BUG/QA/Development, restore setting/asset tạm. Mở khóa các khối code campaign hiện có qua compile define riêng (không đổi nội dung UI/audio/art).
 - Workspace: GameData/check-all 114 JSON + freeze đạt, toolchain/asset import/Unity source/culture/Android isolation đạt; dotnet SDK thiếu (127), npm cache thiếu dependency và npm test không nạp được SDK. Thêm ca C# fault trước/sau commit harvest/build/PvE và Node staging admission/reconnect; CI PR #354 (commit f377bbbb7866): Pre-release 15/15 + đúng lệnh dotnet run đạt (PASS staging origin/2-4-8s, fault model harvest/build/PvE, room P1 và FTUE/replay); bước npm test Backend/Realtime cũng đạt. Hai workflow phụ ban đầu bị chặn do tạo global.json đã tồn tại; dùng SDK 8 thông qua lock đã commit, không đổi global.json, chạy lại CI. Unity workflow bỏ EditMode/PlayMode vì thiếu UNITY_LICENSE. Chưa có APK, HTTPS/WSS thực tế hoặc thiết bị; không tuyên bố Alpha đạt. [Hướng dẫn staging và APK](https://github.com/nldanh13/wingstolight/blob/archive/unity-client/Client/tools/ANDROID-ALPHA-STAGING.md).
 
-
 ### 23/12/2026 · Staging Alpha P1 kín — vận hành và checklist Play (#355)
 
 - Bổ sung mode Realtime `WINGS_DEPLOYMENT=alpha-p1` riêng (allowlist SHA-256, ≤50 hồ sơ, một worker/profile, không Realm, bucket chống spam, chỉ health aggregate nội bộ). Không thay UI P0, manifest, freeze hoặc cân bằng. Realm Compose vẫn dev-only.
@@ -1370,7 +1376,6 @@
 - LQA: bổ sung copy VI/EN ứng viên cho 20 màn và 25 địch PvE theo catalog P1, không sửa nguồn đã freeze; static audit fail nếu literal/nhánh điều kiện thiếu khóa, kiểm 116 khóa động từ resolver và tên Sách rồng. Còn site động và native LQA chưa nghiệm thu; telemetry đếm thiếu khóa khi chơi thật. Không sửa UI của luồng khác.
 - Script tổng hợp mới `node Client/tools/check-alpha-pre-release.mjs --dotnet` (không tìm thấy script Alpha Đợt 2 trong main). Workspace GameData/check-all, readiness baseline, LQA 1673 khóa/1027 literal/116 dynamic domain/0 thiếu literal, tools static 72/72 đạt; assembly boundary và dotnet run thiếu SDK local. PR #353 (commit 0b9edea739af): CI Pre-release 15/15 + đúng lệnh dotnet run đạt, C# 944 pass/2 skip, Realm PostgreSQL/Redis 86/86, QA giả lập 10/10, Windows tools 13/13, DPAPI 12/12, 3 workflow thành công. Unity EditMode/PlayMode bị skip vì thiếu UNITY_LICENSE. [Quy trình 7 ngày và 10 tiêu chí](https://github.com/nldanh13/wingstolight/blob/archive/unity-client/Client/tools/ALPHA-7-DAY-TELEMETRY.md). Chưa có Unity Editor, GPU/thermal/GC profiler hay thiết bị thật, chưa chứng nhận Alpha.
 
-
 ### 23/12/2026 · Cảnh đảo 3D và đường kiểm thử Alpha P1
 
 - Cảnh 3D Linear: nắng vàng 1.15, ambient sáng dịu, lớp cỏ ô liu/lá mạ giảm độ tương phản neon, bóng tiếp xúc chung mềm dưới mô hình và rồng ở mọi tier. Đường mòn màu đất ấm nối các footprint thực, tối đa 12 đoạn không lấn công trình thứ ba, bỏ cỏ/hoa trên đường; dùng chung mesh GroundDetails, không thêm collider hay dữ liệu gameplay, ẩn khi đặt nhà/overview. Khung camera chỉ fit vùng xây lần đầu, tính cả chiều dọc và ngang, ưu tiên vùng giữa hơi trái, giữ pan/zoom thủ công.
@@ -1378,7 +1383,6 @@
 - Menu **Wings to Light → Chơi Alpha P1 (hồ sơ riêng)**, **Wings to Light → Build → Windows x64 (Alpha P1 release)**: boot campaign riêng `AlphaP1/Island` dưới persistentDataPath, không tự kết nối Realm/Colyseus hoặc kế thừa WINGS_EXPEDITIONS/WINGS_SURVIVAL, đóng QA define/endpoint, non-development, Linear. Không đổi save cũ, không mở P2/P3/IAP. Android trial ARM64 release vẫn chặn QA endpoint/define; transport Android chưa được duyệt, không phải APK chơi P1 đầy đủ. Các menu thử nghiệm có sẵn không mở gate mặc định.
 - Kiểm thử đầu-cuối: 11 bước tutorial (TUT_001 region_ok đã có, 10 lệnh TUT_002–011), xây farm/nâng HQ, thu hoạch/cho ăn, đóng và mở `island.sav`/`island.bak` với 30 phút đồng hồ QA; không sửa freeze: rồng nhỏ 5400 giây (tốt nhất 4860 giây) mới trưởng thành bước đầu, nên PvE khóa ở 30 phút. Test PvE 001–004 và replay, chống lặp receipt, lưu lại kết quả trên đội rồng trưởng thành trong hồ sơ QA riêng; không cấp cho người chơi. Test bổ sung child process bỏ biến môi trường thử nghiệm. Workflow chạy đúng lệnh dotnet run được yêu cầu.
 - Kiểm tra workspace: GameData/check-all (114 JSON, freeze), toolchain, asset imports (89 ảnh), Unity source/runtime, Android isolation và 69/69 kiểm thử công cụ đạt. dotnet run tại workspace thiếu SDK (127), nhưng đúng lệnh dotnet run trên CI PR #352 (commit 2474629dfa62) đạt cả 3 ca Alpha và toàn bộ regression; C# 937 pass/2 skip, Realm PostgreSQL/Redis 86/86, QA thương mại 10/10, Windows 13/13 và DPAPI 12/12. Cả 3 workflow thành công; Unity test runner bỏ qua vì thiếu UNITY_LICENSE. Chưa nghiệm thu Editor, build thật, GPU/thermal và thiết bị. Xem [quy trình Alpha P1](https://github.com/nldanh13/wingstolight/blob/archive/unity-client/Client/tools/ALPHA-P1-PLAYTEST.md). Không cập nhật p1-freeze.json, catalog, kinh tế hoặc gameplay gate.
-
 
 ### 23/12/2026 · Đường lát đá oval mềm trên đảo 3D
 
@@ -1436,7 +1440,6 @@
 - Thêm bài thử C# với 2 worker, từ chối phiên trùng và token sai, worker thứ ba báo bận; phiên cũ còn đọc đúng UID/sequence. Kết nối lại, chặn ghi trước read, gửi lại đúng request PvE trả cùng receipt và sequence; DB chỉ có một battle input PvE, không có thao tác mới. Test thuần thêm lịch retry hết 30 giây, giới hạn, loại lỗi và chữ/CTA. Kiểm tại workspace: GameData/check-all, freeze, balance, 66 tools, LQA, Android isolation, Unity source guards, lifetime/culture, 5 QA và ad-free static đạt; Realm 43 pass/23 skip do thiếu DB/Redis/.NET. Không chạy assembly build cục bộ do thiếu dotnet. CI PR #344 (commit a8e1fabae415): 68/68 Realm pass, 0 skip (PostgreSQL/Redis, transport C# thật, PITR drill), C# Core/Domain 865 pass/1 skip, assembly compile, 66 tools, GameData/DTO/guard pass; load 16 × 10 drain/resume pass. Hai job Unity thiếu license nên bỏ qua EditMode/PlayMode.
 - Chưa có OAuth/Guest, force logout, xóa tài khoản, durable pending envelope qua khi tắt app; giữ lệnh trong RAM cùng phiên Unity. Chưa chạy Editor/PlayMode/thiết bị, chưa đo Wi-Fi/4G và p95 reconnect thật. Không coi backend CI là chứng nhận Mobile Reconnect hoặc Alpha.
 
-
 ### 22/12/2026 · Số dư hiện ngay khi về đảo sau PvE
 
 - Khi đảo hiện lại, HUD hiển thị ngay số dư trong bản đọc đã xác nhận thay vì chạy hiệu ứng đếm từ số dư cũ. Các thay đổi khi HUD đang hiển thị vẫn dùng hiệu ứng như trước.
@@ -1470,7 +1473,6 @@
 - Nút phụ không còn hộp vuông: chính biểu tượng (bóng đổ) là nút, vùng chạm vẫn 48. Dải tài nguyên, viên Thợ và thẻ mục tiêu là dải mảnh 30–40 dp bán trong suốt. Lề HUD 8 dp, avatar 56, nút tròn chính 48 có nhãn viền nâu.
 - Một thẻ mục tiêu dưới trái: Nhiệm vụ · Việc cần làm · "Hành trình n/10". Cột phải: bánh răng nhỏ sát góc, Túi, và "≡" mở ngăn kéo Hộp thư · Codex.
 - Nhãn công trình chỉ còn chữ viền (không hộp nền). Chấm huy hiệu tròn thay ô vuông. "Đã lưu" bản dev là một dòng chữ mờ dưới avatar.
-
 
 ### 21/12/2026 · Sắp lại bố cục HUD đảo theo nhóm
 
@@ -1573,12 +1575,10 @@
 - Hộp kết quả sau trận thắng hoặc thua ở bản Unity chung hiển thị sát thương thực gây/nhận và hồi máu thực hiện cho từng rồng. Số liệu là biến động HP đã ghi trong nhật ký trận, không tính khiên như sát thương nhận, không suy đoán khống chế và không chạy lại trận. Dùng tên tại thời điểm chiến đấu nếu bản ghi có ảnh chụp đội hình; bản ghi cũ chỉ có tóm tắt thì ghi rõ thiếu dữ liệu.
 - Bản dịch VI/EN, kiểm thử tổng 64 bit, phân biệt hồi máu và dùng kỹ năng, không đọc nhầm rồng đã đổi khỏi đội, và kiểm tra bảng hiển thị từ luồng PvE/replay trong PlayMode. Không đổi máy chủ, thưởng, hồ sơ lưu, cân bằng hay gate P1. Không bổ sung tải replay cho luồng HTTP Editor thử nghiệm; cần xác nhận bố cục trên Unity Windows/Android.
 
-
 ### 21/12/2026 · Bản đồ PvE không chạy tác vụ cuộn khi đang ẩn
 
 - Khi replay nằm trên ngăn xếp, cập nhật của đảo không dựng lại bản đồ PvE đang ẩn. Quay lại bản đồ sẽ đọc trạng thái mới và cuộn tới màn đã chọn nếu bố cục cần cuộn. Tác vụ cuộn hủy khi màn ẩn và chỉ chạy lại khi màn hoạt động.
 - Thêm ca PlayMode tái tạo đường cập nhật khi đang xem replay rồi quay lại bản đồ. Không thay công thức trận, phát replay, dữ liệu lưu hay luật P1. Cần chạy lại ca trên Unity Windows để nghiệm thu lỗi Console.
-
 
 ### 21/12/2026 · Kiểm thử tiến trình vắng mặt qua 00:00 UTC
 
@@ -1586,20 +1586,17 @@
 - Mở lại ở cùng thời điểm không tính thêm công việc; kiểm số dư không đổi khi chưa thu hoạch và gửi lại đúng mã thu hoạch không cộng lần hai. Chỉ dùng đồng hồ và hồ sơ thử trên máy chủ đảo hiện có; không có lệnh tua giờ trong bản phát hành, không thay cân bằng P1 hay mở PvP.
 - Lượt kiểm thử này không xác nhận giao diện trên Unity Windows/Android hoặc máy chủ Internet.
 
-
 ### 21/12/2026 · Khôi phục hướng dẫn Local Tutorial Bridge ở 11/11
 
 - Bản trước đã chặn nút Next ở cửa sổ chẩn đoán khi đủ 11 bước. Nay nút đó và đường gọi từ đảo dùng cùng bước kiểm tra trạng thái máy chủ; lời gọi đến muộn ở 11/11 không lập lệnh mới, không khóa ghi và không ghi đè nguyên nhân lỗi đang chờ xử lý.
 - Kiểm thử cầu nối HTTP giả lập hai trường hợp: đóng/mở lại sau khi hoàn thành và mở lại sau khi máy chủ đã hoàn thành nhưng mất biên nhận. Trường hợp thứ hai giữ yêu cầu đã lưu, dùng lại đúng mã khi người chơi chọn thử lại và chỉ mở ghi sau khi đọc trạng thái xác thực. Không cấp thêm tài nguyên, đổi API hay thay dữ liệu P1.
 - Trên Windows, đóng Unity và chạy `node Client/tools/prepare-editor-bridge.mjs` trước khi mở lại Editor. Kiểm thử trình điều khiển không thay thế chạy Unity/DPAPI thật.
 
-
 ### 21/12/2026 · Bảo vệ độ chính xác số liệu trong bản Unity chung
 
 - PvE và máy chủ vương quốc đọc hệ số khắc chế từ điểm cơ bản nguyên (10.000 = 100%). Giữ nguyên hệ số P1, cách làm tròn, định dạng bản lưu và thang phần trăm trên giao thức Realm. Dùng trung gian 64 bit ở các phép tính sát thương, hồi máu và khiên đã rà soát; chưa mở rộng trường chỉ số/replay sang 64 bit.
 - HUD hiển thị được toàn dải số nguyên 64 bit, kể cả giá trị âm nhỏ nhất; giữ K/M và locale VI/EN hiện hành. Kiểm thử xác nhận ID chuỗi và hai ID liền nhau lớn hơn giới hạn nguyên an toàn JavaScript không đổi qua save và snapshot gửi về Unity. Không thêm Snowflake, không di chuyển ID/hồ sơ hiện có.
 - Không đổi catalog, manifest, freeze, giá, PvP, gacha hay IAP; không đưa dữ liệu thật vào staging. Các mục phục hồi cache tải từ xa, chế độ chống quá nhiệt và đối soát thanh toán chưa thuộc lần này. Cần kiểm giao diện và lưu/mở lại trên Unity Windows thật.
-
 
 ### 21/12/2026 · Nền tảng thị trường quốc tế, biểu tượng nguyên tố và thông báo đẩy thông minh
 
@@ -1608,7 +1605,6 @@
 - `PushPlanner`: giờ yên tĩnh 22:00–08:00 theo múi giờ máy (có giờ mùa hè), gom tin trong 30 phút, kinh tế tối đa một lần mỗi ngày, hai cảnh báo khẩn (bị tấn công, tập kết) mặc định tắt và chỉ chúng được vượt giờ yên tĩnh. Chưa có lớp gửi thật.
 - Đề xuất văn hóa cho Mỹ, Nhật, Hàn, Đài Loan, Trung Đông ở [INTERNATIONAL-MARKETS-V1](Docs/GDD-2.0/00-Product/INTERNATIONAL-MARKETS-V1.md). Đổi thứ tự đợt locale cần sửa L10N 1.0 đang bị khóa, để PR riêng.
 - Kiểm tại workspace: 803 .NET pass/1 skip, LQA inventory cập nhật. Chưa chạy Unity Editor hay thiết bị thật.
-
 
 ### 21/12/2026 · Phòng thủ nhiều lớp cho máy chủ vương quốc
 
@@ -1619,7 +1615,6 @@
 - Thêm công cụ người vận hành: lệnh đền bù từ ngưỡng giá trị phải có người thứ hai duyệt, nhật ký quản trị chỉ ghi thêm và có chuỗi băm. Lệnh đã duyệt chưa cộng vào hồ sơ người chơi vì P1 không cho thêm nguồn tài nguyên. Mật khẩu cơ sở dữ liệu và Redis đọc được từ file do Vault/KMS cấp.
 - Đã thử trên Linux với PostgreSQL 16 và Redis: 33 bài Node.js của vương quốc đạt, gồm thử chặn SQL tay sửa nhật ký và tự duyệt. 772 bài .NET đạt, 1 bỏ qua như trước. Mã giao diện biên dịch với .NET Standard 2.1. Chưa chạy Unity Editor, chưa thử ghim chứng chỉ trên Mono, Android hay iOS, chưa có thiết bị thật.
 
-
 ### 21/12/2026 · Quản trị liên minh kín và bảo vệ phiên chơi (tiếp tục PR #296)
 
 - Tích hợp ngay RealmPanel trong bản Unity chung, không demo, không thay freeze hoặc mở P1/PvP production. Gate mới `WINGS_REALM_GOVERNANCE=1` chỉ cho realm kín mới; DB từ chối nâng guild legacy chưa migration và quay về mode legacy.
@@ -1628,7 +1623,6 @@
 - Kiểm thử mới: schema riêng 30 member và 20 kick cạnh tranh, quota/permission/idempotency, reload, chuyển quyền tranh chấp, fixture SQL tua 48h/5d/7d/30d/72h, disband/restore, archive giữ, expiry. C# transport thử promote/retry/reconnect và 5 kết nối trùng tài khoản bị từ chối, PlayMode kiểm UI. Không có GM cho production.
 - Kiểm tại workspace: GameData/check-all, freeze 91 pin/53 catalog/15 contract, balance, 44 tools, LQA, Android isolation, Unity source guard, QA 5/5 và ad-free static đạt; Realm Node thuần 12 pass/10 skip do thiếu DB/Redis/.NET cục bộ. CI PR #298 trên commit `2d24f99ba2b6` (đã hợp nhất PR #297 về đồ họa): Realm **24/24 pass, 0 skip**, bao gồm PostgreSQL/Redis/C# thật, test quota/auto succession/disband, session conflict, raid archive và drain/resume; load 16 × 10 và QA lịch 7/14/30 ngày đạt. GameData, DTO, Windows runner guards, 764 .NET pass/1 skip Editor Bridge. Hai job Unity báo thiếu license và bỏ qua Editor/PlayMode; chưa kiểm hình ảnh/giao diện trên máy thật.
 - Chưa có OAuth/Guest public, force logout, account deletion thực, shield/PvP, công trình/các quyền chưa tồn tại, đóng góp kinh tế đầy đủ, 50 thành viên hay scale lớn. Giữ phiên đầu (409). Chưa chạy Unity Editor/device; xem [runbook](Backend/Realm/OPERATIONS.md#quản-trị-liên-minh-vương-quốc-kín--21122026) trước khi bật realm kín.
-
 
 ### 21/12/2026 · Hình mẫu cho mọi công trình và icon vật phẩm
 
@@ -1647,7 +1641,6 @@
 - Kiểm tại workspace: GameData/check-all, freeze 91 pin/53 catalog/15 contract, balance, 44 tools, LQA, Android isolation và Unity source guard; QA 5/5, ad-free static đạt, Realm Node thuần 12 pass/9 skip (không có DB/Redis/.NET trong phiên làm việc cục bộ). CI PR #296 (commit 0b7075ebdd9c8): Realm 23/23 pass/0 skip với PostgreSQL/Redis và C# thật, virtual calendar 7/14/30 ngày pass, shipping --time-warp bị từ chối; load 16 × 10 và drain/resume pass; 764 .NET pass/1 skip Editor Bridge; GameData, DTO, Windows runner guards pass. Hai job Editor báo thiếu Unity license và bỏ qua EditMode/PlayMode, chưa thử device. Không coi thử tải đã chứng minh 5k–10k.
 - Block GCD1.10, D01/D23/D24/P3: ledger cap thực, chargeback/MoR, Store/thuế/pháp nhân, giá vùng, KvK và GM production; desktop Win/Linux hiện có workflow Editor, tôn trọng tài khoản thường, Mac chưa hỗ trợ, chưa xuất APK/IPA/PC trong lần này. [Runbook](Backend/Realm/OPERATIONS.md#pure-iap-báo-cáo-tập-kết-và-qa-trước-thương-mại-hóa-21122026) có giả định và nguồn đối chiếu chính thức.
 
-
 ### 21/12/2026 · Bảo trì và vận hành tài khoản (tiếp tục PR #294)
 
 - Cùng cảnh Boot/Unity và máy chủ Realm hiện hành, không demo mới, không đổi dữ liệu cân bằng hoặc gate P1. Cấp lại mã truy cập nội bộ khi realm đã offline, có khóa độc quyền và fencing; giữ UID/snapshot/receipt, thu hồi mã cũ. Chỉ dành cho operator sau xác minh chủ sở hữu, không phải đăng nhập Google/Apple công cộng.
@@ -1657,7 +1650,6 @@
 - RealmPanel áp Safe Area, giữ anchors cuối hợp lệ khi resize thoáng qua và tính lại khi rect ổn định; thêm PlayMode cho các tình huống resize, nhật ký và ticket. Tận dụng sáu hình thể DragonShapes/MeshKit hiện có, chưa thêm bộ rig. Chưa chạy Unity Editor, Android/fold/iOS trên thiết bị thật.
 - Kiểm thử thực tế: 23/23 Realm (PostgreSQL, Redis, Colyseus, transport C#), 10 nhóm IslandServer; bài test khóa hàng DB và SIGTERM xác minh ghi xong, retry không nhân đôi. Thử tải khi 32 và 64 phiên còn online lúc tắt; 32/32 và 64/64 quay lại đúng hồ sơ/receipt. Lần 64: 1.280 read, p95 read 67,30 ms, open 254,00 ms, resume 260,79 ms trên loopback. Các lỗi test assertion/worker close ở lượt đầu đã sửa; chạy lại đầy đủ đạt. Không phải benchmark 5k–10k CCU. Hồi quy GameData/check-all, freeze 91 pin/53 catalog/15 contract, balance regression, 764 .NET pass/1 skip Editor Bridge, 44 tools pass; static LQA, Android isolation và Core/Domain compile đều đạt. Chưa chạy Unity PlayMode.
 - Các cổng vẫn block: GCD1.10/D01/D23/D24 và P3 — OAuth/link reward, D2C, giá vùng/nạp thật, R1–R5/quyền phá công trình/auto succession; chưa cấu hình kênh Discord, chống RMT, CMP/age gate, xóa toàn tài khoản và backup, chưa chạy obfuscation/hotfix code. Dùng config/cập nhật server an toàn, không tải mã thực thi để né Store review. Xem [runbook](Backend/Realm/OPERATIONS.md#bảo-vệ-tài-khoản-hỗ-trợ-nhật-ký-liên-minh-và-bảo-trì-21122026).
-
 
 ### 21/12/2026 · Nền tảng vận hành dài hạn (tiếp tục PR #293)
 

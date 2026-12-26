@@ -259,6 +259,9 @@ static func _gains(info: VBoxContainer, building: BuildingState, level: int, sta
 		# Giá có thể xuống dòng nên không còn giữ bề ngang cho phần mô tả phía trên.
 		# Chừa chỗ cho cả hai khi bật chữ lớn để thẻ không che vùng kéo đảo.
 		var text := I18n.t("ui.bld.gain", {"n": str(level), "what": " · ".join(gains)})
+		if building.type_id == IslandState.HQ:
+			# "Cấp 4: Màn PvE 6" dễ đọc thành điều kiện phải thắng màn 6; đây là thứ được mở.
+			text = "%s: %s" % [I18n.t("ui.progress.unlocks", {"n": str(level)}), " · ".join(gains)]
 		info.add_child(UiKit.paragraph(text, "NumberLabel", 400 * Settings.text_scale))
 
 
