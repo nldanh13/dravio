@@ -95,6 +95,104 @@ func test_lineup_payload_and_suggestion() -> void:
 	check(PveRules.can_quick(PveCatalog.p1().stage("PVE_001"), state), "last fought stage can be repeated")
 
 
+func test_discarding_battle_screens_releases_their_nodes() -> void:
+	var before := Node.get_orphan_node_ids().size()
+	for i: int in 3:
+		var screen := BattleScreen.new()
+		screen.free()
+	equal(Node.get_orphan_node_ids().size(), before, "discarded battle screens must not leave orphan nodes")
+
+
+func _mount_battle(host: SubViewport, battle: BattleState = null) -> BattleScreen:
+	host.size = Vector2i(1280, 720)
+	host.own_world_3d = true
+	Session.add_child(host)
+	var screen := BattleScreen.new()
+	screen._battle = battle if battle != null else IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).receipt.battle
+	var paused := AudioManager.effects_paused()
+	var pending := AudioManager._pending_music
+	AudioManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	host.add_child(screen)
+	AudioManager._pending_music = pending
+	if not paused:
+		AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	return screen
+
+
+func test_camera_fits_the_teams_between_phone_cutouts() -> void:
+	var host := SubViewport.new()
+	var motion := Settings.reduced_motion
+	var inset := SafeArea.simulated_left
+	Settings.reduced_motion = true
+	SafeArea.simulated_left = 90.0
+	var screen := _mount_battle(host)
+	SafeArea.simulated_left = inset
+	Settings.reduced_motion = motion
+
+	var ally := screen._arena.actors[0]
+	var foe := screen._arena.actors[-1]
+	var tail := ally.position + Vector3(-maxf(1.25, ally.height * 0.8), 0, 0.5)
+	var far_edge := foe.position + Vector3(maxf(1.25, foe.height * 0.8), 0, 0.5)
+	# Đổi bên tai thỏ trong khi xem lại, vẫn còn đúng 1190 px để đặt hai đội.
+	for left: float in [90.0, 0.0]:
+		screen._controls.position.x = left
+		check(screen._on_screen(tail).x >= left + BattleScreen.SIDE_MARGIN - 0.5, "dragon clear of left cutout")
+		check(screen._on_screen(far_edge).x <= left + 1190.0 - BattleScreen.SIDE_MARGIN + 0.5, "enemy clear of right cutout")
+	host.free()
+
+
+func test_battle_labels_follow_a_lunge_in_the_same_frame() -> void:
+	var host := SubViewport.new()
+	var screen := _mount_battle(host)
+
+	screen._tag(0, "A", 1.0)
+	screen._process(0.0)
+	# Tween di chuyển thân sau _process. Giả lập cả bước vẽ khi chạy headless.
+	var before := screen._above(0)
+	screen._arena.actors[0]._rig.position.z += 1.5
+	RenderingServer.frame_pre_draw.emit()
+	var at := screen._above(0)
+	check(absf(at.x - before.x) > 40, "the dragon lunged")
+	check(absf(screen._bars[0].get_rect().get_center().x - at.x) < 1.0, "health follows the dragon")
+	check(absf(screen._tags[0].get_rect().get_center().x - at.x) < 1.0, "skill follows the dragon")
+	host.free()
+
+
+func test_five_health_cards_fit_inside_the_phone_safe_area() -> void:
+	var screen := BattleScreen.new()
+	screen._battle = BattleState.new()
+	screen._battle.team = ["A", "B", "C", "D", "E"]
+	for id: String in screen._battle.team:
+		var portrait := BattleState.Portrait.new()
+		portrait.species_id = "DRG_001"
+		portrait.name = Text2.new("Rồng có tên rất dài", "A dragon with a long name")
+		screen._battle.portraits[id] = portrait
+	screen._controls = Control.new()
+	Session.add_child(screen._controls)
+	screen._build_team()
+	var line := screen._controls.get_child(0) as HBoxContainer
+	for width: int in [1190, 1600]:
+		# Khung 1280 chừa 90 cho tai thỏ, sau đó mở rộng trở lại.
+		screen._controls.size = Vector2(width, 720)
+		line.notification(Container.NOTIFICATION_SORT_CHILDREN)
+		var previous := 0.0
+		for bar: HealthBar in screen._cards:
+			var info := bar.get_parent() as VBoxContainer
+			var card := info.get_parent() as HBoxContainer
+			var panel := card.get_parent() as PanelContainer
+			for box: Container in [panel, card, info]:
+				box.notification(Container.NOTIFICATION_SORT_CHILDREN)
+			var bounds := panel.get_global_rect()
+			check(bounds.position.x >= previous and bounds.end.x <= width, "card inside safe area")
+			check(bounds.encloses(bar.get_global_rect()), "health stays inside its card")
+			equal((card.get_child(0) as TextureRect).size.x, 56.0, "portrait width stays unchanged")
+			var expected := 132.4 if width == 1190 else 150.0
+			check(absf(bar.size.x - expected) < 1.0, "equal share with rounding, full width restored")
+			previous = bounds.end.x
+	screen._controls.free()
+	screen.free()
+
+
 func test_replay_folds_to_the_settled_result() -> void:
 	var battle: BattleState = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).receipt.battle
 	var replay: BattleReplay = BattleReplay.new(battle)
@@ -193,6 +291,192 @@ func test_notes_add_up_same_tick_hits() -> void:
 	equal(notes[2].unit, 3, "blocked shows only where no health was lost")
 	for note: BattleReplay.Note in notes:
 		check(not (note.number() + note.word()).is_empty(), "a note is never blank")
+
+
+func test_camera_fits_adult_dragons_between_the_cutout_and_health_cards() -> void:
+	_check_adult_team(["DRG_027", "DRG_028", "DRG_029", "DRG_030", "DRG_026"])
+	_check_adult_team(["DRG_021", "DRG_022", "DRG_023", "DRG_024", "DRG_025"])
+	_check_adult_team(["DRG_006", "DRG_007", "DRG_008", "DRG_009", "DRG_010"])
+
+
+func _adult_team(team: Array[String]) -> BattleState:
+	var battle := _team_battle()
+	battle.team = team
+	for slot: int in battle.team.size():
+		var id := battle.team[slot]
+		battle.hp_max[id] = 100
+		var portrait := BattleState.Portrait.new()
+		portrait.species_id = id
+		portrait.age = DragonState.Age.ADULT
+		portrait.slot = slot
+		battle.portraits[id] = portrait
+	return battle
+
+
+func test_health_bars_clear_crests_and_wings_at_rest() -> void:
+	var motion := Settings.reduced_motion
+	Settings.reduced_motion = true
+	var battle := _adult_team(["DRG_021", "DRG_008", "DRG_023", "DRG_001", "DRG_025"])
+	battle.stage_id = "PVE_001"
+	battle.enemy_maxima = [100]
+	var host := SubViewport.new()
+	var screen := _mount_battle(host, battle)
+	screen._frame()
+	for slot: int in battle.team.size():
+		var bar := screen._bars[slot]
+		var sign := bar.get_child(-1) as TextureRect
+		var area := bar.get_rect().merge(sign.get_global_rect())
+		check(area.position.y >= screen._controls.position.y + BattleScreen.HUD_TOP - 0.5, "health below header")
+		var dragon := screen._arena.actors[slot]._dragon
+		var body := dragon.find_child("Body", true, false) as MeshInstance3D
+		dragon._player.play(&"idle", 0.0)
+		var below := Rect2(0, area.end.y + 1.0, host.size.x, host.size.y)
+		for phase: float in [0.0, 0.5]:
+			dragon._player.seek(phase * dragon._player.current_animation_length, true)
+			check(_fits_idle(screen._arena.camera, body, below), "%s idle %.1f hits its HP bar" % [battle.team[slot], phase])
+	host.free()
+	Settings.reduced_motion = motion
+
+
+func test_health_bars_leave_the_next_dragons_face_visible() -> void:
+	var motion := Settings.reduced_motion
+	Settings.reduced_motion = true
+	var battle := _adult_team(["DRG_006", "DRG_007", "DRG_008", "DRG_009", "DRG_010"])
+	battle.stage_id = "PVE_001"
+	battle.enemy_maxima = [100]
+	var host := SubViewport.new()
+	var screen := _mount_battle(host, battle)
+	screen._frame()
+	for slot: int in battle.team.size():
+		var bar := screen._bars[slot]
+		var sign := bar.get_child(-1) as TextureRect
+		var area := bar.get_rect().merge(sign.get_global_rect())
+		for other: int in battle.team.size():
+			if other == slot:
+				continue
+			var face := screen._on_screen(screen._arena.actors[other].mouth())
+			check(not area.grow(14).has_point(face), "bar %d covers dragon %d" % [slot, other])
+	host.free()
+	Settings.reduced_motion = motion
+
+
+func test_element_icons_do_not_cover_another_health_bar() -> void:
+	var motion := Settings.reduced_motion
+	Settings.reduced_motion = true
+	_check_bar_spacing("PVE_008", ["DRG_026", "DRG_027", "DRG_028", "DRG_029", "DRG_030"])
+	_check_bar_spacing("PVE_012", ["DRG_011", "DRG_012", "DRG_013", "DRG_014", "DRG_015"])
+	_check_bar_spacing("PVE_020", ["DRG_026", "DRG_027", "DRG_028", "DRG_029", "DRG_030"])
+	Settings.reduced_motion = motion
+
+
+func _check_bar_spacing(stage: String, team: Array[String]) -> void:
+	var battle := _adult_team(team)
+	battle.stage_id = stage
+	battle.enemy_maxima.resize(PveCatalog.p1().stage(stage).foes.size())
+	battle.enemy_maxima.fill(100)
+	var host := SubViewport.new()
+	var screen := _mount_battle(host, battle)
+	for left: float in [90.0, 0.0]:
+		screen._controls.offset_left = left
+		screen._controls.offset_right = left - 90.0
+		screen._frame()
+		var occupied: Array[Rect2] = []
+		for bar: HealthBar in screen._bars:
+			var sign := bar.get_child(-1) as TextureRect
+			var area := bar.get_global_rect().merge(sign.get_global_rect())
+			check(screen._controls.get_global_rect().grow(0.5).encloses(area), stage + " health inside safe area")
+			for previous: Rect2 in occupied:
+				check(not area.grow(1.0).intersects(previous), stage + " element overlaps a health bar")
+			occupied.append(area)
+	host.free()
+
+
+func _check_adult_team(team: Array[String]) -> void:
+	var battle := _adult_team(team)
+	var host := SubViewport.new()
+	host.size = Vector2i(1280, 720)
+	host.own_world_3d = true
+	Session.add_child(host)
+	var free := Rect2(114, 92, 1142, 532)
+	for stage: String in ["PVE_001", "PVE_020"]:
+		battle.stage_id = stage
+		battle.enemy_maxima = []
+		for foe: PveCatalog.Foe in PveCatalog.p1().stage(stage).foes:
+			battle.enemy_maxima.append(100)
+		var arena := BattleArena.new(BattleReplay.new(battle))
+		host.add_child(arena)
+		arena.frame(1280.0 / 720.0, Rect2(free.position / Vector2(host.size), free.size / Vector2(host.size)))
+		for slot: int in battle.team.size():
+			var dragon := arena.actors[slot]._dragon
+			var body := dragon.find_child("Body", true, false) as MeshInstance3D
+			check(_fits_body(arena.camera, body, free), "%s dragon %s fits the visible arena" % [stage, battle.team[slot]])
+			dragon._player.play(&"idle", 0.0)
+			# Cánh Vũ long vươn xa nhất ở giữa nhịp, Hải long quét đuôi ngay đầu nhịp.
+			for phase: float in [0.0, 0.5]:
+				dragon._player.seek(phase * dragon._player.current_animation_length, true)
+				check(_fits_idle(arena.camera, body, free), "%s idle %s at %.1f clears HUD" % [stage, battle.team[slot], phase])
+		arena.free()
+	host.free()
+
+
+## Với Hải long, tư thế chờ đã uốn đuôi ra ngoài lưới gốc ngay từ khung đầu.
+func _fits_idle(camera: Camera3D, body: MeshInstance3D, free: Rect2) -> bool:
+	var skeleton := body.get_parent() as Skeleton3D
+	var pose: Array[Transform3D] = []
+	for i: int in body.skin.get_bind_count():
+		var bone := body.skin.get_bind_bone(i)
+		if bone < 0:
+			bone = skeleton.find_bone(body.skin.get_bind_name(i))
+		pose.append(skeleton.get_bone_global_pose(bone) * body.skin.get_bind_pose(i))
+	var safe := free.grow(0.5)
+	var arrays := body.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var joints: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var stride := weights.size() / vertices.size()
+	for i: int in vertices.size():
+		var at := Vector3.ZERO
+		for j: int in stride:
+			var index := i * stride + j
+			if weights[index] > 0.0:
+				at += pose[joints[index]] * vertices[i] * weights[index]
+		if not safe.has_point(camera.unproject_position(body.to_global(at))):
+			return false
+	return true
+
+
+func _fits_body(camera: Camera3D, body: MeshInstance3D, free: Rect2) -> bool:
+	var safe := free.grow(0.5)
+	for surface: int in body.mesh.get_surface_count():
+		var vertices: PackedVector3Array = body.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		for vertex: Vector3 in vertices:
+			if not safe.has_point(camera.unproject_position(body.to_global(vertex))):
+				return false
+	return true
+
+
+func test_camera_keeps_enemy_feet_and_tails_between_hud_and_cutout() -> void:
+	var battle := _team_battle()
+	battle.team = ["A", "B", "C", "D", "E"]
+	for id: String in battle.team:
+		battle.hp_max[id] = 100
+	for stage: String in ["PVE_011", "PVE_020"]:
+		battle.stage_id = stage
+		battle.enemy_maxima = []
+		for foe: PveCatalog.Foe in PveCatalog.p1().stage(stage).foes:
+			battle.enemy_maxima.append(100)
+		var arena := BattleArena.new(BattleReplay.new(battle))
+		var host := SubViewport.new()
+		host.size = Vector2i(1280, 720)
+		host.own_world_3d = true
+		Session.add_child(host)
+		host.add_child(arena)
+		var free := Rect2(24, 92, 1142, 532)
+		arena.frame(1280.0 / 720.0, Rect2(free.position / Vector2(host.size), free.size / Vector2(host.size)))
+		for index: int in range(battle.team.size(), arena.actors.size()):
+			var body := arena.actors[index]._enemy.get_node("Body") as MeshInstance3D
+			check(_fits_body(arena.camera, body, free), "%s enemy %d fits the visible arena" % [stage, index])
+		host.free()
 
 
 func test_everyone_stands_in_the_middle_of_their_own_tile() -> void:
