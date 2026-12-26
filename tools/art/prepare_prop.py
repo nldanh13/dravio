@@ -32,6 +32,8 @@ SIZES = {
     "HeartBlossom": (1.15, 1400, 512),
     "StarLantern": (0.95, 800, 512),
     "BalloonGift": (0.75, 1200, 512),
+    # Cờ của Nhà liên minh, dựng sẵn lên công trình (PROPS trong import_buildings.gd).
+    "AllianceBanner": (0.52, 500, 512),
     # Vật cảnh hai bên sân đấu, mỗi vùng một món (BattleShore.SIDES).
     "Arena_forest": (2.5, 1600, 1024),
     "Arena_shore": (2.4, 1600, 1024),
@@ -46,7 +48,7 @@ DECOR_SIZES = {"DEC_015": (0.95, 900, 512), "DEC_023": (0.95, 700, 512), "DEC_02
 EGG = (0.8, 700, 512)
 # Kẻ địch PvE đặt trong art/enemies: chiều cao (m) ngang hình nặn cũ để không đổi khung trận đánh; thân dài thì chặn ở FOE_LONG.
 FOES = {
-    "ENM_001": 1.0, "ENM_002": 1.45, "ENM_003": 1.4, "ENM_005": 1.55, "ENM_006": 1.5, "ENM_009": 1.3, "ENM_013": 1.7, "ENM_016": 1.45,
+    "ENM_001": 1.0, "ENM_002": 1.45, "ENM_003": 1.4, "ENM_004": 1.1, "ENM_005": 1.55, "ENM_006": 1.5, "ENM_008": 0.98, "ENM_009": 1.3, "ENM_013": 1.7, "ENM_016": 1.45,
     "ENM_007": 1.45, "ENM_010": 1.5, "ENM_011": 1.1, "ENM_012": 1.3, "ENM_014": 1.55, "ENM_015": 1.5, "ENM_017": 1.6, "ENM_018": 1.4,
     "ENM_019": 1.75, "ENM_020": 1.6, "ENM_021": 1.35, "ENM_022": 1.75, "ENM_023": 1.6, "ENM_024": 1.7, "ENM_025": 1.75,
 }
