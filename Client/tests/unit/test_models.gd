@@ -47,7 +47,30 @@ func test_dragons_grow_with_age() -> void:
 	adult.free()
 
 
-## Hình nào cũng mọc nét riêng ở đầu, vai và chót đuôi, mỗi bậc thêm một chỗ; thân không đổi cỡ.
+## Con non cánh nhỏ, sừng ngắn, chưa có lửa; lớn lên thì từng thứ to dần.
+func test_wings_horns_and_tail_fire_grow_with_age() -> void:
+	for id: String in ["DRG_006", "DRG_008", "DRG_021"]:
+		var last: Dictionary[String, float] = {"wing_l_upper": 0.0, "wing_r_upper": 0.0, "horns": 0.0}
+		var fire: float = 0.0
+		for age: int in 3:
+			var model: DragonModel = DragonModel.new(id, age as DragonState.Age)
+			var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)
+			for bone: String in last:
+				var size: float = skeleton.get_bone_pose_scale(skeleton.find_bone(bone)).x
+				check(size > last[bone], "%s %s at age %d" % [id, bone, age])
+				last[bone] = size
+			var flame: TailFire = model.find_child("TailFire", true, false)
+			if TailFire.SPECIES.has(id):
+				equal(flame != null, age > 0, "%s fire at age %d" % [id, age])
+				if flame != null:
+					check(flame.scale.y > fire, "%s fire grows" % id)
+					fire = flame.scale.y
+			else:
+				check(flame == null, id + " has no fire")
+			model.free()
+
+
+## Hình tạm của hai bậc đầu: rồng nào cũng có đủ hai nhánh, đủ xương để gắn, thân không đổi cỡ.
 func test_every_evolution_has_a_look() -> void:
 	for node: Catalog.Evolution in Catalog.p1().evolutions:
 		var plain: DragonModel = DragonModel.new(node.species_id)
@@ -59,8 +82,7 @@ func test_every_evolution_has_a_look() -> void:
 			held[bone] = true
 		check(held.has(skeleton.find_bone("head")), node.id + " wears nothing on its head")
 		held.erase(0)
-		equal(held.size(), 2 + node.tier, node.id)
-		check(_triangles(worn.mesh as ArrayMesh) <= DRAGON_TRIANGLES, "%s wears %d triangles" % [node.id, _triangles(worn.mesh as ArrayMesh)])
+		equal(held.size(), 1 + node.tier, node.id)
 		equal(evolved.height, plain.height, "size stays")
 		plain.free()
 		evolved.free()

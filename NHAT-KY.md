@@ -13,10 +13,10 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
-## 26/12/2026 · Rồng tiến hóa có hình riêng, dựng từ chính model của loài
+## 26/12/2026 · Rồng lớn dần rõ hơn, rồng lửa có lửa cháy thật ở đuôi
 
-- Bỏ vương miện và quả cầu tạm. Mỗi nhánh mọc nét riêng theo thiết kế của loài: gai lá, hoa, tinh thể, lông vũ, vây, dải lụa, nấm. Nét nằm sát da ở đầu, vai và chót đuôi; bậc hai thêm gáy, bậc ba thêm lưng và khoen vàng.
-- Đủ 30 loài, hai nhánh, ba bậc. Thân giữ nguyên cỡ và chỉ số. Mỗi con thêm nhiều nhất khoảng 4.000 tam giác trong một lượt vẽ.
+- Cánh, sừng và vật ở chót đuôi (nấm, tia sét, vây, chùy) nhỏ lúc còn non rồi to dần theo ba tuổi, đủ 30 loài. Tính vào xương nên không thêm model nào.
+- Khối lửa dính liền đuôi của DRG_006 đã được cắt khỏi model (`tools/art/cut_flame.py`), thay bằng lửa động: con non chưa có, con đang lớn có lửa nhỏ, trưởng thành lửa to. Bật Giảm chuyển động thì lửa đứng yên.
 
 ## 26/12/2026 · Hàng chờ xây không mất giờ, báo khi nào bắt đầu
 
