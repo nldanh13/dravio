@@ -13,6 +13,8 @@ const FLASH_GAP_MS: int = 350
 static var _flash: StandardMaterial3D
 
 var height: float = 1.0
+## Kích thước thật của hình địch khi đứng yên, tính cả đuôi, chân và cánh.
+var enemy_bounds: AABB
 var element: String = ""
 ## Đòn thường bắn từ xa thay vì lao tới.
 var ranged: bool = false
@@ -42,6 +44,8 @@ static func foe(enemy: PveCatalog.Enemy) -> BattleActor:
 	var actor: BattleActor = BattleActor.new()
 	actor._enemy = EnemyModel.new(enemy)
 	actor.height = actor._enemy.height
+	var body := actor._enemy.get_node("Body") as MeshInstance3D
+	actor.enemy_bounds = actor._enemy.transform * body.transform * body.get_aabb()
 	actor.element = enemy.element
 	actor.ranged = enemy.ranged
 	actor._rig.add_child(actor._enemy)

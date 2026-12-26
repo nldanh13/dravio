@@ -103,8 +103,7 @@ func test_discarding_battle_screens_releases_their_nodes() -> void:
 	equal(Node.get_orphan_node_ids().size(), before, "discarded battle screens must not leave orphan nodes")
 
 
-func test_battle_labels_follow_a_lunge_in_the_same_frame() -> void:
-	var host := SubViewport.new()
+func _mount_battle(host: SubViewport) -> BattleScreen:
 	host.size = Vector2i(1280, 720)
 	host.own_world_3d = true
 	Session.add_child(host)
@@ -117,6 +116,34 @@ func test_battle_labels_follow_a_lunge_in_the_same_frame() -> void:
 	AudioManager._pending_music = pending
 	if not paused:
 		AudioManager.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	return screen
+
+
+func test_camera_fits_the_teams_between_phone_cutouts() -> void:
+	var host := SubViewport.new()
+	var motion := Settings.reduced_motion
+	var inset := SafeArea.simulated_left
+	Settings.reduced_motion = true
+	SafeArea.simulated_left = 90.0
+	var screen := _mount_battle(host)
+	SafeArea.simulated_left = inset
+	Settings.reduced_motion = motion
+
+	var ally := screen._arena.actors[0]
+	var foe := screen._arena.actors[-1]
+	var tail := ally.position + Vector3(-maxf(1.25, ally.height * 0.8), 0, 0.5)
+	var far_edge := foe.position + Vector3(maxf(1.25, foe.height * 0.8), 0, 0.5)
+	# Đổi bên tai thỏ trong khi xem lại, vẫn còn đúng 1190 px để đặt hai đội.
+	for left: float in [90.0, 0.0]:
+		screen._controls.position.x = left
+		check(screen._on_screen(tail).x >= left + BattleScreen.SIDE_MARGIN - 0.5, "dragon clear of left cutout")
+		check(screen._on_screen(far_edge).x <= left + 1190.0 - BattleScreen.SIDE_MARGIN + 0.5, "enemy clear of right cutout")
+	host.free()
+
+
+func test_battle_labels_follow_a_lunge_in_the_same_frame() -> void:
+	var host := SubViewport.new()
+	var screen := _mount_battle(host)
 
 	screen._tag(0, "A", 1.0)
 	screen._process(0.0)
@@ -264,6 +291,37 @@ func test_notes_add_up_same_tick_hits() -> void:
 	equal(notes[2].unit, 3, "blocked shows only where no health was lost")
 	for note: BattleReplay.Note in notes:
 		check(not (note.number() + note.word()).is_empty(), "a note is never blank")
+
+
+func test_camera_keeps_enemy_feet_and_tails_between_hud_and_cutout() -> void:
+	var battle := _team_battle()
+	battle.team = ["A", "B", "C", "D", "E"]
+	for id: String in battle.team:
+		battle.hp_max[id] = 100
+	for stage: String in ["PVE_011", "PVE_020"]:
+		battle.stage_id = stage
+		battle.enemy_maxima = []
+		for foe: PveCatalog.Foe in PveCatalog.p1().stage(stage).foes:
+			battle.enemy_maxima.append(100)
+		var arena := BattleArena.new(BattleReplay.new(battle))
+		var host := SubViewport.new()
+		host.size = Vector2i(1280, 720)
+		host.own_world_3d = true
+		Session.add_child(host)
+		host.add_child(arena)
+		var free := Rect2(24, 92, 1142, 532)
+		arena.frame(1280.0 / 720.0, Rect2(free.position / Vector2(host.size), free.size / Vector2(host.size)))
+		for index: int in range(battle.team.size(), arena.actors.size()):
+			var body := arena.actors[index]._enemy.get_node("Body") as MeshInstance3D
+			var inside := true
+			for surface: int in body.mesh.get_surface_count():
+				var vertices: PackedVector3Array = body.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+				for vertex: Vector3 in vertices:
+					if not free.grow(0.5).has_point(arena.camera.unproject_position(body.to_global(vertex))):
+						inside = false
+						break
+			check(inside, "%s enemy %d fits the visible arena" % [stage, index])
+		host.free()
 
 
 func test_camera_keeps_everyone_clear_of_the_hud() -> void:

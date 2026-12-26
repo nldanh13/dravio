@@ -72,7 +72,6 @@ func _init() -> void:
 func _ready() -> void:
 	UiKit.fill(self)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	resized.connect(_frame)
 	# Tween của camera và đơn vị chạy sau _process. Đặt thanh máu và tên chiêu sát lúc vẽ.
 	RenderingServer.frame_pre_draw.connect(_follow)
 	I18n.language_changed.connect(_on_language)
@@ -253,6 +252,8 @@ func _build() -> void:
 	UiKit.fill(_controls)
 	_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_controls)
+	# Đổi bên tai thỏ có thể chỉ dời vùng an toàn mà không đổi kích thước.
+	_controls.item_rect_changed.connect(_frame)
 	_build_top()
 	_build_team()
 	_refresh()
@@ -372,11 +373,13 @@ func _mark_down(unit: int, down: bool) -> void:
 		portrait.add_child(cross)
 
 
-## Đặt camera theo đội hình và cỡ màn hình, chừa chỗ cho HUD.
+## Chừa HUD trong vùng an toàn. Camera vẫn chiếu lên toàn bộ màn hình.
 func _frame() -> void:
-	if _arena == null or size.x <= 0.0 or size.y <= 0.0:
+	if _result != null or size.x <= 0.0 or size.y <= 0.0:
 		return
-	var free: Rect2 = Rect2(SIDE_MARGIN, HUD_TOP, size.x - SIDE_MARGIN * 2.0, size.y - HUD_TOP - HUD_BOTTOM)
+	var free := _controls.get_rect().grow_individual(-SIDE_MARGIN, -HUD_TOP, -SIDE_MARGIN, -HUD_BOTTOM)
+	if not free.has_area():
+		return
 	_arena.frame(size.x / size.y, Rect2(free.position / size, free.size / size))
 	_follow()
 
