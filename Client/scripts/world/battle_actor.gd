@@ -18,6 +18,8 @@ const FLASH_GAP_MS: int = 350
 static var _flash: StandardMaterial3D
 
 var height: float = 1.0
+## Hộp bao thân ở dáng nghỉ trong hệ tọa độ của đơn vị, gồm cả đuôi, chân và cánh.
+var body_bounds: AABB
 var element: String = ""
 ## Đòn thường bắn từ xa thay vì lao tới.
 var ranged: bool = false
@@ -39,7 +41,39 @@ static func dragon(portrait: BattleState.Portrait, form: String = "", genes: Dic
 	actor.height = actor._dragon.height * actor._settle(actor._dragon, DRAGON_SCALE)
 	actor.element = portrait.element
 	actor._rig.add_child(actor._dragon)
+	# Cùng chiều cao nhưng độ dài đuôi và sải cánh khác nhau. Bỏ qua bóng dưới chân.
+	var body := actor._dragon.find_child("Body", true, false) as MeshInstance3D
+	actor._measure(body)
+	var species := Catalog.p1().species(portrait.species_id)
+	if species != null:
+		actor._allow_idle_motion(body, species.family)
 	return actor
+
+
+## Chừa tầm quét một lần khi vào trận để camera không chạy theo từng nhịp.
+func _allow_idle_motion(body: MeshInstance3D, family: String) -> void:
+	var skeleton := body.get_parent() as Skeleton3D
+	# Sân chưa vào cây. Dùng độ dài từ khớp sừng đến đỉnh như khi căn ảnh chân dung.
+	var horns := skeleton.find_bone("horns")
+	if body.has_meta("hand_painted") and horns >= 0:
+		var top := body.mesh.get_aabb().end.y
+		var length := maxf(0.0, top - skeleton.get_bone_global_rest(horns).origin.y)
+		var growth := maxf(0.0, skeleton.get_bone_pose_scale(horns).y - 1.0)
+		if top > 0:
+			body_bounds = body_bounds.expand(body_bounds.end + Vector3.UP * height * growth * length / top)
+	if family == "FAM_006":
+		# Đuôi Hải long quét sang trái thêm tới 26% chiều cao trong idle.
+		body_bounds = body_bounds.expand(body_bounds.position + Vector3.LEFT * height * 0.28)
+	elif family == "FAM_002" or family == "FAM_005":
+		# Vũ long vượt mép trên khoảng 4% chiều cao ở giữa nhịp.
+		# Hộp bao của lưới gốc chưa tính phần cánh dài thêm do tỷ lệ xương.
+		var span := 1.0
+		for joint: String in ["wing_l_upper", "wing_r_upper"]:
+			var wing := skeleton.find_bone(joint)
+			if wing >= 0:
+				span = maxf(span, skeleton.get_bone_pose_scale(wing).x)
+		var lift := 0.05 if family == "FAM_005" else 0.0
+		body_bounds = body_bounds.expand(body_bounds.end + Vector3.UP * height * (lift + span - 1.0))
 
 
 static func foe(enemy: PveCatalog.Enemy) -> BattleActor:
@@ -47,10 +81,22 @@ static func foe(enemy: PveCatalog.Enemy) -> BattleActor:
 	actor._enemy = EnemyModel.new(enemy)
 	actor._enemy.rotation_degrees.y = FOE_TURN
 	actor.height = actor._enemy.height * actor._settle(actor._enemy, FOE_SCALE)
+	var body := actor._enemy.get_node("Body") as MeshInstance3D
 	actor.element = enemy.element
 	actor.ranged = enemy.ranged
 	actor._rig.add_child(actor._enemy)
+	actor._measure(body)
 	return actor
+
+
+## Sân chưa vào cây nên tính theo biến đổi cục bộ, chỉ một lần khi dựng đội hình.
+func _measure(body: MeshInstance3D) -> void:
+	var local := body.transform
+	var parent := body.get_parent() as Node3D
+	while parent != self:
+		local = parent.transform * local
+		parent = parent.get_parent() as Node3D
+	body_bounds = local * body.get_aabb()
 
 
 func _init() -> void:
