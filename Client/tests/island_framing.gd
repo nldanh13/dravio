@@ -187,16 +187,36 @@ func _check_building_labels() -> void:
 			_check(hall._label.visible == fits, "Tên bị cắt hoặc không hiện lại ở lề %d, đủ chỗ %s" % [inset, fits])
 	island._hud_host.offset_left = 0.0
 	await _check_card_resize(island, store)
-	_check_harvest_after_moving(island)
+	_check_harvest_targets(island)
 	island.free()
 	Session.state = null
 
 
-func _check_harvest_after_moving(island: IslandScene) -> void:
+func _check_harvest_after_shaking(island: IslandScene, view: BuildingView) -> void:
+	# S20 §9. Kéo đảo lúc mất mạng, ngay khi bong bóng đang lắc sang bên.
+	var camera := island._camera
+	var reduced := Settings.reduced_motion
+	Settings.reduced_motion = false
+	view.refuse()
+	Settings.reduced_motion = reduced
+	view._shaking.custom_step(0.06)
+	camera._set_view(view.position + Vector3(0.6, 0, 0.2), IslandCamera.NEAR_DISTANCE)
+	var pushed := camera.unproject_position(view._plate.global_position)
+	view._shaking.custom_step(0.35)
+	var center := camera.unproject_position(view._plate.global_position)
+	var direction := center.direction_to(pushed)
+	var radius := BubbleLayout.diameter(camera.distance()) * 0.5
+	_check(center.distance_to(pushed) > 2.0, "Bong bóng không lắc khi mất mạng")
+	_check(island._bubble_at(center - direction * (radius - 1.0)) == view.target, "Chạm hụt mép bong bóng sau khi lắc")
+	_check(island._bubble_at(center + direction * (radius + 1.0)) != view.target, "Vùng trống vẫn nhận thu hoạch sau khi lắc")
+
+
+func _check_harvest_targets(island: IslandScene) -> void:
 	var farm := Session.state.building_of_type(IslandState.FARM)
 	farm.carry_milli = farm.buffer_cap * 1000
 	island._refresh_buildings()
 	var view := island._buildings[farm.id]
+	_check_harvest_after_shaking(island, view)
 	var home := view.position
 	var camera := island._camera
 	camera.focus_on(home, IslandCamera.START_DISTANCE)

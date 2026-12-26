@@ -264,8 +264,9 @@ func refuse() -> void:
 		_shaking.parallel().tween_property(_plate, "position:x", turn, 0.06)
 
 
+## Khi kéo đảo giữa lúc lắc, vùng chạm vẫn bám vào tâm lúc đứng yên.
 func bubble_anchor() -> Vector3:
-	return _bubble.global_position
+	return to_global(Vector3.UP * _bubble.position.y)
 
 
 ## Đặt bong bóng rộng [param side] px, lệch [param shift] px so với chỗ của nó; [param unit] là cỡ một px ở khoảng cách 1.
