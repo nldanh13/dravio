@@ -492,11 +492,36 @@ func test_everyone_stands_in_the_middle_of_their_own_tile() -> void:
 			var replay: BattleReplay = BattleReplay.new(battle)
 			var taken: Array[Vector2i] = []
 			for unit: int in replay.hp.size():
-				var tile: Vector2 = replay.place(unit) / BattleReplay.CELL
+				# Ô thứ 0 nằm ngay bên phải vạch giữa sân.
+				var tile: Vector2 = replay.place(unit) / BattleReplay.CELL - Vector2(0.5, 0)
 				check(tile.is_equal_approx(tile.round()), "%s: unit %d straddles a line at %s" % [stage.id, unit, tile])
-				check(absi(roundi(tile.x)) <= BattleShore.REACH.x and absi(roundi(tile.y)) <= BattleShore.REACH.y, "%s: unit %d leaves the tiles" % [stage.id, unit])
+				check(roundi(tile.x) >= -BattleShore.REACH.x and roundi(tile.x) < BattleShore.REACH.x and absi(roundi(tile.y)) <= BattleShore.REACH.y, "%s: unit %d leaves the tiles" % [stage.id, unit])
 				check(not taken.has(Vector2i(tile.round())), "%s: two units share a tile" % stage.id)
 				taken.append(Vector2i(tile.round()))
+
+
+func test_every_body_fits_inside_its_tile() -> void:
+	var actors: Dictionary[String, BattleActor] = {}
+	for kind: Catalog.Species in Catalog.p1().species_list:
+		for age: int in 3:
+			var portrait: BattleState.Portrait = BattleState.Portrait.new()
+			portrait.species_id = kind.id
+			portrait.age = age as DragonState.Age
+			actors["%s %d" % [kind.id, age]] = BattleActor.dragon(portrait)
+	for stage: PveCatalog.Stage in PveCatalog.p1().stages:
+		for foe: PveCatalog.Foe in stage.foes:
+			if not actors.has(foe.enemy.id):
+				actors[foe.enemy.id] = BattleActor.foe(foe.enemy)
+	var tile: Vector2 = BattleReplay.CELL / 2
+	for id: String in actors:
+		var actor: BattleActor = actors[id]
+		var model: Node3D = actor._model()
+		var box: AABB = model.transform * (model.find_child("Body", true, false) as MeshInstance3D).mesh.get_aabb()
+		# Mặt nhìn dọc theo chiều dài của ô.
+		check(box.position.z >= -tile.x and box.end.z <= tile.x and box.position.x >= -tile.y and box.end.x <= tile.y, "%s spills out of its tile: %s" % [id, box])
+		# Con thấp mà bè ngang như nhện vẫn dễ nhìn, nên đo cạnh dài nhất.
+		check(box.get_longest_axis_size() > 1.0, "%s is too small to read: %s" % [id, box.size])
+		actor.free()
 
 
 func test_camera_keeps_everyone_clear_of_the_hud() -> void:

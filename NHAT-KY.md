@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Nhân vật trong trận nằm gọn trong ô
+
+- Ô sân rộng hơn (`BattleReplay.CELL` 2,2 × 2,1 m). Mỗi con được thu theo thân thật, tính cả cánh và đuôi, rồi đặt vào giữa ô (`BattleActor._settle`). Có test cho mọi loài rồng ở ba độ tuổi và mọi quái.
+- Đội ba con trở lên: con giữa hàng trước đứng sát vạch giữa sân, các con khác lùi ra sau nên không che nhau.
+- Đá lát nhỏ lại, chín phiến một ô. Chỉ đổi hình, không đổi kết quả trận.
+
 ## 26/12/2026 · Cua, nhện và Nhà liên minh dùng model của Duy Anh
 
 - Cua (ENM_004) và nhện (ENM_008) thay hai hình nặn cuối cùng, nên cả 25 quái đều là model của Duy Anh. Đoạn code nặn quái đã bỏ.

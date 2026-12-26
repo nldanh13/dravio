@@ -8,11 +8,11 @@ uniform vec3 deep : source_color = vec3(0.16, 0.50, 0.70);
 uniform vec3 lagoon : source_color = vec3(0.30, 0.72, 0.76);
 uniform vec3 foam : source_color = vec3(1.0, 1.0, 0.97);
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
-// Mép nước theo trục z, nửa bề rộng bãi cát, và số ô mỗi bên tính từ ô giữa sân.
+// Mép nước theo trục z, nửa bề rộng bãi cát, và số ô: x là số cột mỗi đội, y là số hàng trên và dưới hàng giữa.
 uniform float shore = -5.6;
 uniform float beach = 7.0;
-uniform vec2 reach = vec2(4.0, 2.0);
-uniform vec2 cell = vec2(1.5, 1.3);
+uniform vec2 reach = vec2(3.0, 1.0);
+uniform vec2 cell = vec2(2.2, 2.1);
 uniform float motion = 1.0;
 
 varying vec2 spot;
@@ -28,9 +28,9 @@ vec3 land(float rough, float fine, float blur) {
 	ground = mix(ground, sand * 0.84, smoothstep(-0.35, 0.0, edge) * 0.8);
 	ground = mix(ground, grass * (0.90 + 0.2 * fine), smoothstep(-0.05, 0.06, edge));
 	// Ô sân: ô đậm nhạt xen kẽ và viền nét đứt.
-	vec2 at = spot / cell + 0.5;
+	vec2 at = spot / cell + vec2(0.0, 0.5);
 	vec2 id = floor(at);
-	if (abs(id.x) > reach.x || abs(id.y) > reach.y) {
+	if (abs(id.x + 0.5) > reach.x || abs(id.y) > reach.y) {
 		return ground;
 	}
 	vec2 inside = abs(fract(at) - 0.5) * cell;
