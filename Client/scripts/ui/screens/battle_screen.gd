@@ -16,6 +16,10 @@ const NAME_SECONDS: float = 2.0
 const HUD_TOP: float = 92.0
 const HUD_BOTTOM: float = 96.0
 const SIDE_MARGIN: float = 24.0
+const SIGN_SIZE: int = 28
+const SIGN_OFFSET := Vector2(-16, -7)
+const BAR_GAP: float = 4.0
+const FACE_MARGIN: float = 28.0
 ## Các chỗ thử lần lượt cho một số nổi, tính từ giữa thân, tới khi không đè số khác.
 const NOTE_SPOTS: Array[Vector2] = [
 	Vector2(0, 8), Vector2(64, -4), Vector2(-64, -4), Vector2(0, -44), Vector2(0, 54), Vector2(76, -50), Vector2(-76, -50), Vector2(76, 44), Vector2(-76, 44),
@@ -38,8 +42,9 @@ var _ahead: int = 0
 var _warned: int = 0
 var _landed: int = 0
 var _ending: Tween
-var _overlay: Control = Control.new()
+var _overlay: Control
 var _bars: Array[HealthBar] = []
+var _bar_offsets: PackedVector2Array = []
 var _cards: Array[HealthBar] = []
 var _tags: Dictionary[int, Label] = {}
 var _notes: Array[BattleNote] = []
@@ -72,7 +77,8 @@ func _init() -> void:
 func _ready() -> void:
 	UiKit.fill(self)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	resized.connect(_frame)
+	# Tween của camera và đơn vị chạy sau _process. Đặt thanh máu và tên chiêu sát lúc vẽ.
+	RenderingServer.frame_pre_draw.connect(_follow)
 	I18n.language_changed.connect(_on_language)
 	_start()
 
@@ -121,7 +127,6 @@ func _start() -> void:
 
 
 func _process(delta: float) -> void:
-	_follow()
 	if _delay > 0.0:
 		_delay -= delta
 		return
@@ -242,20 +247,24 @@ func _build() -> void:
 	UiKit.fill(_overlay)
 	add_child(_overlay)
 	_bars.clear()
+	_bar_offsets.clear()
 	_tags.clear()
 	_notes.clear()
 	for unit: int in _replay.hp.size():
 		var bar: HealthBar = HealthBar.new(Vector2(104, 15), unit >= _replay.team_size)
 		# Dấu nguyên tố ở đầu thanh, để biết ai khắc ai mà không phải nhớ hình.
-		var sign: TextureRect = UiKit.image(Art.element(_arena.actors[unit].element), 28)
+		var sign: TextureRect = UiKit.image(Art.element(_arena.actors[unit].element), SIGN_SIZE)
 		bar.add_child(sign)
-		sign.position = Vector2(-16, -7)
+		sign.position = SIGN_OFFSET
 		_overlay.add_child(bar)
 		_bars.append(bar)
+		_bar_offsets.append(Vector2.ZERO)
 	_controls = SafeArea.new()
 	UiKit.fill(_controls)
 	_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_controls)
+	# Đổi bên tai thỏ có thể chỉ dời vùng an toàn mà không đổi kích thước.
+	_controls.item_rect_changed.connect(_frame)
 	_build_top()
 	_build_team()
 	_refresh()
@@ -316,16 +325,20 @@ func _build_team() -> void:
 		var card: HBoxContainer = UiKit.row(8)
 		card.add_child(UiKit.image(Art.species(portrait.species_id), 56))
 		var info: VBoxContainer = UiKit.column(2)
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var name: Label = UiKit.label(I18n.name_of(portrait.name), "NumberLabel")
 		name.add_theme_font_size_override("font_size", 20)
-		name.custom_minimum_size.x = 150
 		name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		info.add_child(name)
-		var bar: HealthBar = HealthBar.new(Vector2(150, 18))
+		var bar: HealthBar = HealthBar.new(Vector2(0, 18))
 		info.add_child(bar)
 		_cards.append(bar)
 		card.add_child(info)
 		var panel: PanelContainer = UiKit.panel("StripPanel", card)
+		# Chia đều bề ngang an toàn. Giữ chân dung 56, thu phần tên và HP khi đủ năm rồng.
+		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		panel.custom_maximum_size.x = 246.0  # Chân dung 56, cách 8, HP 150 và hai lề 16.
+		panel.propagate_maximum_size = false
 		panel.mouse_filter = Control.MOUSE_FILTER_STOP
 		panel.gui_input.connect(_on_card.bind(unit, I18n.name_of(portrait.name)))
 		line.add_child(panel)
@@ -365,18 +378,83 @@ func _mark_down(unit: int, down: bool) -> void:
 		portrait.add_child(cross)
 
 
-## Đặt camera theo đội hình và cỡ màn hình, chừa chỗ cho HUD.
+## Chừa HUD trong vùng an toàn. Camera vẫn chiếu lên toàn bộ màn hình.
 func _frame() -> void:
-	if _arena == null or size.x <= 0.0 or size.y <= 0.0:
+	if _result != null or size.x <= 0.0 or size.y <= 0.0:
 		return
-	var free: Rect2 = Rect2(SIDE_MARGIN, HUD_TOP, size.x - SIDE_MARGIN * 2.0, size.y - HUD_TOP - HUD_BOTTOM)
+	# Chừa chỗ cho cả biểu tượng nhô lên trên và chiều cao thật của thanh theo theme.
+	var band := float(SIGN_SIZE)
+	for bar: HealthBar in _bars:
+		band = maxf(band, bar.size.y - SIGN_OFFSET.y)
+	var free := _controls.get_rect().grow_individual(-SIDE_MARGIN, -HUD_TOP - band - BAR_GAP, -SIDE_MARGIN, -HUD_BOTTOM)
+	if not free.has_area():
+		return
 	_arena.frame(size.x / size.y, Rect2(free.position / size, free.size / size))
+	_place_bars()
 	_follow()
+
+
+## Dời thanh che mặt đồng đội hoặc đè thanh khác. Giữ độ lệch giữa các lần
+## đổi khung, để thanh không nhảy qua lại khi rồng lao tới hay hít thở.
+func _place_bars() -> void:
+	var safe := _controls.get_rect()
+	_bar_offsets.fill(Vector2.ZERO)
+	for unit: int in _replay.team_size:
+		var at := _above(unit)
+		var origin := at.x
+		var half := _bars[unit].size.x * 0.5
+		var left := half - SIGN_OFFSET.x
+		var bottom := maxf(_bars[unit].size.y, SIGN_SIZE + SIGN_OFFSET.y)
+		for other: int in _replay.team_size:
+			var ally := _arena.actors[other]
+			if ally.position.z >= _arena.actors[unit].position.z:
+				continue
+			var face := _on_screen(ally.mouth())
+			if face.y < at.y + SIGN_OFFSET.y - FACE_MARGIN or face.y > at.y + bottom + FACE_MARGIN:
+				continue
+			if face.x < origin:
+				at.x = maxf(at.x, face.x + FACE_MARGIN + left)
+			else:
+				# Mắt nằm phía sau đầu mõm, nhất là Vũ long có mào dài.
+				var cheek := _on_screen(ally.center().lerp(ally.mouth(), 0.5))
+				at.x = minf(at.x, cheek.x - FACE_MARGIN - half)
+		at.x = clampf(at.x, origin - half, origin + left)
+		_bar_offsets[unit].x = clampf(at.x, safe.position.x + left, safe.end.x - half) - origin
+	_space_bars(safe.grow_individual(0, -HUD_TOP, 0, -HUD_BOTTOM))
+
+
+## Biểu tượng nhô ra ngoài thanh. Tách theo hướng ngắn nhất, không hạ thanh xuống đầu rồng.
+func _space_bars(safe: Rect2) -> void:
+	var occupied: Array[Rect2] = []
+	for unit: int in _bars.size():
+		var bar_size := _bars[unit].size
+		var corner := _above(unit) - Vector2(bar_size.x * 0.5, 0)
+		var area := Rect2(corner, bar_size).merge(Rect2(corner + SIGN_OFFSET, Vector2.ONE * SIGN_SIZE))
+		for previous: Rect2 in occupied:
+			if not area.intersects(previous):
+				continue
+			var side := area
+			side.position.x = previous.end.x if area.position.x >= previous.position.x else previous.position.x - area.size.x
+			var above := area
+			above.position.y = previous.position.y - area.size.y
+			var nearer := area.position.y - above.position.y < absf(area.position.x - side.position.x)
+			if safe.encloses(above) and (nearer or not safe.encloses(side)):
+				side = above
+			if safe.encloses(side):
+				_bar_offsets[unit] += side.position - area.position
+				area = side
+		occupied.append(area.grow(BAR_GAP))
 
 
 func _above(unit: int) -> Vector2:
 	var actor: BattleActor = _arena.actors[unit]
-	return _on_screen(actor.ground() + Vector3(0, actor.height + 0.25, 0))
+	# Camera nhìn xuống dọc -Z. Đỉnh phía xa của hộp bao có thể cao hơn đầu trên ảnh.
+	var bounds := Transform3D(actor.basis, Vector3.ZERO) * actor.body_bounds
+	var at := _on_screen(actor.ground() + Vector3(0, bounds.end.y, bounds.position.z))
+	at += _bar_offsets[unit]
+	var bottom := maxf(_bars[unit].size.y, SIGN_SIZE + SIGN_OFFSET.y)
+	at.y = maxf(_controls.position.y + HUD_TOP - SIGN_OFFSET.y, at.y - BAR_GAP - bottom)
+	return at
 
 
 func _on_screen(at: Vector3) -> Vector2:
@@ -385,11 +463,11 @@ func _on_screen(at: Vector3) -> Vector2:
 
 ## Thanh máu và tên chiêu đi theo đơn vị, kể cả khi nó lao tới.
 func _follow() -> void:
-	if _arena == null or not _arena.is_inside_tree():
+	if _result != null or _arena == null or not _arena.is_inside_tree():
 		return
 	for unit: int in _bars.size():
 		var top: Vector2 = _above(unit)
-		_bars[unit].position = top - Vector2(_bars[unit].size.x / 2, 8)
+		_bars[unit].position = top - Vector2(_bars[unit].size.x / 2, 0)
 		if _tags.has(unit):
 			_tags[unit].position = Vector2(clampf(top.x - _tags[unit].size.x / 2, 4, size.x - _tags[unit].size.x - 4), maxf(HUD_TOP - 10, top.y - 38))
 
