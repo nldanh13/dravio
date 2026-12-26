@@ -2,7 +2,7 @@
 //   node Client/tools/check-android-apk.mjs <tệp.apk|tệp.aab>
 // aapt2 lấy từ biến AAPT2, build-tools mới nhất trong ANDROID_HOME, hoặc PATH. AAB được kiểm phần không cần đọc manifest.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -52,10 +52,25 @@ function aapt2() {
 
 export function checkPackage(path, abi) {
   const run = (command, args, options) => execFileSync(command, args, { encoding: 'utf8', maxBuffer: 1 << 28, ...options });
-  const names = run('unzip', ['-Z1', path]).split('\n').filter(Boolean);
+  const tar = process.platform === 'win32' && process.env.SystemRoot && join(process.env.SystemRoot, 'System32', 'tar.exe');
+  const systemTar = tar && existsSync(tar);
+  function readArchive(name) {
+    const encoding = name ? 'buffer' : 'utf8';
+    if (!systemTar) return run('unzip', name ? ['-p', path, name] : ['-Z1', path], { encoding });
+
+    // tar của Windows đọc được ZIP nhưng có thể làm mất dấu tiếng Việt trên đường dẫn.
+    // Mở lại từ đầu mỗi lượt và chỉ đọc ra stdout, không giải nén ra thư mục game.
+    const fd = openSync(path, 'r');
+    try {
+      return run(tar, name ? ['-xOf', '-', name] : ['-tf', '-'], { encoding, stdio: [fd, 'pipe', 'pipe'] });
+    } finally {
+      closeSync(fd);
+    }
+  }
+  const names = readArchive().split(/\r?\n/).filter(Boolean);
   const errors = fileErrors(names, abi);
   for (const name of names.filter(n => n.endsWith('.so'))) {
-    const alignment = loadAlignment(run('unzip', ['-p', path, name], { encoding: 'buffer' }));
+    const alignment = loadAlignment(readArchive(name));
     if (alignment < 16384) errors.push(`${name}: căn ${alignment} byte, Google Play cần 16 KiB`);
   }
   if (path.endsWith('.apk')) {
