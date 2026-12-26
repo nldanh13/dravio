@@ -23,7 +23,8 @@ const OVERVIEW_UNTIL: float = 74.0
 const TAP_SLOP: float = 17.0
 const TAP_LIMIT_MS: int = 250
 const WHEEL_STEP: float = 0.88
-const REACH: float = 18.0
+## S20 §6. Từ tâm đảo tới mép đất xây, cộng bốn ô bãi biển ở mỗi phía.
+const REACH: float = Catalog.UNLOCKED_GRID * 0.5 + 4.0
 const HOLD_SECONDS: float = 0.5
 ## Vật đang kéo đứng cao hơn ngón tay chừng này để không bị che (48 dp).
 const LIFT: Vector2 = Vector2(0, -80)

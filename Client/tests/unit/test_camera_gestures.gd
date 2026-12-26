@@ -29,6 +29,30 @@ func _tap(camera: IslandCamera, point: Vector2) -> void:
 	_touch(camera, point, false)
 
 
+func test_pan_across_the_beach_stops_four_tiles_past_the_buildable_area() -> void:
+	var host := SubViewport.new()
+	host.own_world_3d = true
+	host.size = Vector2i(1280, 720)
+	Session.add_child(host)
+	var camera := IslandCamera.new()
+	host.add_child(camera)
+	var middle := Vector2(host.size) * 0.5
+	for step: Catalog.LandStep in Catalog.p1().land_steps:
+		camera.fit(step.grid)
+		for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+			var edge := IslandCamera.CENTER + side * (step.grid * 0.5)
+			# Kéo từ ô cát thứ ba hoặc từ ngoài bãi về giữa màn hình. Đo trước khi thả tay.
+			for tiles: float in [3.0, 5.0]:
+				camera._set_view(edge, IslandCamera.NEAR_DISTANCE)
+				_touch(camera, camera.unproject_position(edge + side * tiles), true)
+				_move_finger(camera, 0, middle)
+				var expected := edge + side * minf(tiles, 4.0)
+				var label := "grid %d, side %s, drag %d" % [step.grid, side, tiles]
+				check(camera.ground_at(middle).distance_to(expected) < 0.001, label)
+				_touch(camera, middle, false, true)
+	host.free()
+
+
 func test_centered_overview_fits_land_and_shore_on_phone_screens() -> void:
 	var host := SubViewport.new()
 	host.own_world_3d = true
