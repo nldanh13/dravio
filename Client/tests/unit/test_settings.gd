@@ -117,6 +117,8 @@ func test_settings_override_a_resolution_change_in_progress() -> void:
 
 
 func test_full_screen_menus_cap_frames_without_resetting_the_island() -> void:
+	# Router xếp âm mở và đóng màn để phát ở cuối khung, sau khi bài đo FPS đã xong.
+	var cues := AudioManager._wanted.duplicate()
 	var old_host := Router._host
 	var factories := Router._factories.duplicate()
 	var limit := Engine.max_fps
@@ -170,6 +172,7 @@ func test_full_screen_menus_cap_frames_without_resetting_the_island() -> void:
 	Engine.max_fps = limit
 	Router._factories.assign(factories)
 	Router.setup(old_host if is_instance_valid(old_host) else null)
+	AudioManager._wanted.assign(cues)
 
 
 func test_battery_saver_holds_thirty_frames() -> void:
