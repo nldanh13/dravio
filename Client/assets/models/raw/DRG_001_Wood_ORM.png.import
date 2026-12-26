@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://h2ycoerkuprd"
-path.bptc="res://.godot/imported/DRG_001_Wood_ORM.png-e53377568d42e2c5b49e14a5c3e753d3.bptc.ctex"
-path.astc="res://.godot/imported/DRG_001_Wood_ORM.png-e53377568d42e2c5b49e14a5c3e753d3.astc.ctex"
+uid="uid://c1om4pw1mf7hy"
+path.bptc="res://.godot/imported/DRG_001_Wood_ORM.png-905ba4f0dde6aa25232833d4927b2df4.bptc.ctex"
+path.astc="res://.godot/imported/DRG_001_Wood_ORM.png-905ba4f0dde6aa25232833d4927b2df4.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "769f82931981c452253c1859a7c12fab"
+"md5": "a281622d28a59827d1212f3efd9143ad"
 }
 
 [deps]
 
-source_file="res://art/dragons/DRG_001_Wood_ORM.png"
-dest_files=["res://.godot/imported/DRG_001_Wood_ORM.png-e53377568d42e2c5b49e14a5c3e753d3.bptc.ctex", "res://.godot/imported/DRG_001_Wood_ORM.png-e53377568d42e2c5b49e14a5c3e753d3.astc.ctex"]
+source_file="res://assets/models/raw/DRG_001_Wood_ORM.png"
+dest_files=["res://.godot/imported/DRG_001_Wood_ORM.png-905ba4f0dde6aa25232833d4927b2df4.bptc.ctex", "res://.godot/imported/DRG_001_Wood_ORM.png-905ba4f0dde6aa25232833d4927b2df4.astc.ctex"]
 
 [params]
 

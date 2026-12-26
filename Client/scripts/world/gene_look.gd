@@ -4,6 +4,7 @@ extends RefCounted
 ## Chỉ vẽ gen người chơi đã biết; gen chưa biết và gen thường giữ hình gốc của loài. Chỉ để nhìn, không đổi cỡ thân hay sức mạnh.
 
 const SHADER: Shader = preload("res://shaders/dragon_genes.gdshader")
+const HAND_PAINTED: Shader = preload("res://assets/shaders/dragon_hand_genes.gdshader")
 ## Cho model của họa sĩ, có ảnh màu.
 const PAINTED: Shader = preload("res://shaders/dragon_genes_painted.gdshader")
 const PLAIN: Array[String] = ["", "standard", "palette_a"]
@@ -21,7 +22,8 @@ static func key(genes: Dictionary[String, String]) -> String:
 
 
 ## Trả về vật liệu riêng của con rồng này, hoặc null khi bề mặt da vẫn như gốc.
-static func dress(skeleton: Skeleton3D, body: MeshInstance3D, species_id: String, genes: Dictionary[String, String]) -> ShaderMaterial:
+static func dress(skeleton: Skeleton3D, body: MeshInstance3D, species_id: String,
+		genes: Dictionary[String, String], paint: ShaderMaterial = null) -> ShaderMaterial:
 	var look: Dictionary = Catalog.p1().phenotypes[species_id]
 	if _differs(genes, "horn"):
 		var length: float = look["horn"]
@@ -30,7 +32,13 @@ static func dress(skeleton: Skeleton3D, body: MeshInstance3D, species_id: String
 		skeleton.set_bone_pose_scale(skeleton.find_bone("tip"), Vector3.ONE * (look["tail"] as float))
 	if not GENES.any(func(gene: String) -> bool: return gene != "horn" and gene != "tail" and _differs(genes, gene)):
 		return null
-	var skin: ShaderMaterial = skin_of(body)
+	var skin: ShaderMaterial
+	if paint != null:
+		# Giữ ảnh màu, độ nhám và ánh sáng của loài. Mỗi cá thể có màu gen riêng.
+		skin = paint.duplicate()
+		skin.shader = HAND_PAINTED
+	else:
+		skin = skin_of(body)
 	var back: Color = body.get_meta("skin")
 	var belly: Color = body.get_meta("belly")
 	_paint(skin, &"skin", back, look["base"], genes.get("base_color", ""), look["base_share"])
