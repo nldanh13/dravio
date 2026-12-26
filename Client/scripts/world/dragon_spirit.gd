@@ -16,7 +16,7 @@ const DOWN: float = 18.0
 const NECK_SHARE: float = 0.4
 ## Clip nào còn chừa chỗ cho đầu nhìn quanh; không có trong bảng thì đầu theo hẳn clip.
 const ATTENTION: Dictionary[StringName, float] = {
-	&"idle": 1.0, &"idle_restless": 0.8, &"idle_lazy": 0.7, &"walk": 0.7, &"walk_young": 0.8, &"walk_tired": 0.3, &"work": 0.25, &"happy": 0.4, &"guard": 0.4, &"fly": 0.5,
+	&"idle": 1.0, &"idle_restless": 0.8, &"idle_lazy": 0.7, &"idle_sit": 0.9, &"walk": 0.7, &"walk_young": 0.8, &"walk_tired": 0.3, &"work": 0.25, &"happy": 0.4, &"guard": 0.4, &"fly": 0.5,
 }
 ## Clip mà đuôi, cánh đang buông hẳn.
 const LIMP: PackedStringArray = ["sleep", "sleep_left", "sleep_right", "defeat"]
@@ -36,6 +36,9 @@ var _wanted: bool = false
 var _near: float = INF
 var _neck: PackedInt32Array = []
 var _head: int
+## Eo và ngực, để cả lưng cong vào khúc cua.
+var _back: PackedInt32Array = []
+var _curve: float = 0.0
 var _tail: PackedInt32Array = []
 var _wings: PackedInt32Array = []
 var _root: int
@@ -76,6 +79,10 @@ func _init(model: Node3D, skeleton: Skeleton3D, player: AnimationPlayer) -> void
 		_base = skeleton.find_bone("spine_04")
 	for title: String in ["spine_02", "spine_01"] if coil else ["neck_01", "neck_02"]:
 		_neck.append(skeleton.find_bone(title))
+	for title: String in [] if coil else ["waist", "chest"]:
+		var bone: int = skeleton.find_bone(title)
+		if bone >= 0:
+			_back.append(bone)
 	for i: int in range(9, 15) if coil else range(1, 7):
 		var bone: int = skeleton.find_bone(("spine_%02d" if coil else "tail_%02d") % i)
 		if bone >= 0:
@@ -142,6 +149,8 @@ func _choose() -> void:
 			on = closer < (CROWD if level == PaceKeeper.HIGH else CROWD / 2)
 	if on and not active:
 		_fresh = true
+	elif active and not on and _model is DragonModel:
+		(_model as DragonModel).gaze = Vector2.ZERO
 	active = on
 
 
@@ -175,6 +184,7 @@ func _feel(skeleton: Skeleton3D, step: float, delta: float) -> void:
 		_seen = now
 		_speed = Vector3.ZERO
 		_spin = 0.0
+		_curve = 0.0
 		_lean = Vector2.ZERO
 		_lift = lift
 		return
@@ -194,6 +204,10 @@ func _feel(skeleton: Skeleton3D, step: float, delta: float) -> void:
 	var want: Vector2 = Vector2(clampf(_spin * (0.6 + minf(_speed.z, 2.0)) * 1.6, -6.0, 6.0), clampf(push.z / step * -0.7, -5.0, 5.0))
 	_lean = _lean.lerp(want, 1.0 - exp(-7.0 * step))
 	skeleton.set_bone_pose_rotation(_root, skeleton.get_bone_pose_rotation(_root) * _turn(_lean.y, 0.0, -_lean.x))
+	# Vai rẽ trước, hông theo sau: lưng cong vào phía đang quay.
+	_curve += (clampf(_spin * 6.0, -20.0, 20.0) - _curve) * (1.0 - exp(-9.0 * step))
+	for bone: int in _back:
+		skeleton.set_bone_pose_rotation(bone, _turn(0.0, _curve / _back.size(), 0.0) * skeleton.get_bone_pose_rotation(bone))
 	_pull(step, bounce, push.z / step)
 
 
@@ -247,9 +261,9 @@ func _look(skeleton: Skeleton3D, step: float, attention: float) -> void:
 	const QUICK: float = 11.0
 	_gaze_speed += ((goal - _gaze) * QUICK * QUICK - _gaze_speed * 2.0 * 0.82 * QUICK) * step
 	_gaze += _gaze_speed * step
-	if _model.has_method(&"set_gaze"):
-		# Mắt tới trước đầu.
-		_model.call(&"set_gaze", Vector2(-(goal.x - _gaze.x) / 18.0, (goal.y - _gaze.y) / 14.0).limit_length(1.0))
+	if _model is DragonModel:
+		# Mắt tới trước đầu, rồi về giữa khi đầu theo kịp. Bên trái của rồng là bên phải của người nhìn.
+		(_model as DragonModel).gaze = Vector2((goal.x - _gaze.x) / 18.0, (goal.y - _gaze.y) / 14.0).limit_length(1.0)
 	for bone: int in _neck:
 		var part: float = NECK_SHARE / _neck.size()
 		skeleton.set_bone_pose_rotation(bone, _turn(_gaze.y * part, _gaze.x * part, 0.0) * skeleton.get_bone_pose_rotation(bone))

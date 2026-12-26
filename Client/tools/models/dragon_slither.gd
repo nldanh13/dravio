@@ -7,7 +7,7 @@ extends RefCounted
 ## - Bay: cả thân uốn sóng ngang lẫn dọc trên không.
 
 const FPS: float = 30.0
-const CLIPS: PackedStringArray = ["walk", "walk_young", "walk_tired", "fly", "happy", "swim", "dangle", "guard", "attack", "breathe", "hit", "defeat"]
+const CLIPS: PackedStringArray = ["walk", "walk_young", "walk_tired", "fly", "happy", "swim", "dangle", "guard", "idle_sit", "attack", "breathe", "hit", "defeat"]
 ## Góc uốn lớn nhất (radian) và độ dài một nhịp uốn tính dọc thân.
 const BEND: float = 1.1
 const WAVE: float = 1.7
@@ -156,6 +156,11 @@ func _draw(clip: String, t: float, part: float, pose: Pose) -> void:
 			pose.head = Vector3(-10.0 + 8.0 * sin(TAU * part - 0.5), -8.0 * sin(TAU * part), 7.0 * sin(TAU * part * 2.0))
 		"guard":
 			_guard(pose, 1.0, part)
+		"idle_sit":
+			# Thong thả: vòng cuộn làm đế, cổ dựng cao đu đưa, đầu nhìn quanh.
+			_guard(pose, 0.55, part)
+			pose.turn += Vector4(5, 9, 11, 8) * sin(TAU * part)
+			pose.head += Vector3(2.0 * sin(TAU * part * 2.0), 16.0 * sin(TAU * part - 0.5), 7.0 * sin(TAU * part * 2.0 + 0.6))
 		"attack":
 			# Thu mình tới 0,38 s, bung ra trúng đích ở 0,5 s, giữ một thoáng rồi rút về cuộn.
 			var back: float = _ramp(t, [Vector2(0, 0), Vector2(0.26, 0.95), Vector2(0.4, 1), Vector2(0.5, 0), Vector2(1, 0)])

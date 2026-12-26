@@ -2,6 +2,11 @@ group_uniforms Base_Texture;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap, repeat_disable;
 uniform bool vertex_paint = false;
+// Hai ô mắt trong ảnh màu: tâm và bán kính theo UV. Bán kính 0 là loài không có ô riêng.
+uniform vec3 eye_left = vec3(0.0);
+uniform vec3 eye_right = vec3(0.0);
+// Hướng liếc của từng con, mỗi trục từ -1 đến 1: x sang phải của người xem, y lên trên.
+instance uniform vec2 gaze = vec2(0.0);
 uniform vec4 albedo_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 
 group_uniforms HandPainted_Shading;
@@ -41,8 +46,16 @@ vec3 to_srgb(vec3 c) {
 
 varying float wet_eye;
 
+// Dời tròng mắt trong ô mà giữ yên đường viền, nên mắt liếc được không cần thêm xương hay lưới.
+vec2 look(vec2 at, vec3 tile) {
+	vec2 from_middle = (at - tile.xy) / max(tile.z, 0.0001);
+	float inside = max(1.0 - dot(from_middle, from_middle), 0.0);
+	return at - vec2(gaze.x * 0.3, -gaze.y * 0.2) * inside * tile.z;
+}
+
 void fragment() {
-	vec3 paint = vertex_paint ? COLOR.rgb : texture(albedo_tex, UV).rgb;
+	// Hai ô rời nhau, nên mỗi điểm chỉ bị nhiều nhất một ô dời.
+	vec3 paint = vertex_paint ? COLOR.rgb : texture(albedo_tex, look(look(UV, eye_left), eye_right)).rgb;
 	// Màu đỉnh gốc dùng alpha 0,25 ở tròng mắt.
 	float vertex_finish = abs(COLOR.a - 0.25) < 0.05 ? 0.15 : 0.94;
 	vec2 surface = vertex_paint ? vec2(1.0, vertex_finish) : texture(orm_tex, UV).rg;

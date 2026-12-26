@@ -15,7 +15,7 @@ const LYING: PackedStringArray = ["sleep", "sleep_left", "sleep_right", "defeat"
 const AIRBORNE: PackedStringArray = ["dangle", "swim"]
 ## Clip có nhấc chân thì chân rời đất theo đúng phần nhấc đó; còn lại ghim hẳn.
 const PLANTED: PackedStringArray = [
-	"idle", "guard", "idle_restless", "eat", "work", "happy", "attack", "breathe", "hit", "play_pounce", "play_dodge", "shy_turn", "greet_bow",
+	"idle", "guard", "idle_sit", "idle_restless", "eat", "work", "happy", "attack", "breathe", "hit", "play_pounce", "play_dodge", "shy_turn", "greet_bow",
 	"parent_greet", "nose_touch", "yawn", "look_sky", "stretch", "beg_food", "evolve_pose", "alert", "hungry_sniff", "shake_dry", "reveal_roar",
 ]
 ## Phần của vòng bước mà một chân đứng trên đất, sải bước so với chiều cao khớp hông, và độ nhấc chân, theo họ.
@@ -36,6 +36,8 @@ const SOFT: float = 0.07
 const CURLED: PackedVector2Array = [Vector2(0.10, 0.62), Vector2(0.26, 0.42)]
 ## Chim nằm thì gấp gối, cả xương bàn chân áp xuống đất ngay dưới bụng.
 const SQUATTED: Vector2 = Vector2(0.02, 0.16)
+## Lưng dốc lên lúc ngồi: hông quay cả góc, các khớp phía trên gập trả lại từng phần.
+const SEATED: Dictionary[String, float] = {"pelvis": 1.0, "waist": -0.12, "chest": -0.12, "neck_01": -0.22, "neck_02": -0.22, "head": -0.32}
 const SPRAWLED: PackedVector2Array = [Vector2(0.14, 0.34), Vector2(0.14, -0.30)]
 
 class Leg:
@@ -152,10 +154,16 @@ func _plant(clip: String, source: Animation) -> Animation:
 	var frames: int = maxi(1, roundi(source.length * FPS))
 	var hips: int = made.find_track(_path(_base), Animation.TYPE_POSITION_3D)
 	_touched.clear()
+	_fold_wings(clip, made)
 	if LYING.has(clip):
 		_lay_down(clip, made, hips)
 	elif clip == "eat":
 		_reach_food(made)
+	elif clip == "idle_sit":
+		if _family == Specs.Rig.FEATHERED or _legs.is_empty():
+			_lay_down(clip, made, hips)
+		else:
+			_sit(made, hips)
 	_keep_above(made)
 	var stride: float = 0.0
 	if WALKS.has(clip) and not _legs.is_empty():
@@ -163,7 +171,7 @@ func _plant(clip: String, source: Animation) -> Animation:
 		# Tốc độ đi trên đất của clip này ở cỡ gốc; DragonModel dùng để chỉnh nhịp bước.
 		made.set_meta("ground_speed", stride / (DUTY * source.length))
 	var stands: bool = WALKS.has(clip) or PLANTED.has(clip)
-	if stands and not _legs.is_empty():
+	if stands and clip != "idle_sit" and not _legs.is_empty():
 		_sink(made, hips, CROUCH[_family] * _skeleton.get_bone_global_rest(_legs[-1].upper).origin.y)
 	for leg: Leg in _legs if stands or LYING.has(clip) else [] as Array[Leg]:
 		var bones: PackedInt32Array = [leg.upper, leg.lower, leg.foot]
@@ -180,13 +188,60 @@ func _plant(clip: String, source: Animation) -> Animation:
 			var t: float = source.length * frame / frames
 			var parent: Transform3D = _parent(made, leg, t)
 			var sunk: float = 0.0
-			if LYING.has(clip):
+			if LYING.has(clip) or clip == "idle_sit" and leg.toes >= 0:
 				sunk = clampf((_skeleton.get_bone_global_rest(_base).origin.y - made.position_track_interpolate(made.find_track(_path(_base), Animation.TYPE_POSITION_3D), t).y) / _drop, 0.0, 1.0)
 			var pose: Array[Quaternion] = _solve(clip, source, leg, t, parent, stride, sunk)
 			for i: int in bones.size():
 				made.rotation_track_insert_key(turns[i], t, pose[i])
 	made.optimize(0.002, 0.012, 3)
 	return made
+
+
+## Khép cánh: xoay cả cánh ở vai cho sải cánh chỉ ra sau, phần lông hoặc màng rủ xuống ôm hai bên sườn.
+## Mỗi loài dựng cánh một hướng nên góc lấy từ chính lưới của loài đó.
+func _fold_wings(clip: String, made: Animation) -> void:
+	var frames: int = maxi(1, roundi(made.length * FPS))
+	for title: String in ["wing_l_upper", "wing_r_upper"]:
+		var wing: int = _skeleton.find_bone(title)
+		if wing >= 0 and not _shut.has(wing):
+			_shut[wing] = _shut_wing(wing, 1.0 if title == "wing_l_upper" else -1.0)
+	# Loài có một cánh chưa gắn xương thì để cả hai cánh như cũ cho cân.
+	_closed = Clips.folded(clip, 0.0) > 0.5 and not _shut.is_empty() and not _shut.values().has(Quaternion.IDENTITY)
+	for side: float in [1.0, -1.0]:
+		var bone: int = _skeleton.find_bone("wing_l_upper" if side > 0.0 else "wing_r_upper")
+		if bone < 0 or Clips.folded(clip, 0.0) <= 0.0 or _shut.values().has(Quaternion.IDENTITY):
+			continue
+		_touched[bone] = true
+		var track: int = made.find_track(_path(bone), Animation.TYPE_ROTATION_3D)
+		var turns: Array[Quaternion] = []
+		for frame: int in frames + 1:
+			var t: float = made.length * frame / frames
+			turns.append(made.rotation_track_interpolate(track, t) * Quaternion.IDENTITY.slerp(_shut[bone], Clips.folded(clip, t)))
+		for key: int in range(made.track_get_key_count(track) - 1, -1, -1):
+			made.track_remove_key(track, key)
+		for frame: int in frames + 1:
+			made.rotation_track_insert_key(track, made.length * frame / frames, turns[frame])
+
+
+func _shut_wing(bone: int, side: float) -> Quaternion:
+	var root: Vector3 = _skeleton.get_bone_global_rest(bone).origin
+	var mine: PackedVector3Array = []
+	var far: float = 0.0
+	for i: int in _points.size():
+		if _owners[i] == bone or _skeleton.get_bone_parent(_owners[i]) == bone:
+			mine.append(_points[i] - root)
+			far = maxf(far, mine[-1].length())
+	if mine.is_empty():
+		return Quaternion.IDENTITY
+	var span: Vector3 = Vector3.ZERO
+	for point: Vector3 in mine:
+		if point.length() > far * 0.85:
+			span += point
+	span = span.normalized()
+	var trail: Vector3 = Vector3.ZERO
+	for point: Vector3 in mine:
+		trail += point - span * point.dot(span)
+	return _aim(span, trail, Vector3(side * 0.24, 0.06, -1.0), Vector3(side * 0.5, -1.0, 0.0))
 
 
 func _sink(made: Animation, hips: int, deep: float) -> void:
@@ -226,7 +281,11 @@ func _solve(clip: String, source: Animation, leg: Leg, t: float, parent: Transfo
 		var pivot: Vector3 = _pivot(leg, pitch < 0.0)
 		goal.z += pivot.z - (foot * pivot).z
 		goal.y = _ground(leg, foot) + lift
-	elif LYING.has(clip):
+	elif clip == "idle_sit" and leg.toes < 0:
+		# Ngồi như chó: chân trước chống thẳng dưới vai, bàn chân sau đặt lên trước hông, gối chĩa ra ngoài.
+		var tall: float = _skeleton.get_bone_global_rest(leg.upper).origin.y
+		goal = Vector3(home.x * (1.0 if leg.front else 1.25), home.y, home.z - _drawn if leg.front else home.z + 0.2 * tall)
+	elif LYING.has(clip) or clip == "idle_sit":
 		# Nằm ngủ thì co chân dưới bụng, gục thì xoài ra; bàn chân luôn úp xuống đất.
 		var tall: float = _skeleton.get_bone_global_rest(leg.upper).origin.y
 		var shift: Vector2 = (SQUATTED if leg.toes >= 0 else (SPRAWLED if clip == "defeat" else CURLED)[0 if leg.front else 1]) * tall * sunk
@@ -414,9 +473,46 @@ func _lay_down(clip: String, made: Animation, hips: int) -> void:
 		made.track_set_key_value(hips, key, at)
 	var share: Callable = func(t: float) -> float: return smoothstep(0.35, 0.86, t) if clip == "defeat" else 1.0
 	# Nằm nghỉ mà còn thức thì đầu vẫn ngẩng, chỉ không được chạm đất.
-	_settle(made, end, "neck", share, clip != "idle_lazy")
+	_settle(made, end, "neck", share, not clip.begins_with("idle"))
 	_settle(made, end, "tail", share, true)
 	_settle(made, end, "wings", share, false)
+
+## Góc khép của mỗi cánh.
+var _closed: bool = false
+var _shut: Dictionary[int, Quaternion] = {}
+## Vai lùi lại chừng này mét khi ngồi, chân trước theo vai.
+var _drawn: float = 0.0
+
+
+## Ngồi: hông hạ gần sát đất, lưng dốc lên để vai còn nguyên độ cao, cổ và đầu gập lại cho mắt nhìn ngang.
+func _sit(made: Animation, hips: int) -> void:
+	var middle: Vector3 = _skeleton.get_bone_global_rest(_base).origin
+	var hip: Vector3
+	var shoulder: Vector3
+	for leg: Leg in _legs:
+		if leg.front:
+			shoulder = _skeleton.get_bone_global_rest(leg.upper).origin - middle
+		else:
+			hip = _skeleton.get_bone_global_rest(leg.upper).origin - middle
+	var angle: float = 0.0
+	var drop: float = 0.0
+	while angle < 36.0:
+		var turn: Quaternion = Quaternion(Vector3.RIGHT, -deg_to_rad(angle))
+		drop = (turn * shoulder - shoulder).y + 0.03 * (shoulder.y + middle.y)
+		if drop - (turn * hip - hip).y >= 0.5 * (hip.y + middle.y):
+			break
+		angle += 1.0
+	_drawn = shoulder.z - (Quaternion(Vector3.RIGHT, -deg_to_rad(angle)) * shoulder).z
+	_sink(made, hips, drop)
+	for title: String in SEATED:
+		var bone: int = _skeleton.find_bone(title)
+		var track: int = made.find_track(_path(bone), Animation.TYPE_ROTATION_3D)
+		_touched[bone] = true
+		for key: int in made.track_get_key_count(track):
+			made.track_set_key_value(track, key, Quaternion(Vector3.RIGHT, -deg_to_rad(angle * SEATED[title])) * (made.track_get_key_value(track, key) as Quaternion))
+	# Đuôi duỗi dọc mặt đất.
+	_settle(made, 0.0, "tail", func(_t: float) -> float: return 1.0, true)
+
 
 ## Cúi ăn thì mõm vừa tới đất, dù cổ dài hay ngắn.
 func _reach_food(made: Animation) -> void:
@@ -448,7 +544,7 @@ func _settle(made: Animation, at: float, part: String, share: Callable, touch: b
 	var least: float = INF
 	for step: int in range(-22, 23):
 		var angle: float = step * 2.0
-		if not touch and angle < 0.0:
+		if not touch and angle < 0.0 or part == "wings" and _closed and angle > 16.0:
 			continue
 		var low: float = _low(made, at, part, joints, angle)
 		var cost: float = (-low * 6.0 if low < 0.0 else low if touch else 0.0) + absf(angle) * 0.0006
@@ -475,7 +571,7 @@ func _keep_above(made: Animation) -> void:
 			var angle: float = 0.0
 			var found: float = 0.0
 			var least: float = low
-			while least < -0.008 and angle < (36.0 if part == "tail" else 60.0):
+			while least < -0.008 and angle < (36.0 if part == "tail" else 16.0 if part == "wings" and _closed else 60.0):
 				angle += 3.0
 				low = _low(made, t, part, joints, angle)
 				if low > least:
@@ -521,16 +617,20 @@ func _add_bend(made: Animation, part: String, angle: Callable) -> void:
 
 ## Phần gập thêm của một khớp khi cả phần thân gập [param angle] độ. Đầu xoay ngược lại để vẫn nằm phẳng.
 func _bend(part: String, joint: int, count: int, angle: float) -> Quaternion:
+	if part == "wings" and _closed:
+		# Cánh khép chỉ ra sau: nhấc chót cánh lên.
+		return Quaternion(Vector3.RIGHT, deg_to_rad(angle) * (0.7 if joint < 2 else 0.0))
 	if part == "wings":
 		return Quaternion(Vector3.BACK, deg_to_rad(angle) * (1.0 if joint == 0 else -1.0))
 	if joint == count:
 		return Quaternion(Vector3.RIGHT, deg_to_rad(angle) * 0.85)
 	if part == "tail":
+		# Đuôi chim là lông cứng nên nhấc cả đuôi từ gốc, không bẻ cong ở giữa.
 		# Có loài cuộn đuôi sang bên hoặc ra trước: nâng theo hướng từ khớp tới chót đuôi.
 		var from: Vector3 = _skeleton.get_bone_global_rest(_joints(part)[joint]).origin
 		var way: Vector3 = _skeleton.get_bone_global_rest(_skeleton.find_bone("tip")).origin - from
 		var side: Vector3 = way.cross(Vector3.UP)
-		return Quaternion(side.normalized() if side.length() > 0.02 else Vector3.RIGHT, deg_to_rad(angle) / count * 1.6)
+		return Quaternion(side.normalized() if side.length() > 0.02 else Vector3.RIGHT, deg_to_rad(angle) * (([0.8, 0.5, 0.2, 0.1][joint] if _family == Specs.Rig.FEATHERED else 1.6 / count) as float))
 	return Quaternion(Vector3.RIGHT, -deg_to_rad(angle) / count)
 
 

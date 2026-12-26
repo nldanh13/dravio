@@ -7,8 +7,13 @@ const Specs := preload("dragon_specs.gd")
 const Import := preload("dragon_import.gd")
 const FPS: float = 30.0
 
-const LENGTHS: Dictionary[String, float] = {"idle": 6.0, "walk": 0.8, "eat": 1.8, "happy": 1.5, "attack": 1.0, "hit": 0.3, "defeat": 1.2, "sleep": 4.0, "work": 2.0, "dangle": 1.2, "swim": 0.9, "breathe": 1.2, "guard": 2.4, "fly": 1.5}
-const LOOPS: PackedStringArray = ["idle", "walk", "sleep", "work", "idle_restless", "idle_lazy", "walk_young", "walk_tired", "sleep_left", "sleep_right", "dangle", "swim", "guard", "fly"]
+const LENGTHS: Dictionary[String, float] = {"idle": 6.0, "walk": 0.8, "eat": 1.8, "happy": 1.5, "attack": 1.0, "hit": 0.3, "defeat": 1.2, "sleep": 4.0, "work": 2.0, "dangle": 1.2, "swim": 0.9, "breathe": 1.2, "guard": 2.4, "fly": 1.5, "idle_sit": 7.0}
+const LOOPS: PackedStringArray = ["idle", "walk", "sleep", "work", "idle_restless", "idle_lazy", "walk_young", "walk_tired", "sleep_left", "sleep_right", "dangle", "swim", "guard", "fly", "idle_sit"]
+## Cánh chỉ giang khi mừng, đánh, dọa hay vươn vai; còn lại khép theo mức này. Clip viết sẵn không có ở đây thì khép hờ.
+const FOLDED: Dictionary[String, float] = {
+	"idle": 1.0, "idle_sit": 1.0, "idle_lazy": 1.0, "idle_restless": 0.8, "walk": 1.0, "walk_young": 0.8, "walk_tired": 1.0, "eat": 1.0, "work": 0.85,
+	"sleep": 1.0, "sleep_left": 1.0, "sleep_right": 1.0, "guard": 0.15, "stretch": 0.0, "evolve_pose": 0.0, "reveal_roar": 0.0, "play_pounce": 0.0, "shake_dry": 0.2,
+}
 const KEYFRAMES: String = "res://../GameData/GCD-1.0/animation_keyframes.json"
 const FAMILY: PackedStringArray = ["QWL", "QWG", "HQD", "SRP", "FBP", "AQD"]
 ## Clip viết sẵn khung hình. beg_food là clip lặp nhưng ở đây chỉ xin một lượt rồi thôi.
@@ -264,6 +269,15 @@ func _flap(up: float) -> void:
 		_turn("wing_%s_%s" % [tag, "fore" if _rig == Specs.Rig.WINGED else "lower"], 0, 0, side * up * 0.6)
 
 
+## Cánh khép bao nhiêu ở giây [param t]: 0 là giang như lúc dựng hình, 1 là gọn hẳn. dragon_feet.gd tính góc cho từng loài.
+static func folded(clip: String, t: float) -> float:
+	var share: float = FOLDED.get(clip, 0.5 if WRITTEN.has(clip) else 0.0)
+	if clip in ["idle", "idle_sit"]:
+		# Đứng, ngồi lâu thì hé cánh rũ một cái rồi khép lại.
+		share -= 0.3 * _key(t, [Vector2(2.7, 0), Vector2(2.95, 1), Vector2(3.1, 0.6), Vector2(3.25, 0.9), Vector2(3.8, 0)])
+	return share
+
+
 func _neck(pitch: float, yaw: float = 0.0, roll: float = 0.0) -> void:
 	if _rig == Specs.Rig.SERPENT:
 		for title: String in ["spine_01", "spine_02", "spine_03"]:
@@ -302,24 +316,24 @@ func _take(clip: String, t: float, part: float) -> void:
 			var breath: float = _breath(part * 2.0)
 			var late: float = _breath(part * 2.0 - 0.08)
 			var sway: float = sin(TAU * part)
-			_lift = Vector3(0.024 * sway, 0.014 * breath * heavy - 0.006 * absf(sway), 0.0)
-			_turn(_base(), 0, 1.6 * sin(TAU * part + 0.7), 1.6 * sway)
-			if serpent:
-				_turn("spine_02", 2.0 * breath, 0, -1.6 * sway)
-			else:
-				_turn("chest", 2.6 * breath * heavy, -1.6 * sin(TAU * part + 0.7), -2.6 * sway)
-			_neck(-1.8 * late, 0, -1.0 * sway)
+			_lift = Vector3(0.045 * sway, 0.022 * breath * heavy - 0.014 * absf(sway), 0.0)
+			_turn(_base(), 0, 3.4 * sin(TAU * part + 0.7), 3.0 * sway)
+			_neck(-3.4 * late, 0, -1.6 * sway)
 			# Ngoái trái lâu, liếc phải nhanh; chim thì giật cục. Đầu nghiêng như đang tò mò.
 			var quick: float = 0.12 if feathered else 0.38
 			var left: float = _key(t, [Vector2(1.0, 0), Vector2(1.0 + quick, 1.06), Vector2(1.18 + quick, 1), Vector2(2.4, 0.94), Vector2(2.4 + quick * 1.3, 0)])
 			var right: float = _key(t, [Vector2(3.6, 0), Vector2(3.6 + quick * 0.8, 1.05), Vector2(3.8 + quick, 1), Vector2(4.6, 1), Vector2(4.6 + quick * 1.4, 0)])
-			_neck(0, (6.0 * left - 4.0 * right) * heavy)
-			_turn("head", 2.0 * late + 3.0 * right, (13.0 * left - 10.0 * right) * heavy, 5.0 * left - 7.0 * right + 0.6 * sway)
+			if serpent:
+				_turn("spine_02", 2.0 * breath, 0, -1.6 * sway)
+			else:
+				_turn("chest", 4.6 * breath * heavy, -3.4 * sin(TAU * part + 0.7) + (7.0 * left - 5.0 * right) * heavy, -4.6 * sway)
+			_neck(-6.0 * right, (13.0 * left - 9.0 * right) * heavy)
+			_turn("head", 3.0 * late + 5.0 * left, (19.0 * left - 15.0 * right) * heavy, 6.0 * left - 10.0 * right + 0.6 * sway)
 			var flick: float = 5.0 if _rig == Specs.Rig.AQUATIC else 13.0 * heavy
 			_whip(t, 0.16, func(at: float) -> Vector2:
 				var beat: float = fposmod(at, 6.0)
 				var snap: float = _key(beat, [Vector2(4.7, 0), Vector2(4.85, -0.35), Vector2(5.02, 1), Vector2(5.25, -0.4), Vector2(5.55, 0)])
-				return Vector2(1.6 * sin(TAU * at / 3.0), 8.0 * heavy * sin(TAU * at / 6.0) + 3.0 * heavy * sin(TAU * at / 2.0) + flick * snap))
+				return Vector2(2.6 * sin(TAU * at / 3.0), 13.0 * heavy * sin(TAU * at / 6.0) + 4.0 * heavy * sin(TAU * at / 2.0) + flick * snap))
 			# Cánh phập phồng theo hơi thở, thỉnh thoảng rũ lại cho gọn.
 			var settle: float = _key(t, [Vector2(2.75, 0), Vector2(2.9, 1), Vector2(3.05, 0.2), Vector2(3.18, 0.8), Vector2(3.5, 0)])
 			_flap(4.0 * late + (5.0 if feathered else 9.0) * settle)
@@ -343,8 +357,8 @@ func _take(clip: String, t: float, part: float) -> void:
 				var waddle: float = [3.8, 3.6, 5.2, 0.0, 6.5, 7.0][_rig]
 				# Dồn sang chân sau đang trụ, hông bên ấy cao hơn và đưa theo chân bước tới.
 				var side: float = cos(TAU * (part - 0.45))
-				var hip: float = -4.5 * cos(TAU * (part - 0.25))
-				var shoulder: float = -4.0 * cos(TAU * part)
+				var hip: float = -7.0 * cos(TAU * (part - 0.25))
+				var shoulder: float = -6.0 * cos(TAU * part)
 				var bob: float = -cos(TAU * 2.0 * (part - 0.3))
 				_lift = Vector3(0.022 * side * (1.5 if _rig == Specs.Rig.AQUATIC else 1.0), (0.02 if _rig == Specs.Rig.HEAVY else 0.034) * bob + 0.006, 0)
 				_turn("pelvis", 1.2 * bob, hip, waddle * side)
@@ -355,7 +369,7 @@ func _take(clip: String, t: float, part: float) -> void:
 				_neck(-3.0 * nod - 11.0 * peck, -shoulder * 0.5, waddle * 0.2 * side)
 				_turn("head", 4.0 * nod + 11.0 * peck, -shoulder * 0.5, waddle * 0.1 * side)
 				_whip(t, 0.06, func(at: float) -> Vector2:
-					return Vector2(-3.5 * cos(TAU * 2.0 * (at / cycle - 0.4)), 10.0 * heavy * cos(TAU * (at / cycle - 0.2))))
+					return Vector2(-3.5 * cos(TAU * 2.0 * (at / cycle - 0.4)), 15.0 * heavy * cos(TAU * (at / cycle - 0.2))))
 				_flap(5.0 * -cos(TAU * 2.0 * (part - 0.42)) + 2.0)
 		"eat":
 			# Ngửi, cắm xuống, ba miếng gặm, rồi ngẩng lên nuốt và rung đuôi khoái chí.
@@ -472,12 +486,6 @@ func _take(clip: String, t: float, part: float) -> void:
 				# Lưng cuộn theo cổ và đuôi thành hình lưỡi liềm.
 				_turn("chest", 3.0, 11.0 if _rig == Specs.Rig.HEAVY else 24.0)
 			_flap(-22.0 + 3.0 * breath)
-			if feathered or _rig == Specs.Rig.WINGED:
-				# Ngủ thì khép cánh dọc theo lưng.
-				for side: float in [1.0, -1.0]:
-					var tag: String = "l" if side > 0 else "r"
-					_turn("wing_%s_upper" % tag, 0, side * (52.0 if feathered else 34.0))
-					_turn("wing_%s_%s" % [tag, "lower" if feathered else "fore"], 0, side * (24.0 if feathered else 14.0))
 		"breathe":
 			# Hít sâu ngửa cổ tới 0,35 s, vươn đầu phun từ 0,5 s, giữ và quét nhẹ tới 0,95 s rồi thu về.
 			var fill: float = _key(t, [Vector2(0, 0), Vector2(0.28, 0.95), Vector2(0.37, 1), Vector2(0.5, 0), Vector2(1.2, 0)])
@@ -512,6 +520,17 @@ func _take(clip: String, t: float, part: float) -> void:
 				_turn("head", 14.0 - 1.5 * breath, -1.0 * sway, 2.0 * sway)
 			_flap((20.0 if feathered else 14.0) + 5.0 * breath)
 			_whip(t, 0.12, func(at: float) -> Vector2: return Vector2(7.0, 15.0 * heavy * sin(TAU * at / 1.2)))
+		"idle_sit":
+			# Ngồi chơi: hông và lưng do dragon_feet.gd hạ xuống. Thở sâu, nhìn quanh lâu, có lúc nghiêng đầu nghe ngóng.
+			var breath: float = _breath(part * 2.0)
+			var gaze: float = _key(t, [Vector2(0.6, 0), Vector2(1.1, 1.05), Vector2(1.3, 1), Vector2(2.6, 0.95), Vector2(3.1, -0.85), Vector2(4.4, -0.8), Vector2(4.8, 0)])
+			var tilt: float = _key(t, [Vector2(5.0, 0), Vector2(5.25, 1), Vector2(6.3, 0.95), Vector2(6.7, 0)])
+			_lift = Vector3(0.012 * sin(TAU * part), 0.010 * breath, 0)
+			_turn("spine_02" if serpent else "chest", 4.0 * breath * heavy, 8.0 * gaze * heavy)
+			_neck(-2.5 * breath, 14.0 * gaze * heavy, 3.0 * tilt)
+			_turn("head", 2.0 * breath - 3.0 * absf(gaze) + 4.0 * tilt, 20.0 * gaze * heavy, 4.0 * gaze - 16.0 * tilt * heavy)
+			_whip(t, 0.2, func(at: float) -> Vector2: return Vector2(0, 20.0 * heavy * sin(TAU * at / 3.5)))
+			_flap(3.0 * breath)
 		"dangle":
 			# Bị nhấc bổng: chân quẫy so le, đuôi rủ và quất, cổ rướn, ngó xuống đất rồi ngó lên.
 			var wriggle: float = sin(TAU * part)
