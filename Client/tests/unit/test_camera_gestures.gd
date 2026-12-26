@@ -183,6 +183,26 @@ func test_distant_release_without_drag_does_not_tap() -> void:
 	camera.free()
 
 
+func test_slow_ground_taps_stay_separate_and_the_last_can_start_a_double_tap() -> void:
+	var camera := IslandCamera.new()
+	Session.add_child(camera)
+	var point := camera.get_viewport().get_visible_rect().size * 0.5
+	var cells: Array[Vector2i] = []
+	camera.ground_tapped.connect(func(cell: Vector2i) -> void: cells.append(cell))
+	_tap(camera, point)
+	# S20 §6. Sau 250 ms, lần chạm kế tiếp bắt đầu một cặp mới.
+	camera._tapped_ms -= 251
+	_tap(camera, point)
+	_finish_glide(camera)
+	equal(cells.size(), 2, "two separate ground taps")
+	equal(camera.distance(), IslandCamera.START_DISTANCE, "slow taps keep the same zoom")
+	_tap(camera, point)
+	_finish_glide(camera)
+	equal(cells.size(), 2, "a double tap consumes the last touch")
+	equal(camera.distance(), IslandCamera.NEAR_DISTANCE, "the second and third taps zoom together")
+	camera.free()
+
+
 func test_only_consecutive_ground_taps_zoom() -> void:
 	var point := Vector2(640, 360)
 	for action: String in ["pan", "pinch", "wheel", "place", "paint", "swipe"]:

@@ -30,7 +30,7 @@ const LIFT: Vector2 = Vector2(0, -80)
 const EDGE: float = 54.0
 const EDGE_SPEED: float = 330.0
 const GLIDE_SECONDS: float = 0.3
-const DOUBLE_TAP_MS: int = 350
+const DOUBLE_TAP_MS: int = 250
 const SAME_SPOT_MS: int = 1000
 const CENTER: Vector3 = Vector3(32, 0, -32)
 
