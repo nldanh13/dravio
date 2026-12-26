@@ -19,6 +19,11 @@
 - Đội ba con trở lên: con giữa hàng trước đứng sát vạch giữa sân, các con khác lùi ra sau nên không che nhau.
 - Đá lát nhỏ lại, chín phiến một ô. Chỉ đổi hình, không đổi kết quả trận.
 
+## 26/12/2026 · Cua, nhện và Nhà liên minh dùng model của Duy Anh
+
+- Cua (ENM_004) và nhện (ENM_008) thay hai hình nặn cuối cùng, nên cả 25 quái đều là model của Duy Anh. Đoạn code nặn quái đã bỏ.
+- Nhà liên minh (BLD_017) có hình riêng với mái ngói tím, bàn ghế đá và lá cờ vàng, thay cho hình kho dùng tạm. Ảnh trong menu cũng mới.
+
 ## 26/12/2026 · Bóng dưới chân trên sân đấu
 
 - Mọi rồng và quái trên sân đấu đều có vệt bóng mờ dưới chân, không còn trông như lơ lửng. Trước đây chỉ sáu loài rồng có. Vệt bóng đi theo khi lao tới, thu nhỏ khi nhảy và biến mất cùng quái bị hạ. Cả sân chỉ tốn một lượt vẽ.

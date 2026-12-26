@@ -519,7 +519,8 @@ func test_every_body_fits_inside_its_tile() -> void:
 		var box: AABB = model.transform * (model.find_child("Body", true, false) as MeshInstance3D).mesh.get_aabb()
 		# Mặt nhìn dọc theo chiều dài của ô.
 		check(box.position.z >= -tile.x and box.end.z <= tile.x and box.position.x >= -tile.y and box.end.x <= tile.y, "%s spills out of its tile: %s" % [id, box])
-		check(actor.height > 0.7, "%s is too small to read: %.2f" % [id, actor.height])
+		# Con thấp mà bè ngang như nhện vẫn dễ nhìn, nên đo cạnh dài nhất.
+		check(box.get_longest_axis_size() > 1.0, "%s is too small to read: %s" % [id, box.size])
 		actor.free()
 
 

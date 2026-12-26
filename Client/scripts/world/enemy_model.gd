@@ -1,6 +1,6 @@
 class_name EnemyModel
 extends Node3D
-## Kẻ địch PvE: model của họa sĩ (tools/import_buildings.gd), loài chưa có thì nặn bằng tools/models/enemy_sculptor.gd.
+## Kẻ địch PvE: model của họa sĩ, nhập bằng tools/import_buildings.gd.
 ## Mặt nhìn về +Z, chân ở y = 0.
 
 const FOLDER: String = "res://assets/models/enemies/"
@@ -15,9 +15,6 @@ func _init(enemy: PveCatalog.Enemy) -> void:
 	var body: MeshInstance3D = MeshInstance3D.new()
 	body.name = "Body"
 	body.mesh = load(FOLDER + enemy.id + ".res") as Mesh
-	# Model của họa sĩ mang ảnh màu riêng.
-	if body.mesh.surface_get_material(0) == null:
-		body.material_override = preload("res://assets/models/model.tres")
 	add_child(body)
 	var size: float = 1.75 if _boss else 1.35
 	scale = Vector3.ONE * size

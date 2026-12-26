@@ -14,10 +14,14 @@ import bmesh
 import numpy as np
 
 # Cạnh đáy dài nhất (m) và số tam giác. Trần trong game là 3.000.
-SIZES = {"BLD_001": (4.5, 3000), "BLD_002": (1.5, 2200), "BLD_011": (1.5, 2400), "BLD_012": (1.5, 2200)}
+SIZES = {"BLD_001": (4.5, 3000), "BLD_002": (1.5, 2200), "BLD_011": (1.5, 2400), "BLD_012": (1.5, 2200), "BLD_017": (2.9, 2500)}
 DEFAULT = (2.5, 2600)
-# Vùng giữ nhiều tam giác hơn, theo x, y, z của Blender: sừng rồng trên mái hồi và ống khói.
-KEEP = {"BLD_001": [((-0.3, 0.3), (-1.9, 1.9), (2.95, 9.0)), ((-1.5, -0.45), (-0.2, 0.9), (2.85, 9.0))]}
+# Vùng giữ nhiều tam giác hơn, theo x, y, z của Blender: sừng rồng trên mái hồi và ống khói, đồ nhỏ dễ vỡ.
+KEEP = {"BLD_001": [((-0.3, 0.3), (-1.9, 1.9), (2.95, 9.0)), ((-1.5, -0.45), (-0.2, 0.9), (2.85, 9.0))],
+        # Bàn ghế đá trước sân và hai chum cạnh cửa.
+        "BLD_017": [((-9.0, 9.0), (-9.0, -0.687), (-1.0, 9.0)), ((-0.7, -0.38), (-0.57, -0.26), (-1.0, 0.4)), ((0.38, 0.7), (-0.57, -0.26), (-1.0, 0.4))]}
+# Đồ bày ngoài tấm nền, về phía trước mức y này (Blender): không tính vào mép nền, để nguyên màu và hình.
+OUTSIDE = {"BLD_017": -0.687}
 # Cỡ ô (m) khi phải bọc lại lưới: bản gốc nhiều mảnh rời như chùm hoa thì giảm thẳng sẽ rách. 0 là không bọc.
 VOXEL = 0.0
 BAKE = 2048
@@ -202,7 +206,8 @@ def melt_edge(color, spot, body):
     """Mép nền đất ngả dần sang màu cỏ, lượn nhẹ cho khỏi thẳng."""
     at = points(body.data)
     half = np.abs(at[:, :2]).max()
-    ground = at[at[:, 2] < half * 0.09][:, :2]
+    edge = OUTSIDE.get(body.name, -np.inf)
+    ground = at[(at[:, 2] < half * 0.09) & (at[:, 1] > edge)][:, :2]
     ring = np.array([ground[i] for i in hull(ground)])
     x, y, z = spot[..., 0], spot[..., 1], spot[..., 2]
     far = np.full(x.shape, np.inf, np.float32)
@@ -217,7 +222,7 @@ def melt_edge(color, spot, body):
     low = np.clip((half * 0.075 - z) / (half * 0.03), 0, 1)
     # Cạnh đứng của tấm nền luôn là màu cỏ, kể cả chỗ sẫm.
     rim = (far < half * 0.03) & (z < half * 0.05)
-    amount = np.where(rim, 1.0, fade * low * sand)[..., None]
+    amount = np.where(y > edge, np.where(rim, 1.0, fade * low * sand), 0.0)[..., None]
     color[..., :3] = np.where(np.isnan(amount), color[..., :3], color[..., :3] * (1 - amount) + GRASS * amount)
 
 
@@ -339,7 +344,7 @@ def lay_rim(body):
     at = points(body.data)
     at[:, 2] -= at[:, 2].min()
     half = np.abs(at[:, :2]).max()
-    ground = at[:, 2] < half * 0.12
+    ground = (at[:, 2] < half * 0.12) & (at[:, 1] > OUTSIDE.get(body.name, -np.inf))
     ring = at[ground][:, :2]
     ring = ring[hull(ring)]
     far = np.full(len(at), np.inf)

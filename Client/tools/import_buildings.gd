@@ -21,6 +21,7 @@ const PROPS: Dictionary[String, Array] = {
 	"BLD_013": ["GuardianStone", Vector3(0.95, 0.04, 0.95), 0.6],
 	"BLD_014": ["HerbCauldron", Vector3(0.75, 0.04, 0.95), 0.6],
 	"BLD_016": ["MarketGoods", Vector3(-0.2, 0.06, 0.75), 0.9],
+	"BLD_017": ["AllianceBanner", Vector3(1.2, 0.0, 0.85), 1.0],
 }
 ## Ảnh nén cho GPU, ASTC 6×6 trên Android, giống ảnh của rồng.
 const PICTURE_IMPORT: String = """[remap]
