@@ -266,7 +266,11 @@ func _detail(side: VBoxContainer, state: IslandState, tech: ResearchCatalog.Tech
 		var cost: HBoxContainer = UiKit.amounts(level.cost, state)
 		cost.alignment = BoxContainer.ALIGNMENT_CENTER
 		side.add_child(cost)
-	side.add_child(UiKit.centred(_time_text(tech, plan, state), "SoftLabel"))
+	var time: PackedStringArray = _time_text(tech, plan, state).split("\n")
+	side.add_child(UiKit.centred(time[0], "SoftLabel"))
+	# Nhanh hơn nhờ đâu thì cuộn xuống xem: chữ to mà để cạnh nút thì ba dòng này đẩy cả cửa sổ thu nhỏ.
+	if time.size() > 1:
+		info.add_child(UiKit.paragraph(time[1], "SoftLabel"))
 	var payable: bool = plan.queue or ResearchRules.can_pay(tech, plan.level, state)
 	if not plan.block.is_empty() or not payable:
 		side.add_child(UiKit.centred(plan.block if not plan.block.is_empty() else BuildRules.missing_text(level.cost, state), "ErrorLabel"))

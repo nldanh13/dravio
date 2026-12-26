@@ -56,6 +56,7 @@ internal sealed class ProcessLink : ILink
         start.Environment["DRAVIO_EVOLUTION_E2"] = "1";
         start.Environment["DRAVIO_EVOLUTION_E3"] = "1";
         start.Environment["DRAVIO_EVOLUTION_REWARDS"] = "1";
+        start.Environment["DRAVIO_EVOLUTION_BRANCH"] = "1";
         _process = Process.Start(start);
     }
 
@@ -300,23 +301,35 @@ internal sealed class Island : IDisposable
         var (held, holds) = (Held(was), Held(evo));
         static string Form(Evolution e, string id) => e.DragonId == id ? e.NodeId : e.Ready.GetValueOrDefault(id) ?? e.Orders.Find(o => o.DragonId == id)?.NodeId;
         var things = new Dictionary<string, long>(fresh ? after.Receipt.ItemDelta : new Dictionary<string, long>());
-        void Halves(string node, int count)
+        void Halves(string id, string node, int count)
         {
-            var tier = Evolution.Tiers[Evolution.Nodes.First(n => n.Id == node).Tier - 1];
-            foreach (var (id, amount) in new[] { ("food", tier.Food), ("gold", tier.Gold), ("crystal", tier.Crystal) })
-                if (amount != 0) gold[id] = gold.GetValueOrDefault(id) + count * amount / 2;
+            var form = Evolution.Nodes.First(n => n.Id == node);
+            var tier = Evolution.Tiers[form.Tier - 1];
+            // The other branch at the same tier costs half the resources and no item.
+            var had = Evolution.Nodes.FirstOrDefault(n => n.Id == before.State.AnyDragon(id)?.Form);
+            if (had?.Tier == form.Tier) tier = tier with { Food = tier.Food / 2, Gold = tier.Gold / 2, Crystal = tier.Crystal / 2, Items = 0 };
+            foreach (var (res, amount) in new[] { ("food", tier.Food), ("gold", tier.Gold), ("crystal", tier.Crystal) })
+                if (amount != 0) gold[res] = gold.GetValueOrDefault(res) + count * amount / 2;
             if (tier.Items != 0) things[tier.Item] = things.GetValueOrDefault(tier.Item) + Math.Sign(count) * tier.Items; // never halved
+        }
+        // Another try costs one essence.
+        foreach (var d in s.Dragons)
+        {
+            int more = (d.Tries?.Extra ?? 0) - (before.State.AnyDragon(d.Id)?.Tries?.Extra ?? 0);
+            if (more == 0) continue;
+            if (!fresh || more != 1) Bad("Lượt tiến hóa tự mở", d.Id);
+            things[Evolution.ExtraItem] = things.GetValueOrDefault(Evolution.ExtraItem) - more;
         }
         foreach (string id in holds.Except(held))
         {
             if (!fresh) Bad("Tiến hóa tự bắt đầu", id);
-            Halves(Form(evo, id), -2);
+            Halves(id, Form(evo, id), -2);
         }
         foreach (string id in held.Except(holds))
         {
-            if (was.Orders.Exists(o => o.DragonId == id)) { Halves(Form(was, id), 2); continue; }
+            if (was.Orders.Exists(o => o.DragonId == id)) { Halves(id, Form(was, id), 2); continue; }
             if (!fresh) Bad("Tiến hóa tự mất", id);
-            if (s.AnyDragon(id)?.Form != Form(was, id)) Halves(Form(was, id), 1);
+            if (s.AnyDragon(id)?.Form != Form(was, id)) Halves(id, Form(was, id), 1);
             else if (was.DragonId == id && was.EndAt > after.Now) Bad("Tiến hóa xong khi chưa tới giờ", id);
         }
         // Meals the herd took by itself carry no receipt. Fullness says how much must have been eaten and how much can have been.

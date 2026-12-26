@@ -7,7 +7,7 @@
 //   node <client>/tools/check-live.mjs --expedition [thư mục] giao diện: bản đồ quần đảo, gửi và gọi đoàn; cần lệnh faketime (Linux)
 //   node <client>/tools/check-live.mjs --storm [thư mục] giao diện: chăm Lõi Đảo và chống một đợt bão; cần lệnh faketime (Linux)
 //   node <client>/tools/check-live.mjs --specialize [thư mục] giao diện: chọn và đổi chuyên môn trên đảo Nhà chính 5; cần lệnh faketime (Linux)
-//   node <client>/tools/check-live.mjs --evolve [thư mục] giao diện: đưa một rồng lên bậc ba trên đảo lớn, chờ một ngày rồi nhận; cần lệnh faketime (Linux)
+//   node <client>/tools/check-live.mjs --evolve [thư mục] giao diện: đưa một rồng lên bậc ba trên đảo lớn, chờ một ngày rồi nhận, thêm lượt và đổi nhánh, chờ thêm một ngày rồi nhận nhánh mới; cần lệnh faketime (Linux)
 //   node <client>/tools/check-live.mjs --rough         lệnh mạng qua đường truyền chập chờn: đứt giữa lệnh, đổi Wi-Fi sang 4G
 // Dùng cùng một trong các lựa chọn giao diện trên:
 //        --lang en        chơi bằng tiếng Anh
@@ -79,14 +79,14 @@ try {
   if (mode === 'evolve') {
     const made = spawnSync('dotnet', ['run', '-c', 'Release', '--project', join(clientRoot, '..', 'Backend', 'IslandServer.Tests'), '--', '--seed-late', saves, '1'], { stdio: 'inherit' });
     if (made.status !== 0) throw Error('Không dựng được đảo lớn.');
-    runs.push(runs[0]);
+    runs.push(runs[0], runs[0]);
   }
   server = await startServer(saves, shift ? { executable: daysAgo(0) } : profile);
   for (const [i, run] of runs.entries()) {
-    if (mode === 'evolve' && i === 1) {
-      // Hơn một ngày sau, hình mới đang chờ nhận.
+    if (mode === 'evolve' && i > 0) {
+      // Hơn một ngày sau, hình mới đang chờ nhận. Thêm một ngày nữa thì nhánh vừa đổi cũng xong.
       await server.stop();
-      server = await startServer(saves, { executable: clockScript(saves, '+90000') });
+      server = await startServer(saves, { executable: clockScript(saves, '+' + 90000 * i) });
     }
     // Lượt rough có thể còn tham số p1 phía sau.
     const rough = run.includes('rough') ? await roughNetwork(server.port) : null;
