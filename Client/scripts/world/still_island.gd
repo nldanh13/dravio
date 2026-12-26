@@ -17,6 +17,8 @@ var _eye: Camera3D = Camera3D.new()
 var _picture: TextureRect = TextureRect.new()
 ## Đảo đang nghỉ sau tấm hình.
 var _still: bool = false
+## Cảnh tiễn rồng che kín đảo bằng một khung 3D riêng, không cần chụp nền.
+var _covered: bool = false
 
 
 func _init(camera: Camera3D, objects: Node3D, dragons: Dictionary[String, DragonView], people: IslandPeople) -> void:
@@ -58,24 +60,32 @@ func is_still() -> bool:
 
 ## Chỉ màn lớn mới che đảo; hộp nhỏ để đảo sống phía sau, còn trận đấu dùng chính khung 3D này.
 static func hides_island(screen: Control) -> bool:
-	return screen is GameWindow
+	return screen is GameWindow or screen is Farewell
 
 
 func _look() -> void:
-	if not hides_island(Router.top()):
+	var screen := Router.top()
+	if not hides_island(screen):
 		_wake()
-	elif not _still:
-		_rest()
+		return
+	var covered := screen is Farewell
+	if _still and _covered == covered:
+		return
+	_wake()
+	_rest(covered)
 
 
-func _rest() -> void:
+func _rest(covered: bool) -> void:
 	_still = true
-	await _take()
-	# Người chơi có thể đã đóng màn trong lúc chụp.
-	if _still and is_inside_tree():
+	_covered = covered
+	if not covered:
+		await _take()
+		# Người chơi có thể đã đóng màn hoặc chuyển sang cảnh tiễn rồng.
+		if not _still or _covered or not is_inside_tree():
+			return
 		_picture.show()
-		get_viewport().disable_3d = true
-		_objects.process_mode = Node.PROCESS_MODE_DISABLED
+	get_viewport().disable_3d = true
+	_objects.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 ## Vẽ đảo một lần vào khung riêng, cùng góc nhìn và chất lượng.
@@ -101,6 +111,7 @@ func _wake() -> void:
 	if not _still:
 		return
 	_still = false
+	_covered = false
 	get_viewport().disable_3d = false
 	_objects.process_mode = Node.PROCESS_MODE_INHERIT
 	_picture.hide()
@@ -109,7 +120,7 @@ func _wake() -> void:
 
 
 func _on_resized() -> void:
-	if _still:
+	if _still and not _covered:
 		_take()
 
 
