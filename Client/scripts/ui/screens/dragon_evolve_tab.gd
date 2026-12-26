@@ -104,6 +104,7 @@ func _offer(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution, s
 		# Câu dài đứng riêng cả hàng dưới bảng hai cột.
 		(needs if need.id == "lineage" else list as Container).add_child(_need_line(need))
 	content.add_child(UiKit.panel("CardPanel", needs))
+	_add_gifts(content, node, state)
 	content.add_child(gains(node, dragon))
 	main.add_child(_window.keep_scroll("evolve", content))
 	var reason: String = EvolutionRules.reason(dragon, node, state)
@@ -194,7 +195,26 @@ static func gains(node: Catalog.Evolution, dragon: DragonState = null) -> Contro
 		fact.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(fact)
 	column.add_child(grid)
-	column.add_child(UiKit.paragraph(I18n.t("ui.evo.keep"), "SoftLabel"))
+	column.add_child(UiKit.paragraph(I18n.t(_keep(node, Session.state)), "SoftLabel"))
+	return UiKit.panel("CardPanel", column)
+
+
+## Có quà EXP thì cấp và EXP sẽ tăng chứ không đứng yên.
+static func _keep(node: Catalog.Evolution, state: IslandState) -> String:
+	return "ui.evo.keep" if EvolutionRules.gifts(node, state).is_empty() else "ui.evo.keep_gift"
+
+
+## Quà đang chờ cho lần đầu có hình này; không có thì không thêm gì.
+static func _add_gifts(content: VBoxContainer, node: Catalog.Evolution, state: IslandState) -> void:
+	var list: Array[Reward] = EvolutionRules.gifts(node, state)
+	if not list.is_empty():
+		content.add_child(gift_card(list))
+
+
+static func gift_card(list: Array[Reward]) -> Control:
+	var column: VBoxContainer = UiKit.column(6)
+	column.add_child(UiKit.label(I18n.t("ui.evo.gifts"), "HeadingLabel"))
+	column.add_child(UiKit.rewards(list))
 	return UiKit.panel("CardPanel", column)
 
 
@@ -212,7 +232,7 @@ func _ask(dragon: DragonState, node: Catalog.Evolution) -> void:
 		price.alignment = BoxContainer.ALIGNMENT_CENTER
 		price.add_child(UiKit.label(I18n.duration(EvolutionRules.seconds(node)), "NumberLabel"))
 		column.add_child(price)
-		column.add_child(UiKit.centred(I18n.t("ui.evo.keep")))
+		column.add_child(UiKit.centred(I18n.t(_keep(node, Session.state))))
 		column.add_child(UiKit.centred(I18n.t("ui.evo.queue_note" if EvolutionRules.must_wait(Session.state) else "ui.evo.no_speedup"), "SoftLabel")),
 		I18n.t("ui.queue.add" if EvolutionRules.must_wait(Session.state) else "ui.evo.start"), _begin.bind(dragon.id, node.id))
 
@@ -231,6 +251,7 @@ func _waiting(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution,
 	info.add_child(UiKit.paragraph(I18n.t("ui.evo.queue_note"), "SoftLabel"))
 	var content: VBoxContainer = UiKit.column(12)
 	content.add_child(UiKit.panel("CardPanel", info))
+	_add_gifts(content, node, Session.state)
 	content.add_child(gains(node, dragon))
 	main.add_child(_window.keep_scroll("evolve", content))
 	var line: HBoxContainer = UiKit.row()
@@ -255,6 +276,7 @@ func _running(main: VBoxContainer, dragon: DragonState, node: Catalog.Evolution,
 		info.add_child(UiKit.paragraph(I18n.t("ui.evo.frozen"), "SoftLabel"))
 	var content: VBoxContainer = UiKit.column(12)
 	content.add_child(UiKit.panel("ReadyPanel" if ready else "CardPanel", info))
+	_add_gifts(content, node, Session.state)
 	content.add_child(gains(node, dragon))
 	main.add_child(_window.keep_scroll("evolve", content))
 	var line: HBoxContainer = UiKit.row()

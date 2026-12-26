@@ -379,6 +379,15 @@ func _sync_buildings(state: IslandState) -> void:
 		view.land()
 
 
+## Hệ của quả trứng đang nằm trong ổ, rỗng khi ổ trống.
+func _egg_in_nest(state: IslandState) -> String:
+	var job: JobState = state.hatch_job()
+	if job == null:
+		return BuildingView.EGG_UNKNOWN if _nursery.showing_egg else ""
+	var species: Catalog.Species = Catalog.p1().species(job.species_id)
+	return species.element if species != null else BuildingView.EGG_UNKNOWN
+
+
 ## Bong bóng thu hoạch hiện khi đệm đạt nửa sức chứa; Timer chỉ đánh thức đúng lúc kế tiếp có gì đổi.
 func _refresh_buildings() -> void:
 	var state: IslandState = Session.state
@@ -400,7 +409,7 @@ func _refresh_buildings() -> void:
 			view.set_selected(_lit.has(building.id))
 		view.set_label(label)
 		view.set_building(waits or state.construction_job(building.id) != null)
-		view.set_egg(building.type_id == IslandState.NEST and (state.hatch_job() != null or _nursery.showing_egg))
+		view.set_egg(_egg_in_nest(state) if building.type_id == IslandState.NEST else "")
 		var ready_at: int = building.reaches_at((building.buffer_cap + 1) / 2, now)
 		var ready: bool = state.account.tutorial_done and ready_at >= 0 and ready_at <= now
 		view.set_bubble(def.produces if def != null and ready else "")
@@ -1009,6 +1018,11 @@ func _on_receipt(receipt: CommandReceipt) -> void:
 
 ## Trứng hiếm thì mở bảng mừng, còn lại thì bật thẻ ngay chỗ vừa chạm.
 func _show_gains(receipt: CommandReceipt) -> void:
+	# Quà của hình tiến hóa mới đã nằm sẵn trong cảnh nhận hình, cảnh đó mở ở cuối khung hình này.
+	if not receipt.dragon_xp.is_empty() and not receipt.item_delta.is_empty():
+		await get_tree().process_frame
+		if not is_inside_tree() or Router.is_open("evolved"):
+			return
 	var list: Array[Reward] = ReceiptText.gains(receipt)
 	var egg: EggState = ReceiptText.rare_egg(receipt)
 	if egg != null:

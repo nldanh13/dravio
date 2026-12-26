@@ -79,7 +79,7 @@ static func _open(data: PackedByteArray, kind: int) -> WireReader:
 	if length < 6 or data.decode_s32(0) != SNAPSHOT_MAGIC or data.decode_u8(5) != kind:
 		return null
 	var version: int = data.decode_u8(4)
-	if version < 1 or version > (42 if kind == KIND_STATE else 2):
+	if version < 1 or version > (43 if kind == KIND_STATE else 2):
 		return null
 	var hash: HashingContext = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
@@ -305,6 +305,8 @@ static func _island(r: WireReader, version: int) -> IslandState:
 		for id: String in r.string_set():
 			s.heirs[id] = true
 			r.check(s.any_dragon(id) != null)
+	if version >= 43:
+		s.form_gifts_enabled = r.flag()
 	return s
 
 
@@ -942,7 +944,7 @@ static func _receipt(r: WireReader) -> CommandReceipt:
 	if r.flag():
 		c.battle = _battle(r)
 	r.text() # tactics
-	r.map_i64() # dragon_xp
+	c.dragon_xp = r.map_i64()
 	r.map_text() # gear_owner
 	r.text() # gear_preset_dragon
 	r.i32() # gear_preset_index
