@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dq58dlvjv0l8q"
-path="res://.godot/imported/DRG_001.glb-61c516087632340554db9e65f27a5a6f.scn"
+uid="uid://d1m254nkyp82b"
+path="res://.godot/imported/DRG_001.glb-f9ee2d408720122e7f2a72e7b681b153.scn"
 
 [deps]
 
-source_file="res://art/dragons/DRG_001.glb"
-dest_files=["res://.godot/imported/DRG_001.glb-61c516087632340554db9e65f27a5a6f.scn"]
+source_file="res://assets/models/raw/DRG_001.glb"
+dest_files=["res://.godot/imported/DRG_001.glb-f9ee2d408720122e7f2a72e7b681b153.scn"]
 
 [params]
 
@@ -25,7 +25,7 @@ nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
 meshes/ensure_tangents=true
-meshes/generate_lods=true
+meshes/generate_lods=false
 meshes/create_shadow_meshes=true
 meshes/light_baking=1
 meshes/lightmap_texel_size=0.2
@@ -36,7 +36,7 @@ animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
-import_script/path="res://tools/import_dragon.gd"
+import_script/path="res://tools/import_dragon_glb.gd"
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
