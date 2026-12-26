@@ -132,6 +132,8 @@ func _card(state: IslandState) -> PanelContainer:
 	card.add_child(UiKit.scroll(info))
 	if not lock.is_empty():
 		card.add_child(UiKit.label(lock, "ErrorLabel"))
+	elif not PveRules.age_text(state).is_empty():
+		card.add_child(UiKit.paragraph(PveRules.age_text(state), "ErrorLabel", 280))
 	elif PveRules.can_quick(_stage, state):
 		var missing: int = PveRules.quick_missing(state, now)
 		var quick: Button = UiKit.button(I18n.t("ui.pve.quick") if missing == 0 else I18n.t("ui.pve.quick_missing", {"n": str(missing)}),

@@ -42,6 +42,13 @@
 - Rồng nhìn theo bạn, theo bạn mình và theo con đầu đàn, đuôi và cánh đung đưa trễ theo thân. Muốn đi hướng ngược lại thì xoay người trước rồi mới bước.
 - Chỉ mười con gần nhất có phần nhìn theo và đung đưa. Tắt khi chọn chất lượng thấp hoặc giảm chuyển động. Cách dựng lại: [Nhập rồng 3D](Docs/NHAP-RONG-3D.md).
 
+## 26/12/2026 · Bốn chỗ khó hiểu trên điện thoại
+
+- Thẻ màn PvE báo trước khi cả đàn còn là rồng non, kèm giờ con lớn sớm nhất, thay vì để vào chuẩn bị rồi mới bị chặn.
+- Dòng nâng cấp tính sản lượng bằng số nguyên nên khớp số trên thanh (115/giờ, trước đây ghi 114).
+- Thẻ Nhà chính ghi "Mở khóa ở cấp 4: Màn PvE 6…" để không bị hiểu là phải thắng màn 6. Không đổi điều kiện nâng cấp.
+- Màn đăng nhập: ô địa chỉ trống thì nhắc nhập địa chỉ. Khi báo lỗi, chữ đã nhập được giữ lại.
+
 ## 26/12/2026 · Rồng hết méo, mắt có hồn
 
 - Sừng, tai và đuôi của 28 loài trước đây gắn nhầm vào ngực, cánh hoặc chân, nên cúi đầu là bị kéo dài. Nay chúng đi theo đúng đầu và đuôi (`tools/art/mend_weights.py`). Tên xương và dáng gốc giữ nguyên.
