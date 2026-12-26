@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Dravio.Domain.Presenters;
-using Catalog = Dravio.Domain.Fixtures.DemoCombatCatalog;
+using WingsToLight.Domain.Presenters;
+using Catalog = WingsToLight.Domain.Fixtures.DemoCombatCatalog;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>
     /// What dragons learn about their element by fighting (D09-Detail §4) and what a team of one element gains (§7). Both add only to

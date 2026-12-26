@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>One thing worth remembering about one dragon.</summary>
     public sealed class DragonMoment

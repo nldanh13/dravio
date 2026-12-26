@@ -44,7 +44,7 @@ if (options.p1 && mode === 'ui' && !/^[1-9]\d{0,4}x[1-9]\d{0,4}$/.test(options.s
 const profile = options.p1 ? { features: [] } : {};
 const [folder] = positionals;
 if (folder) mkdirSync(folder, { recursive: true });
-const saves = mkdtempSync(join(tmpdir(), 'dravio-live-'));
+const saves = mkdtempSync(join(tmpdir(), 'wings-live-'));
 const walk = options.p1 ? 'res://tests/p1_walk.tscn' : 'res://tests/ui_walk.tscn';
 const runs = mode
   ? [[...(folder ? ['--rendering-driver', 'opengl3'] : ['--headless']), '--resolution', options.size, walk, '--', mode,
@@ -91,7 +91,7 @@ try {
     // Lượt rough có thể còn tham số p1 phía sau.
     const rough = run.includes('rough') ? await roughNetwork(server.port) : null;
     try {
-      const code = await runGodot(run, { ...server.env, ...home, ...(rough && { DRAVIO_REALTIME_URL: 'http://127.0.0.1:' + rough.port }) });
+      const code = await runGodot(run, { ...server.env, ...home, ...(rough && { WINGS_REALTIME_URL: 'http://127.0.0.1:' + rough.port }) });
       if (code !== 0) throw Error('Không đạt: ' + run.join(' '));
     } finally {
       await rough?.stop();

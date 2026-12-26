@@ -8,7 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Security.Cryptography;
 
-namespace Dravio.Integration.SliceWire;
+namespace WingsToLight.Integration.SliceWire;
 
 // Disposable Auth adapter only; no provider activation, persisted session,
 // refresh flow or production TLS configuration. Backend must still verify

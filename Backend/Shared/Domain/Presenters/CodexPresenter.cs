@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Dravio.Core.Text;
-using Dravio.Domain.State;
-using Dravio.Domain.ViewModels;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.State;
+using WingsToLight.Domain.ViewModels;
 
-namespace Dravio.Domain.Presenters
+namespace WingsToLight.Domain.Presenters
 {
     /// <summary>
     /// Codex loài (S53, H05 §8). Bốn trạng thái: chưa biết (bóng "???", không lộ tên/hình) · đã thấy · từng sở hữu ("Đã thả") ·

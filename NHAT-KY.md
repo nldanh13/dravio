@@ -19,6 +19,13 @@
 - Mắt của 29 loài vẽ lại sắc nét, mỗi loài một màu và một kiểu con ngươi. Rồng biết liếc: đặt `DragonModel.gaze`. DRG_016 và DRG_017 nay có mí mắt.
 - Vảy, sừng và chân có bóng ở kẽ, sáng ở gờ (`tools/art/deepen_skin.py`). Cả 30 loài dùng chung cách tô màu vẽ tay, trước đây chỉ sáu loài.
 
+## 26/12/2026 · Bỏ tên cũ khỏi mã nguồn
+
+- Namespace thành `WingsToLight`, biến môi trường thành `WINGS_*`, bảng và khóa máy chủ thành `wings_*`, skin thành `wings_v2`, gói Android thành `com.wingstolight.game`. Không đổi luật chơi hay số liệu.
+- Android coi đây là ứng dụng mới: gỡ bản cũ rồi chạy `play-android.mjs --new`. Đảo chơi thử trên máy tính giữ nguyên.
+- Trên máy tính, lần mở đầu tiên game tự chuyển cài đặt và lệnh chưa gửi sang thư mục mới.
+- Sau khi cập nhật phải dựng lại máy chủ: `dotnet build -c Release Backend/IslandServer`. Secret ký thử đổi thành `WINGS_TRIAL_KEYSTORE`.
+
 ## 26/12/2026 · Bản đồ quần đảo thoáng hơn
 
 - Nhìn **Toàn vùng**, mặt biển phủ kín khung, không còn hai dải màu trơn ở trên và dưới. Tên vùng cuối cách xa mép khung.
@@ -120,7 +127,7 @@
 - Rồng đã tiến hóa đổi được sang nhánh kia cùng bậc: nửa giá tài nguyên của bậc đó, 12 giờ, dùng 1 lượt, 7 ngày sau mới đổi lại được. Bậc ba không lấy Vảy cổ vì một món không chia đôi được. Chỉ số tính lại theo nhánh mới; cấp, EXP, kỹ năng và trần cấp giữ nguyên.
 - Mỗi rồng có 3 lượt cả đời, thêm được tối đa 3 lượt, mỗi lượt 1 Tinh hoa tiến hóa. Chưa có mua lượt bằng kim cương và chưa có hoàn nguyên.
 - Đổi nhánh không xếp hàng chờ, không tính vào thành tựu tiến hóa. Hình chưa từng có vẫn được quà lần đầu, đổi qua đổi lại thì không.
-- Cờ `DRAVIO_EVOLUTION_BRANCH`. Bản lưu lên 44 khi có rồng đã mở lượt hoặc đổi nhánh.
+- Cờ `WINGS_EVOLUTION_BRANCH`. Bản lưu lên 44 khi có rồng đã mở lượt hoặc đổi nhánh.
 
 ## 26/12/2026 · Rồng và người trên đảo không còn che nhà
 
@@ -169,7 +176,7 @@
 ## 26/12/2026 · Quà cho lần đầu có một hình tiến hóa, tắt sẵn trên máy chủ thật
 
 - Lần đầu đảo có một hình bậc 1, 2, 3 thì con rồng đó nhận 1.000, 3.000, 8.000 EXP và đảo nhận 2 Mảnh Tinh hoa. Hình đầu tiên của mỗi bậc thêm 1 Tinh hoa tiến hóa. Số lấy nguyên từ tài liệu tiến hóa, mỗi hình chỉ thưởng một lần.
-- Quà hiện trước khi bấm tiến hóa, trong Sách rồng và trên thẻ nhận hình mới. Cờ máy chủ `DRAVIO_EVOLUTION_REWARDS`; bản máy chủ gửi cho client lên 43, bản lưu không đổi.
+- Quà hiện trước khi bấm tiến hóa, trong Sách rồng và trên thẻ nhận hình mới. Cờ máy chủ `WINGS_EVOLUTION_REWARDS`; bản máy chủ gửi cho client lên 43, bản lưu không đổi.
 - Tinh hoa tiến hóa chưa dùng được vào việc gì cho tới khi có phần mở thêm lượt tiến hóa. Danh hiệu cho người đủ mọi hình của một loài cũng chưa làm.
 - Thẻ nhận hình mới vừa màn ở mọi cỡ chữ. Túi đồ bớt một cột từ chữ 130% để tên dài không bị bẻ đôi.
 
@@ -191,7 +198,7 @@
 - Rồng trưởng thành cấp 42 đã qua bậc hai có thể tiến hóa lần ba từ Nhà chính 18, theo đúng số trong bảng thiết kế: 80.000 thức ăn, 50.000 vàng, 1.500 tinh thể, một Vảy cổ, 24 giờ. Dừng giữa chừng thì nhận lại một nửa tài nguyên và đủ Vảy cổ.
 - Bậc ba đòi huyết thống: rồng là con hoặc cháu của con đã tiến hóa hai lần trước lúc đẻ trứng, hoặc mang gen cổ. Gen cổ hiếm khi xuất hiện, truyền cho con với tỉ lệ một nửa và không cộng sức mạnh. Trứng đẻ trước bản này không có dấu huyết thống.
 - Trận thắng lại có thưởng đầu tiên mỗi ngày từ màn 15 trở lên cho thêm một Vảy cổ.
-- Hình tạm của bậc ba có vương miện vàng và vây lưng viền vàng. Cờ máy chủ `DRAVIO_EVOLUTION_E3`, bản lưu 42.
+- Hình tạm của bậc ba có vương miện vàng và vây lưng viền vàng. Cờ máy chủ `WINGS_EVOLUTION_E3`, bản lưu 42.
 
 ## 25/12/2026 · Công trình trên đảo có hình 3D thật
 
@@ -287,7 +294,7 @@
 ## 25/12/2026 · Bot bấm loạn cho các tính năng sau P1
 
 - Sửa lỗi máy chủ: hủy xây một nhà mới khi nhà đó còn bước nâng cấp đang xếp hàng thì máy chủ báo lỗi và không lưu được đảo. Nay các bước đang chờ được trả lại đủ giá ngay lúc hủy, và thợ vừa rảnh làm luôn việc kế tiếp.
-- Kiểm thử máy chủ có thêm bot gửi lệnh ngẫu nhiên lên một đảo lớn bật hết tính năng (84 loại lệnh): không được âm kho, lệnh bị từ chối không được đổi gì, mở lại bản lưu phải y nguyên. Chạy dài: `DRAVIO_FUZZ_ITERATIONS=200000 dotnet run -c Release --project Backend/IslandServer.Tests -- --fuzz`.
+- Kiểm thử máy chủ có thêm bot gửi lệnh ngẫu nhiên lên một đảo lớn bật hết tính năng (84 loại lệnh): không được âm kho, lệnh bị từ chối không được đổi gì, mở lại bản lưu phải y nguyên. Chạy dài: `WINGS_FUZZ_ITERATIONS=200000 dotnet run -c Release --project Backend/IslandServer.Tests -- --fuzz`.
 
 ## 25/12/2026 · Đổi Wi-Fi sang 4G không còn bị chặn
 
@@ -466,7 +473,7 @@
 
 - Hồ sơ rồng, nút **Khác → Kỷ niệm**: ngày chào đời, trưởng thành, tiến hóa, mỗi mười cấp, trận thắng thứ 1, 10, 50, 100, 500 và con đầu lòng, kèm tổng số trận thắng (D05.49). Từ 100 trận thì được gọi là Cựu binh.
 - Chỉ để nhớ, không cộng chỉ số. Mỗi rồng tối đa 20 mốc, cả đảo 2.000. Thả rồng thì kỷ niệm đi theo nó. Mốc trước khi bật tính năng không có, trừ ngày chào đời.
-- Cờ `DRAVIO_MEMORIES`, mặc định tắt; bản lưu v40 chỉ khi đã có kỷ niệm.
+- Cờ `WINGS_MEMORIES`, mặc định tắt; bản lưu v40 chỉ khi đã có kỷ niệm.
 
 ## 25/12/2026 · Ngày đêm trên đảo
 
@@ -490,7 +497,7 @@
 ## 25/12/2026 · Hai bộ kỹ năng lưu sẵn
 
 - Mỗi rồng lưu được hai bộ kỹ năng, Chiến đấu và Công việc, rồi đổi cả bộ bằng một lần chạm trong tab Kỹ năng. Miễn phí, chỉ khi rồng ở trên đảo; trận hoặc chuyến đã bắt đầu vẫn giữ bộ cũ. Game không tự đổi bộ.
-- Cờ `DRAVIO_SKILL_SETS`, mặc định tắt trên máy chủ thật. Bản lưu lên v39 chỉ khi có bộ đã lưu.
+- Cờ `WINGS_SKILL_SETS`, mặc định tắt trên máy chủ thật. Bản lưu lên v39 chỉ khi có bộ đã lưu.
 
 ## 25/12/2026 · Đảo và đội hình phản hồi rõ hơn
 
@@ -531,7 +538,7 @@
 ## 24/12/2026 · Lịch sử hoàn trả
 
 - Hồ sơ thủ lĩnh có thêm tab **Lịch sử** (S26, D11.48): mỗi lần hủy xây, nâng cấp, nghiên cứu, đổi chuyên môn hoặc tiến hóa thì ghi đúng số tài nguyên được hoàn. Lọc theo loại việc, giữ 30 ngày và tối đa 50 dòng.
-- Cờ `DRAVIO_HISTORY`, mặc định tắt trên máy chủ thật. Bản lưu lên v38 chỉ khi có dòng nào đó.
+- Cờ `WINGS_HISTORY`, mặc định tắt trên máy chủ thật. Bản lưu lên v38 chỉ khi có dòng nào đó.
 - Còn thiếu: bị cướp và mua kim cương, vì hai phần đó chưa có trong game.
 
 ## 24/12/2026 · Đảo báo tin của đàn
@@ -562,7 +569,7 @@
 
 - Rồng đã có hình bậc 1 đi tiếp được lên bậc 2 của đúng nhánh đó, đủ 60 dạng (D08-Detail). Cần Nhà chính 10, rồng trưởng thành cấp 30 và một kỹ năng cấp 3; giá 12.000 thức ăn, 6.000 vàng, 200 pha lê, 12 giờ. Số lấy nguyên từ GameData, chỉ số cộng thêm vào phần của bậc 1.
 - Hình bậc 2 là hình tạm vẽ bằng mã: mào lớn hai màu, bờm gáy, chót đuôi lớn hơn. Tên tiếng Anh của 60 dạng là bản dịch của mình, chưa ai duyệt.
-- Cờ riêng `DRAVIO_EVOLUTION_E2`, mặc định tắt, cần cả `DRAVIO_EVOLUTION`. Bậc 3, EX và Primordial vẫn khóa.
+- Cờ riêng `WINGS_EVOLUTION_E2`, mặc định tắt, cần cả `WINGS_EVOLUTION`. Bậc 3, EX và Primordial vẫn khóa.
 - Ở chữ 150%, thanh tài nguyên tự rút gọn số khi đủ sáu loại để nút Cài đặt không ra ngoài màn.
 
 ## 24/12/2026 · Cỡ chữ 150%
@@ -580,7 +587,7 @@
 
 - Đòn trúng có thể để lại trạng thái theo nguyên tố: Bỏng, Tê, Ướt, Lạnh, Chói, Suy yếu; năm phản ứng như Điện giật và Đóng băng (D09-Detail §6). Cả hai phe đều theo cùng luật, số lấy nguyên từ GameData.
 - Trói, Nặng nề, Đẩy lùi và Bùn lầy chưa có, vì trong trận chưa ai di chuyển nên chúng sẽ không có tác dụng.
-- Màn Đội hình có nút Phản ứng nguyên tố; trận hiện chữ khi dính trạng thái; kết quả trận đếm phản ứng đã tạo. Cờ máy chủ `DRAVIO_STATUSES`, mặc định tắt; bản lưu không đổi.
+- Màn Đội hình có nút Phản ứng nguyên tố; trận hiện chữ khi dính trạng thái; kết quả trận đếm phản ứng đã tạo. Cờ máy chủ `WINGS_STATUSES`, mặc định tắt; bản lưu không đổi.
 
 ## 24/12/2026 · Tiến hóa, Học viện và Nhiệm vụ nói rõ hơn
 
@@ -593,7 +600,7 @@
 
 - Rồng ra đòn trong trận thì quen tay hơn với nguyên tố của mình: thắng +10, thua +4. Mỗi bậc cộng 2% phần sát thương nguyên tố, tối đa bậc 6, tiến hóa mở thêm một bậc (D09-Detail §4). Bão đảo và phế tích cũng tính; đánh thử đội hình thì không.
 - Đội có 2, 3 hoặc từ 4 rồng cùng nguyên tố được +3%, +5%, +6% phần sát thương nguyên tố (§7). Màn Đội hình ghi rõ khi xếp đội.
-- Tab Di truyền có thanh bậc thành thạo. Cờ máy chủ `DRAVIO_MASTERY`, mặc định tắt; bản lưu v35 chỉ khi có rồng đã học.
+- Tab Di truyền có thanh bậc thành thạo. Cờ máy chủ `WINGS_MASTERY`, mặc định tắt; bản lưu v35 chỉ khi có rồng đã học.
 
 ## 24/12/2026 · Nguồn chỉ số và xem trước khi đổi trang bị
 
@@ -651,13 +658,13 @@
 
 - Màn sửa bố cục có ba tab: Công trình, Đường, Trang trí. Vuốt trên đất để lát, vuốt bắt đầu trên đường để xóa; chọn một món rồi chạm đất để đặt, chạm món đã đặt để gỡ.
 - Bản vẽ chỉ dùng được số ô đường và món trang trí người chơi đang có, tính cả phần đang bày trên đảo. Màn hình ghi số còn lại, máy chủ kiểm lại.
-- Vẫn là lệnh `layout.edit` dưới cờ `DRAVIO_LAYOUTS`; phiên bản bản lưu không đổi.
+- Vẫn là lệnh `layout.edit` dưới cờ `WINGS_LAYOUTS`; phiên bản bản lưu không đổi.
 
 ## 24/12/2026 · Sửa bố cục đang cất
 
 - Bố cục đảo chưa dùng tới nay sửa được: chạm công trình rồi chạm chỗ mới, hoặc nhích từng ô. Lưu ngay, miễn phí, không giới hạn; hòn đảo đang chơi không đổi cho tới khi bấm Dùng (D03-Detail §3).
 - Công trình xây sau khi lưu bản vẽ hiện thành danh sách để xếp chỗ.
-- Lệnh mới `layout.edit`, dưới cờ `DRAVIO_LAYOUTS`. Đường và trang trí bị đè rời khỏi bản vẽ, khi đổi sang thì nằm trong kho.
+- Lệnh mới `layout.edit`, dưới cờ `WINGS_LAYOUTS`. Đường và trang trí bị đè rời khỏi bản vẽ, khi đổi sang thì nằm trong kho.
 
 ## 24/12/2026 · Sách rồng có chuyện kể
 
@@ -722,7 +729,7 @@
 - Bố cục đang dùng chính là hòn đảo: di chuyển công trình là sửa bố cục đó. Đổi sang ô khác thì cách xếp cũ được giữ lại. Việc đang xây vẫn chạy, không mất hay thêm món nào.
 - Công trình xây sau khi lưu, hoặc vướng đá và cây mới mọc, tự đứng vào chỗ trống gần nhất. Tài liệu ghi là không cho áp dụng khi thiếu công trình; làm vậy thì bố cục cũ thành vô dụng sau mỗi lần xây, nên máy chủ tự xếp. Đường và trang trí vướng chỗ thì về kho.
 - Chưa có chế độ sửa bản nháp của ô không dùng: muốn sửa thì đổi sang ô đó, hoặc xếp đảo rồi lưu đè.
-- Cờ `DRAVIO_LAYOUTS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu lên v31.
+- Cờ `WINGS_LAYOUTS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu lên v31.
 - Màn Xây không còn tràn ra ngoài khi có công trình cần ba loại tài nguyên.
 
 ## 24/12/2026 · Di tích bốn cấp và quà khám phá
@@ -730,13 +737,13 @@
 - Di tích Cổng Lam có thêm cấp II, III và IV, mở bằng ba nghiên cứu "Tiếp cận di tích II", "Di tích III", "Di tích IV" (37/52 nút giờ dùng được). Đội địch lấy từ ải 15, 17 và 19. Thắng mỗi cấp lần đầu được 1.400, 1.900 và 2.700 vàng, trả một lần lúc trận xong; sau đó là trận tập. Thua không mất gì.
 - Mức vàng do Duy Anh chọn, ghi ở `Backend/Shared/tools/ruin-tiers.json` vì thư mục GameData đang đóng băng cho P1.
 - Rồng tới một nơi đặc biệt lần đầu thì đảo nhận quà ngay lúc tới: Đảo Đá Trắng 200 vàng, Di tích Cổng Lam 1.000 vàng, Đài Quan Sát Cổ 5 kim cương. Số này có sẵn trong `world_pois.json`, trước đây máy chủ chưa trả. Nơi đã tới từ trước không được trả bù.
-- Vẫn sau cờ `DRAVIO_EXPEDITIONS` và `DRAVIO_RESEARCH`. Bản lưu lên v30.
+- Vẫn sau cờ `WINGS_EXPEDITIONS` và `WINGS_RESEARCH`. Bản lưu lên v30.
 
 ## 24/12/2026 · Ngày lễ và tuần mừng bạn trở lại
 
 - Sáu dịp lễ chạy song song với sự kiện tuần: Năm Mới, Tết, Rồng Đôi (14/2), Trung Thu, Đêm Hội Ma Rồng, Giáng Sinh. Chơi đủ một nửa số ngày của dịp lễ thì nhận một huy hiệu cùng một khung ảnh hoặc trang phục. Trong dịp lễ, Nhà chính bày một món trang trí ở góc trước.
 - Vắng từ 30 ngày trở lên rồi quay lại thì có tuần Mừng bạn trở lại: mốc 1, 3 và 5 ngày cho một huy hiệu và hai món theo mùa đã lỡ. Cách nhau ít nhất 90 ngày. Không bù tài nguyên, không mời mua, không thông báo kéo về.
-- Cùng cờ `DRAVIO_FESTIVALS`. Bản lưu lên v29.
+- Cùng cờ `WINGS_FESTIVALS`. Bản lưu lên v29.
 - Thủ lĩnh có trang phục: Áo Dài Tết, Áo Choàng Phù Thủy (Halloween), Mũ Ông Già Tuyết (Giáng Sinh), Khăn Xuân và Khăn Len ở Hội Chợ của mùa Xuân Rồng và Đông Cực Quang. Mặc vào thì ảnh thủ lĩnh ở mọi màn đều đổi. Lớp vẽ sinh từ `generate-icons.mjs`.
 - Bảng âm lịch trong GameData mới có Tết 2027–2028 và Trung Thu 2027–2029; năm khác thì hai dịp này không mở cho tới khi thêm ngày. Sinh nhật game chờ ngày ra mắt.
 
@@ -745,7 +752,7 @@
 - Bốn sự kiện nối nhau, mỗi cái một tuần từ thứ Hai (giờ UTC): Lễ hội Kiến Thiết, Mùa Sinh Sôi, Thử Thách Họ Rồng, Hội Chợ Mùa. Mỗi năm có 13 mùa; bốn mùa có lễ hội quay lại thì Hội Chợ đổi tên và huy hiệu, ví dụ Hội Đông.
 - Mỗi ngày có làm một việc hợp lệ là ngày đó được tính, làm nhiều không thêm. Đủ 2, 4 và 5 ngày nhận một món. Quà chỉ là huy hiệu, khung ảnh và nền hồ sơ; không có tài nguyên, không làm rồng mạnh hơn. Quà đạt mà chưa nhận tự vào bộ trưng bày khi sang tuần.
 - Màn Sự kiện có danh sách, bảy ngày trong tuần, ba mốc quà và lịch 4 tuần. Hồ sơ thủ lĩnh có tab Trưng bày để đeo và cất.
-- `LIVEOPS_28D_V1` còn là đề xuất nên nằm sau cờ `DRAVIO_FESTIVALS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu lên v27 chỉ khi đã có sự kiện chạy.
+- `LIVEOPS_28D_V1` còn là đề xuất nên nằm sau cờ `WINGS_FESTIVALS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu lên v27 chỉ khi đã có sự kiện chạy.
 - "Mảnh bộ miễn phí" trong tài liệu chưa có tên hay hình, nên tạm làm thành khung và nền theo mùa.
 - Sửa: nút nhận quà cuộn có thể bị mờ khi còn món khác để nhận.
 
@@ -759,7 +766,7 @@
 ## 24/12/2026 · Hai quà tuần thêm
 
 - Tab Tuần có thêm hai mốc theo D20-Detail §4: đủ 3 ngày hoàn thành nhận 8 Đá cường hóa (`WEEKLY_ENHANCE`), thắng 3 trận PvE có thưởng nhận 3 Sách kỹ năng (`WEEKLY_PVE_BOOKS`).
-- Hai bảng này còn đánh dấu `proposal` trong GameData nên nằm sau cờ riêng `DRAVIO_WEEKLY`, mặc định tắt, `play-local.mjs` bật sẵn. Ảnh gửi cho client lên v25, bản lưu không đổi.
+- Hai bảng này còn đánh dấu `proposal` trong GameData nên nằm sau cờ riêng `WINGS_WEEKLY`, mặc định tắt, `play-local.mjs` bật sẵn. Ảnh gửi cho client lên v25, bản lưu không đổi.
 - Thưởng ngày và tuần đã làm xong mà quên nhận được gửi vào hộp thư khi sang kỳ mới, giữ 14 ngày (`completed_unclaimed_to_inbox`, cùng cờ). Đủ việc cho rương thì rương cũng gửi kèm và ngày đó tính là hoàn thành.
 - Sửa: thư có quà quá hạn trước đây biến mất cùng quà. Giờ quà tự vào kho, thư chỉ có chữ thì xóa, và hộp thư giữ tối đa 100 thư, theo D11-Detail §6.1. Áp dụng cho cả P1, không cần cờ.
 - Sửa: túi ghi Đá cường hóa có ở "Nhiệm vụ tuần" trong khi chưa nhiệm vụ nào phát. Giờ chỉ ghi khi máy chủ có mở.
@@ -772,7 +779,7 @@
 - Màn mới "Cuộn kỹ năng": nhận quà một lần của màn đã thắng, và mỗi tuần chọn 1 cuộn sau 5 trận PvE có thưởng (`WEEKLY_SCROLL_CHOICE`). Mở từ Việc cần làm và tab Kỹ năng của rồng.
 - Màn gửi đoàn ghi kỹ năng nào đang giúp chuyến đi.
 - Sửa: chi tiết cuộn trong túi ghi nguồn "Nhiệm vụ tuần" dù không nhiệm vụ nào phát cuộn. Giờ chỉ hiện nguồn máy chủ có thật.
-- Cờ riêng `DRAVIO_SCROLLS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu không đổi; ảnh gửi cho client lên v24.
+- Cờ riêng `WINGS_SCROLLS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu không đổi; ảnh gửi cho client lên v24.
 
 ## 24/12/2026 · Trang bị bậc cao
 
@@ -781,7 +788,7 @@
 - Ngọc công, thủ, sinh lực khảm vào món từ Hiếm trở lên, tháo miễn phí. Số ô có tác dụng còn theo độ hiếm của rồng (D05-Detail §2).
 - Nguồn: quà chế tạo tuần (xong hết việc ngày 3 ngày) và bản vẽ một lần (Nhà chính 5, thắng 5 màn PvE; dùng từ Nhà chính 10).
 - Chỉ số phụ có tác dụng thật trong trận, khi giúp việc và khi hồi năng lượng. Riêng Tốc độ ghi rõ chưa có tác dụng. Chính xác chỉ giúp khi đối thủ biết né.
-- Cờ riêng `DRAVIO_FORGE`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu lên v23 khi đảo có món bậc cao. `--island-p1` nay tắt đủ mọi tính năng sau P1.
+- Cờ riêng `WINGS_FORGE`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu lên v23 khi đảo có món bậc cao. `--island-p1` nay tắt đủ mọi tính năng sau P1.
 - Chưa làm: phân rã trang bị (chờ quyết định).
 
 ## 24/12/2026 · Bùa có tác dụng thật
@@ -795,7 +802,7 @@
 - Thứ Bảy và Chủ nhật đầu mỗi tháng (giờ UTC), nghiên cứu bắt đầu lúc này xong nhanh hơn 20%. Số lấy từ `event_catalog.json`, cộng cùng các khoản giảm khác và vẫn chặn ở 70% (D12.38, D20.35).
 - Việc đang chạy giữ nguyên giờ. Việc đặt trước mà tới lượt trong cuối tuần thì cũng được giảm, kể cả khi người chơi đang vắng.
 - Nút Sự kiện chỉ hiện trên đảo khi đang diễn ra. Lần đầu mở đảo trong cuối tuần có lời báo, chỉ một lần. Học viện có nhãn thời gian còn lại.
-- Cờ riêng `DRAVIO_EVENTS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu không đổi phiên bản.
+- Cờ riêng `WINGS_EVENTS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu không đổi phiên bản.
 - Mới có một sự kiện nên dùng hộp nhỏ; danh sách hai cột của S76 làm khi có sự kiện thứ hai.
 - Chữ cỡ 130% trên màn hẹp: nút Cài đặt không còn bị đẩy ra ngoài và tên công trình trong hàng chờ không bị cắt.
 
@@ -862,7 +869,7 @@
 - Màn Thủ lĩnh: bậc thành tựu đã đạt thì nhận được EXP thủ lĩnh và vật phẩm đúng số trong GameData, mỗi bậc một lần, tính cả việc làm từ trước. Một chạm nhận hết các bậc đang chờ của một chuỗi.
 - Mỗi bậc cho một danh hiệu, giữ vĩnh viễn. Tab Danh hiệu để chọn một cái đeo dưới tên hoặc cất đi. Danh hiệu không cho chỉ số.
 - Việc cần làm nhắc khi có bậc chờ nhận. Chuỗi Nhà tiến hóa hiện khi máy chủ mở tiến hóa.
-- Cờ riêng `DRAVIO_ACHIEVEMENTS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu không đổi phiên bản.
+- Cờ riêng `WINGS_ACHIEVEMENTS`, mặc định tắt, `play-local.mjs` bật sẵn. Bản lưu không đổi phiên bản.
 - Chưa làm: ba thành tựu lẻ (đột biến, thắng trùm không mất rồng, đủ một họ) vì máy chủ chưa đếm; Đá hoàn nguyên nhận ở bậc 10 chưa dùng được vì chưa có hoàn nguyên tiến hóa.
 
 ## 24/12/2026 · Dự báo gen khi lai, bộ gen đầy đủ
@@ -885,7 +892,7 @@
 ## 24/12/2026 · Xếp hàng công trình mới
 
 - Hết thợ vẫn chọn được công trình mới và chỗ đặt: nút trong danh sách đổi thành "Xếp hàng". Chỗ đất và tài nguyên được giữ sẵn, trên đảo hiện khung giàn giáo ghi "Đang chờ". Thợ rảnh thì tự xây, kể cả lúc vắng mặt. Bỏ khỏi hàng thì trả lại đất và đủ tài nguyên.
-- Dùng chung số chỗ và cờ `DRAVIO_RESEARCH` với hàng chờ nâng cấp. Bản lưu không đổi phiên bản.
+- Dùng chung số chỗ và cờ `WINGS_RESEARCH` với hàng chờ nâng cấp. Bản lưu không đổi phiên bản.
 
 ## 24/12/2026 · Khoảng tiềm năng từ lúc nở
 
@@ -901,14 +908,14 @@
 - Mỗi lần một rồng, không tăng tốc được. Trong lúc đổi hình rồng nghỉ tại chỗ và không đói thêm. Dừng giữa chừng nhận lại một nửa và không mất lượt. Cấp, EXP, kỹ năng và kích thước giữ nguyên.
 - Chủ dự án đã duyệt làm bậc một với **hình tạm**: rồng ngả màu theo bảng màu của nhánh, thêm mào và chót đuôi, viết gọn trong `Client/scripts/world/evolved_look.gd` để thay khi có model thật. Ảnh chân dung nhỏ trong danh sách vẫn là hình loài gốc.
 - Chưa làm: bậc 2 trở lên, đổi nhánh, hoàn nguyên, thêm lượt, thành tựu tiến hóa. Tốc độ tăng theo nhánh chưa tính vì trận đánh chưa dùng tốc độ, nên màn hình cũng không hứa.
-- Cờ riêng `DRAVIO_EVOLUTION`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Tắt cờ thì rồng đang đổi hình vẫn xong và hình đã có vẫn giữ. Bản lưu lên phiên bản 19 khi có rồng đã hoặc đang tiến hóa.
+- Cờ riêng `WINGS_EVOLUTION`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Tắt cờ thì rồng đang đổi hình vẫn xong và hình đã có vẫn giữ. Bản lưu lên phiên bản 19 khi có rồng đã hoặc đang tiến hóa.
 
 ## 24/12/2026 · Hành trình đảo, tách các nút biểu tượng
 
 - Cốt truyện của đảo vào game: 5 chương, 25 nhiệm vụ và lời thoại đã viết sẵn trong GameData (S27). Mở từ tab **Hành trình** của màn Nhiệm vụ. Việc làm trước khi nhận nhiệm vụ vẫn được tính, chương chưa tới chỉ gợi ý cấp Nhà chính chứ không khóa, và cốt truyện không phải điều kiện nâng Nhà chính.
 - Nhận thưởng xong thì nhân vật nói lời kết, rồi Rồng Mộc nói một câu chỉ thủ lĩnh nghe được, sau đó mới sang nhiệm vụ kế. Chạm lại nhiệm vụ đã nhận để nghe lại.
 - Năm chân dung nhân vật vẽ bằng nét trong `Client/assets/npc`, theo khóa nhận diện của AI-ART-GUIDE §5.1; hình tạm cho tới khi có hình chính thức. Bản tiếng Anh của lời thoại chưa được người bản ngữ duyệt.
-- Cờ riêng `DRAVIO_STORY`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Tắt cờ thì ẩn tab và không nhận thêm thưởng; bản lưu không đổi phiên bản.
+- Cờ riêng `WINGS_STORY`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Tắt cờ thì ẩn tab và không nhận thêm thưởng; bản lưu không đổi phiên bản.
 - Biểu tượng thu hoạch trên đảo có nền tròn, nhỏ lại khi nhìn xa và tự tách nhau thay vì chồng lên nhau. Chạm thẳng vào biểu tượng là thu hoạch. Cột nút bên phải thẳng một trục và thoáng hơn, hình trong nút tròn không còn chạm viền. Nút **Về bến** trên hải đồ chỉ hiện khi đã rời xa bến.
 
 ## 24/12/2026 · Khám phá xa hơn
@@ -922,13 +929,13 @@
 - Rồng con lai ra có tám tiềm năng riêng từ 0 tới 10, quanh mức trung bình của bố mẹ và không vượt ngân sách của độ hiếm (D07-Detail §2, §3.2). Sinh lực, tấn công, phòng thủ đổi chỉ số khi đánh; xây, sản xuất, khai thác, sức tải đổi số sao khi làm việc và thám hiểm. Tốc độ đã di truyền nhưng trận đánh chưa dùng tới. Rồng không phải rồng lai, và mọi rồng có từ trước, vẫn theo số của loài.
 - Tab Di truyền chia tiềm năng thành Chiến đấu và Công việc. Rồng trưởng thành tự lộ bốn tiềm năng chiến đấu; phần còn lại hiện dấu ? cho tới khi phân tích gen. Màn lai tạo đặt cạnh nhau tiềm năng đã biết của bố và mẹ.
 - Nghiên cứu **Phân tích gen cơ bản** mở việc phân tích một gen chưa biết (200 thức ăn nhân hệ số thời đại, 10 phút). **Phân tích phả hệ nâng cao** xem được gen ẩn của ngoại hình (gấp đôi). Mỗi rồng phân tích một gen một lúc, rồng vẫn làm việc khác bình thường.
-- Cờ riêng `DRAVIO_GENETICS`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Bản lưu lên phiên bản 17 khi có rồng hoặc trứng mang tiềm năng riêng.
+- Cờ riêng `WINGS_GENETICS`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Bản lưu lên phiên bản 17 khi có rồng hoặc trứng mang tiềm năng riêng.
 
 ## 24/12/2026 · Trang trí đảo
 
 - Cửa sổ Xây có thêm tab **Trang trí**: 30 món gồm hoa, cây, đèn, tượng, cờ và đá cảnh của năm bộ Mộc, Sông, Núi, Gió, Sương (D03.27–29). Giá 50 tới 250 vàng, mỗi bộ mở theo Nhà chính cấp 1 tới 5. Chỉ để ngắm, không cộng chỉ số và không giới hạn số lượng.
 - Đặt xong có thể đặt tiếp ngay ở ô kế bên. Chạm vào một món để dời hoặc cất vào kho; món đã cất đặt lại không tốn vàng.
-- Có cờ riêng `DRAVIO_DECORATIONS`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Tắt cờ thì không mua thêm được nhưng món đã có vẫn dời, cất và đặt lại được. Đây chưa phải Shop của D19: Shop vẫn chờ duyệt.
+- Có cờ riêng `WINGS_DECORATIONS`, mặc định tắt trên máy chủ, `play-local.mjs` bật sẵn. Tắt cờ thì không mua thêm được nhưng món đã có vẫn dời, cất và đặt lại được. Đây chưa phải Shop của D19: Shop vẫn chờ duyệt.
 - Bản lưu lên phiên bản 16 khi đảo đã có món trang trí.
 
 ## 24/12/2026 · Rồng dạy kỹ năng, kỹ năng lao động có tác dụng
@@ -1013,7 +1020,7 @@
 
 - Nghiên cứu "Chuyên môn công trình" (Nhà chính 5) mua được và có tác dụng: nông trại, xưởng gỗ, mỏ đá, mỏ vàng và mỏ pha lê chọn thêm sản lượng hoặc chứa nhiều hơn; Tổ rồng chọn ấp nhanh hoặc thêm chỗ trứng; Học viện chọn nghiên cứu nhanh hoặc xong miễn phí sớm hơn. Từ Nhà chính 18 mức tăng lớn hơn.
 - Lần chọn đầu miễn phí và có tác dụng ngay. Đổi về sau tốn 20% giá nâng cấp và 2 giờ (6 giờ từ Nhà chính 18), không cần thợ; chuyên môn cũ chạy tới lúc đổi xong. Hủy đổi hoàn 50%.
-- Nút "Xong ngay" hiện khi việc xây hoặc nghiên cứu còn 5 phút trở xuống (10, 15, 20, 30 phút theo cấp Nhà chính), không tốn gì. Ở đầu game hầu hết cấp nâng ngắn hơn 5 phút nên xong được ngay. Phần xây thuộc P1 nên luôn có; các phần khác đi cùng cờ `DRAVIO_RESEARCH`.
+- Nút "Xong ngay" hiện khi việc xây hoặc nghiên cứu còn 5 phút trở xuống (10, 15, 20, 30 phút theo cấp Nhà chính), không tốn gì. Ở đầu game hầu hết cấp nâng ngắn hơn 5 phút nên xong được ngay. Phần xây thuộc P1 nên luôn có; các phần khác đi cùng cờ `WINGS_RESEARCH`.
 - Mọi số lấy nguyên từ GameData. Tổng mức tăng sản lượng không quá 100% (D24.15). Kho chưa có chuyên môn vì chưa có gì lấy được tài nguyên của đảo. Bản lưu lên phiên bản 7 khi có công trình đã chọn.
 
 ## 24/12/2026 · Hàng chờ xây
@@ -1021,7 +1028,7 @@
 - Khi thợ bận, thẻ công trình có nút Xếp hàng. Tài nguyên giữ sẵn lúc xếp, bỏ ra trước khi khởi công thì nhận lại đủ (D04.35). Thợ rảnh tự nhận việc đầu hàng làm được, kể cả lúc người chơi vắng mặt.
 - Hàng có 2 chỗ, thêm 3 chỗ từ ba nghiên cứu Hàng chờ xây. Bốn nghiên cứu mở thêm: ba nút đó và ô nghiên cứu thứ hai. Tổng cộng 20 trên 52.
 - Chạm dải Thợ trên đảo để xem việc đang làm, đổi thứ tự hoặc bỏ khỏi hàng. Các cấp của cùng công trình luôn theo thứ tự; bỏ một cấp thì các cấp sau của nó cũng được trả lại.
-- Đi cùng cờ `DRAVIO_RESEARCH`. Bản lưu lên phiên bản 6 chỉ khi hàng có việc.
+- Đi cùng cờ `WINGS_RESEARCH`. Bản lưu lên phiên bản 6 chỉ khi hàng có việc.
 
 ## 24/12/2026 · Thêm bảy nghiên cứu có tác dụng thật
 
@@ -1035,7 +1042,7 @@
 - Chạm Nhà chính, chọn Lõi Đảo rồi chăm lõi bằng một con rồng hoặc thủ lĩnh. Sau đó bão băng kéo tới: đưa tối đa năm rồng ra chống, hoặc trú. Chỉ khi người chơi chăm lõi mới có bão; thua hay lỡ không mất gì, thắng chưa có thưởng.
 - Khi bão tới, đảo phủ màn xanh và tuyết (tắt tuyết khi bật Giảm chuyển động), có tiếng báo, và việc chống bão lên đầu danh sách việc cần làm. Đánh xong xem trận ngay và xem lại được.
 - Trận bão dùng tạm kẻ địch của các ải đầu, máy chủ chưa có quái riêng. Không đổi số trong GameData.
-- `play-local.mjs` bật sẵn, máy chủ vẫn tắt mặc định (`DRAVIO_SURVIVAL`). Chưa thử trên điện thoại thật.
+- `play-local.mjs` bật sẵn, máy chủ vẫn tắt mặc định (`WINGS_SURVIVAL`). Chưa thử trên điện thoại thật.
 
 ## 24/12/2026 · Bản đồ quần đảo và thám hiểm (P2)
 
@@ -1043,14 +1050,14 @@
 - Giờ tới, giờ về, năng lượng và hàng mang về hiện trước khi gửi, do máy chủ tính cho đúng đoàn đang chọn. Rồng đi xa không còn đứng trên đảo và không ra trận được.
 - Sửa lỗi có từ trước ở mọi cửa sổ: đảo cập nhật đúng lúc ngón tay đang nhấn thì nút bị thay và cú chạm mất.
 - Khác thiết kế S72: chưa có phóng to thu nhỏ, bộ lọc và la bàn; tên tiếng Anh của 24 nơi tự đặt vì GameData chỉ có tiếng Việt. Không đổi số trong GameData.
-- `play-local.mjs` bật sẵn, máy chủ vẫn tắt mặc định (`DRAVIO_EXPEDITIONS`). Chưa thử trên điện thoại thật.
+- `play-local.mjs` bật sẵn, máy chủ vẫn tắt mặc định (`WINGS_EXPEDITIONS`). Chưa thử trên điện thoại thật.
 
 ## 24/12/2026 · Học viện và nghiên cứu (P2)
 
 - Từ Nhà chính 3 xây được Học viện. Màn nghiên cứu có bốn nhánh, năm thời đại, 52 nghiên cứu; một ô chạy và một việc đặt trước. Đặt trước chưa trừ tài nguyên, hủy cấp đang chạy hoàn 50%.
 - Chín nghiên cứu có tác dụng thật: sản lượng thức ăn, vàng, gỗ, đá, tinh thể; tốc độ xây; kho tạm của công trình; tấn công và phòng thủ của rồng. Số còn lại ghi "Sắp có" và không cho mua, vì máy chủ chưa áp dụng tác dụng.
 - Khác thiết kế S70: nhánh là tab, thời đại xếp từ trên xuống, để chuỗi nghiên cứu tiên quyết nằm trọn trên một màn cuộn.
-- `play-local.mjs` bật sẵn Học viện, thêm `--p1` để chơi đúng bản P1. Máy chủ vẫn tắt mặc định (`DRAVIO_RESEARCH`), bản P1 kín không đổi. Phạm vi mới ghi ở [ADR 0015](Docs/adr/0015-pham-vi-sau-p1.md). Không đổi số trong GameData.
+- `play-local.mjs` bật sẵn Học viện, thêm `--p1` để chơi đúng bản P1. Máy chủ vẫn tắt mặc định (`WINGS_RESEARCH`), bản P1 kín không đổi. Phạm vi mới ghi ở [ADR 0015](Docs/adr/0015-pham-vi-sau-p1.md). Không đổi số trong GameData.
 - Chưa có tăng tốc và hoàn thành miễn phí. Ảnh chân dung Học viện chụp từ model 3D, chưa có bản vẽ. Chưa thử trên điện thoại thật.
 
 ## 24/12/2026 · Thua trận thì biết vì sao
@@ -1116,9 +1123,9 @@
 
 ## 23/12/2026 · Đổi tên game thành Wings to Light
 
-- Tên hiển thị đổi từ Dravio sang **Wings to Light**, dùng chung cho mọi ngôn ngữ và không dịch. Logo và biểu tượng là bản dựng tạm, chưa duyệt.
-- Giữ nguyên tên repo, thư mục, namespace, biến môi trường `DRAVIO_*`, skin `dravio_v2` và package Android `com.dravio.game`. Quần đảo trong cốt truyện vẫn tên Dravio.
-- Trên máy tính, client vẫn dùng thư mục dữ liệu cũ `app_userdata/Dravio` để không mất cài đặt và lệnh chưa gửi.
+- Tên hiển thị đổi từ tên cũ sang **Wings to Light**, dùng chung cho mọi ngôn ngữ và không dịch. Logo và biểu tượng là bản dựng tạm, chưa duyệt.
+- Lúc đó mã nguồn, biến môi trường và gói Android còn giữ tên cũ; đã đổi nốt ngày 26/12/2026.
+- Trên máy tính, client vẫn dùng thư mục dữ liệu cũ để không mất cài đặt và lệnh chưa gửi.
 
 ## 23/12/2026 · Đánh PvE trong client Godot
 
@@ -1146,17 +1153,17 @@
 
 - Mốc Windows sau #377 trong performance.csv lúc 18:43 là 84/117 draw calls, 334,4/251,6 B mỗi khung hình trên đảo (100% khung cấp phát). PvE 4× có 19,2%/19,9% khung cấp phát. Các tab hồ sơ đã đạt. Bước 4 kẹt ở 20:9 tiếng Việt kéo dài, kéo theo các bước 5–11.
 - Dùng lại bộ nhớ tìm đường và bảng màu, giữ riêng đường đi của mỗi rồng. PvE chỉ xử lý sự kiện mới khi phát liên tục, dùng lại nhân vật khi tua. Có kiểm thử chi phí cấp phát, so sánh tua với tính lại và kiểm tra camera trôi chậm.
-- Bot bước 4 chấp nhận camera còn cờ chuyển động nếu cả camera và vùng chạm ổn định 250 ms. Vẫn phải chạm trúng và nhận egg_found. Cập nhật lại report.md, performance.md mỗi lượt hoàn tất. Chạy Dravio → Kiểm thử → Chạy tất cả kiểm thử trên Windows để kiểm tra 20x9_vi_long và đọc số byte theo nhóm hàm. Chưa xác nhận GC ≤1% trên máy thật.
+- Bot bước 4 chấp nhận camera còn cờ chuyển động nếu cả camera và vùng chạm ổn định 250 ms. Vẫn phải chạm trúng và nhận egg_found. Cập nhật lại report.md, performance.md mỗi lượt hoàn tất. Chạy Wings to Light → Kiểm thử → Chạy tất cả kiểm thử trên Windows để kiểm tra 20x9_vi_long và đọc số byte theo nhóm hàm. Chưa xác nhận GC ≤1% trên máy thật.
 - Bot Backend sao chép hồ sơ ngày 30 vào thư mục thử riêng, đánh lại màn đã qua theo XP và hạn mức máy chủ, cho ăn và thử PVE_012 mỗi ngày tối đa 45 ngày. Đọc mục “luyện đội” trong Backend/QA/Playtester/out/report.md, phân biệt với bảng cấp giả định. Không sửa cân bằng, UI hay dữ liệu P1.
 
-- [Lượt CI đầu của #378](https://github.com/nldanh13/dravio/actions/runs/51326545441/job/158562781561) đạt 16 kiểm tra Alpha, IslandServer.Tests và Bot Backend. Đội 8/8/6/7/5 thắng 6 lượt PVE_011 trong 2 ngày, nhận 6.900 XP cả đội rồi vượt PVE_012 ở cấp 9/9/7/8/6 với chiến thuật lowest_hp. Mở lại còn chiến thắng, bản lưu gốc không đổi. Đây là một lượt, không bảo đảm mọi đội đều qua ngày 32. Bot đo thêm 500 seed trước và sau mỗi ngày luyện trên bản sao.
+- [Lượt CI đầu của #378](https://github.com/nldanh13/wingstolight/actions/runs/51326545441/job/158562781561) đạt 16 kiểm tra Alpha, IslandServer.Tests và Bot Backend. Đội 8/8/6/7/5 thắng 6 lượt PVE_011 trong 2 ngày, nhận 6.900 XP cả đội rồi vượt PVE_012 ở cấp 9/9/7/8/6 với chiến thuật lowest_hp. Mở lại còn chiến thắng, bản lưu gốc không đổi. Đây là một lượt, không bảo đảm mọi đội đều qua ngày 32. Bot đo thêm 500 seed trước và sau mỗi ngày luyện trên bản sao.
 
 ## 23/12/2026 · Bóng rồng trên đảo, Bot hồ sơ và mô phỏng PVE_012
 
 - Gom bóng tiếp xúc rồng vào một mesh động dùng chung vật liệu. Giữ vị trí, kích thước và màu ngày đêm. PlayMode kiểm tra thu nhỏ và khôi phục đàn, tái sử dụng mesh, ẩn bóng khi chuyển sang toàn cảnh.
 - Tái sử dụng bộ đệm đồng bộ công trình, rồng và tìm nút. Bỏ cấp phát do tra cứu rồng, công trình và đếm việc xây. Bot thử từng nút hồ sơ với đảo mới, ưu tiên thử cho ăn, báo lỗi nếu nút biến mất và khôi phục chế độ hồ sơ của môi trường thử.
 - Chạy `dotnet run --project Backend/QA/Playtester -c Release`. Khi gặp PVE_012, Bot lấy bản sao đội có tổng cấp cao nhất, chạy 500 seed chung × 4 chiến thuật × 5 kịch bản. Xem bảng thắng, thua, hết giờ trong `out/report.md`. Các mốc cấp giả định không chứng minh người chơi đạt được trong 30 ngày. Không ghi thưởng, sửa cân bằng hay thay UI.
-- [CI của PR #377](https://github.com/nldanh13/dravio/actions/runs/51317774467/job/158532904512) đạt 16 kiểm tra, IslandServer.Tests và Bot Backend. Bot cày 90 phiên trong 30 ngày lên HQ16, rồng cao nhất cấp 8, thử PVE_012 410 lần chưa qua. Không vi phạm bất biến máy chủ.
+- [CI của PR #377](https://github.com/nldanh13/wingstolight/actions/runs/51317774467/job/158532904512) đạt 16 kiểm tra, IslandServer.Tests và Bot Backend. Bot cày 90 phiên trong 30 ngày lên HQ16, rồng cao nhất cấp 8, thử PVE_012 410 lần chưa qua. Không vi phạm bất biến máy chủ.
 - 10.000 trận riêng, mỗi chiến thuật 500 trận mỗi mốc. Đội gốc 8/8/6/7/5 và đội cấp 10 đều thắng 0/2.000. Cấp 12 chỉ đánh mục tiêu ít máu nhất thắng 412/500 (82,4%). Cấp 15 chiến thuật này thắng 500, đánh mạnh nhất thắng 4, bảo vệ đồng đội thắng 26, đánh gần nhất thắng 0. Cấp 20 thắng 2.000/2.000. Không trận nào hết giờ. Nên kiểm tra lộ trình huấn luyện trước khi đề xuất chỉnh màn.
 - Kiểm tra cục bộ đạt khóa P1 và 114 JSON. Cần chạy Bot Unity trên Windows để xác nhận hồ sơ 16:9 và 20:9, so sánh draw calls, SetPass và GC trong performance.csv. Mốc medium trước sửa là 122 draw calls, chưa có số đo mới.
 
@@ -1232,20 +1239,20 @@
 
 ### 23/12/2026 · Khóa build Alpha P1 và tổng hợp Playtest 7 ngày
 
-- Windows Alpha: chỉ Boot, Mono x64 non-QA, thư mục xuất mới trống, worker self-contained qua pipe với `--island-p1`. Cả client và worker chặn Lõi Đảo/hành quân, bỏ mọi biến môi trường DRAVIO_ khỏi tiến trình Alpha; không đóng gói Realtime và không in stderr thô khi publish lỗi. Hai menu Alpha từ chối define DEBUG/DRAVIO_ lưu cố định và tài nguyên QA còn sót. Pseudo-locale +40% vẫn chỉ biên dịch trong Editor.
+- Windows Alpha: chỉ Boot, Mono x64 non-QA, thư mục xuất mới trống, worker self-contained qua pipe với `--island-p1`. Cả client và worker chặn Lõi Đảo/hành quân, bỏ mọi biến môi trường WINGS_ khỏi tiến trình Alpha; không đóng gói Realtime và không in stderr thô khi publish lỗi. Hai menu Alpha từ chối define DEBUG/WINGS_ lưu cố định và tài nguyên QA còn sót. Pseudo-locale +40% vẫn chỉ biên dịch trong Editor.
 - Android staging Alpha: IL2CPP ARM64, Vulkan/GLES3, ASTC, ngang; origin HTTPS công khai được xác thực, không mã mời đóng gói, giữ cùng hồ sơ khi nối lại. Chỉ staging Alpha mới có telemetry P1, xuất báo cáo cục bộ khi pause/thoát; chỉ ghi sau snapshot đảo hợp lệ. Bản trial thường vẫn chặn mạng, không telemetry.
-- `node Client/tools/summarize-playtest.mjs "<thư-mục>" --days 7`: báo cáo VI tutorial 11 bước, thời gian trung vị và cỡ mẫu, phiên/ngày ước tính, PvE 20 màn (chưa xác nhận ≠ thua, bỏ replay riêng), FPS/RAM, nhóm lỗi. Đọc schema 1, bỏ Editor, trùng nội dung, báo tệp lỗi; không upload, không in tên tệp/dữ liệu thô. Theo [hướng dẫn 7 ngày](https://github.com/nldanh13/dravio/blob/archive/unity-client/Client/tools/ALPHA-7-DAY-TELEMETRY.md).
+- `node Client/tools/summarize-playtest.mjs "<thư-mục>" --days 7`: báo cáo VI tutorial 11 bước, thời gian trung vị và cỡ mẫu, phiên/ngày ước tính, PvE 20 màn (chưa xác nhận ≠ thua, bỏ replay riêng), FPS/RAM, nhóm lỗi. Đọc schema 1, bỏ Editor, trùng nội dung, báo tệp lỗi; không upload, không in tên tệp/dữ liệu thô. Theo [hướng dẫn 7 ngày](https://github.com/nldanh13/wingstolight/blob/archive/unity-client/Client/tools/ALPHA-7-DAY-TELEMETRY.md).
 - Snapshot nguồn main + patch: GameData (gồm freeze), readiness baseline, toolchain, imports, LQA, hygiene, player IO, lifetime, culture, Unity API/6, Android isolation/permissions và 6/6 test report PASS. Hai gate phụ thuộc .NET thiếu SDK cục bộ; CI PR #362 đã PASS alpha-pre-release, client-core, check, slice-dto, DPAPI, Realm và closed-alpha soak 20 phiên/3 phút; Unity EditMode/PlayMode bỏ qua do thiếu license. Merge vào main: `1684af7e`. Không sửa UI layout, dữ liệu cân bằng hay freeze. Chưa có báo cáo từ tester, Unity build/PlayMode, APK/ADB, FPS thiết bị thật hoặc staging thật; chưa mở cổng Alpha production.
 
 ### 23/12/2026 · Bề mặt pastel 3D và sân PvE mềm hơn
 
 - Chỉ sửa render 3D, không sửa HUD/màn UI, VFX, animation/rig, logic, catalog hay freeze. Built-in Linear giữ nguyên ánh nắng, ambient, fog và tier bóng hiện có.
-- `Dravio/PaintedSolid`: diffuse ấm theo hướng/phần cao, rim nhẹ theo hướng nhìn, fill bóng, emission cửa sổ, 1 ForwardBase + 1 ShadowCaster có GPU Instancing. Dùng lại cache palette của WorldKit (1 material/màu, 1 cửa sổ dùng chung), giữ Standard fallback. Graphics Settings pin shader PaintedSolid và IslandBattle để Shader.Find không mất shader khi build; giữ instancing variants vì material tạo runtime. Không chuyển URP, không thêm Resources hoặc texture. Có thể tăng kích cỡ shader variant trong build, cần đo.
+- `WingsToLight/PaintedSolid`: diffuse ấm theo hướng/phần cao, rim nhẹ theo hướng nhìn, fill bóng, emission cửa sổ, 1 ForwardBase + 1 ShadowCaster có GPU Instancing. Dùng lại cache palette của WorldKit (1 material/màu, 1 cửa sổ dùng chung), giữ Standard fallback. Graphics Settings pin shader PaintedSolid và IslandBattle để Shader.Find không mất shader khi build; giữ instancing variants vì material tạo runtime. Không chuyển URP, không thêm Resources hoặc texture. Có thể tăng kích cỡ shader variant trong build, cần đo.
 - Làm mềm normal trên tam giác đã có (ngưỡng 60°, giữ cạnh 90°, không weld/đổi đỉnh, mesh, submesh, collider); chỉ hình khối procedural đảo và các phần opaque của trận, không đụng marker/impact/bolt. Shader trận vẫn đổi vertex sRGB → Linear đúng một lần, giữ weight alpha=0 của cue không bị đổi ánh sáng, dùng key/fill/rim ấm độc lập thời gian đảo.
 - Sân đấu: 1.728 tam giác nền như cũ nhưng màu theo vị trí đỉnh trùng nhau, rìa cát→cỏ olive mềm; thay mảng thô và nón cây bằng cụm bụi/đá/hoa tròn, giữ vùng di chuyển replay. Từ 41 xuống 21 cụm viền, 76 xuống 36 cụm ngoài, bỏ 155 tam giác speck trang trí. Nền trước/sau: 1 renderer, 1 submesh, 1 material arena, 1 pass màu; mô hình đảo trước/sau cùng số renderer/submesh/material cache, cùng bóng tiếp xúc và caster tier. Đây là số cấu trúc tĩnh, **chưa phải số draw calls hoặc RAM từ GPU**.
 - Test mới: normal mềm và cạnh hộp, continuity nền, source shader/material budget; PlayMode so cache material và nền cua cát, chưa chạy Editor. GameData + freeze, asset-imports, toolchain, hygiene và static shader test PASS cục bộ; yêu cầu CI chạy .NET. Unity 6000.6.10f1 chưa render/compile shader trong môi trường này. Đo Frame Debugger/Profiler (cùng HQ, cùng góc camera, cùng replay PVE_004, 30 FPS; Windows, Vulkan và GLES3), kiểm màu LCD/OLED và shadow tier trước nghiệm thu. Không có ảnh frame nguồn `image_53e2a3` trong lượt này, chỉnh theo mô tả/source. Medium vẫn dùng hard realtime shadow nhẹ + contact shadow mềm, High soft, Low blob, chưa đo răng cưa thật.
 - CI PR #365 (commit 8ab8108b): 15/15 static gate, 976 .NET pass / 2 skip, 8 Node test pass, IslandServer/Realtime/Realm integration và closed-alpha soak 20 phiên/3 phút PASS; Unity EditMode/PlayMode bị skip do thiếu license. Đã hợp nhất nhật ký với thay đổi song song từ #363/#364, giữ toàn bộ code VFX/UI của main; chạy lại gate trên head tích hợp.
-- Kiểm tra lại head tích hợp `104c3826`: [GameData và tài liệu](https://github.com/nldanh13/dravio/actions/runs/51291501721) và [Realm/closed-alpha](https://github.com/nldanh13/dravio/actions/runs/51291501727) đều PASS; Unity runner không có license. Ba gate yêu cầu và 2 test shader nguồn PASS cục bộ trên snapshot tích hợp. Giữ ghi chú QA/VFX/UI mới của main.
+- Kiểm tra lại head tích hợp `104c3826`: [GameData và tài liệu](https://github.com/nldanh13/wingstolight/actions/runs/51291501721) và [Realm/closed-alpha](https://github.com/nldanh13/wingstolight/actions/runs/51291501727) đều PASS; Unity runner không có license. Ba gate yêu cầu và 2 test shader nguồn PASS cục bộ trên snapshot tích hợp. Giữ ghi chú QA/VFX/UI mới của main.
 
 ### 23/12/2026 · Sửa lỗi biên dịch CS0111 ở IslandWorld
 
@@ -1259,7 +1266,7 @@
 - MeshKit islandShadow dùng 1 submesh, 1 material palette chung cho mỗi phần procedural thay cho N submesh/màu; màu đỉnh sRGB→Linear đúng một lần, cửa sổ giữ tint/emission theo đêm qua cờ alpha. Cache mesh theo shape + palette (gồm highlight; không nhân material theo actor); shader fallback/preview giữ đường cũ. Có thêm bộ nhớ mesh biến thể, cần đo peak RAM Android.
 - Mesh.CombineMeshes gộp body công trình tĩnh và contact shadow thành tối đa 4 cụm mỗi loại; giữ collider và transform gốc, bỏ body nhập FBX hoặc đang pop nâng cấp khỏi batch, dựng lại chỉ khi mesh/transform/thành viên đổi. Giữ gradient/rim, shader caster, ánh nắng và contact shadow; không thêm renderer theo đá/cây/hoa vì GroundDetails/Nature/ShoreRocks vốn đã gộp. Vòng chọn công trình dùng chung vật liệu palette thay cho một material mỗi nhà.
 - Cổng bot: >=120 là FAIL cho island_zoom cả Low/Medium; không đọc draw counter cũng FAIL; đọc lại SetPass từ CSV baseline để cảnh báo hồi quy. Test mới: cache/màu cửa sổ, collider và batch, listener khi camera render tắt, cổng 119/120 + baseline SetPass (.NET và Unity).
-- Trên snapshot có main #367 + patch: asset-imports 89 ảnh/0 audio PASS, culture PASS, GameData 114 JSON + freeze PASS, toolchain/hygiene/Unity API/6/lifetime PASS, 3/3 test Node shader PASS. Không có Unity Editor/license hoặc thiết bị trong môi trường làm việc; chưa đo lại FPS/draw/SetPass thực, chưa xác nhận dưới 120. Chạy lại Dravio → Kiểm thử → Chạy tất cả kiểm thử trên Windows, giữ baseline cũ và so hai dòng island_zoom trong performance.csv, kiểm màu/đêm/chọn/nâng cấp/zoom và tiếp tục đo Vulkan/GLES3.
+- Trên snapshot có main #367 + patch: asset-imports 89 ảnh/0 audio PASS, culture PASS, GameData 114 JSON + freeze PASS, toolchain/hygiene/Unity API/6/lifetime PASS, 3/3 test Node shader PASS. Không có Unity Editor/license hoặc thiết bị trong môi trường làm việc; chưa đo lại FPS/draw/SetPass thực, chưa xác nhận dưới 120. Chạy lại Wings to Light → Kiểm thử → Chạy tất cả kiểm thử trên Windows, giữ baseline cũ và so hai dòng island_zoom trong performance.csv, kiểm màu/đêm/chọn/nâng cấp/zoom và tiếp tục đo Vulkan/GLES3.
 
 ### 23/12/2026 · Sửa 5 lỗi bố cục thấy trên ảnh chụp Unity
 
@@ -1279,7 +1286,7 @@
 
 ### 23/12/2026 · Phòng duyệt Art 3D và Art Brief cho Alpha
 
-- Menu **Dravio → Kiểm thử → Mở phòng duyệt Art**: scene tạm dùng đúng camera, đèn, sương, cỏ và bóng của đảo, có lưới ô đất 1 × 1, 2 × 2, 3 × 3, 5 × 5. Kéo prefab hoặc FBX vào để xem cỡ, pivot, LOD, ngày/đêm và bấm thử clip. Scene không có tệp nên không vào bản build.
+- Menu **Wings to Light → Kiểm thử → Mở phòng duyệt Art**: scene tạm dùng đúng camera, đèn, sương, cỏ và bóng của đảo, có lưới ô đất 1 × 1, 2 × 2, 3 × 3, 5 × 5. Kéo prefab hoặc FBX vào để xem cỡ, pivot, LOD, ngày/đêm và bấm thử clip. Scene không có tệp nên không vào bản build.
 - Bảng PASS/FAIL cho LOD, pivot, kích thước, texture ASTC, vật liệu, socket, clip, tệp dùng chung giữa các nhóm và script tạo bản sao vật liệu. Chỉ model PASS mới đánh dấu được cho Alpha (`Client/tools/alpha-art.json`); sửa tệp sau khi duyệt thì dấu hết hiệu lực.
 - [Art Brief](Docs/ART-BRIEF-ALPHA.md): 6 công trình, 5 Lâm long, 12 âm hiệu ứng, kèm cỡ, màu, số tam giác và tên clip.
 - Chưa có tệp art nào nên `approved_assets` vẫn là 0. Game mới có một chỗ model cho cả họ Lâm long, chưa theo từng loài. Chưa chạy trong Unity.
@@ -1312,13 +1319,13 @@
 - Thêm build riêng cho Android P1, chung campaign/Boot/UI đảo, chỉ nhập origin HTTPS công khai lúc build và mã mời bí mật lúc chạy. Phòng `island_p1`/worker `--room-p1` duy nhất, tắt Core/Expeditions kể cả biến môi trường thử nghiệm; không Realm, không local backend, không takeover. Hai origin phải cùng một profile/instance. APK trial thường vẫn fail-closed, không đổi freeze/gate/balance, không chỉnh Look-Dev/Art Brief.
 - Kết nối sau lỗi 2/4/8 giây; chỉ failover khi không có phản hồi hoặc lần thử tiếp theo sau lỗi WSS/proxy. Khóa ghi lúc mất kết nối/pause, đọc state UID/sequence/revision trước; lưu đúng envelope qua native Android Keystore/CAS no-backup, không lưu mã mời. Giữ request_id cũ, không phát sinh giao dịch mới khi chưa sync.
 - Menu Android Alpha staging: ARM64 IL2CPP, Linear, Vulkan → GLES3, ASTC, landscape, Internet, không BUG/QA/Development, restore setting/asset tạm. Mở khóa các khối code campaign hiện có qua compile define riêng (không đổi nội dung UI/audio/art).
-- Workspace: GameData/check-all 114 JSON + freeze đạt, toolchain/asset import/Unity source/culture/Android isolation đạt; dotnet SDK thiếu (127), npm cache thiếu dependency và npm test không nạp được SDK. Thêm ca C# fault trước/sau commit harvest/build/PvE và Node staging admission/reconnect; CI PR #354 (commit f377bbbb7866): Pre-release 15/15 + đúng lệnh dotnet run đạt (PASS staging origin/2-4-8s, fault model harvest/build/PvE, room P1 và FTUE/replay); bước npm test Backend/Realtime cũng đạt. Hai workflow phụ ban đầu bị chặn do tạo global.json đã tồn tại; dùng SDK 8 thông qua lock đã commit, không đổi global.json, chạy lại CI. Unity workflow bỏ EditMode/PlayMode vì thiếu UNITY_LICENSE. Chưa có APK, HTTPS/WSS thực tế hoặc thiết bị; không tuyên bố Alpha đạt. [Hướng dẫn staging và APK](https://github.com/nldanh13/dravio/blob/archive/unity-client/Client/tools/ANDROID-ALPHA-STAGING.md).
+- Workspace: GameData/check-all 114 JSON + freeze đạt, toolchain/asset import/Unity source/culture/Android isolation đạt; dotnet SDK thiếu (127), npm cache thiếu dependency và npm test không nạp được SDK. Thêm ca C# fault trước/sau commit harvest/build/PvE và Node staging admission/reconnect; CI PR #354 (commit f377bbbb7866): Pre-release 15/15 + đúng lệnh dotnet run đạt (PASS staging origin/2-4-8s, fault model harvest/build/PvE, room P1 và FTUE/replay); bước npm test Backend/Realtime cũng đạt. Hai workflow phụ ban đầu bị chặn do tạo global.json đã tồn tại; dùng SDK 8 thông qua lock đã commit, không đổi global.json, chạy lại CI. Unity workflow bỏ EditMode/PlayMode vì thiếu UNITY_LICENSE. Chưa có APK, HTTPS/WSS thực tế hoặc thiết bị; không tuyên bố Alpha đạt. [Hướng dẫn staging và APK](https://github.com/nldanh13/wingstolight/blob/archive/unity-client/Client/tools/ANDROID-ALPHA-STAGING.md).
 
 
 ### 23/12/2026 · Staging Alpha P1 kín — vận hành và checklist Play (#355)
 
-- Bổ sung mode Realtime `DRAVIO_DEPLOYMENT=alpha-p1` riêng (allowlist SHA-256, ≤50 hồ sơ, một worker/profile, không Realm, bucket chống spam, chỉ health aggregate nội bộ). Không thay UI P0, manifest, freeze hoặc cân bằng. Realm Compose vẫn dev-only.
-- [CI backend](https://github.com/nldanh13/dravio/actions/runs/51253175194): IslandServer.Tests Release đạt; Realtime 6/6, Realm 86/86 (không skip, PITR đúng mốc đạt). [GameData](https://github.com/nldanh13/dravio/actions/runs/51253175178) đạt, local 114 JSON; policy/backup local 2/2; môi trường local không có .NET/Colyseus/pg nên test tích hợp chạy trên runner.
+- Bổ sung mode Realtime `WINGS_DEPLOYMENT=alpha-p1` riêng (allowlist SHA-256, ≤50 hồ sơ, một worker/profile, không Realm, bucket chống spam, chỉ health aggregate nội bộ). Không thay UI P0, manifest, freeze hoặc cân bằng. Realm Compose vẫn dev-only.
+- [CI backend](https://github.com/nldanh13/wingstolight/actions/runs/51253175194): IslandServer.Tests Release đạt; Realtime 6/6, Realm 86/86 (không skip, PITR đúng mốc đạt). [GameData](https://github.com/nldanh13/wingstolight/actions/runs/51253175178) đạt, local 114 JSON; policy/backup local 2/2; môi trường local không có .NET/Colyseus/pg nên test tích hợp chạy trên runner.
 - P1 thật (fixture loopback): 20 phiên/180s/1.200 reads, p95 đọc 11,85ms, ghi 113,85ms; backup/restore 61 tệp/20 hồ sơ, tất cả cùng UID/receipt; drain 0 room/worker/socket. RSS Node 89,71→84,14 MB (đỉnh 90,26 MB), worker tổng 1.051,97→1.205,07 MB (đỉnh 1.220,02 MB). Chưa kết luận không leak trong 3 phút. Realm thử riêng 20/180s, 1.200 reads, p95 34,2ms, PostgreSQL 1–16 kết nối, sau host exit về baseline, resume đúng 20 UID/receipt.
 - Runbook [Staging](Docs/ALPHA-P1-STAGING.md), [Google Play](Docs/GOOGLE-PLAY-ALPHA-CHECKLIST.md). API 36, ký ngoài repo, Data Safety, Closed track, kiểm BUG/chữ +40% là gate bàn giao. Chưa dựng TLS Internet, chưa đo 50 phiên lâu dài/máy thật hoặc xuất AAB/chứng nhận Store. Giữ các mục UI/art do luồng khác cập nhật độc lập.
 
@@ -1327,16 +1334,16 @@
 - LOD 15 Hz: ngưỡng vào xa >110, trở gần ≤100; rig FBX ngừng evaluate ngoài viewport, giữ đồng hồ tư thế và đồng bộ pha khi trở gần. DRS policy 100/90/85/75% giữ khoảng cách đổi, loại mẫu nền, reset trạng thái khi disable và đợi nhịp khi resume; không đổi Settings UI. Bỏ collision/raycast nhãn ngoài viewport hoặc nhãn đã ẩn; PvE replay tái dùng frame/card/HP buffer và chuỗi đồng hồ, quantize render texture 16 px, không thay BATTLE_TX_V1 hay thưởng.
 - Chỉ menu Alpha P1 Windows / Editor: thêm collector cục bộ qua biên nhận terminal, mask 11 bước (TUT_001 đã được xác nhận), thời lượng foreground, đếm hành động, PvE thắng/thua/chưa xác nhận và skip replay riêng, FPS, peak Unity reserve/working set (lấy mẫu), DRS, GC, lỗi phân nhóm và missing Loc. Không lưu UID, định danh máy, nội dung lỗi, token, stack hay timestamp. Checkpoint 30 giây/pause/quit, ghi nền, F8 hoặc thoát xuất JSON tối đa 256 phiên; công cụ tổng hợp offline, không upload. Bản Windows thường không thu, Android vẫn block transport; không thay Audio/Tutorial UI/Settings UI hoặc hồ sơ trò chơi.
 - LQA: bổ sung copy VI/EN ứng viên cho 20 màn và 25 địch PvE theo catalog P1, không sửa nguồn đã freeze; static audit fail nếu literal/nhánh điều kiện thiếu khóa, kiểm 116 khóa động từ resolver và tên Sách rồng. Còn site động và native LQA chưa nghiệm thu; telemetry đếm thiếu khóa khi chơi thật. Không sửa UI của luồng khác.
-- Script tổng hợp mới `node Client/tools/check-alpha-pre-release.mjs --dotnet` (không tìm thấy script Alpha Đợt 2 trong main). Workspace GameData/check-all, readiness baseline, LQA 1673 khóa/1027 literal/116 dynamic domain/0 thiếu literal, tools static 72/72 đạt; assembly boundary và dotnet run thiếu SDK local. PR #353 (commit 0b9edea739af): CI Pre-release 15/15 + đúng lệnh dotnet run đạt, C# 944 pass/2 skip, Realm PostgreSQL/Redis 86/86, QA giả lập 10/10, Windows tools 13/13, DPAPI 12/12, 3 workflow thành công. Unity EditMode/PlayMode bị skip vì thiếu UNITY_LICENSE. [Quy trình 7 ngày và 10 tiêu chí](https://github.com/nldanh13/dravio/blob/archive/unity-client/Client/tools/ALPHA-7-DAY-TELEMETRY.md). Chưa có Unity Editor, GPU/thermal/GC profiler hay thiết bị thật, chưa chứng nhận Alpha.
+- Script tổng hợp mới `node Client/tools/check-alpha-pre-release.mjs --dotnet` (không tìm thấy script Alpha Đợt 2 trong main). Workspace GameData/check-all, readiness baseline, LQA 1673 khóa/1027 literal/116 dynamic domain/0 thiếu literal, tools static 72/72 đạt; assembly boundary và dotnet run thiếu SDK local. PR #353 (commit 0b9edea739af): CI Pre-release 15/15 + đúng lệnh dotnet run đạt, C# 944 pass/2 skip, Realm PostgreSQL/Redis 86/86, QA giả lập 10/10, Windows tools 13/13, DPAPI 12/12, 3 workflow thành công. Unity EditMode/PlayMode bị skip vì thiếu UNITY_LICENSE. [Quy trình 7 ngày và 10 tiêu chí](https://github.com/nldanh13/wingstolight/blob/archive/unity-client/Client/tools/ALPHA-7-DAY-TELEMETRY.md). Chưa có Unity Editor, GPU/thermal/GC profiler hay thiết bị thật, chưa chứng nhận Alpha.
 
 
 ### 23/12/2026 · Cảnh đảo 3D và đường kiểm thử Alpha P1
 
 - Cảnh 3D Linear: nắng vàng 1.15, ambient sáng dịu, lớp cỏ ô liu/lá mạ giảm độ tương phản neon, bóng tiếp xúc chung mềm dưới mô hình và rồng ở mọi tier. Đường mòn màu đất ấm nối các footprint thực, tối đa 12 đoạn không lấn công trình thứ ba, bỏ cỏ/hoa trên đường; dùng chung mesh GroundDetails, không thêm collider hay dữ liệu gameplay, ẩn khi đặt nhà/overview. Khung camera chỉ fit vùng xây lần đầu, tính cả chiều dọc và ngang, ưu tiên vùng giữa hơi trái, giữ pan/zoom thủ công.
 - Không sửa HUD hoặc màn hình con (bao gồm IslandScene): nhãn hiện có chữ trắng viền tối, bỏ cấp ngoài zoom gần, ẩn tên ngoài khoảng cách 58 và khi chồng/che HUD; bong bóng đầy và thanh việc là node độc lập. Thêm kiểm tra PlayMode cho nhãn, status, camera, đường mòn và tái dùng mesh; không khẳng định đã nhìn trực tiếp trong Unity.
-- Menu **Dravio → Chơi Alpha P1 (hồ sơ riêng)**, **Dravio → Build → Windows x64 (Alpha P1 release)**: boot campaign riêng `AlphaP1/Island` dưới persistentDataPath, không tự kết nối Realm/Colyseus hoặc kế thừa DRAVIO_EXPEDITIONS/DRAVIO_SURVIVAL, đóng QA define/endpoint, non-development, Linear. Không đổi save cũ, không mở P2/P3/IAP. Android trial ARM64 release vẫn chặn QA endpoint/define; transport Android chưa được duyệt, không phải APK chơi P1 đầy đủ. Các menu thử nghiệm có sẵn không mở gate mặc định.
+- Menu **Wings to Light → Chơi Alpha P1 (hồ sơ riêng)**, **Wings to Light → Build → Windows x64 (Alpha P1 release)**: boot campaign riêng `AlphaP1/Island` dưới persistentDataPath, không tự kết nối Realm/Colyseus hoặc kế thừa WINGS_EXPEDITIONS/WINGS_SURVIVAL, đóng QA define/endpoint, non-development, Linear. Không đổi save cũ, không mở P2/P3/IAP. Android trial ARM64 release vẫn chặn QA endpoint/define; transport Android chưa được duyệt, không phải APK chơi P1 đầy đủ. Các menu thử nghiệm có sẵn không mở gate mặc định.
 - Kiểm thử đầu-cuối: 11 bước tutorial (TUT_001 region_ok đã có, 10 lệnh TUT_002–011), xây farm/nâng HQ, thu hoạch/cho ăn, đóng và mở `island.sav`/`island.bak` với 30 phút đồng hồ QA; không sửa freeze: rồng nhỏ 5400 giây (tốt nhất 4860 giây) mới trưởng thành bước đầu, nên PvE khóa ở 30 phút. Test PvE 001–004 và replay, chống lặp receipt, lưu lại kết quả trên đội rồng trưởng thành trong hồ sơ QA riêng; không cấp cho người chơi. Test bổ sung child process bỏ biến môi trường thử nghiệm. Workflow chạy đúng lệnh dotnet run được yêu cầu.
-- Kiểm tra workspace: GameData/check-all (114 JSON, freeze), toolchain, asset imports (89 ảnh), Unity source/runtime, Android isolation và 69/69 kiểm thử công cụ đạt. dotnet run tại workspace thiếu SDK (127), nhưng đúng lệnh dotnet run trên CI PR #352 (commit 2474629dfa62) đạt cả 3 ca Alpha và toàn bộ regression; C# 937 pass/2 skip, Realm PostgreSQL/Redis 86/86, QA thương mại 10/10, Windows 13/13 và DPAPI 12/12. Cả 3 workflow thành công; Unity test runner bỏ qua vì thiếu UNITY_LICENSE. Chưa nghiệm thu Editor, build thật, GPU/thermal và thiết bị. Xem [quy trình Alpha P1](https://github.com/nldanh13/dravio/blob/archive/unity-client/Client/tools/ALPHA-P1-PLAYTEST.md). Không cập nhật p1-freeze.json, catalog, kinh tế hoặc gameplay gate.
+- Kiểm tra workspace: GameData/check-all (114 JSON, freeze), toolchain, asset imports (89 ảnh), Unity source/runtime, Android isolation và 69/69 kiểm thử công cụ đạt. dotnet run tại workspace thiếu SDK (127), nhưng đúng lệnh dotnet run trên CI PR #352 (commit 2474629dfa62) đạt cả 3 ca Alpha và toàn bộ regression; C# 937 pass/2 skip, Realm PostgreSQL/Redis 86/86, QA thương mại 10/10, Windows 13/13 và DPAPI 12/12. Cả 3 workflow thành công; Unity test runner bỏ qua vì thiếu UNITY_LICENSE. Chưa nghiệm thu Editor, build thật, GPU/thermal và thiết bị. Xem [quy trình Alpha P1](https://github.com/nldanh13/wingstolight/blob/archive/unity-client/Client/tools/ALPHA-P1-PLAYTEST.md). Không cập nhật p1-freeze.json, catalog, kinh tế hoặc gameplay gate.
 
 
 ### 23/12/2026 · Đường lát đá oval mềm trên đảo 3D
@@ -1346,20 +1353,20 @@
 
 ### 23/12/2026 · Nối huấn luyện kỹ năng và chuẩn bị PvE trong game chung
 
-- **Chơi Dravio → PvE → Chuẩn bị → Kỹ năng trong đội → Mở huấn luyện**: mỗi thành viên hiện số ô kỹ năng chiến đấu/công việc/trống ở cấp hiện tại, cảnh báo nếu có kỹ năng chưa áp dụng trong trận hoặc ID chưa nhận diện. Thống nhất phân loại với quy tắc NotApplied của main mới; giữ nguyên cập nhật hiệu ứng chiến đấu song song. Chỉ xem thông tin, không gợi ý hoặc tự trang bị/tự học. Mở màn kỹ năng đã có bằng đúng ID rồng trong ô, chỉ khi không có lệnh đang chờ và đã hoàn thành tutorial. Không thêm đường vào cho vertical slice hạn chế.
+- **Chơi Wings to Light → PvE → Chuẩn bị → Kỹ năng trong đội → Mở huấn luyện**: mỗi thành viên hiện số ô kỹ năng chiến đấu/công việc/trống ở cấp hiện tại, cảnh báo nếu có kỹ năng chưa áp dụng trong trận hoặc ID chưa nhận diện. Thống nhất phân loại với quy tắc NotApplied của main mới; giữ nguyên cập nhật hiệu ứng chiến đấu song song. Chỉ xem thông tin, không gợi ý hoặc tự trang bị/tự học. Mở màn kỹ năng đã có bằng đúng ID rồng trong ô, chỉ khi không có lệnh đang chờ và đã hoàn thành tutorial. Không thêm đường vào cho vertical slice hạn chế.
 - Nút Trở về đội hình và Back hệ thống khôi phục stage, chiến thuật, vị trí/rồng chọn và ngữ cảnh draft từ deeplink cục bộ, kể cả khi ngăn xếp hai màn thay màn trên cùng. Khi trạng thái đổi, dựng lại từ snapshot mới; bỏ rồng đã mất/chuyển kho/không còn hợp lệ theo quy tắc draft hiện có. Nếu rồng biến mất khi đang huấn luyện, gỡ control ghi cũ và giữ đường về, không tự gửi lệnh. Đích về chỉ nhận draft PvE hợp lệ chứa đúng rồng ban đầu.
 - D10.08–30/CURRENT §3: tái dùng UI và lệnh học, trang bị, nâng cấp đã có; không thêm endpoint, preset, giá, skill mới, EXP/timer skill, tự tối ưu, reward hoặc bật gate. Khi về PvE, skill/cấp đã đổi được đọc từ trạng thái sau receipt. Cấu hình và tính trận bất biến.
 - Thêm 3 test logic (đi/về qua stack 2, từ chối đích sai và kiểm lại sở hữu, phân loại ô mở), 1 test PlayMode nâng cấp rồi về đúng vị trí/chiến thuật, cập nhật danh sách Windows. Realm journey dùng dữ liệu thử trong server cô lập: học một cuộn, chọn ô, nâng 1 cấp bằng 1 sách, retry cùng ID không trừ lại, quay về draft rồi PvE và đọc lại cấp/ô sau reconnect. Kết quả workspace: GameData/check-all, freeze, LQA, Android isolation, Unity source/runtime/lifetime/culture guards và công cụ 66/66 đạt trên nền ban đầu, 69/69 đạt sau đồng bộ cập nhật main. Đã bảo toàn 40 commit song song; PR #350 (CI commit da8ddf13a4e1): C# 936 pass/2 skip, Realm PostgreSQL/Redis 86/86 và QA thương mại giả lập 10/10, Windows DPAPI 12/12 và công cụ Windows 13/13; cả 3 workflow thành công. Unity EditMode/PlayMode trên Editor bỏ qua do thiếu UNITY_LICENSE; chưa nghiệm thu thiết bị.
 
 ### 23/12/2026 · Đội hình đề xuất trong chuẩn bị PvE
 
-- Cùng **Chơi Dravio → PvE → Chuẩn bị**, khi đội chưa đủ số rồng gợi ý của màn, thẻ Rồng đề xuất liệt kê tên, cấp, ô dự kiến và tương khắc với địch chính. Chỉ thêm vào ô trống khi người chơi bấm nút; giữ vị trí đã chọn và chiến thuật, có thể sửa lại trước khi Xuất trận. Không đề xuất rồng nhỏ, bận, tiến hóa, sức khỏe dưới 40 hoặc đang bảo tồn; nếu thành viên hiện tại không hợp lệ thì yêu cầu người chơi xử lý bằng thao tác sẵn có. Không thay đội hoặc gửi lệnh khi màn khóa / trận đang chờ.
+- Cùng **Chơi Wings to Light → PvE → Chuẩn bị**, khi đội chưa đủ số rồng gợi ý của màn, thẻ Rồng đề xuất liệt kê tên, cấp, ô dự kiến và tương khắc với địch chính. Chỉ thêm vào ô trống khi người chơi bấm nút; giữ vị trí đã chọn và chiến thuật, có thể sửa lại trước khi Xuất trận. Không đề xuất rồng nhỏ, bận, tiến hóa, sức khỏe dưới 40 hoặc đang bảo tồn; nếu thành viên hiện tại không hợp lệ thì yêu cầu người chơi xử lý bằng thao tác sẵn có. Không thay đội hoặc gửi lệnh khi màn khóa / trận đang chờ.
 - D13.03–05/08/11 và CURRENT §3: đề xuất là hỗ trợ cục bộ, ưu tiên rồng đạt cấp gợi ý, rồi tương khắc với địch chính, cấp, sức khỏe và ID ổn định; nếu chưa đạt cấp thì cấp cao hơn trước. Không dự báo thắng, không tính trang bị/role thành mô hình sức mạnh, không tự chọn kỹ năng hay chi phí. Dữ liệu từ P1Rules và điều kiện PvE dùng chung; không thay catalog, gate, thưởng, IAP, engine hay API. Kiểm lại chính xác danh sách trước khi áp dụng; nếu đã đổi, báo xem lại. Chỉ Xuất trận mới gửi lệnh bình thường và lưu đội thật khi máy chủ chấp nhận.
 - Thêm 4 test logic đề xuất (xếp hạng, trần/ô thủ công, điều kiện rồng, snapshot thay đổi, pending/màn khóa, không ghi tài sản), PlayMode thao tác đề xuất rồi thêm mà không gửi trận, cập nhật bộ Windows validation; Realm journey qua PostgreSQL/Redis lấy đề xuất từ snapshot đã xác thực, kiểm read-only rồi xuất trận đúng đội và retry receipt. Kết quả workspace: GameData/check-all, freeze, LQA, Android isolation, Unity source/runtime/lifetime/culture guards và công cụ 66/66 đạt. PR #349 (CI commit d52e57a2d9fa): C# 891 pass/2 skip, 69/69 Realm không skip (có journey dùng đội đề xuất), Windows DPAPI 12/12 và công cụ Windows 13/13; GameData/DTO và cả 3 workflow thành công. Hai job Unity bỏ qua Editor do thiếu UNITY_LICENSE, ca PlayMode mới chưa chạy trong Editor; chưa nghiệm thu thiết bị hoặc đo hiệu năng.
 
 ### 23/12/2026 · Đăng nhập bằng mã mời trên cùng bản Unity và trạng thái tài khoản đúng nguồn
 
-- Cùng Boot/IslandStartup/IslandConnection, khi có `DRAVIO_REALTIME_URL` hợp lệ nhưng thiếu mã mời, hiện ô nhập 64 hex che ký tự; khi máy chủ trả AUTH_REQUIRED chuyển về nhập lại, giữ nguyên origin đã cấu hình. Không tự mở đảo cục bộ nếu thiếu/sai mã, origin sai hoặc phiên bận. Không lưu mã vào file, PlayerPrefs, telemetry, environment hay argv từ UI; chỉ giữ trong RAM phiên. Origin HTTPS hoặc loopback HTTP như trước, không nhập địa chỉ tự do. Công cụ `node local.mjs play-prompt <exe> ...` khởi chạy với origin loopback, bỏ mã/DB secret/Editor descriptor kế thừa, không đọc file tài khoản. Lệnh `play <alias>` cũ giữ tương thích.
+- Cùng Boot/IslandStartup/IslandConnection, khi có `WINGS_REALTIME_URL` hợp lệ nhưng thiếu mã mời, hiện ô nhập 64 hex che ký tự; khi máy chủ trả AUTH_REQUIRED chuyển về nhập lại, giữ nguyên origin đã cấu hình. Không tự mở đảo cục bộ nếu thiếu/sai mã, origin sai hoặc phiên bận. Không lưu mã vào file, PlayerPrefs, telemetry, environment hay argv từ UI; chỉ giữ trong RAM phiên. Origin HTTPS hoặc loopback HTTP như trước, không nhập địa chỉ tự do. Công cụ `node local.mjs play-prompt <exe> ...` khởi chạy với origin loopback, bỏ mã/DB secret/Editor descriptor kế thừa, không đọc file tài khoản. Lệnh `play <alias>` cũ giữ tương thích.
 - Đảo, WebSocket xã hội và hỗ trợ lấy đúng mã từ cùng IslandConnection đã đọc snapshot; không đọc lại biến môi trường để chọn account, không tự mở social từ đảo cá nhân. Chỉ cấp mã cho socket xã hội sau read hợp lệ; khi auth/phiên bị từ chối hoặc dispose kết nối thì chặn socket mới, đóng panel. Mã hết hiệu lực khi đang chơi: thoát rồi mở lại để nhập mã mới, giữ pending đã lưu. Màn Cài đặt → Tài khoản hiện đảo cá nhân lưu cục bộ hoặc vương quốc thử nghiệm lưu phía máy chủ, UID đầy đủ vẫn sao chép được; không dùng proof giả trong campaign, kể cả snapshot được nhập có metadata provider. Fixture kiểm thử riêng vẫn giữ nguyên.
 - D01.01–02 / CURRENT §4: Guest đăng ký công khai, liên kết Google/Apple, thưởng liên kết, xử lý xung đột hai bản save, xóa tài khoản và chuyển phiên không có contract/runtime được duyệt, nên chưa triển khai; không mở gate P2/P3/IAP hay đổi kinh tế. Mã mời là bí mật bearer do operator cấp, không phải OAuth, không tự phục hồi khi mất mã. Đổi thiết bị thử nghiệm dùng cùng realm/mã sau khi đóng phiên cũ. Chưa triển khai HTTPS/WSS Internet hoặc Android; chưa thử thao tác prompt trong Editor/thiết bị thực.
 - Kiểm thử thêm chính sách origin/mã mời, trạng thái AccountPresenter, CLI play-prompt không kế thừa bí mật và C# Realm journey dùng factory chung + social của đúng hai UID, đóng kết nối và resume đúng receipt. Kết quả workspace: GameData/check-all, P1 freeze, LQA, Android isolation, Unity source/runtime/culture guards và 66/66 tools đạt; CLI 1/1 pass. PR #348 (CI commit 10803484bc9d): 887 C# pass/2 skip, biên dịch assembly đạt, Windows DPAPI 12/12 và kiểm tra công cụ Windows 13/13; Realm PostgreSQL/Redis 69/69. Cả 3 workflow thành công; hai job Unity EditMode/PlayMode không chạy Editor vì thiếu UNITY_LICENSE. Chưa nghiệm thu Unity runtime hay thiết bị thật.
@@ -1440,9 +1447,9 @@
 
 ### 21/12/2026 · Tải tài nguyên tiếp khi đứt mạng, vòng đời app mobile và mời bạn đúng Vương quốc
 
-- Thêm bộ tải bản vá cho Addressables từ CDN (Cloudflare R2): tải tiếp bằng HTTP Range và If-Range, chỉ quyết định nối hay ghi lại sau khi thấy mã trạng thái, flush mỗi 1 MiB, thử lại theo backoff chỉ đếm lần không tiến triển, kiểm SHA-256 trên luồng nền. Kiểm dung lượng trống trước khi ghi (Android StatFs, iOS plugin, desktop DriveInfo) và báo đúng số MB còn thiếu. Nhóm `boot` tải trước, `background` tải ngầm trong lúc chơi hướng dẫn. Gói tùy chọn Addressables đọc bundle đã kiểm từ đĩa. **Tắt mặc định**: chưa có CDN được duyệt; Editor/Development Build thử bằng `DRAVIO_PATCH_MANIFEST_URL`. Xem [MOBILE-PATCHING-LIFECYCLE](Docs/GDD-2.0/03-Tech/MOBILE-PATCHING-LIFECYCLE.md).
+- Thêm bộ tải bản vá cho Addressables từ CDN (Cloudflare R2): tải tiếp bằng HTTP Range và If-Range, chỉ quyết định nối hay ghi lại sau khi thấy mã trạng thái, flush mỗi 1 MiB, thử lại theo backoff chỉ đếm lần không tiến triển, kiểm SHA-256 trên luồng nền. Kiểm dung lượng trống trước khi ghi (Android StatFs, iOS plugin, desktop DriveInfo) và báo đúng số MB còn thiếu. Nhóm `boot` tải trước, `background` tải ngầm trong lúc chơi hướng dẫn. Gói tùy chọn Addressables đọc bundle đã kiểm từ đĩa. **Tắt mặc định**: chưa có CDN được duyệt; Editor/Development Build thử bằng `WINGS_PATCH_MANIFEST_URL`. Xem [MOBILE-PATCHING-LIFECYCLE](Docs/GDD-2.0/03-Tech/MOBILE-PATCHING-LIFECYCLE.md).
 - `AppLifecycleDriver` là chỗ duy nhất xử lý pause/focus toàn app: mất focus quá 1 giây thì 10 FPS và render 1/6 khung; vào nền thì 1 FPS, dừng mô phỏng rồng thợ, thủ lĩnh và hiệu ứng công trình, tắt tiếng, hủy lượt tải. Bỏ qua mất focus do bàn phím ảo Android. Khi quay lại, phiên đang rảnh tự đọc lại trạng thái và giờ máy chủ, không gửi lại lệnh hay chiếm phiên. Desktop giữ hành vi cũ.
-- Realm kín tùy chọn `DRAVIO_REALM_INVITES=1`: mã mời theo realm, dùng một lần, hạn 7 ngày, tối đa 5 mã chưa dùng và 10 mã/24h từ Nhà chính cấp 3. `--provision --invite` tạo tài khoản, đổi mã và ghi quan hệ mời trong một giao dịch. Client nhận mã từ link khi mở app, Play Install Referrer và ô nhập mã. Không thưởng mời. Vị trí "cạnh đảo người mời" mới chỉ được ghi lại vì bản đồ đảo chung thuộc P2.
+- Realm kín tùy chọn `WINGS_REALM_INVITES=1`: mã mời theo realm, dùng một lần, hạn 7 ngày, tối đa 5 mã chưa dùng và 10 mã/24h từ Nhà chính cấp 3. `--provision --invite` tạo tài khoản, đổi mã và ghi quan hệ mời trong một giao dịch. Client nhận mã từ link khi mở app, Play Install Referrer và ô nhập mã. Không thưởng mời. Vị trí "cạnh đảo người mời" mới chỉ được ghi lại vì bản đồ đảo chung thuộc P2.
 - Trang Store tùy biến (CPP iOS, CSL Android) cho các nhóm quảng cáo `breed`, `alliance`, `island` và việc ngoài code ghi ở [STOREFRONT-CPP-CSL](Docs/GDD-2.0/04-Business-LiveOps/STOREFRONT-CPP-CSL.md).
 - Đã kiểm tại workspace: xem PR. Chưa biên dịch bằng Unity Editor, chưa PlayMode, chưa thử trên máy iOS/Android thật hay với bucket R2 thật.
 
@@ -1454,14 +1461,14 @@
 
 ### 21/12/2026 · Rà giấy phép, ranh giới nhà cung cấp và ADR
 
-- Thêm danh sách trắng giấy phép (`Backend/QA/license-policy.json`) và `check-licenses.mjs` chạy trong CI: 220 gói npm, 4 gói NuGet, gói Unity, 3 font OFL (`fsType` cho nhúng), âm thanh và plugin nhị phân. Không phát hiện GPL/AGPL. Bộ art `dravio_v2` còn thiếu ghi nguồn và quyền thương mại, chặn ở `--release`. Xem [LICENSING](Docs/LICENSING.md).
+- Thêm danh sách trắng giấy phép (`Backend/QA/license-policy.json`) và `check-licenses.mjs` chạy trong CI: 220 gói npm, 4 gói NuGet, gói Unity, 3 font OFL (`fsType` cho nhúng), âm thanh và plugin nhị phân. Không phát hiện GPL/AGPL. Bộ art `wings_v2` còn thiếu ghi nguồn và quyền thương mại, chặn ở `--release`. Xem [LICENSING](Docs/LICENSING.md).
 - Realm Node có lớp `providers/` cho đăng nhập, thông báo đẩy và dịch chat, có timeout, ngắt mạch, xử lý 429 và dự phòng theo thứ tự. Mặc định giữ đúng hành vi cũ: mã đăng nhập của realm, không push, không dịch. `check-vendor-boundary.mjs` chặn SDK ngoài hoặc `fetch` trong mã nghiệp vụ. Ba module gọi ra ngoài có sẵn (Play Integrity, cảnh báo Slack/Telegram, OTLP) được ghi danh và bắt buộc có timeout.
 - Thêm [Docs/adr](Docs/adr/README.md) với 13 quyết định đang có trong mã, gồm máy chủ có thẩm quyền, lease và fence, kim cương `paid`/`free`, thử việc R4 48 giờ.
 - Đã kiểm tại workspace: QA Node 8/8, Realm 65 pass/6 skip sau khi hợp nhất main (PostgreSQL 16 và Redis cục bộ, thiếu .NET cho 4 bài journey). Không đổi gameplay, gate hay dữ liệu P1.
 
 ### 21/12/2026 · Bố trí thử trên đảo
 
-- Trong **Dravio → Chơi Dravio → Xây**, chọn **Bố trí thử** ở công trình đủ điều kiện mở. Kéo hình mẫu, nhập tọa độ hoặc xoay để thấy ô trống, ô vướng công trình và mép lưới. Thiếu tài nguyên không ngăn xem thử vị trí.
+- Trong **Wings to Light → Chơi Wings to Light → Xây**, chọn **Bố trí thử** ở công trình đủ điều kiện mở. Kéo hình mẫu, nhập tọa độ hoặc xoay để thấy ô trống, ô vướng công trình và mép lưới. Thiếu tài nguyên không ngăn xem thử vị trí.
 - Thoát để bỏ hình mẫu. Chế độ thử không tạo lệnh xây, không trừ tài nguyên và không ghi vị trí. **Chọn vị trí** vẫn mở quy trình xây có bước duyệt chi phí riêng.
 - Thêm ca PlayMode cho kéo/xoay, mép đất, ô vướng, thiếu ngân sách và thoát. Các ca cần được chạy trong Unity.
 
@@ -1498,13 +1505,13 @@
 ### 21/12/2026 · Tái hiện trận lỗi, điểm nối dự phòng, khóa toolchain
 
 - Mỗi trận PvE và trận giao hữu trên vương quốc lưu input bất biến 72 giờ. `node Backend/Realm/replay-battle.mjs <id>` chạy lại đúng trận và báo MATCH/MISMATCH; xem [OPERATIONS](Backend/Realm/OPERATIONS.md#tái-hiện-trận-đấu-và-điểm-nối-dự-phòng-21122026).
-- `DRAVIO_REALTIME_URL` nhận nhiều origin cách nhau bằng dấu phẩy; origin chính treo thì sau 5 giây client chuyển sang origin dự phòng.
+- `WINGS_REALTIME_URL` nhận nhiều origin cách nhau bằng dấu phẩy; origin chính treo thì sau 5 giây client chuyển sang origin dự phòng.
 - CI chặn `renderer.material`, giữ `Resources/` trong ngân sách và kiểm khóa Unity/.NET/Node/Action/lockfile theo `toolchain.json`. `global.json` khóa .NET SDK 8.0.
 - Đối chiếu đợt 6 và backlog P3/IAP: [RISK-BATCH-6-BACKLOG](Docs/GDD-2.0/05-Production/RISK-BATCH-6-BACKLOG.md).
 
 ### 21/12/2026 · Chế độ thử chữ dài trong Unity Editor
 
-- Theo UX07, thêm **Dravio → Kiểm thử → Thử chữ dài (+40%)** trước khi chọn **Chơi Dravio**. Tăng chiều dài chuỗi hiển thị, giữ nguyên gói VI/EN, mã khóa, giá trị tham số và dữ liệu lưu. Không đưa chế độ này vào bản build.
+- Theo UX07, thêm **Wings to Light → Kiểm thử → Thử chữ dài (+40%)** trước khi chọn **Chơi Wings to Light**. Tăng chiều dài chuỗi hiển thị, giữ nguyên gói VI/EN, mã khóa, giá trị tham số và dữ liệu lưu. Không đưa chế độ này vào bản build.
 - Bổ sung ca EditMode cho chuỗi giả và ca PlayMode kiểm tra chuỗi đó đến HUD, bảng công việc và kết quả PvE. Đây là công cụ phát hiện lỗi bố cục, không phải nghiệm thu toàn bộ ma trận TEXT_FIT_V1.
 
 ### 21/12/2026 · Văn hóa Invariant, tự nhả lớp chặn chạm, ngủ màn hình, giới hạn lệnh nặng
@@ -1515,15 +1522,15 @@
 - Đối chiếu và backlog: [RISK-BATCH-5-BACKLOG](Docs/GDD-2.0/05-Production/RISK-BATCH-5-BACKLOG.md). Cần mở Unity để kiểm biên dịch và PlayMode.
 ### 21/12/2026 · Màu Linear, chuẩn nhập asset, nút báo lỗi QA và co giãn độ phân giải
 
-- Dự án chuyển sang **Linear Color Space**. Shader Dravio tự đổi màu đỉnh sRGB sang linear; xem [ART_BIBLE §6.1](Docs/GDD-2.0/02-World-Art-Audio/ART_BIBLE.md). Cần mở Unity, nhìn lại đảo, nở trứng, lai, trận PvE và UI bán trong suốt trên máy Android thật.
-- `DravioAssetImportRules` ép chuẩn ảnh và âm thanh khi nhập (tắt Read/Write, mipmap UI, ASTC Android, nhạc Streaming); CI chạy `node Client/tools/check-asset-imports.mjs`.
-- Bản Editor, Development hoặc build `-dravioQa` có nút **BUG** (hoặc lắc máy) gửi ảnh, 200 dòng log, UID, RAM, FPS; xem [QA-BUG-REPORTER](https://github.com/nldanh13/dravio/blob/archive/unity-client/Client/tools/QA-BUG-REPORTER.md). Bản trial phát hành không có nút.
+- Dự án chuyển sang **Linear Color Space**. Shader Wings to Light tự đổi màu đỉnh sRGB sang linear; xem [ART_BIBLE §6.1](Docs/GDD-2.0/02-World-Art-Audio/ART_BIBLE.md). Cần mở Unity, nhìn lại đảo, nở trứng, lai, trận PvE và UI bán trong suốt trên máy Android thật.
+- `WingsToLightAssetImportRules` ép chuẩn ảnh và âm thanh khi nhập (tắt Read/Write, mipmap UI, ASTC Android, nhạc Streaming); CI chạy `node Client/tools/check-asset-imports.mjs`.
+- Bản Editor, Development hoặc build `-wingsQa` có nút **BUG** (hoặc lắc máy) gửi ảnh, 200 dòng log, UID, RAM, FPS; xem [QA-BUG-REPORTER](https://github.com/nldanh13/wingstolight/blob/archive/unity-client/Client/tools/QA-BUG-REPORTER.md). Bản trial phát hành không có nút.
 - Cài đặt › Hiển thị có **Tự điều chỉnh hiệu năng** (mặc định bật): cảnh đảo hạ 100 → 90 → 85 → 75% khi tụt khung hoặc máy nóng, UI giữ 100%. Chỉ có tác dụng trên Vulkan.
 - Luật chặn trước cho P3 và IAP (tập kết, shadow-mute, đình chiến sau bảo trì, vinh danh, giá Webshop, OFAC, phễu thanh toán) ở [P3-IAP-GUARDRAILS-V1](Docs/GDD-2.0/05-Production/P3-IAP-GUARDRAILS-V1.md). Chưa bật gì.
 
 ### 21/12/2026 · Thu hoạch khi đường rồng bị chặn
 
-- Trong **Dravio → Chơi Dravio**, nếu không thể cử rồng tới công trình đang có hàng, màn chọn rồng hiện **Thu hoạch trực tiếp** ngay dưới lời giải thích; nếu còn đường, vẫn cử rồng như trước.
+- Trong **Wings to Light → Chơi Wings to Light**, nếu không thể cử rồng tới công trình đang có hàng, màn chọn rồng hiện **Thu hoạch trực tiếp** ngay dưới lời giải thích; nếu còn đường, vẫn cử rồng như trước.
 - Chỉ gửi lệnh thu hoạch hiện có khi người chơi bấm. Không tự cộng tài nguyên, không dịch chuyển rồng, không đổi luật sản xuất hoặc dữ liệu lưu.
 - Kiểm thử PlayMode dựng đường chắn, kiểm tra nút hết hiệu lực khi có bản đọc mới, bấm hai lần chỉ gửi một lệnh và số dư chỉ đổi sau phản hồi máy chủ giả lập. Cần chạy PlayMode trên Unity để xác nhận.
 
@@ -1572,7 +1579,7 @@
 ### 21/12/2026 · Phòng thủ nhiều lớp cho máy chủ vương quốc
 
 - Giới hạn số kết nối WebSocket đồng thời theo dải IP /24 và /48 ở cả cổng đảo và cổng xã hội, trước khi xác thực. Chỉ tin địa chỉ do proxy TLS trên cùng máy ghi đè. Lớp chống DDoS ở biên (Cloudflare Spectrum hoặc AWS Global Accelerator, giới hạn theo ASN) và cách ẩn IP gốc được mô tả trong [hướng dẫn bảo mật](Backend/Realm/SECURITY.md), chưa triển khai.
-- Socket xã hội ký từng lệnh bằng số thứ tự tăng dần và HMAC theo khóa riêng mỗi lần kết nối. Gói tin bắt được không phát lại, sửa hay chèn được. Client Unity tự bật. Máy chủ mặc định vẫn nhận client cũ, chuyển sang bắt buộc bằng `DRAVIO_REALM_SEAL=required`.
+- Socket xã hội ký từng lệnh bằng số thứ tự tăng dần và HMAC theo khóa riêng mỗi lần kết nối. Gói tin bắt được không phát lại, sửa hay chèn được. Client Unity tự bật. Máy chủ mặc định vẫn nhận client cũ, chuyển sang bắt buộc bằng `WINGS_REALM_SEAL=required`.
 - Client hỗ trợ ghim khóa chứng chỉ, bắt buộc có khóa dự phòng và ngày hết hạn bộ pin để không khóa người chơi khi đổi chứng chỉ.
 - Máy chủ có module xác thực thiết bị cho Google Play Integrity và Apple App Attest với thử thách dùng một lần. Chưa nối vào thao tác nào vì tài khoản Khách, bản đồ 4X và giao dịch sự kiện chưa có trong P1. Chưa có plugin Android và iOS.
 - Thêm công cụ người vận hành: lệnh đền bù từ ngưỡng giá trị phải có người thứ hai duyệt, nhật ký quản trị chỉ ghi thêm và có chuỗi băm. Lệnh đã duyệt chưa cộng vào hồ sơ người chơi vì P1 không cho thêm nguồn tài nguyên. Mật khẩu cơ sở dữ liệu và Redis đọc được từ file do Vault/KMS cấp.
@@ -1581,7 +1588,7 @@
 
 ### 21/12/2026 · Quản trị liên minh kín và bảo vệ phiên chơi (tiếp tục PR #296)
 
-- Tích hợp ngay RealmPanel trong bản Unity chung, không demo, không thay freeze hoặc mở P1/PvP production. Gate mới `DRAVIO_REALM_GOVERNANCE=1` chỉ cho realm kín mới; DB từ chối nâng guild legacy chưa migration và quay về mode legacy.
+- Tích hợp ngay RealmPanel trong bản Unity chung, không demo, không thay freeze hoặc mở P1/PvP production. Gate mới `WINGS_REALM_GOVERNANCE=1` chỉ cho realm kín mới; DB từ chối nâng guild legacy chưa migration và quay về mode legacy.
 - R1–R5; R5 phân rank/quyền kick và rally PvE (bitmask), R4 thử việc 48h, rolling 3 kick/R4 và 10 kick/bang mỗi 24h (R5 miễn quota). Transaction PostgreSQL + fence + khóa realm, audit 30d, retry cùng request ID không trùng, Redis thông báo sau commit. UI VI/EN có xác nhận, quota, rank, audit riêng 20 mục cho R4/R5, rời bang vẫn giữ tiến trình và báo cáo đã lưu.
 - Manual chuyển bang chủ cho R4 gia nhập đủ 7d; cảnh báo trong UI sau 5d offline, tick 60s sau 7d chọn người active 72h theo rank, proxy số rally đã resolve đúng guild trong 14d, ngày vào, power, UID. Dormant 30d ẩn tuyển thành viên, login đảo thật khôi phục. Giải tán đợi 72h mọi cỡ, hủy được, không tuyển/tập kết mới trong thời gian chờ; không đụng tài nguyên/đảo. Trần 30 thành viên chưa đổi.
 - Kiểm thử mới: schema riêng 30 member và 20 kick cạnh tranh, quota/permission/idempotency, reload, chuyển quyền tranh chấp, fixture SQL tua 48h/5d/7d/30d/72h, disband/restore, archive giữ, expiry. C# transport thử promote/retry/reconnect và 5 kết nối trùng tài khoản bị từ chối, PlayMode kiểm UI. Không có GM cho production.
@@ -1610,7 +1617,7 @@
 ### 21/12/2026 · Bảo trì và vận hành tài khoản (tiếp tục PR #294)
 
 - Cùng cảnh Boot/Unity và máy chủ Realm hiện hành, không demo mới, không đổi dữ liệu cân bằng hoặc gate P1. Cấp lại mã truy cập nội bộ khi realm đã offline, có khóa độc quyền và fencing; giữ UID/snapshot/receipt, thu hồi mã cũ. Chỉ dành cho operator sau xác minh chủ sở hữu, không phải đăng nhập Google/Apple công cộng.
-- Realm kín tùy chọn `DRAVIO_REALM_SUPPORT=1`: Cài đặt → Hỗ trợ và tab hỗ trợ ngay Vương quốc, 4 loại vấn đề, receipt/copy ID, danh sách riêng 5 phiếu, 3 mới/24h, retry không trùng, thời hạn 30 ngày. PostgreSQL lưu UID đã xác thực + phiên bản wire + thời gian, không thu nội dung tự do/mã máy/email/thông tin thanh toán. Operator tra cứu theo mã phiếu ở CLI; chưa có kênh CS/VIP hay quản lý bồi hoàn.
+- Realm kín tùy chọn `WINGS_REALM_SUPPORT=1`: Cài đặt → Hỗ trợ và tab hỗ trợ ngay Vương quốc, 4 loại vấn đề, receipt/copy ID, danh sách riêng 5 phiếu, 3 mới/24h, retry không trùng, thời hạn 30 ngày. PostgreSQL lưu UID đã xác thực + phiên bản wire + thời gian, không thu nội dung tự do/mã máy/email/thông tin thanh toán. Operator tra cứu theo mã phiếu ở CLI; chưa có kênh CS/VIP hay quản lý bồi hoàn.
 - Nhật ký liên minh: thành lập, gia nhập, rời bang ghi chung giao dịch; UI Việt/Anh hiển thị 12 mục gần nhất đủ điều kiện, chỉ member hiện tại xem từ lúc gia nhập. Không backfill hoặc cấp thêm quyền chủ bang.
 - Bảo trì SIGTERM: chặn lệnh mới, chờ social đang xử lý và frame ghi đảo, kiểm exit của worker rồi mới nhả DB/Redis/lease. Quy trình dừng standby trước; chưa đóng băng hoặc cộng bù giờ bay. Đồng hồ đảo theo server; 1.000 poll liên tục không tăng thời gian và thử server clock lùi.
 - RealmPanel áp Safe Area, giữ anchors cuối hợp lệ khi resize thoáng qua và tính lại khi rect ổn định; thêm PlayMode cho các tình huống resize, nhật ký và ticket. Tận dụng sáu hình thể DragonShapes/MeshKit hiện có, chưa thêm bộ rig. Chưa chạy Unity Editor, Android/fold/iOS trên thiết bị thật.
@@ -1643,7 +1650,7 @@
 
 - Dùng cùng một Unity Boot, không thêm game trình duyệt hay hồ sơ chơi riêng. Thêm bản xem hình khối (greybox), mô hình rồng dựng bằng code với hiệu ứng/hành vi theo công việc; đường nhập FBX và package Addressables cục bộ tùy chọn, kiểm SHA-256 và tiêu chí art trước khi dùng. Không có FBX đã được duyệt; không đưa tài liệu mẫu hay tài sản bên ngoài vào kho.
 - Thêm Lõi Đảo thức tỉnh theo tutorial, cảnh đảo thay đổi, chăm lõi, cảnh báo, bão băng, trú ẩn hoặc phòng thủ bằng đội tới 5 rồng, xem lại trận gần nhất. Máy chủ kiểm quyền và mốc giờ, lưu v4, xử lý công việc khi vắng mặt và chống thực thi lặp. Không mất tài nguyên vì bão, không thêm tiền/thưởng hoặc mở ranked trong P1.
-- Bổ sung Hải đăng Mầm Xanh trong tab Tập kết khi quản trị viên bật `DRAVIO_REALM_CONTEST=1`. Vòng 5 phút, mỗi UID đăng ký đội một lần, liên minh có nhiều đội nhất thắng, hòa khi đồng điểm, lưu PostgreSQL; chưa phải hành quân PvP chiếm lãnh thổ thực tế.
+- Bổ sung Hải đăng Mầm Xanh trong tab Tập kết khi quản trị viên bật `WINGS_REALM_CONTEST=1`. Vòng 5 phút, mỗi UID đăng ký đội một lần, liên minh có nhiều đội nhất thắng, hòa khi đồng điểm, lưu PostgreSQL; chưa phải hành quân PvP chiếm lãnh thổ thực tế.
 - Kiểm tra dữ liệu và freeze P1 đạt. 764 kiểm thử .NET đạt (1 bỏ qua do thiếu cấu hình Editor Bridge), bộ kiểm thử tiến trình máy chủ gồm migration, phòng thủ và hồi phục offline đạt. 44 kiểm thử công cụ/skin đạt; 13 kiểm thử vương quốc với PostgreSQL, Redis và Colyseus đạt, có tranh điểm và kết nối lại.
 - Các assembly Unity Editor và kiểm thử biên dịch với thư viện tham chiếu; chưa chạy PlayMode trực tiếp, chưa kiểm nghiệm đồ họa/animation trên Unity Editor hay Windows x64. Package Addressables là tùy chọn chưa nghiệm thu runtime. Bước tiếp theo: thử hình ảnh thật, Profiler, lưu v4 và hai máy chơi qua mạng trước khi mở rộng.
 
@@ -1677,17 +1684,17 @@
 
 - Gộp lối vào Unity. Máy chủ đi kèm dùng một hồ sơ, kiểm tra lệnh và ghi cả kết quả trước khi báo thành công. Dữ liệu thử tạm thời trước đây không có bản lưu để chuyển sang.
 - Khi trở lại, **Đảo của tôi** ghi số việc đã xong và số rồng đã lớn thêm từ lần chơi trước. Trong **Thông tin** của nông trại hoặc mỏ đã tích đủ sản lượng, bạn có thể nhờ rồng rảnh đi thu hoạch. Rồng chỉ mang tài nguyên về khi máy chủ xác nhận.
-- Giữ các thay đổi giao diện trên [bản cập nhật gần nhất](https://github.com/nldanh13/dravio/commit/bb3f928fa1a54a796cc9586e6dcfd44830bf11aa), gồm ảnh công trình, chân dung rồng, thẻ thông tin gọn hơn và hiệu ứng thưởng bay vào túi.
+- Giữ các thay đổi giao diện trên [bản cập nhật gần nhất](https://github.com/nldanh13/wingstolight/commit/bb3f928fa1a54a796cc9586e6dcfd44830bf11aa), gồm ảnh công trình, chân dung rồng, thẻ thông tin gọn hơn và hiệu ứng thưởng bay vào túi.
 - Đã thử tạo thủ lĩnh có tên tiếng Việt, dừng tiến trình máy chủ, kết nối lại, gửi lặp, mở hai phiên, lỗi ghi, tệp hỏng và khôi phục sau **48 giờ mô phỏng**. Kiểm tra lại gia đình ba rồng, kỹ năng, tài nguyên và tiến độ xây đảo.
 - Đã kiểm tra logic C#, dữ liệu P1, mã giao diện và đóng gói máy chủ. Kiểm tra bằng thư viện tham chiếu và điều khiển giả lập chưa xác nhận hiển thị, âm thanh hoặc cảm ứng trong Unity.
 - **Khi cập nhật game**, giữ nguyên thư mục lưu. Không đưa tệp chơi cá nhân vào GitHub.
 
 ### 17/12/2026 · Các mốc đã gộp vào bản chung
 
-- [#289](https://github.com/nldanh13/dravio/pull/289) · Đảo chung, máy chủ cục bộ, hồ sơ chơi tiếp và nhật ký này.
-- [#288](https://github.com/nldanh13/dravio/pull/288) · Nuôi rồng ba giai đoạn, huấn luyện, đội hình gia đình và trận đấu 3D.
-- [#287](https://github.com/nldanh13/dravio/pull/287) · Nhà ấp, chọn cặp, di truyền và gia phả.
-- [#286](https://github.com/nldanh13/dravio/pull/286) · PvE trên đảo và phát lại trận.
-- [#285](https://github.com/nldanh13/dravio/pull/285) · Rồng chuyển tài nguyên.
+- [#289](https://github.com/nldanh13/wingstolight/pull/289) · Đảo chung, máy chủ cục bộ, hồ sơ chơi tiếp và nhật ký này.
+- [#288](https://github.com/nldanh13/wingstolight/pull/288) · Nuôi rồng ba giai đoạn, huấn luyện, đội hình gia đình và trận đấu 3D.
+- [#287](https://github.com/nldanh13/wingstolight/pull/287) · Nhà ấp, chọn cặp, di truyền và gia phả.
+- [#286](https://github.com/nldanh13/wingstolight/pull/286) · PvE trên đảo và phát lại trận.
+- [#285](https://github.com/nldanh13/wingstolight/pull/285) · Rồng chuyển tài nguyên.
 
 Các lần sau cập nhật bảng trên cùng và thêm mục mới ngay dưới tiêu đề lịch sử. Ghi ngày, thay đổi người chơi nhìn thấy, phần đã kiểm chứng và việc còn lại.

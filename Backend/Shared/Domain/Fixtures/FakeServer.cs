@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
-using Dravio.Domain.ViewModels;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
+using WingsToLight.Domain.ViewModels;
 
-namespace Dravio.Domain.Fixtures
+namespace WingsToLight.Domain.Fixtures
 {
     /// <summary>Biên nhận giả của một lệnh ghi. Chỉ biên nhận mới được đổi số dư (H01 quy tắc vàng 2).</summary>
     public sealed class FakeReceipt
@@ -505,7 +505,7 @@ namespace Dravio.Domain.Fixtures
             if (hq < d.UnlockHq) return "HQ_LOCKED";
             if (CatalogPresenter.Count(s, type) >= BuildingCatalog.MaxAt(d, hq))
                 return d.SecondInstanceHq > hq ? "HQ_LOCKED" : "FEATURE_LOCKED";
-            return CatalogPresenter.PlaceBlock(s, cat, d.Footprint, x, y, Dravio.Core.Text.Lang.Vi) != null ? "CELL_OCCUPIED" : null;
+            return CatalogPresenter.PlaceBlock(s, cat, d.Footprint, x, y, WingsToLight.Core.Text.Lang.Vi) != null ? "CELL_OCCUPIED" : null;
         }
 
         /// <summary>Kiểm theo server_preconditions của UI_building_build; trả mã lỗi hoặc null.</summary>
@@ -740,7 +740,7 @@ namespace Dravio.Domain.Fixtures
                     int distance = Math.Abs(x - hq.X) + Math.Abs(y - hq.Y);
                     if (distance >= best) continue;
                     int i = 0;
-                    while (i < 6 && CatalogPresenter.PlaceBlock(_s, _rules.Buildings, 1, x+i, y, Dravio.Core.Text.Lang.Vi) == null) i++;
+                    while (i < 6 && CatalogPresenter.PlaceBlock(_s, _rules.Buildings, 1, x+i, y, WingsToLight.Core.Text.Lang.Vi) == null) i++;
                     if (i != 6) continue;
                     best = distance; x0 = x; y0 = y;
                 }
@@ -838,7 +838,7 @@ namespace Dravio.Domain.Fixtures
                 {
                     var def4 = _rules.Buildings.Get(TutorialPresenter.FarmType);
                     var (x, y) = TutorialPresenter.FarmCell(_s);
-                    if (CatalogPresenter.PlaceBlock(_s, _rules.Buildings, def4.Footprint, x, y, Dravio.Core.Text.Lang.Vi) != null) return "CELL_OCCUPIED";
+                    if (CatalogPresenter.PlaceBlock(_s, _rules.Buildings, def4.Footprint, x, y, WingsToLight.Core.Text.Lang.Vi) != null) return "CELL_OCCUPIED";
                     var lv = def4.Level(1);
                     long rate = (long)Math.Round(lv.RatePerHour * 1000);
                     // Xong ngay, có sẵn 200 thức ăn trong đệm (tutorial_steps TUT_008 initial_buffer_food).

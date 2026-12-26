@@ -1,4 +1,4 @@
-namespace Dravio.Core.Network
+namespace WingsToLight.Core.Network
 {
     // Local Editor presentation metadata. This is not a game receipt, a wire
     // error contract, an authorization decision, or permission to discard pending.

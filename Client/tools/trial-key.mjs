@@ -1,5 +1,5 @@
 // Khóa ký thử dùng chung cho máy tính này và GitHub Actions. APK cùng khóa cài đè được lên nhau và giữ dữ liệu trong máy.
-//   node Client/tools/trial-key.mjs --copy     tạo khóa nếu chưa có, rồi chép vào bộ nhớ tạm để dán vào secret DRAVIO_TRIAL_KEYSTORE
+//   node Client/tools/trial-key.mjs --copy     tạo khóa nếu chưa có, rồi chép vào bộ nhớ tạm để dán vào secret WINGS_TRIAL_KEYSTORE
 // Mật khẩu nằm công khai trong mã, nên nội dung tệp khóa mới là phần phải giữ kín. Không dùng khóa này để phát hành.
 import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -8,12 +8,12 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const TRIAL_USER = 'trial';
-export const TRIAL_PASSWORD = 'dravio-trial';
-const SUBJECT = 'Dravio trial';
+export const TRIAL_PASSWORD = 'wings-trial';
+const SUBJECT = 'Wings to Light trial';
 const DAYS = '10000';
 
 export function trialKeystore(home = homedir(), env = process.env) {
-  const keystore = join(home, '.android', 'dravio-trial.keystore');
+  const keystore = join(home, '.android', 'wings-trial.keystore');
   if (existsSync(keystore)) return keystore;
   mkdirSync(join(home, '.android'), { recursive: true });
   const keytool = env.JAVA_HOME && join(env.JAVA_HOME, 'bin', process.platform === 'win32' ? 'keytool.exe' : 'keytool');
@@ -55,5 +55,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (process.argv[2] !== '--copy') throw Error('Cách dùng: node Client/tools/trial-key.mjs --copy');
   const keystore = trialKeystore();
   copy(readFileSync(keystore).toString('base64'));
-  console.log(`Đã chép khóa thử vào bộ nhớ tạm. Dán vào secret DRAVIO_TRIAL_KEYSTORE trên GitHub, không gửi cho ai.\nTệp gốc: ${keystore}`);
+  console.log(`Đã chép khóa thử vào bộ nhớ tạm. Dán vào secret WINGS_TRIAL_KEYSTORE trên GitHub, không gửi cho ai.\nTệp gốc: ${keystore}`);
 }

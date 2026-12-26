@@ -24,10 +24,10 @@ func _ready() -> void:
 	_rand.seed = int(args[1]) if args.size() > 1 else 1
 	Settings.reduced_motion = true
 	# Không có màn hình thì cửa sổ mặc định chỉ 64 × 64.
-	var wide: PackedStringArray = OS.get_environment("DRAVIO_MONKEY_SIZE").split("x")
+	var wide: PackedStringArray = OS.get_environment("WINGS_MONKEY_SIZE").split("x")
 	get_window().size = Vector2i(int(wide[0]), int(wide[1])) if wide.size() == 2 else Vector2i(1280, 720)
-	if OS.has_environment("DRAVIO_MONKEY_LANG"):
-		I18n.locale = OS.get_environment("DRAVIO_MONKEY_LANG")
+	if OS.has_environment("WINGS_MONKEY_LANG"):
+		I18n.locale = OS.get_environment("WINGS_MONKEY_LANG")
 	if args.size() > 2:
 		Settings.text_scale = float(args[2])
 	ConceptTip.left = 0

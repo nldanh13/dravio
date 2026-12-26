@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 
-namespace Dravio.Integration.SliceWire;
+namespace WingsToLight.Integration.SliceWire;
 
 // Immutable validated projection. All updates use a candidate and return a new
 // checkpoint only after every delta has passed validation. Never apply receipt math.

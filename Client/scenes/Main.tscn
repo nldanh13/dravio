@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ui/keyboard_lift.gd" id="3"]
-[ext_resource type="Texture2D" path="res://assets/skins/dravio_v2/logo.dravio.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/skins/wings_v2/logo.wings.png" id="2"]
 
 [node name="Main" type="Control"]
 layout_mode = 3

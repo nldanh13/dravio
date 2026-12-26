@@ -1,6 +1,6 @@
 # TECH_ART_UNITY — Technical Art, Shader và Ánh sáng
 
-Nguồn: gói bổ sung dravio-bo-sung-tai-lieu-v1.zip do chủ dự án cung cấp. Candidate P1, không phải asset hoặc Unity code được duyệt. Đọc theo CURRENT, ART_BIBLE, perf_budgets, animation_specs, FEASIBILITY §4 và UX10 camera. Số dưới đây là mục tiêu thiết kế cần đo trên thiết bị, không thay các giới hạn đã pin.
+Nguồn: gói bổ sung wings-bo-sung-tai-lieu-v1.zip do chủ dự án cung cấp. Candidate P1, không phải asset hoặc Unity code được duyệt. Đọc theo CURRENT, ART_BIBLE, perf_budgets, animation_specs, FEASIBILITY §4 và UX10 camera. Số dưới đây là mục tiêu thiết kế cần đo trên thiết bị, không thay các giới hạn đã pin.
 
 ## 1. URP Mobile
 
@@ -18,7 +18,7 @@ Nếu ART_BIBLE hoặc rig/asset budget chặt hơn, giữ budget chặt hơn. C
 
 ## 2. Shader và nhận diện
 
-Dravio/StylizedDragonURP: 2-band toon ramp, rim mỏng; cùng họ tối đa 1–2 atlas/material, texture 1024² ASTC6x6 ứng viên. Benchmark SRP Batcher và instancing riêng; không giả định skinned mesh tự instancing hay MaterialPropertyBlock tương thích SRP Batcher. Hit flash dùng property/pool không clone material mỗi hit; reset khi release. Dravio/StylizedEnvURP: baked lightmap hoặc vertex color + gradient fog; mặt biển theo §2.1 (Low không đọc scene depth, bọt dùng dải mesh tĩnh). 9 nguyên tố qua icon/vòng chân unlit, shape+color, màu loài thắng màu thân. No shader đổi stat/hitbox.
+WingsToLight/StylizedDragonURP: 2-band toon ramp, rim mỏng; cùng họ tối đa 1–2 atlas/material, texture 1024² ASTC6x6 ứng viên. Benchmark SRP Batcher và instancing riêng; không giả định skinned mesh tự instancing hay MaterialPropertyBlock tương thích SRP Batcher. Hit flash dùng property/pool không clone material mỗi hit; reset khi release. WingsToLight/StylizedEnvURP: baked lightmap hoặc vertex color + gradient fog; mặt biển theo §2.1 (Low không đọc scene depth, bọt dùng dải mesh tĩnh). 9 nguyên tố qua icon/vòng chân unlit, shape+color, màu loài thắng màu thân. No shader đổi stat/hitbox.
 
 ### 2.1 Biển stylized — Low Android RAM 3 GB
 

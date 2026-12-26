@@ -1,8 +1,8 @@
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     public class ResolutionPolicyTests
     {

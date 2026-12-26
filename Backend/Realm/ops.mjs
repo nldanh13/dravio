@@ -1,6 +1,6 @@
 // Operator kill switch commands. Run from Backend/Realm with DATABASE_URL and
 // REDIS_URL in the environment (never on the command line) and
-// DRAVIO_OPERATOR naming the person acting. Every change is first written to
+// WINGS_OPERATOR naming the person acting. Every change is first written to
 // an append-only audit table; PostgreSQL refuses UPDATE, DELETE and TRUNCATE
 // on it, so a change cannot be hidden afterwards by the same role.
 //
@@ -18,26 +18,26 @@ const { createClient } = await import('redis');
 
 export async function ensureAudit(db) {
   await db.query(`
-    CREATE TABLE IF NOT EXISTS dravio_ops_audit (
+    CREATE TABLE IF NOT EXISTS wings_ops_audit (
       id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       at timestamptz NOT NULL DEFAULT clock_timestamp(),
       realm_id text NOT NULL, operator text NOT NULL, action text NOT NULL,
       feature text NOT NULL, reason text NOT NULL);
-    CREATE OR REPLACE FUNCTION dravio_ops_audit_append_only() RETURNS trigger LANGUAGE plpgsql AS
-      $$ BEGIN RAISE EXCEPTION 'dravio_ops_audit is append-only'; END $$;
-    DROP TRIGGER IF EXISTS dravio_ops_audit_lock ON dravio_ops_audit;
-    CREATE TRIGGER dravio_ops_audit_lock BEFORE UPDATE OR DELETE ON dravio_ops_audit
-      FOR EACH ROW EXECUTE FUNCTION dravio_ops_audit_append_only();
-    DROP TRIGGER IF EXISTS dravio_ops_audit_truncate ON dravio_ops_audit;
-    CREATE TRIGGER dravio_ops_audit_truncate BEFORE TRUNCATE ON dravio_ops_audit
-      FOR EACH STATEMENT EXECUTE FUNCTION dravio_ops_audit_append_only();`);
+    CREATE OR REPLACE FUNCTION wings_ops_audit_append_only() RETURNS trigger LANGUAGE plpgsql AS
+      $$ BEGIN RAISE EXCEPTION 'wings_ops_audit is append-only'; END $$;
+    DROP TRIGGER IF EXISTS wings_ops_audit_lock ON wings_ops_audit;
+    CREATE TRIGGER wings_ops_audit_lock BEFORE UPDATE OR DELETE ON wings_ops_audit
+      FOR EACH ROW EXECUTE FUNCTION wings_ops_audit_append_only();
+    DROP TRIGGER IF EXISTS wings_ops_audit_truncate ON wings_ops_audit;
+    CREATE TRIGGER wings_ops_audit_truncate BEFORE TRUNCATE ON wings_ops_audit
+      FOR EACH STATEMENT EXECUTE FUNCTION wings_ops_audit_append_only();`);
 }
 
 export async function change({ db, redis, realmId, operator, feature, pause, reason }) {
   if (!validFeature(feature)) throw Error('Unknown feature');
   if (typeof reason !== 'string' || reason.trim().length < 4 || reason.length > 200) throw Error('Reason');
   await ensureAudit(db);
-  await db.query('INSERT INTO dravio_ops_audit (realm_id,operator,action,feature,reason) VALUES ($1,$2,$3,$4,$5)',
+  await db.query('INSERT INTO wings_ops_audit (realm_id,operator,action,feature,reason) VALUES ($1,$2,$3,$4,$5)',
     [realmId, operator, pause ? 'pause' : 'resume', feature, reason.trim()]);
   await setSwitch(redis, realmId, feature, pause, reason.trim());
 }
@@ -60,10 +60,10 @@ async function main() {
       return;
     }
     if (command !== 'pause' && command !== 'resume') throw Error('Usage');
-    const operator = env.DRAVIO_OPERATOR;
+    const operator = env.WINGS_OPERATOR;
     const databaseUrl = await secret('DATABASE_URL');
     if (!/^[\p{L}\p{N} ._@-]{2,64}$/u.test(operator ?? '') || !databaseUrl) throw Error('Operator');
-    const db = new pg.Client({ connectionString: databaseUrl, application_name: 'dravio-ops' });
+    const db = new pg.Client({ connectionString: databaseUrl, application_name: 'wings-ops' });
     await db.connect();
     try { await change({ db, redis, realmId, operator, feature, pause: command === 'pause', reason }); }
     finally { await db.end(); }
@@ -73,7 +73,7 @@ async function main() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch(error => {
-    const known = { Usage: 'Read OPERATIONS.md for usage.', Operator: 'Set DRAVIO_OPERATOR and DATABASE_URL.',
+    const known = { Usage: 'Read OPERATIONS.md for usage.', Operator: 'Set WINGS_OPERATOR and DATABASE_URL.',
       'Unknown feature': 'Unknown feature. Features: ' + Object.keys(FEATURES).join(', '),
       Reason: 'Give a reason of 4 to 200 characters.' };
     console.error(known[error.message] ?? 'Ops command failed. Check REDIS_URL, DATABASE_URL and permissions.');

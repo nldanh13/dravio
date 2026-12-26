@@ -1,6 +1,6 @@
 // Local-only concurrency check. From Backend/Realm run node load.mjs [players] [reads].
-// Requires dev dependencies, DRAVIO_ISLAND_SERVER and loopback URLs in
-// DRAVIO_TEST_DATABASE_URL and DRAVIO_TEST_REDIS_URL. Never target a running realm.
+// Requires dev dependencies, WINGS_ISLAND_SERVER and loopback URLs in
+// WINGS_TEST_DATABASE_URL and WINGS_TEST_REDIS_URL. Never target a running realm.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
@@ -88,7 +88,7 @@ async function withHost(env, action) {
   try {
     const [line] = await deadline(Promise.race([once(lines, 'line'), exited]));
     const { realmId, port, socialPort } = JSON.parse(line);
-    assert.equal(realmId, env.DRAVIO_REALM_ID);
+    assert.equal(realmId, env.WINGS_REALM_ID);
     assert.ok(Number.isInteger(port) && port > 0 && port <= 65535);
     assert.ok(Number.isInteger(socialPort) && socialPort > 0 && socialPort <= 65535);
     await action(new Client('http://127.0.0.1:' + port), async () => {
@@ -123,16 +123,16 @@ async function run() {
   assert.ok(soakSeconds >= 0 && soakSeconds <= 600);
   assert.ok(process.argv.slice(4).every(a => a === '--drain-live' || a === soakArg) && Number.isInteger(n) && n >= 2 && n <= 64);
   assert.ok(Number.isInteger(rounds) && rounds >= 1 && rounds <= 100);
-  const database = loopback(process.env.DRAVIO_TEST_DATABASE_URL, ['postgres:', 'postgresql:']);
-  const redis = loopback(process.env.DRAVIO_TEST_REDIS_URL, ['redis:']);
-  assert.ok(isAbsolute(process.env.DRAVIO_ISLAND_SERVER));
+  const database = loopback(process.env.WINGS_TEST_DATABASE_URL, ['postgres:', 'postgresql:']);
+  const redis = loopback(process.env.WINGS_TEST_REDIS_URL, ['redis:']);
+  assert.ok(isAbsolute(process.env.WINGS_ISLAND_SERVER));
   // Unpredictable schema names, never taken from arguments or supplied credentials.
   const realmId = 'load_' + randomUUID().replaceAll('-', '');
   const admin = new pg.Pool({ connectionString: database.href, connectionTimeoutMillis: 5000 });
   const latencies = { open: [], write: [], read: [], resume: [], retry: [] };
   let pool, created = false;
   const occupancy = [], databaseConnections = [];
-  const connections = async () => Number((await admin.query("SELECT count(*) AS n FROM pg_stat_activity WHERE application_name = 'dravio-realm'")).rows[0].n);
+  const connections = async () => Number((await admin.query("SELECT count(*) AS n FROM pg_stat_activity WHERE application_name = 'wings-realm'")).rows[0].n);
   const started = performance.now();
   try {
     stage = 'test schema';
@@ -142,11 +142,11 @@ async function run() {
     pool = new pg.Pool({ connectionString: database.href, connectionTimeoutMillis: 5000 });
     assert.equal((await pool.query('SELECT current_schema() AS name')).rows[0].name, realmId);
     const env = {
-      DRAVIO_REALM_ID: realmId, DRAVIO_REALM_PORT: '0', DRAVIO_REALM_SOCIAL_PORT: '0',
-      DRAVIO_REALM_WORKERS: String(n), DATABASE_URL: database.href, REDIS_URL: redis.href,
+      WINGS_REALM_ID: realmId, WINGS_REALM_PORT: '0', WINGS_REALM_SOCIAL_PORT: '0',
+      WINGS_REALM_WORKERS: String(n), DATABASE_URL: database.href, REDIS_URL: redis.href,
     };
     for (const key of ['PATH', 'HOME', 'USERPROFILE', 'TMP', 'TEMP', 'TMPDIR', 'SystemRoot',
-      'DOTNET_ROOT', 'DOTNET_ROOT_X64', 'DRAVIO_ISLAND_SERVER']) {
+      'DOTNET_ROOT', 'DOTNET_ROOT_X64', 'WINGS_ISLAND_SERVER']) {
       if (process.env[key]) env[key] = process.env[key];
     }
     stage = 'account provisioning';
@@ -193,7 +193,7 @@ async function run() {
           else user.receipt = receipt;
         });
         stage = 'durable snapshots';
-        const saved = await pool.query('SELECT snapshot FROM dravio_profiles WHERE realm_id=$1', [realmId]);
+        const saved = await pool.query('SELECT snapshot FROM wings_profiles WHERE realm_id=$1', [realmId]);
         assert.equal(saved.rowCount, n);
         for (const row of saved.rows) assert.equal(validateSave(row.snapshot).readBigInt64LE(52), 1n);
         // Synchronized waves at <= 12.5 requests/s/player, below the room limiter.

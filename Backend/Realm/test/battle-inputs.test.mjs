@@ -10,12 +10,12 @@ import { createBattleInputs, loadBattleInput, MAX_CAPTURE_BYTES } from '../battl
 import { replayInput } from '../replay-battle.mjs';
 import { takeCapture } from '../worker.mjs';
 
-const url = process.env.DRAVIO_TEST_DATABASE_URL;
+const url = process.env.WINGS_TEST_DATABASE_URL;
 const squad = (atk, element) => [0, 1, 2].map(i => ({ atk: atk + i, def: 20, hp: 400, element,
   factors: { fire: 120, water: 80, earth: 100 } }));
 
 test('worker capture is read once and removed', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'dravio-capture-'));
+  const directory = await mkdtemp(join(tmpdir(), 'wings-capture-'));
   try {
     assert.equal(await takeCapture(directory), null);
     await writeFile(join(directory, 'battle-input.bin'), Buffer.from([1, 2, 3]));
@@ -25,7 +25,7 @@ test('worker capture is read once and removed', async () => {
 });
 
 test('battle inputs: duel replays exactly, tampering is detected, retention prunes',
-  { skip: !url && 'needs DRAVIO_TEST_DATABASE_URL' }, async t => {
+  { skip: !url && 'needs WINGS_TEST_DATABASE_URL' }, async t => {
   const schema = 'inputs_' + randomUUID().replaceAll('-', '').slice(0, 12);
   const pool = new pg.Pool({ connectionString: url, max: 2, options: `-c search_path=${schema}` });
   t.after(async () => { await pool.query(`DROP SCHEMA ${schema} CASCADE`); await pool.end(); });
@@ -51,7 +51,7 @@ test('battle inputs: duel replays exactly, tampering is detected, retention prun
   assert.equal(await inputs.recordPve(player, Buffer.alloc(MAX_CAPTURE_BYTES + 1)), null);
   assert.equal(inputs.stats.skipped, 1);
 
-  await pool.query(`UPDATE dravio_battle_inputs SET created_at = now() - interval '73 hours' WHERE input_id=$1`, [id]);
+  await pool.query(`UPDATE wings_battle_inputs SET created_at = now() - interval '73 hours' WHERE input_id=$1`, [id]);
   assert.equal(await inputs.prune(), 1);
   assert.equal(await loadBattleInput(pool, id), null);
   assert.ok(await loadBattleInput(pool, pve.id), 'recent input kept');

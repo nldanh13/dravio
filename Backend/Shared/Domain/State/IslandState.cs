@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Dravio.Core.Text;
+using WingsToLight.Core.Text;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>Tên hai ngôn ngữ lấy từ catalog (name_vi) và gói bản địa hóa.</summary>
     public readonly struct Text2

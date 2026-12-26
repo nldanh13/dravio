@@ -18,9 +18,9 @@ test('defaults keep realm-local identity and disabled push/translation', async (
 });
 
 test('unknown or duplicate provider names stop startup', () => {
-  assert.throws(() => createProviders({ env: { DRAVIO_PROVIDER_PUSH: 'vendorx' } }), /Unknown push provider/);
-  assert.throws(() => createProviders({ env: { DRAVIO_PROVIDER_PUSH: 'none,none' } }), /Invalid provider chain/);
-  assert.throws(() => createProviders({ env: { DRAVIO_PROVIDER_PUSH_TIMEOUT_MS: '5' } }), /TIMEOUT/);
+  assert.throws(() => createProviders({ env: { WINGS_PROVIDER_PUSH: 'vendorx' } }), /Unknown push provider/);
+  assert.throws(() => createProviders({ env: { WINGS_PROVIDER_PUSH: 'none,none' } }), /Invalid provider chain/);
+  assert.throws(() => createProviders({ env: { WINGS_PROVIDER_PUSH_TIMEOUT_MS: '5' } }), /TIMEOUT/);
 });
 
 test('falls back on error, opens the breaker and returns to the primary after cooldown', async () => {

@@ -1,10 +1,10 @@
 // Replays one captured battle exactly (battle-inputs.mjs). Operations tool:
 // reads the realm database directly and never talks to a running realm.
 //
-//   DATABASE_URL=... DRAVIO_ISLAND_SERVER=/abs/Dravio.IslandServer \
+//   DATABASE_URL=... WINGS_ISLAND_SERVER=/abs/WingsToLight.IslandServer \
 //     node replay-battle.mjs <input_id>                 replay and compare
 //   DATABASE_URL=... node replay-battle.mjs <input_id> --export /abs/in.bin
-//     then debug: Dravio.IslandServer --replay-battle /abs/in.bin
+//     then debug: WingsToLight.IslandServer --replay-battle /abs/in.bin
 //
 // Exit 0 = same result, 3 = different result (engine, data or build changed),
 // 1 = not found or unusable. A PvE input replays only on the build that wrote
@@ -35,8 +35,8 @@ export async function replayInput(row, { executable } = {}) {
     return { same: duelDigest(rounds) === row.result, detail: `leftWins=${leftWins} rounds=${rounds.length}` };
   }
   if (digest(row.capture) !== row.result) return { same: false, detail: 'capture damaged' };
-  if (!executable || !isAbsolute(executable)) throw Error('DRAVIO_ISLAND_SERVER must be an absolute path');
-  const directory = await mkdtemp(join(tmpdir(), 'dravio-replay-'));
+  if (!executable || !isAbsolute(executable)) throw Error('WINGS_ISLAND_SERVER must be an absolute path');
+  const directory = await mkdtemp(join(tmpdir(), 'wings-replay-'));
   try {
     const file = join(directory, 'battle-input.bin');
     await writeFile(file, row.capture, { mode: 0o600 });
@@ -62,7 +62,7 @@ async function main([id, flag, target]) {
       await writeFile(target, row.capture, { mode: 0o600, flag: 'wx' });
       return 0;
     }
-    const { same, detail } = await replayInput(row, { executable: process.env.DRAVIO_ISLAND_SERVER });
+    const { same, detail } = await replayInput(row, { executable: process.env.WINGS_ISLAND_SERVER });
     process.stdout.write(`${same ? 'MATCH' : 'MISMATCH'} ${detail}\n`);
     return same ? 0 : 3;
   } finally { await pool.end(); }
@@ -70,6 +70,6 @@ async function main([id, flag, target]) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href)
   main(process.argv.slice(2)).then(code => process.exit(code), () => {
-    process.stderr.write('Battle replay failed. Check DATABASE_URL and DRAVIO_ISLAND_SERVER.\n');
+    process.stderr.write('Battle replay failed. Check DATABASE_URL and WINGS_ISLAND_SERVER.\n');
     process.exit(1);
   });

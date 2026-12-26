@@ -3,7 +3,7 @@ using System.Buffers.Binary;
 using System.IO;
 using System.Security.Cryptography;
 
-namespace Dravio.IslandServer
+namespace WingsToLight.IslandServer
 {
     // The server owns the directory for the whole session. Keep the lock on a
     // separate file because replacing the snapshot changes its file identity.

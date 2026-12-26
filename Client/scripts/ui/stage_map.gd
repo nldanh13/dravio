@@ -3,7 +3,7 @@ extends Control
 ## Bản đồ hai mươi ải trên bức tranh quần đảo của chủ dự án: mỗi ải nằm đúng trên một bệ đá trong tranh.
 ## Bản đồ to hơn khung chứa thì kéo để xem tiếp, nên các bệ không bao giờ sát nhau quá mức chạm được.
 
-const PICTURE: String = "res://assets/skins/dravio_v2/map.pve.jpg"
+const PICTURE: String = "res://assets/skins/wings_v2/map.pve.jpg"
 const RATIO: float = 16.0 / 9.0
 ## Hẹp hơn mức này thì hai ải gần nhau nhất sẽ đè vùng chạm.
 const LEAST_WIDTH: float = 1120.0

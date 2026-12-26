@@ -1,8 +1,8 @@
 using System;
 using System.Globalization;
-using Dravio.Domain.Presenters;
+using WingsToLight.Domain.Presenters;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>Moves and turns a building that already stands (S24 §2.1, §4): free, no builder, and a running upgrade keeps its time.</summary>
     public static class IslandLayout

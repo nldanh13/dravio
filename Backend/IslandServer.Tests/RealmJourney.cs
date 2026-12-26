@@ -1,12 +1,12 @@
 using System.Text.Json;
-using Dravio.Domain.Fixtures;
-using Dravio.Core.Navigation;
-using Dravio.Core.Text;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
-using Dravio.UI.Navigation;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Core.Navigation;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
+using WingsToLight.UI.Navigation;
 
-namespace Dravio.IslandServer.Tests;
+namespace WingsToLight.IslandServer.Tests;
 
 // Runs only inside Backend/Realm/test/journey.test.mjs, on a disposable realm.
 // No fixture endpoints, special accounts or level overrides on the game host.
@@ -144,7 +144,7 @@ internal static class RealmJourney
         // The exact proposal returns after the server has committed the trained skill.
         var current = readOnly;
         IslandRequest lastTraining = null;
-        async Task Train(Dravio.Domain.ViewModels.SkillsScreenVM shown, Dravio.Domain.ViewModels.ActionVM action, int destination = 0)
+        async Task Train(WingsToLight.Domain.ViewModels.SkillsScreenVM shown, WingsToLight.Domain.ViewModels.ActionVM action, int destination = 0)
         {
             Check(SkillsPresenter.Current(current.State, current.State.SessionEpoch, shown, action, Lang.En,
                 P1Rules.Default, now, destination), "training review is current");
