@@ -601,9 +601,7 @@ static func _pattern(node: ProgressBar, tint: Color) -> void:
 ## Ruột thanh theo màu, mỗi màu dựng một lần.
 static func _fill(tint: Color) -> StyleBox:
 	if not _fills.has(tint):
-		var box: StyleBoxTexture = ThemeDB.get_project_theme().get_stylebox("fill", "ProgressBar").duplicate()
-		box.modulate_color = tint
-		_fills[tint] = box
+		_fills[tint] = (ThemeDB.get_project_theme().get_stylebox("fill", "ProgressBar") as PaintedBox).dyed(tint)
 	return _fills[tint]
 
 

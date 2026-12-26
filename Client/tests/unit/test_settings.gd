@@ -58,6 +58,7 @@ func test_high_contrast_reaches_seven_and_goes_back() -> void:
 	var theme: Theme = ThemeDB.get_project_theme()
 	var soft: Color = theme.get_color("font_color", "SoftLabel")
 	var card: StyleBox = theme.get_stylebox("panel", "CardPanel")
+	var main: StyleBox = theme.get_stylebox("normal", "PrimaryButton")
 	Settings.set_high_contrast(true)
 	for type: String in ["SoftLabel", "ErrorLabel", "Label"]:
 		var ink: Color = theme.get_color("font_color", type)
@@ -68,4 +69,4 @@ func test_high_contrast_reaches_seven_and_goes_back() -> void:
 	Settings.set_high_contrast(false)
 	equal(theme.get_color("font_color", "SoftLabel"), soft)
 	check(theme.get_stylebox("panel", "CardPanel") == card, "the same card comes back")
-	check(theme.get_stylebox("normal", "PrimaryButton") is StyleBoxTexture, "so does the main button")
+	check(theme.get_stylebox("normal", "PrimaryButton") == main and not main is StyleBoxFlat, "so does the main button")
