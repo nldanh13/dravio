@@ -9,7 +9,7 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
-import { APP, TrialError, adbError, androidTrial, checkIslandFrames, checkResume, flatShare, installTrial, launchTrial, stopCount, trialLog, typeTrialField } from './android-trial.mjs';
+import { APP, TrialError, adbError, androidTrial, checkIslandFrames, checkResume, flatShare, installTrial, launchTrial, pickPhone, stopCount, trialLog, typeTrialField } from './android-trial.mjs';
 import { clientRoot, startServer } from './local-server.mjs';
 
 process.on('uncaughtException', error => {
@@ -39,6 +39,13 @@ const apks = ['WingsToLight.apk', 'Dravio.apk'].map(name => join(clientRoot, 'bu
 const apk = apks.find(existsSync) ?? apks[0];
 if (!existsSync(apk)) throw Error('Chưa có APK. Chạy: node Client/tools/build-android.mjs');
 const { saves } = options;
+if (!process.env.ANDROID_SERIAL) {
+  const phone = pickPhone(adb);
+  if (phone) {
+    process.env.ANDROID_SERIAL = phone;
+    console.log('Có nhiều kết nối tới điện thoại, dùng ' + phone);
+  }
+}
 installTrial(options, apk, adb);
 
 const server = await startServer(saves, { ...options.serverOptions, observeSessions: Boolean(options.shots) });

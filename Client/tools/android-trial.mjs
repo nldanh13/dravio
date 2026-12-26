@@ -20,11 +20,13 @@ export class TrialError extends Error {}
 
 const PERMISSION_HINT = 'Nếu là máy OPPO, realme hoặc OnePlus: bật "Tắt giám sát quyền" (Disable permission monitoring) ở gần cuối Tùy chọn nhà phát triển rồi chạy lại.';
 
+const MANY_PHONES = 'Có nhiều điện thoại đang nối. Chỉ giữ một máy, hoặc đặt ANDROID_SERIAL theo tên trong "adb devices".';
+
 const ADB_ERRORS = [
   [/no devices\/emulators found|device '.*' not found/, 'Chưa thấy điện thoại. Mở khóa máy, bật Gỡ lỗi USB, cắm cáp truyền được dữ liệu (hoặc ghép nối lại qua Wi-Fi) rồi chạy "adb devices" để kiểm tra.'],
   [/unauthorized/, 'Điện thoại chưa cho phép máy tính này. Mở khóa máy, bấm Cho phép ở câu hỏi về gỡ lỗi USB rồi chạy lại.'],
   [/device offline/, 'Điện thoại đang mất kết nối. Rút cáp cắm lại, hoặc tắt rồi bật Gỡ lỗi qua Wi-Fi.'],
-  [/more than one device/, 'Có nhiều thiết bị đang nối, hoặc một máy nối cả bằng cáp lẫn Wi-Fi. Chỉ giữ một kết nối, hoặc đặt ANDROID_SERIAL theo tên trong "adb devices".'],
+  [/more than one device/, MANY_PHONES],
   [/INSTALL_FAILED_UPDATE_INCOMPATIBLE/, 'Bản đang có trên điện thoại ký bằng khóa khác. Chạy lại với --new để gỡ bản đó và tạo đảo mới.'],
   [/INSTALL_FAILED_USER_RESTRICTED|INSTALL_FAILED_ABORTED/, 'Điện thoại từ chối cài. Mở khóa máy, chạy lại rồi bấm Cài đặt khi điện thoại hỏi.'],
   [/INSTALL_FAILED_INSUFFICIENT_STORAGE/, 'Điện thoại không đủ chỗ trống để cài game.'],
@@ -38,6 +40,19 @@ export function adbError(error) {
   if (known) return Object.assign(new TrialError(known[1]), { output });
   if (/SecurityException/.test(output)) return Object.assign(new TrialError('Điện thoại chặn lệnh từ máy tính. ' + PERMISSION_HINT), { output });
   return Object.assign(new Error('Lệnh adb bị lỗi: ' + (output || 'mã ' + error.status)), { output });
+}
+
+// adb qua Wi-Fi hay nhận một điện thoại hai lần: tự dò được, và nối tay bằng adb connect hoặc cắm thêm cáp.
+// Trả tên kết nối cần dùng, hoặc undefined khi adb tự chọn được.
+export function pickPhone(adb) {
+  const connections = adb('devices').toString().split(/\r?\n/).slice(1).map(line => line.split('\t')).filter(([, state]) => state);
+  if (connections.length < 2) return undefined;
+  const ready = connections.filter(([, state]) => state.trim() === 'device').map(([name]) => name);
+  if (!ready.length) return undefined;
+  const phones = new Set(ready.length > 1 ? ready.map(name => adb('-s', name, 'shell', 'getprop', 'ro.serialno').toString().trim() || name) : []);
+  if (phones.size > 1) throw new TrialError(MANY_PHONES);
+  // Cáp ổn định hơn Wi-Fi. Tên kết nối Wi-Fi có dạng ip:cổng hoặc adb-…._adb-tls-connect._tcp.
+  return ready.find(name => !/:\d+$|\._tcp/.test(name)) ?? ready[0];
 }
 
 // Giữ đảo trên máy tính nếu điện thoại vắng mặt, sai khóa ký hoặc không đặt lại được ứng dụng.

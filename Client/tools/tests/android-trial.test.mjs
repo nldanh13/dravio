@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { TrialError, adbError, androidTrial, checkIslandFrames, checkResume, flatShare, installTrial, launchTrial, stopCount, trialLog, typeTrialField } from '../android-trial.mjs';
+import { TrialError, adbError, androidTrial, checkIslandFrames, checkResume, flatShare, installTrial, launchTrial, pickPhone, stopCount, trialLog, typeTrialField } from '../android-trial.mjs';
 
 function trialSaves(t) {
   const root = mkdtempSync(join(tmpdir(), 'android-trial-'));
@@ -62,6 +62,18 @@ test('lỗi adb thường gặp báo ngắn, không kèm lệnh đã chạy', ()
   assert.match(adbError(Object.assign(Error(), { code: 'ENOENT' })).message, /platform-tools/);
   const unknown = failed('lạ');
   assert.ok(!(unknown instanceof TrialError) && !unknown.stack.includes('invite-123'));
+});
+
+test('một điện thoại nối hai đường thì tự chọn, hai điện thoại khác nhau thì hỏi lại', () => {
+  const wifi = '192.168.0.9:40513', found = 'adb-A1-x (2)._adb-tls-connect._tcp';
+  const pick = (rows, serial = () => 'A1') => pickPhone((...args) => Buffer.from(args[0] === 'devices'
+    ? ['List of devices attached', ...rows.map(row => row.join('\t')), '', ''].join('\r\n') : serial(args[1]) + '\r\n'));
+  assert.equal(pick([]), undefined);
+  assert.equal(pick([[wifi, 'device']]), undefined);
+  assert.equal(pick([[found, 'device'], [wifi, 'device']]), found);
+  assert.equal(pick([[wifi, 'device'], ['A1', 'device']]), 'A1');
+  assert.equal(pick([['192.168.0.9:38353', 'offline'], [wifi, 'device']]), wifi);
+  assert.throws(() => pick([[wifi, 'device'], ['B2', 'device']], name => name), /nhiều điện thoại/);
 });
 
 test('máy chặn monkey thì mở game bằng am start, không mở được thì báo lại', () => {
