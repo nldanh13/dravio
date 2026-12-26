@@ -16,6 +16,10 @@ func _ready() -> void:
 				printerr("P1 viewport does not match ", target)
 				get_tree().quit(1)
 				return
+	# Lượt chơi kiểm rồng ngáp và bật rồi tắt tương phản cao. Máy chạy thử có thể
+	# yêu cầu giảm chuyển động hoặc đã bật tương phản cao ngay từ đầu.
+	Settings.reduced_motion = false
+	Settings.set_high_contrast(false)
 	await super()
 
 
