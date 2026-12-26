@@ -2,6 +2,8 @@ extends Node
 ## Autoload `Settings`: tùy chọn trên máy này. Không có dữ liệu chơi ở đây.
 
 signal changed
+## Chỉ cập nhật dáng và lịch đi lại khi người chơi bật hoặc tắt giảm chuyển động.
+signal reduced_motion_changed
 ## Cỡ chữ đổi: thứ đang hiện phải dựng lại vì chữ chiếm chỗ khác.
 signal text_scaled
 
@@ -14,7 +16,11 @@ var sfx_volume: float = 0.8
 var voice_volume: float = 0.8
 var mute_all: bool = false
 var vibration: bool = true
-var reduced_motion: bool = false
+var reduced_motion: bool = false:
+	set(value):
+		if reduced_motion != value:
+			reduced_motion = value
+			reduced_motion_changed.emit()
 ## [Contrast] đổi theme theo tùy chọn này.
 var high_contrast: bool = false
 ## Thêm hoa văn cho thanh chỉ số và tránh cặp đỏ với xanh lá.

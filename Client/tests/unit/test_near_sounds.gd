@@ -30,6 +30,41 @@ func test_each_step_sounds_once() -> void:
 	check(NearSounds.passed([0.05], 0.98, 0.1), "a beat just after the loop point")
 
 
+func test_restarting_a_pet_does_not_sound_the_skipped_stroke() -> void:
+	var reduced := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var herd: Dictionary[String, DragonView] = {}
+	var paths := IslandPaths.new()
+	var people := IslandPeople.new(paths, herd)
+	Settings.add_child(people)
+	var camera := IslandCamera.new()
+	people.add_child(camera)
+	camera.restore(Vector3(32, -32, IslandCamera.NEAR_DISTANCE))
+	var leader := PersonView.new(PersonModel.Look.LEADER_M, paths, IslandCamera.CENTER)
+	people.add_child(leader)
+	var near := NearSounds.new(camera, herd, people)
+	people.add_child(near)
+	var heard: PackedStringArray = []
+	near.heard.connect(func(sound: String) -> void: heard.append(sound))
+	leader.model.play(&"pet")
+	leader.model.clips().advance(0.8)
+	near._follow(leader)
+	# Đổi sang con thứ hai trước nhịp vuốt cuối của con thứ nhất.
+	leader.model.play(&"pet")
+	leader.model.clips().advance(0.1)
+	near._follow(leader)
+	check(heard.is_empty(), "no stroke at the restart")
+	leader.model.clips().advance(0.45)
+	near._follow(leader)
+	equal(heard, PackedStringArray(["stroke"]), "one stroke when the hand reaches the new dragon")
+	leader.model.clips().advance(0.65)
+	near._follow(leader)
+	equal(heard.size(), 2, "keep the second stroke of the new gesture")
+	near._silence()
+	people.free()
+	Settings.reduced_motion = reduced
+
+
 func test_beats_belong_to_real_clips() -> void:
 	for clip: StringName in NearSounds.BEATS:
 		var known: bool = PersonModel.LENGTHS.has(clip)
@@ -107,6 +142,9 @@ func test_near_steps_stop_between_listener_updates() -> void:
 	equal(heard.size(), 1, "steps return on the island")
 	heard.clear()
 	Settings.reduced_motion = true
+	check(not player.is_playing(), "reduced motion stops the walk immediately")
+	# Giả lập một bước trễ để kiểm tra cả bộ nghe, dù hình đã dừng.
+	player.play(&"walk", 0.0)
 	step.call(0.3)
 	check(heard.is_empty(), "reduced motion takes effect on this frame")
 	check(near._parts.is_empty() and near._clips.is_empty(), "no stale beat after muting")

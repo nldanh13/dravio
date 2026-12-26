@@ -44,6 +44,33 @@ func test_clips_join_without_a_jump() -> void:
 				check(first[i].distance_to(stand[i]) < 0.5, "%s does not start standing at %d" % [clip, i])
 
 
+func test_repeated_gestures_start_over_but_steps_keep_their_phase() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var leader := PersonModel.new(PersonModel.Look.LEADER_F)
+	Settings.add_child(leader)
+	var player := leader.clips()
+	# Còn nửa giây ở lần vuốt trước. Sau 0,8 giây, thủ lĩnh phải đang vuốt
+	# con thứ hai, không phải đã về dáng nghỉ của lần vuốt đầu.
+	for clip: StringName in [&"pet", &"wave", &"cheer", &"point", &"talk"]:
+		leader.play(clip)
+		player.advance(PersonModel.LENGTHS[clip] - 0.5)
+		leader.play(clip)
+		player.advance(0.8)
+		equal(player.current_animation, String(clip), "repeat " + clip)
+		check(is_equal_approx(player.current_animation_position, 0.8), "new gesture time " + clip)
+		player.advance(PersonModel.LENGTHS[clip])
+		equal(player.current_animation, "idle", "return to rest after " + clip)
+	for loop: StringName in [&"walk", &"carry", &"hammer"]:
+		leader.play(loop)
+		player.advance(0.3)
+		leader.play(loop)
+		player.advance(0.1)
+		check(is_equal_approx(player.current_animation_position, 0.4), "keep the phase of " + loop)
+	leader.free()
+	Settings.reduced_motion = before
+
+
 func test_workplaces_stay_on_the_plot() -> void:
 	var paths: IslandPaths = IslandPaths.new()
 	paths._footprints["b0"] = Rect2i(10, 20, 3, 3)
@@ -74,6 +101,44 @@ func test_every_outfit_changes_the_leader() -> void:
 			var dyed: StandardMaterial3D = body.material_override
 			check(dyed != null and dyed.albedo_texture != null or person.get_node("Skeleton").get_child_count() > 1, id + " looks like everyday clothes")
 			person.free()
+
+
+func test_reducing_motion_finishes_an_island_trip_once() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var start := RoadView.middle(Vector2i(30, 32))
+	var arrivals: PackedStringArray = []
+	var actor := PersonView.new(PersonModel.Look.BUILDER, paths, start)
+	Settings.add_child(actor)
+	# Đích thứ hai không có đường đi. Đích cuối phải rẽ, bật giảm chuyển động
+	# ngay khi giao việc, trước cả khung hình đầu của chuyến đi.
+	var bend := RoadView.middle(Vector2i(21, 28))
+	for goal: Vector3 in [start + Vector3.RIGHT * 5, RoadView.middle(Vector2i.ZERO), bend]:
+		actor.position = start
+		var arrived := func() -> void:
+			arrivals.append("work")
+			actor.model.rest = &"hammer"
+		actor.travel(goal, arrived, true, true)
+		check(actor.is_walking(), "a trip has started")
+		if goal != bend:
+			actor._walk.custom_step(0.12)
+		# Màn Cài đặt đang che đảo.
+		actor.process_mode = Node.PROCESS_MODE_DISABLED
+		Settings.reduced_motion = true
+		check(not actor.is_walking() and actor.position.is_equal_approx(goal), "arrive without sliding")
+		check(actor.model.scale.is_equal_approx(PersonView.SIZE), "restore full size")
+		check(actor.model._load == null and actor.model.rest == &"hammer", "drop the wood and start work")
+		actor.process_mode = Node.PROCESS_MODE_INHERIT
+		Settings.reduced_motion = false
+		equal(arrivals.size(), 1, "finish each trip only once")
+		arrivals.clear()
+	actor.face(1.5)
+	Settings.reduced_motion = true
+	check(is_zero_approx(angle_difference(actor.rotation.y, 1.5)), "finish the current turn")
+	actor.free()
+	Settings.reduced_motion = before
 
 
 func test_wood_is_put_down() -> void:

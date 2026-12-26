@@ -517,6 +517,259 @@ func test_a_scheduled_yawn_and_a_walk_wait_for_feeding() -> void:
 	Settings.reduced_motion = before
 
 
+func test_growth_finishes_before_a_scheduled_walk_home() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var dragon := _dragon("growing")
+	dragon.energy = 100
+	var view := DragonView.new(dragon, RoadView.middle(Vector2i(32, 32)), paths, {} as Dictionary[String, DragonView])
+	view.roaming = true
+	Settings.add_child(view)
+	view.position = view.home + Vector3.RIGHT * DragonView.WANDER * 2
+	view.model().rest = &"idle"
+	dragon.age = DragonState.Age.JUVENILE
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	view.clips().advance(0.35)
+	# Hết giờ nghỉ cũ giữa cú nhảy mừng lớn lên.
+	view._rest.stop()
+	view._next()
+	equal(_clip(view), "happy", "keep celebrating the new age")
+	check(not view.can_gesture(&"yawn"), "a dusk gesture must not interrupt growth")
+	check(not view._is_walking(), "stay in place until the jump ends")
+	var remaining := view.model().duration(&"happy") - 0.35
+	check(is_equal_approx(view._rest.time_left, remaining), "wait only for the rest of the jump")
+	view.clips().advance(remaining + 0.01)
+	check(view.can_gesture(&"yawn"), "free to react again after the jump")
+	view._rest.stop()
+	view._next()
+	check(view._is_walking(), "walk home after celebrating")
+	view.free()
+	Settings.reduced_motion = before
+
+
+func test_new_look_keeps_the_same_trip_and_growth_stops_the_feet() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var dragon := _dragon("walking")
+	dragon.energy = 100
+	var view := DragonView.new(dragon, RoadView.middle(Vector2i(32, 32)), paths, {} as Dictionary[String, DragonView])
+	Settings.add_child(view)
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	var goal := view.home + Vector3.RIGHT * 5.0
+	var arrivals: PackedStringArray = []
+	view._go(PackedVector3Array([goal]), 0.8, func() -> void: arrivals.append("home"))
+	var trip := view._walk
+	# Đi qua cả đoạn chuyển từ đứng sang bước như khi chạy ở 60 hình/giây.
+	for frame: int in 30:
+		trip.custom_step(1.0 / 60.0)
+		view.clips().advance(1.0 / 60.0)
+	var cadence := view.clips().get_playing_speed()
+	# Cùng vận tốc trên đảo, bước chân ngắn cần phát clip nhanh hơn.
+	var adjusted := cadence * 1.1
+	view.model().play(&"walk", adjusted)
+	var phase := view.clips().current_animation_position
+	var old_rig: Skeleton3D = view.model().find_child("Skeleton", true, false)
+	dragon.known_genes["base_color"] = "palette_b"
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	equal(_clip(view), "walk", "keep walking after revealing a colour")
+	check(is_equal_approx(view.clips().current_animation_position, phase), "same foot on the ground")
+	check(is_equal_approx(view.clips().get_playing_speed(), adjusted), "keep the adjusted stride after a colour change")
+	var rig: Skeleton3D = view.model().find_child("Skeleton", true, false)
+	for bone: int in rig.get_bone_count():
+		check(old_rig.get_bone_pose_rotation(bone).angle_to(rig.get_bone_pose_rotation(bone)) < 0.002, rig.get_bone_name(bone))
+	view.clips().advance(0.1)
+	var expected := fposmod(phase + adjusted * 0.1, view.clips().current_animation_length)
+	check(is_equal_approx(view.clips().current_animation_position, expected), "same stride on the next frames")
+	dragon.age = DragonState.Age.JUVENILE
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	equal(_clip(view), "happy", "celebrate growing up")
+	check(not trip.is_running() and view._is_walking(), "stand still but keep the trip")
+	check(is_equal_approx(view._rest.time_left, view.model().duration(&"happy")), "resume at the end of the celebration")
+	view.clips().advance(view.model().duration(&"happy") + 0.1)
+	view._rest.stop()
+	view._next()
+	check(view._walk == trip and trip.is_running(), "resume the original trip")
+	equal(_clip(view), "walk", "no sliding after the celebration")
+	check(is_equal_approx(view.clips().get_playing_speed(), cadence), "use the normal stride for this trip after growth")
+	trip.custom_step(8.0)
+	equal(view.position, goal, "reach the same destination")
+	equal(arrivals.size(), 1, "arrive exactly once")
+	# Lộ gen khi còn chờ đi theo đàn, rồi bật Giảm chuyển động lúc nhảy mừng.
+	view._go(PackedVector3Array([view.home]), 0.8, func() -> void: arrivals.append("again"), 0.5)
+	dragon.known_genes["base_color"] = "palette_a"
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	check(not _clip(view).begins_with("walk"), "wait for the group before stepping out")
+	view._walk.custom_step(0.7)
+	dragon.age = DragonState.Age.ADULT
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	Settings.reduced_motion = true
+	check(not view._is_walking() and view._rest.is_stopped(), "cancel the paused trip")
+	check(view.position.is_equal_approx(view.home) and not view.clips().is_playing(), "rest at home")
+	equal(arrivals.size(), 1, "a cancelled trip cannot call back later")
+	view.free()
+	Settings.reduced_motion = before
+
+
+func test_growth_on_the_same_update_as_a_reroute_keeps_the_jump() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var island := IslandState.new()
+	var paths := IslandPaths.new()
+	paths.refresh(island)
+	var dragon := _dragon("rerouted")
+	dragon.energy = 100
+	var view := DragonView.new(dragon, RoadView.middle(Vector2i(25, 28)), paths, {} as Dictionary[String, DragonView])
+	view.roaming = true
+	Settings.add_child(view)
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	view.position = view.home + Vector3.FORWARD * 9.0
+	view._travel(view.home, view._arrive)
+	view._walk.custom_step(0.3)
+	view.clips().advance(0.3)
+	var spot := view.position
+
+	# IslandScene tính lại đường trước khi thay hình, cả hai cùng một bản đảo.
+	island.roads[Vector2i(25, 32)] = 1
+	check(paths.refresh(island), "a new road changes the route")
+	view.reroute()
+	var trip := view._walk
+	dragon.age = DragonState.Age.JUVENILE
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	trip.custom_step(1.0 / 60.0)
+	equal(_clip(view), "happy", "a new route cannot interrupt the first frame of growth")
+	equal(view.position, spot, "stay in place through the jump")
+	check(not trip.is_running() and view._is_walking(), "keep the new route paused")
+	view.clips().advance(view.model().duration(&"happy") + 0.01)
+	view._rest.stop()
+	view._next()
+	check(view._walk == trip and trip.is_running(), "resume the same route")
+	equal(_clip(view), "walk", "walk after growth")
+	trip.custom_step(30.0)
+	equal(view.position, view.home, "reach home")
+
+	# Lệnh giao việc được ưu tiên ngay cả khi đang mừng.
+	dragon.age = DragonState.Age.ADULT
+	view.refresh(dragon, MoodRules.Mood.WORKING, "farm", spot)
+	view._walk.custom_step(0.2)
+	equal(_clip(view), "walk", "work starts without waiting for the jump")
+	check(view.position != view.home, "leave for the assigned post")
+	view.free()
+	Settings.reduced_motion = before
+
+
+func test_growth_while_waiting_for_a_parent_finishes_before_the_first_step() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var dragon := _dragon("following")
+	var child := DragonView.new(dragon, RoadView.middle(Vector2i(32, 32)), paths, {} as Dictionary[String, DragonView])
+	Settings.add_child(child)
+	var goal := child.home + Vector3.RIGHT * 3.0
+	var arrivals: PackedStringArray = []
+	child._go(PackedVector3Array([goal]), 0.8, func() -> void: arrivals.append("child"), 0.5)
+	child._gait = &"walk_young"
+	var trip := child._walk
+	trip.custom_step(0.2)
+	dragon.age = DragonState.Age.JUVENILE
+	child.refresh(dragon, MoodRules.Mood.FREE)
+	child.clips().advance(0.4)
+	trip.custom_step(0.4)
+	equal(_clip(child), "happy", "the first step cannot interrupt growth")
+	equal(child.position, child.home, "no sliding during the jump")
+	check(not trip.is_running() and child._is_walking(), "keep the route while growing")
+	var remaining := child.model().duration(&"happy") - 0.4
+	check(is_equal_approx(child._rest.time_left, remaining), "only wait for the rest of the jump")
+	child.clips().advance(remaining + 0.01)
+	child._rest.stop()
+	child._next()
+	check(trip.is_running(), "resume the same route")
+	trip.custom_step(0.5)
+	equal(_clip(child), "walk_young", "use the family gait after the jump")
+	check(is_equal_approx(child.position.distance_to(child.home), 0.4), "the child covers half a second at the family pace")
+	var cadence := child.clips().get_playing_speed()
+	trip.custom_step(5.0)
+	equal(child.position, goal, "reach the original destination")
+	equal(arrivals.size(), 1, "arrive only once")
+	child._go(PackedVector3Array([child.home]), 0.8, child._arrive)
+	child._gait = &"walk_young"
+	child._walk.custom_step(0.1)
+	check(is_equal_approx(child.clips().get_playing_speed(), cadence), "same cadence with or without waiting")
+	child.free()
+	Settings.reduced_motion = before
+
+
+func test_reduced_motion_finishes_the_turn_and_growth_while_the_island_is_paused() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var dragon := _dragon("growing")
+	var view := DragonView.new(dragon, RoadView.middle(Vector2i(32, 32)), paths, {} as Dictionary[String, DragonView])
+	Settings.add_child(view)
+	view._turn_to(-PI / 2)
+	var old_turn := view._turn
+	view.be_petted(view.position + Vector3.RIGHT)
+	check(not old_turn.is_running(), "only the latest turn can move the dragon")
+	dragon.age = DragonState.Age.JUVENILE
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	# Mở Cài đặt ngay khi rồng đang quay về phía thủ lĩnh và lớn lên.
+	view._turn.custom_step(0.08)
+	view._growth.custom_step(0.08)
+	view.process_mode = Node.PROCESS_MODE_DISABLED
+	Settings.changed.emit()
+	check(not view.model().scale.is_equal_approx(Vector3.ONE), "other settings keep the growth animation")
+	check(not is_zero_approx(angle_difference(view.rotation.y, PI / 2)), "the turn is still underway")
+	Settings.reduced_motion = true
+	check(view.model().scale.is_equal_approx(Vector3.ONE), "use the final age size before the island resumes")
+	check(is_zero_approx(angle_difference(view.rotation.y, PI / 2)), "finish turning towards the leader")
+	check(not view._turn.is_running() and not view._growth.is_running(), "no motion left behind the screen")
+	view.process_mode = Node.PROCESS_MODE_INHERIT
+	dragon.age = DragonState.Age.ADULT
+	view.refresh(dragon, MoodRules.Mood.FREE)
+	check(view.model().scale.is_equal_approx(Vector3.ONE), "the next age stays at full size")
+	view.free()
+	Settings.reduced_motion = before
+
+
+func test_settings_do_not_send_the_herd_walking_or_cut_short_a_greeting() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var herd: Dictionary[String, DragonView] = {}
+	var view := DragonView.new(_dragon("one"), RoadView.middle(Vector2i(32, 32)), paths, herd)
+	herd["one"] = view
+	view.roaming = true
+	Settings.add_child(view)
+	# Hết giờ nghỉ thì rồng ở xa sẽ đi về. Đổi âm lượng không được kết thúc giờ nghỉ.
+	view.position = view.home + Vector3.RIGHT * DragonView.WANDER * 2
+	view.gesture(&"yawn")
+	var remaining := view._rest.time_left
+	var leader := PersonModel.new(PersonModel.Look.LEADER_F)
+	Settings.add_child(leader)
+	leader.play(&"wave")
+	leader.clips().advance(0.2)
+	Settings.reduced_motion = false
+	Settings.changed.emit()
+	check(not view._is_walking(), "do not send a yawning dragon home")
+	equal(view._rest.time_left, remaining, "keep the scheduled break")
+	equal(leader.clips().current_animation, "wave", "finish the greeting")
+	check(is_equal_approx(leader.clips().current_animation_position, 0.2), "keep the wave in step")
+	Settings.reduced_motion = true
+	Settings.changed.emit()
+	check(view.position.is_equal_approx(view.home), "return home without walking on reduced motion")
+	check(not leader.clips().is_playing() and not view.clips().is_playing(), "pause both models")
+	leader.free()
+	view.free()
+	Settings.reduced_motion = before
+	Settings.changed.emit()
+
+
 func test_leader_arriving_during_a_yawn_waits_for_idle() -> void:
 	var before := Settings.reduced_motion
 	Settings.reduced_motion = false

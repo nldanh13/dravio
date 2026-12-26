@@ -37,7 +37,7 @@ func _init(paths: IslandPaths, dragons: Dictionary[String, DragonView]) -> void:
 func _ready() -> void:
 	_rest.one_shot = true
 	_rest.timeout.connect(_stroll)
-	Settings.changed.connect(_stroll)
+	Settings.reduced_motion_changed.connect(_stroll)
 
 
 ## Gọi sau khi [IslandPaths] đã theo đảo mới. [param moved] khi có gì đổi chỗ.

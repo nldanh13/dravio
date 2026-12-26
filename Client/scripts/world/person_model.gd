@@ -86,13 +86,17 @@ func _init(look: Look, outfit: String = "") -> void:
 
 func _ready() -> void:
 	_player.animation_finished.connect(func(_clip: StringName) -> void: _settle())
-	Settings.changed.connect(_settle)
+	Settings.reduced_motion_changed.connect(_settle)
 	_settle()
 
 
 ## Diễn một lần rồi về dáng [member rest], hoặc lặp nếu là clip lặp.
 func play(clip: StringName, pace: float = 1.0) -> void:
 	if not Settings.reduced_motion:
+		# play() cùng tên sẽ nối tiếp thời gian cũ. Mỗi lần vuốt, chào hay
+		# ăn mừng cần đủ một cử chỉ, còn bước chân và nhịp búa phải liền mạch.
+		if not LOOPS.has(clip) and _player.current_animation == clip:
+			_player.seek(0.0)
 		_player.play(clip, -1, pace)
 
 
@@ -135,11 +139,13 @@ func is_acting() -> bool:
 
 
 func _settle() -> void:
-	_player.play(rest)
 	if Settings.reduced_motion:
+		# Chuyển hẳn sang dáng nghỉ trước khi dừng, kể cả khi đang vẫy tay.
+		_player.play(rest, 0.0)
 		_player.seek(0.0, true)
 		_player.pause()
 	else:
+		_player.play(rest)
 		# Hai thợ cạnh nhau không gõ cùng một nhịp.
 		_player.seek(randf() * LENGTHS[rest])
 

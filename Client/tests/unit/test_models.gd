@@ -42,6 +42,109 @@ func test_every_species_has_its_own_moving_model() -> void:
 		model.free()
 
 
+func test_repeated_dragon_actions_start_a_new_clip_but_keep_walk_and_defeat() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var dragon := DragonModel.new("DRG_001")
+	Settings.add_child(dragon)
+	var player: AnimationPlayer = dragon.find_child("Clips", true, false)
+	dragon.rest = &"work"
+	for clip: StringName in [&"happy", &"eat", &"attack", &"hit"]:
+		dragon.play(clip)
+		var length := dragon.duration(clip)
+		player.advance(length * 0.8)
+		dragon.play(clip, 2.0)
+		var beat := 0.5 if clip == &"attack" else length * 0.5
+		player.advance(beat / 2.0)
+		equal(player.current_animation, String(clip), "repeat %s before returning to rest" % clip)
+		check(is_equal_approx(player.current_animation_position, beat), "new %s uses the new rate" % clip)
+		player.advance(length)
+		equal(player.current_animation, "work", "resume the chosen rest after %s" % clip)
+
+	dragon.play(&"walk")
+	player.advance(0.2)
+	dragon.play(&"walk", 1.5)
+	player.advance(0.1)
+	check(is_equal_approx(player.current_animation_position, 0.35), "keep the step when changing speed")
+	dragon.play(&"defeat")
+	player.advance(0.3)
+	dragon.play(&"defeat")
+	player.advance(0.1)
+	check(is_equal_approx(player.current_animation_position, 0.4), "do not restart the fall")
+	dragon.free()
+	Settings.reduced_motion = before
+	Settings.changed.emit()
+
+
+func test_settings_keep_the_dragon_in_step_until_motion_is_reduced() -> void:
+	var before: bool = Settings.reduced_motion
+	Settings.reduced_motion = false
+	var dragon := DragonModel.new("DRG_001")
+	Settings.add_child(dragon)
+	var player: AnimationPlayer = dragon.find_child("Clips", true, false)
+	dragon.play(&"attack", 2.0)
+	player.advance(0.1)
+	dragon.rest = &"work"
+	# Đổi tốc độ xem trận và kéo âm lượng đều phát changed.
+	Settings.changed.emit()
+	equal(player.current_animation, "attack", "keep the strike")
+	player.advance(0.15)
+	check(is_equal_approx(player.current_animation_position, 0.5), "reach contact at the original rate")
+	player.advance(dragon.duration(&"attack"))
+	equal(player.current_animation, "work", "keep the queued pose")
+
+	dragon.play(&"walk", 1.4)
+	player.advance(0.1)
+	Settings.changed.emit()
+	equal(player.current_animation, "walk", "keep walking while the island moves the dragon")
+	check(is_equal_approx(player.current_animation_position, 0.14), "keep the step phase")
+	Settings.reduced_motion = true
+	Settings.changed.emit()
+	check(not player.is_playing(), "freeze on reduced motion")
+	Settings.reduced_motion = false
+	Settings.changed.emit()
+	equal(player.current_animation, "work", "resume the rest pose")
+	dragon.free()
+	Settings.reduced_motion = before
+	Settings.changed.emit()
+
+
+func test_reduced_motion_uses_the_rest_pose_even_mid_blend() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = true
+	var dragon := DragonModel.new("DRG_001", DragonState.Age.BABY)
+	var leader := PersonModel.new(PersonModel.Look.LEADER_F)
+	Settings.add_child(dragon)
+	Settings.add_child(leader)
+	var bones: Skeleton3D = dragon.find_child("Skeleton", true, false)
+	var joints: Skeleton3D = leader.get_node("Skeleton")
+	var pose := _pose(bones)
+	var standing := _pose(joints)
+	# Ngắt ngay khi đang pha hai dáng và khi cử chỉ đã hiện rõ.
+	for seconds: float in [0.05, 0.4]:
+		Settings.reduced_motion = false
+		dragon.play(&"happy")
+		leader.play(&"wave")
+		dragon._player.advance(seconds)
+		leader.clips().advance(seconds)
+		Settings.reduced_motion = true
+		check(not dragon._player.is_playing() and not leader.clips().is_playing(), "stop both gestures")
+		for i in pose.size():
+			check(bones.get_bone_pose(i).is_equal_approx(pose[i]), "dragon at rest: " + bones.get_bone_name(i))
+		for i in standing.size():
+			check(joints.get_bone_pose(i).is_equal_approx(standing[i]), "leader at rest: " + joints.get_bone_name(i))
+	dragon.free()
+	leader.free()
+	Settings.reduced_motion = before
+
+
+func _pose(skeleton: Skeleton3D) -> Array[Transform3D]:
+	var pose: Array[Transform3D] = []
+	for i in skeleton.get_bone_count():
+		pose.append(skeleton.get_bone_pose(i))
+	return pose
+
+
 func test_dragons_grow_with_age() -> void:
 	var baby: DragonModel = DragonModel.new("DRG_001", DragonState.Age.BABY)
 	var adult: DragonModel = DragonModel.new("DRG_001", DragonState.Age.ADULT)
