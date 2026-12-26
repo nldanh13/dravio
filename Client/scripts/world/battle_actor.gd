@@ -51,13 +51,21 @@ static func dragon(portrait: BattleState.Portrait, form: String = "", genes: Dic
 
 ## Chừa tầm quét một lần khi vào trận để camera không chạy theo từng nhịp.
 func _allow_idle_motion(body: MeshInstance3D, family: String) -> void:
+	var skeleton := body.get_parent() as Skeleton3D
+	# Sân chưa vào cây. Dùng độ dài từ khớp sừng đến đỉnh như khi căn ảnh chân dung.
+	var horns := skeleton.find_bone("horns")
+	if body.has_meta("hand_painted") and horns >= 0:
+		var top := body.mesh.get_aabb().end.y
+		var length := maxf(0.0, top - skeleton.get_bone_global_rest(horns).origin.y)
+		var growth := maxf(0.0, skeleton.get_bone_pose_scale(horns).y - 1.0)
+		if top > 0:
+			body_bounds = body_bounds.expand(body_bounds.end + Vector3.UP * height * growth * length / top)
 	if family == "FAM_006":
 		# Đuôi Hải long quét sang trái thêm tới 26% chiều cao trong idle.
 		body_bounds = body_bounds.expand(body_bounds.position + Vector3.LEFT * height * 0.28)
 	elif family == "FAM_002" or family == "FAM_005":
 		# Vũ long vượt mép trên khoảng 4% chiều cao ở giữa nhịp.
 		# Hộp bao của lưới gốc chưa tính phần cánh dài thêm do tỷ lệ xương.
-		var skeleton := body.get_parent() as Skeleton3D
 		var span := 1.0
 		for joint: String in ["wing_l_upper", "wing_r_upper"]:
 			var wing := skeleton.find_bone(joint)

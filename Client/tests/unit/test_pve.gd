@@ -103,12 +103,12 @@ func test_discarding_battle_screens_releases_their_nodes() -> void:
 	equal(Node.get_orphan_node_ids().size(), before, "discarded battle screens must not leave orphan nodes")
 
 
-func _mount_battle(host: SubViewport) -> BattleScreen:
+func _mount_battle(host: SubViewport, battle: BattleState = null) -> BattleScreen:
 	host.size = Vector2i(1280, 720)
 	host.own_world_3d = true
 	Session.add_child(host)
 	var screen := BattleScreen.new()
-	screen._battle = IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).receipt.battle
+	screen._battle = battle if battle != null else IslandCodec.decode_reply(FileAccess.get_file_as_bytes(FIXTURE), 0).receipt.battle
 	var paused := AudioManager.effects_paused()
 	var pending := AudioManager._pending_music
 	AudioManager.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
@@ -299,7 +299,7 @@ func test_camera_fits_adult_dragons_between_the_cutout_and_health_cards() -> voi
 	_check_adult_team(["DRG_006", "DRG_007", "DRG_008", "DRG_009", "DRG_010"])
 
 
-func _check_adult_team(team: Array[String]) -> void:
+func _adult_team(team: Array[String]) -> BattleState:
 	var battle := _team_battle()
 	battle.team = team
 	for slot: int in battle.team.size():
@@ -310,6 +310,58 @@ func _check_adult_team(team: Array[String]) -> void:
 		portrait.age = DragonState.Age.ADULT
 		portrait.slot = slot
 		battle.portraits[id] = portrait
+	return battle
+
+
+func test_health_bars_clear_crests_and_wings_at_rest() -> void:
+	var motion := Settings.reduced_motion
+	Settings.reduced_motion = true
+	var battle := _adult_team(["DRG_021", "DRG_008", "DRG_023", "DRG_001", "DRG_025"])
+	battle.stage_id = "PVE_001"
+	battle.enemy_maxima = [100]
+	var host := SubViewport.new()
+	var screen := _mount_battle(host, battle)
+	screen._frame()
+	for slot: int in battle.team.size():
+		var bar := screen._bars[slot]
+		var sign := bar.get_child(-1) as TextureRect
+		var area := bar.get_rect().merge(sign.get_global_rect())
+		check(area.position.y >= screen._controls.position.y + BattleScreen.HUD_TOP - 0.5, "health below header")
+		var dragon := screen._arena.actors[slot]._dragon
+		var body := dragon.find_child("Body", true, false) as MeshInstance3D
+		dragon._player.play(&"idle", 0.0)
+		var below := Rect2(0, area.end.y + 1.0, host.size.x, host.size.y)
+		for phase: float in [0.0, 0.5]:
+			dragon._player.seek(phase * dragon._player.current_animation_length, true)
+			check(_fits_idle(screen._arena.camera, body, below), "%s idle %.1f hits its HP bar" % [battle.team[slot], phase])
+	host.free()
+	Settings.reduced_motion = motion
+
+
+func test_health_bars_leave_the_next_dragons_face_visible() -> void:
+	var motion := Settings.reduced_motion
+	Settings.reduced_motion = true
+	var battle := _adult_team(["DRG_006", "DRG_007", "DRG_008", "DRG_009", "DRG_010"])
+	battle.stage_id = "PVE_001"
+	battle.enemy_maxima = [100]
+	var host := SubViewport.new()
+	var screen := _mount_battle(host, battle)
+	screen._frame()
+	for slot: int in battle.team.size():
+		var bar := screen._bars[slot]
+		var sign := bar.get_child(-1) as TextureRect
+		var area := bar.get_rect().merge(sign.get_global_rect())
+		for other: int in battle.team.size():
+			if other == slot:
+				continue
+			var face := screen._on_screen(screen._arena.actors[other].mouth())
+			check(not area.grow(14).has_point(face), "bar %d covers dragon %d" % [slot, other])
+	host.free()
+	Settings.reduced_motion = motion
+
+
+func _check_adult_team(team: Array[String]) -> void:
+	var battle := _adult_team(team)
 	var host := SubViewport.new()
 	host.size = Vector2i(1280, 720)
 	host.own_world_3d = true

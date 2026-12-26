@@ -16,6 +16,10 @@ const NAME_SECONDS: float = 2.0
 const HUD_TOP: float = 92.0
 const HUD_BOTTOM: float = 96.0
 const SIDE_MARGIN: float = 24.0
+const SIGN_SIZE: int = 28
+const SIGN_OFFSET := Vector2(-16, -7)
+const BAR_GAP: float = 4.0
+const FACE_MARGIN: float = 28.0
 ## Các chỗ thử lần lượt cho một số nổi, tính từ giữa thân, tới khi không đè số khác.
 const NOTE_SPOTS: Array[Vector2] = [
 	Vector2(0, 8), Vector2(64, -4), Vector2(-64, -4), Vector2(0, -44), Vector2(0, 54), Vector2(76, -50), Vector2(-76, -50), Vector2(76, 44), Vector2(-76, 44),
@@ -40,6 +44,7 @@ var _landed: int = 0
 var _ending: Tween
 var _overlay: Control
 var _bars: Array[HealthBar] = []
+var _bar_offsets: PackedFloat32Array = []
 var _cards: Array[HealthBar] = []
 var _tags: Dictionary[int, Label] = {}
 var _notes: Array[BattleNote] = []
@@ -242,16 +247,18 @@ func _build() -> void:
 	UiKit.fill(_overlay)
 	add_child(_overlay)
 	_bars.clear()
+	_bar_offsets.clear()
 	_tags.clear()
 	_notes.clear()
 	for unit: int in _replay.hp.size():
 		var bar: HealthBar = HealthBar.new(Vector2(104, 15), unit >= _replay.team_size)
 		# Dấu nguyên tố ở đầu thanh, để biết ai khắc ai mà không phải nhớ hình.
-		var sign: TextureRect = UiKit.image(Art.element(_arena.actors[unit].element), 28)
+		var sign: TextureRect = UiKit.image(Art.element(_arena.actors[unit].element), SIGN_SIZE)
 		bar.add_child(sign)
-		sign.position = Vector2(-16, -7)
+		sign.position = SIGN_OFFSET
 		_overlay.add_child(bar)
 		_bars.append(bar)
+		_bar_offsets.append(0.0)
 	_controls = SafeArea.new()
 	UiKit.fill(_controls)
 	_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -375,16 +382,55 @@ func _mark_down(unit: int, down: bool) -> void:
 func _frame() -> void:
 	if _result != null or size.x <= 0.0 or size.y <= 0.0:
 		return
-	var free := _controls.get_rect().grow_individual(-SIDE_MARGIN, -HUD_TOP, -SIDE_MARGIN, -HUD_BOTTOM)
+	# Chừa chỗ cho cả biểu tượng nhô lên trên và chiều cao thật của thanh theo theme.
+	var band := float(SIGN_SIZE)
+	for bar: HealthBar in _bars:
+		band = maxf(band, bar.size.y - SIGN_OFFSET.y)
+	var free := _controls.get_rect().grow_individual(-SIDE_MARGIN, -HUD_TOP - band - BAR_GAP, -SIDE_MARGIN, -HUD_BOTTOM)
 	if not free.has_area():
 		return
 	_arena.frame(size.x / size.y, Rect2(free.position / size, free.size / size))
+	_place_bars()
 	_follow()
+
+
+## Chỉ dời ngang khi thanh che mặt đồng đội hàng sau. Giữ độ lệch giữa các lần
+## đổi khung, để thanh không nhảy qua lại khi rồng lao tới hay hít thở.
+func _place_bars() -> void:
+	var safe := _controls.get_rect()
+	_bar_offsets.fill(0.0)
+	for unit: int in _replay.team_size:
+		var at := _above(unit)
+		var origin := at.x
+		var half := _bars[unit].size.x * 0.5
+		var left := half - SIGN_OFFSET.x
+		var bottom := maxf(_bars[unit].size.y, SIGN_SIZE + SIGN_OFFSET.y)
+		for other: int in _replay.team_size:
+			var ally := _arena.actors[other]
+			if ally.position.z >= _arena.actors[unit].position.z:
+				continue
+			var face := _on_screen(ally.mouth())
+			if face.y < at.y + SIGN_OFFSET.y - FACE_MARGIN or face.y > at.y + bottom + FACE_MARGIN:
+				continue
+			if face.x < origin:
+				at.x = maxf(at.x, face.x + FACE_MARGIN + left)
+			else:
+				# Mắt nằm phía sau đầu mõm, nhất là Vũ long có mào dài.
+				var cheek := _on_screen(ally.center().lerp(ally.mouth(), 0.5))
+				at.x = minf(at.x, cheek.x - FACE_MARGIN - half)
+		at.x = clampf(at.x, origin - half, origin + left)
+		_bar_offsets[unit] = clampf(at.x, safe.position.x + left, safe.end.x - half) - origin
 
 
 func _above(unit: int) -> Vector2:
 	var actor: BattleActor = _arena.actors[unit]
-	return _on_screen(actor.ground() + Vector3(0, actor.height + 0.25, 0))
+	# Camera nhìn xuống dọc -Z. Đỉnh phía xa của hộp bao có thể cao hơn đầu trên ảnh.
+	var bounds := Transform3D(actor.basis, Vector3.ZERO) * actor.body_bounds
+	var at := _on_screen(actor.ground() + Vector3(0, bounds.end.y, bounds.position.z))
+	at.x += _bar_offsets[unit]
+	var bottom := maxf(_bars[unit].size.y, SIGN_SIZE + SIGN_OFFSET.y)
+	at.y = maxf(_controls.position.y + HUD_TOP - SIGN_OFFSET.y, at.y - BAR_GAP - bottom)
+	return at
 
 
 func _on_screen(at: Vector3) -> Vector2:
@@ -397,7 +443,7 @@ func _follow() -> void:
 		return
 	for unit: int in _bars.size():
 		var top: Vector2 = _above(unit)
-		_bars[unit].position = top - Vector2(_bars[unit].size.x / 2, 8)
+		_bars[unit].position = top - Vector2(_bars[unit].size.x / 2, 0)
 		if _tags.has(unit):
 			_tags[unit].position = Vector2(clampf(top.x - _tags[unit].size.x / 2, 4, size.x - _tags[unit].size.x - 4), maxf(HUD_TOP - 10, top.y - 38))
 
