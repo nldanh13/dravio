@@ -208,17 +208,19 @@ func _draw_boot(title: String, text: String) -> void:
 		_boot_body.add_child(words)
 
 
-func _show_invite(error: String) -> void:
+## [param typed] giữ chữ vừa nhập khi báo lỗi, để không phải gõ lại từ đầu.
+func _show_invite(error: String, typed: PackedStringArray = [",".join(_config.origins), ""], retry_server: bool = false) -> void:
 	_draw_boot(I18n.t("ui.godot.invite_title"), I18n.t("ui.godot.saved_note"))
 	var server: LineEdit = LineEdit.new()
 	server.placeholder_text = I18n.t("ui.godot.server")
-	server.text = ",".join(_config.origins)
+	server.text = typed[0]
 	server.custom_minimum_size = Vector2(720, 68)
 	server.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_URL
 	_boot_body.add_child(server)
 	var token: LineEdit = LineEdit.new()
 	token.placeholder_text = I18n.t("ui.launch.invite_placeholder")
 	token.secret = true
+	token.text = typed[1]
 	token.custom_minimum_size = Vector2(720, 68)
 	token.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_PASSWORD
 	_boot_body.add_child(token)
@@ -228,15 +230,17 @@ func _show_invite(error: String) -> void:
 		_boot_body.add_child(words)
 	_boot_body.add_child(UiKit.button(I18n.t("ui.godot.start"), func() -> void: _connect_with(server.text, token.text), "PrimaryButton"))
 	# Chọn sẵn ô còn trống; play-android.mjs cũng dựa vào đây để đi tiếp bằng Tab và Enter.
-	(server if server.text.is_empty() else token).grab_focus()
+	(server if retry_server or server.text.is_empty() else token).grab_focus()
 
 
 func _connect_with(server: String, token: String) -> void:
 	var code: String = token.strip_edges()
-	if not _config.set_origins(server):
-		_show_invite(I18n.t("ui.godot.server_invalid"))
+	if server.strip_edges().is_empty():
+		_show_invite(I18n.t("ui.godot.server_empty"), ["", token], true)
+	elif not _config.set_origins(server):
+		_show_invite(I18n.t("ui.godot.server_invalid"), [server, token], true)
 	elif not ServerConfig.valid_token(code):
-		_show_invite(I18n.t("ui.launch.invite_invalid"))
+		_show_invite(I18n.t("ui.launch.invite_invalid"), [server, token])
 	else:
 		_config.token = code
 		_config.save()

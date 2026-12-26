@@ -193,10 +193,13 @@ static func gains(building: BuildingState, level: int, state: IslandState) -> Pa
 			out.append(_gain("ui.bld.gain.eggs", eggs, HatchRules.egg_base_at(level)))
 	elif after.rate > 0:
 		var now: Catalog.BuildingLevel = def.level(building.level)
-		var scale: float = building.rate_per_hour_milli / 1000.0 / now.rate if now != null and now.rate > 0 else 1.0
-		var extra: float = float(building.buffer_cap - now.capacity) / now.rate if now != null and now.rate > 0 else 0.0
-		out.append(_gain("ui.bld.gain.rate", int(before.rate * scale), int(after.rate * scale)))
-		out.append(_gain("ui.bld.gain.capacity", int(before.capacity + before.rate * extra), int(after.capacity + after.rate * extra)))
+		# Tính bằng số nguyên: số thực làm 115/giờ của dòng trên thành 114 ở dòng này.
+		var known: bool = now != null and now.rate > 0
+		var base: int = now.rate if known else 1
+		var milli: int = building.rate_per_hour_milli if known else 1000
+		var extra: int = building.buffer_cap - now.capacity if known else 0
+		out.append(_gain("ui.bld.gain.rate", before.rate * milli / base / 1000, after.rate * milli / base / 1000))
+		out.append(_gain("ui.bld.gain.capacity", before.capacity + before.rate * extra / base, after.capacity + after.rate * extra / base))
 	elif after.protection > 0:
 		out.append(_gain("ui.bld.gain.protection", before.protection, after.protection))
 	return out
