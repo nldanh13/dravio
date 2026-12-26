@@ -1,6 +1,6 @@
 class_name Palette
 extends RefCounted
-## Bảng màu giấy ấm (ART_BIBLE §5, skin dravio_v2). Màn hình lấy màu ở đây, không viết mã màu rời.
+## Bảng màu giấy ấm (ART_BIBLE §5, skin wings_v2). Màn hình lấy màu ở đây, không viết mã màu rời.
 
 const PANEL: Color = Color("fff8e7")
 const RAISED: Color = Color("f3e0ba")

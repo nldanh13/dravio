@@ -55,7 +55,7 @@ for(const k of ['treatment_rules','anti_inflation_rules','economy_cost_review','
 const wire=JSON.parse(read('GameData/design/p1-wire-v4.schema.json'));
 eq(wire.status,'design_candidate_not_runtime','wire candidate');
 eq(wire.production_allowed,false,'wire gate');eq(Object.keys(wire.endpoints).length,34,'34 existing actions');eq(Object.keys(wire.proposed_actions).length,4,'4 proposals');
-const league=JSON.parse(read('GameData/design/dravio-league-v1.json'));
+const league=JSON.parse(read('GameData/design/wings-league-v1.json'));
 eq(league.enabled,false,'league locked');eq(league.feature,'P3','league phase');
 assert.ok(!manifest.business_social_policy.cross_uid_interaction_through_p2&&!manifest.business_social_policy.live_iap_enabled,'business lock');
 console.log(JSON.stringify({status:'PASS',source_pins:pinned.size,baseline_catalogs:manifest.catalogs.filter(x=>x.role==='baseline').length,contracts:manifest.catalogs.filter(x=>x.role==='contract').length,production_allowed:false,scope:'freeze integrity, no runtime/Alpha evidence'}));

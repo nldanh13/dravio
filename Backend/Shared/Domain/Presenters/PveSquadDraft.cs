@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using Dravio.Core.Navigation;
-using Dravio.Core.Text;
-using Dravio.Domain.State;
-using Dravio.Domain.ViewModels;
+using WingsToLight.Core.Navigation;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.State;
+using WingsToLight.Domain.ViewModels;
 
-namespace Dravio.Domain.Presenters
+namespace WingsToLight.Domain.Presenters
 {
     /// <summary>Local S41 choices. Only an accepted battle updates the saved team.</summary>
     public sealed class PveSquadDraft

@@ -1,6 +1,6 @@
 using System;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>
     /// D20.35: research that starts on the first weekend of a month, UTC, takes less time. A running level never changes.

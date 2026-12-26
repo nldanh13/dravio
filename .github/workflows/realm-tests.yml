@@ -30,13 +30,13 @@ jobs:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_USER: dravio_test
-          POSTGRES_DB: dravio_test
+          POSTGRES_USER: wings_test
+          POSTGRES_DB: wings_test
           POSTGRES_PASSWORD: disposable_test_only
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U dravio_test -d dravio_test"
+          --health-cmd "pg_isready -U wings_test -d wings_test"
           --health-interval 5s --health-timeout 5s --health-retries 10
       redis:
         image: redis:7.4-alpine
@@ -64,7 +64,7 @@ jobs:
       - name: Build server and C# transport harness
         run: dotnet build Backend/IslandServer.Tests -c Release
       - name: Island persistence and simulation regression
-        run: dotnet run --project Backend/IslandServer.Tests/Dravio.IslandServer.Tests.csproj -c Release
+        run: dotnet run --project Backend/IslandServer.Tests/WingsToLight.IslandServer.Tests.csproj -c Release
       - name: Realtime island transport tests (disposable)
         working-directory: Backend/Realtime
         run: |
@@ -76,15 +76,15 @@ jobs:
       - name: Run Realm integration (no production credentials)
         working-directory: Backend/Realm
         env:
-          DRAVIO_TEST_DATABASE_URL: postgresql://dravio_test:disposable_test_only@127.0.0.1:5432/dravio_test
-          DRAVIO_TEST_REDIS_URL: redis://127.0.0.1:6379
-          DRAVIO_ISLAND_SERVER: ${{ github.workspace }}/Backend/IslandServer/bin/Release/net8.0/Dravio.IslandServer
-          DRAVIO_REALM_TEST_DLL: ${{ github.workspace }}/Backend/IslandServer.Tests/bin/Release/net8.0/Dravio.IslandServer.Tests.dll
+          WINGS_TEST_DATABASE_URL: postgresql://wings_test:disposable_test_only@127.0.0.1:5432/wings_test
+          WINGS_TEST_REDIS_URL: redis://127.0.0.1:6379
+          WINGS_ISLAND_SERVER: ${{ github.workspace }}/Backend/IslandServer/bin/Release/net8.0/WingsToLight.IslandServer
+          WINGS_REALM_TEST_DLL: ${{ github.workspace }}/Backend/IslandServer.Tests/bin/Release/net8.0/WingsToLight.IslandServer.Tests.dll
         run: |
           # Point-in-time restore drill uses the runner's PostgreSQL server
           # binaries in a throwaway cluster (no TCP listener); skipped if absent.
           PGBIN=$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)
-          if [ -x "$PGBIN/pg_ctl" ]; then export DRAVIO_TEST_PG_BIN="$PGBIN"; fi
+          if [ -x "$PGBIN/pg_ctl" ]; then export WINGS_TEST_PG_BIN="$PGBIN"; fi
           npm test
           node balance.mjs > balance-summary.json
           node load.mjs 20 10 --drain-live --soak-seconds=180 > load-summary.json
@@ -115,7 +115,7 @@ jobs:
       - name: Closed P1 Alpha soak and offline restore (20 sessions, 3 minutes)
         working-directory: Backend/Realtime
         env:
-          DRAVIO_ISLAND_SERVER: ${{ runner.temp }}/alpha-worker/Dravio.IslandServer
+          WINGS_ISLAND_SERVER: ${{ runner.temp }}/alpha-worker/WingsToLight.IslandServer
         run: |
           npm ci --ignore-scripts
           node test/staging-load.mjs 20 180 > staging-summary.json

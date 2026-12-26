@@ -6,7 +6,7 @@
 **Bên kiểm soát dữ liệu:** [Tên công ty], [địa chỉ], email [privacy@...]
 
 ## 1. Phạm vi
-Chính sách này áp dụng cho trò chơi Wings to Light trên Android, trang web [dravio...] và các kênh hỗ trợ chính thức.
+Chính sách này áp dụng cho trò chơi Wings to Light trên Android, trang web [wings...] và các kênh hỗ trợ chính thức.
 
 ## 2. Dữ liệu chúng tôi thu thập
 | Loại | Ví dụ | Khi nào | Bắt buộc? |

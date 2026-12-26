@@ -3,9 +3,9 @@
 //   node Client/tools/build-android.mjs --aab    gói Google Play: Client/build/WingsToLight.aab (cần Android SDK 36)
 //
 // Biến môi trường:
-//   DRAVIO_ANDROID_ABI                      chỉ cho máy ảo trong CI: kiến trúc mong đợi thay cho arm64-v8a
+//   WINGS_ANDROID_ABI                      chỉ cho máy ảo trong CI: kiến trúc mong đợi thay cho arm64-v8a
 //   ANDROID_HOME, JAVA_HOME                 thư mục Android SDK và JDK 17 trở lên
-//   DRAVIO_ANDROID_STAGING_ORIGINS          tùy chọn, địa chỉ https của máy chủ, phân cách bằng dấu phẩy
+//   WINGS_ANDROID_STAGING_ORIGINS          tùy chọn, địa chỉ https của máy chủ, phân cách bằng dấu phẩy
 //   GODOT_ANDROID_KEYSTORE_RELEASE_PATH, _USER, _PASSWORD
 //                                           khóa ký; bắt buộc với --aab. APK thiếu khóa thì dùng khóa thử trên máy này.
 import { spawnSync } from 'node:child_process';
@@ -25,7 +25,7 @@ if (!env[KEY + 'PATH']) {
   Object.assign(env, { [KEY + 'PATH']: trialKeystore(), [KEY + 'USER']: TRIAL_USER, [KEY + 'PASSWORD']: TRIAL_PASSWORD });
 }
 
-const origins = (env.DRAVIO_ANDROID_STAGING_ORIGINS ?? '').split(',').map(origin => origin.trim()).filter(Boolean);
+const origins = (env.WINGS_ANDROID_STAGING_ORIGINS ?? '').split(',').map(origin => origin.trim()).filter(Boolean);
 for (const origin of origins) if (!/^https:\/\/[a-z0-9.-]+(?::\d{1,5})?$/.test(origin)) throw Error('Địa chỉ máy chủ phải có dạng https://tên-miền: ' + origin);
 if (origins.length > 4) throw Error('Tối đa bốn địa chỉ máy chủ');
 
@@ -49,6 +49,6 @@ try {
 }
 // Godot có thể trả mã 0 dù xuất lỗi, nên kiểm chính tệp ra.
 if (!existsSync(output)) throw Error('Godot không tạo ra ' + output);
-const errors = checkPackage(output, env.DRAVIO_ANDROID_ABI);
+const errors = checkPackage(output, env.WINGS_ANDROID_ABI);
 if (errors.length) throw Error(errors.join('\n'));
 console.log(`${output} (${(statSync(output).size / 1048576).toFixed(1)} MB)`);

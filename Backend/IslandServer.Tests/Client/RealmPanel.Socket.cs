@@ -4,9 +4,9 @@ using System.Net.WebSockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Dravio.Core.Net;
+using WingsToLight.Core.Net;
 
-namespace Dravio.UI.Navigation
+namespace WingsToLight.UI.Navigation
 {
     // One transport per open panel. Keep socket work, credentials and errors
     // off the caller thread. Closing a view also ends its subscriptions.

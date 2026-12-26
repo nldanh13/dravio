@@ -45,8 +45,8 @@ export async function readFrames(stream, deliver) {
 }
 
 function environment(accountId, capture) {
-  const env = { DRAVIO_EXPEDITIONS: '1', DRAVIO_SURVIVAL: '1', DRAVIO_REALM_ACCOUNT_ID: accountId };
-  if (capture) env.DRAVIO_BATTLE_CAPTURE = '1';
+  const env = { WINGS_EXPEDITIONS: '1', WINGS_SURVIVAL: '1', WINGS_REALM_ACCOUNT_ID: accountId };
+  if (capture) env.WINGS_BATTLE_CAPTURE = '1';
   for (const name of ['PATH', 'DOTNET_ROOT', 'DOTNET_ROOT_X64', 'HOME', 'TEMP', 'TMP',
     'TMPDIR', 'SystemRoot', 'USERPROFILE', 'LANG']) {
     if (process.env[name]) env[name] = process.env[name];
@@ -172,7 +172,7 @@ export function islandRoom({ Room, ServerError, pool, realmId, fence, authentica
       const profile = await openProfile(pool, realmId, fence, this.accountId);
       await onOpen(this.accountId);
       this.openedAt = Date.now();
-      const directory = this.directory = await mkdtemp(join(tmpdir(), 'dravio-'));
+      const directory = this.directory = await mkdtemp(join(tmpdir(), 'wings-'));
       if (switches) { writePause(directory, switches.paused); this.pauseVersion = switches.version; }
       const save = join(directory, 'island.sav');
       if (profile.snapshot) await writeFile(save, profile.snapshot, { mode: 0o600, flag: 'wx' });

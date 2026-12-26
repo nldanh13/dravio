@@ -1,6 +1,6 @@
 # CLIENT_ARCHITECTURE — Unity Client, vòng đời Android và sẵn sàng iOS
 
-Nguồn: gói bổ sung dravio-bo-sung-tai-lieu-v1.zip; candidate P0/P1. Không đổi repo Unity, không phải kế hoạch migration thư mục đã duyệt. CURRENT, D23, BATTLE_TX_V1, INTERNATIONAL_ROSTER_RECONNECT_V1, P1 wire candidate và perf_budgets là nguồn liên quan.
+Nguồn: gói bổ sung wings-bo-sung-tai-lieu-v1.zip; candidate P0/P1. Không đổi repo Unity, không phải kế hoạch migration thư mục đã duyệt. CURRENT, D23, BATTLE_TX_V1, INTERNATIONAL_ROSTER_RECONNECT_V1, P1 wire candidate và perf_budgets là nguồn liên quan.
 
 ## 1. Thin authoritative client
 
@@ -75,7 +75,7 @@ Mục tiêu: P0/P1 chỉ build Android, nhưng khi bật iOS chỉ thêm impleme
 | # | Cấu hình | Lý do và kiểm chứng |
 |---|---|---|
 | 1 | Scripting backend IL2CPP, ARM64 cho mọi build thử Android (dev và CI), không chỉ bản phát hành | iOS chỉ có IL2CPP; Android ARM64 (yêu cầu 64-bit của Google Play) cũng cần IL2CPP. Build Mono chạy được không chứng minh DTO/replay chạy được sau stripping và AOT. Mono chỉ dùng trong Editor để lặp nhanh. |
-| 2 | `link.xml` + `[Preserve]` cho DTO mạng | Đặt DTO của 34 action P1, envelope/receipt/error và replay codec vào asmdef riêng (ví dụ `Dravio.Network.Dto`) và preserve cả assembly trong `link.xml`; `[Preserve]` cho type ngoài assembly đó. Nếu dùng serializer dựa reflection (ví dụ Newtonsoft), cần đăng ký AOT cho generic collection. Test smoke trên build IL2CPP Android: round-trip các wire fixture dương/âm (P1-WIRE-V3) và một replay mẫu ≤65536 byte; EditMode không bắt được lỗi stripping. Chưa generate DTO từ shape chưa promote (§2). |
+| 2 | `link.xml` + `[Preserve]` cho DTO mạng | Đặt DTO của 34 action P1, envelope/receipt/error và replay codec vào asmdef riêng (ví dụ `WingsToLight.Network.Dto`) và preserve cả assembly trong `link.xml`; `[Preserve]` cho type ngoài assembly đó. Nếu dùng serializer dựa reflection (ví dụ Newtonsoft), cần đăng ký AOT cho generic collection. Test smoke trên build IL2CPP Android: round-trip các wire fixture dương/âm (P1-WIRE-V3) và một replay mẫu ≤65536 byte; EditMode không bắt được lỗi stripping. Chưa generate DTO từ shape chưa promote (§2). |
 | 3 | `SafeArea` từ Canvas gốc | Thực thi D21.04/D21.47: một component áp `Screen.safeArea` cho panel gốc của mọi màn ngang, cập nhật khi safe area hoặc orientation đổi (LandscapeLeft ↔ LandscapeRight hoán vị cạnh tai thỏ/Dynamic Island); thanh Home iOS chiếm cạnh dưới. Android bật hiển thị vào vùng cutout để safe area có giá trị đúng. Nền và ảnh minh họa vẫn tràn viền; chỉ nút/chữ nằm trong safe area. |
 | 4 | URP + Shader Graph/HLSL chuẩn URP + ASTC | Đã chốt trong TECH_ART_UNITY §1–2 (URP Mobile, ASTC 6x6 ứng viên). Thêm: không viết GLSL hay mã chỉ một graphics API; Android Vulkan + OpenGL ES3 dự phòng, iOS Metal; chạy shader variant stripping và warmup trên cả hai khi bật iOS. Định dạng cache ảnh runtime ([UX10](../06-UX-UI/UX10-Camera-2.5D.md): WebP/ETC2) đi qua cấu hình nền tảng, không hardcode. |
 | 5 | Addressables tách theo nền tảng | Build path và load path dùng biến `[BuildTarget]` trong profile để mỗi nền tảng có bundle và catalog riêng; code chỉ tải bằng address/label, không chứa đường dẫn theo OS. Quy tắc handle/release giữ như §3. Không tự bật CDN trả phí. Tên nhóm theo §3. |

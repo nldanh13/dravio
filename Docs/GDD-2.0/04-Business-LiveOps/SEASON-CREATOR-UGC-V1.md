@@ -43,7 +43,7 @@ Trang này làm mục 3 trong đề xuất của người dùng ngày 21/12/2026
 
 **Quyết toán.** Đóng nhận trận khi hết mùa. Trận đã nhận chỉ kết thúc một lần. Gửi lại cùng request không chuyển trận sang mùa sau và không cấp thưởng hai lần. Không di chuyển dữ liệu người chơi giữa máy chủ.
 
-**Quan hệ với League.** [DRAVIO LEAGUE V1](DRAVIO-LEAGUE-V1.md) là chế độ riêng với mùa 28 ngày, không đổi. Một mùa Chinh phục bằng hai mùa League.
+**Quan hệ với League.** [WINGS LEAGUE V1](WINGS-LEAGUE-V1.md) là chế độ riêng với mùa 28 ngày, không đổi. Một mùa Chinh phục bằng hai mùa League.
 
 **Còn thiếu trước khi mở:** duyệt P3, hành quân PvP chiếm lãnh thổ thật (Hải đăng Mầm Xanh hiện chỉ là đếm đội, chưa phải chiếm đất), giao thức quyết toán trận P3, mô hình ô đảo chung, thử tải và độ trễ, thử với người chơi.
 
@@ -95,7 +95,7 @@ Trang này làm mục 3 trong đề xuất của người dùng ngày 21/12/2026
 - Tên vẫn qua bộ lọc chữ hiện có (`cleanText`). SHOWCASE_V1 vẫn chỉ dùng ảnh cục bộ, không upload, không đổi.
 - **Nguồn thưởng:** bộ miễn phí ban đầu, nhánh miễn phí và trả phí của Sổ Hành Trình, thành tựu, mỹ phẩm Mùa Chinh phục, và thưởng đua top sau khi P3 mở (tới hết P2 không có cạnh tranh giữa các UID).
 
-**Guard tĩnh.** `Backend/QA/check-no-image-upload.mjs` chạy trong workflow Realm. Nó báo lỗi nếu Client có plugin chọn ảnh hay camera (NativeGallery, NativeCamera, ImagePicker, WebCamTexture), quyền `CAMERA`/`READ_MEDIA_IMAGES`/`READ_EXTERNAL_STORAGE`, khóa `NSPhotoLibraryUsageDescription`/`NSCameraUsageDescription`, form upload file của UnityWebRequest, hoặc Backend có multer/busboy/formidable/express-fileupload, `multipart/form-data`, `express.raw`, `data:image/`. Form upload file chỉ được phép trong file biên dịch riêng cho Editor, Development hoặc `DRAVIO_QA` (ví dụ nút báo lỗi nội bộ gửi ảnh chụp màn hình của game), vì bản phát hành không chứa chúng. Plugin chọn ảnh, camera và quyền thư viện ảnh bị chặn ở mọi file. Guard chỉ quét mã nguồn, không chứng nhận bản build cuối.
+**Guard tĩnh.** `Backend/QA/check-no-image-upload.mjs` chạy trong workflow Realm. Nó báo lỗi nếu Client có plugin chọn ảnh hay camera (NativeGallery, NativeCamera, ImagePicker, WebCamTexture), quyền `CAMERA`/`READ_MEDIA_IMAGES`/`READ_EXTERNAL_STORAGE`, khóa `NSPhotoLibraryUsageDescription`/`NSCameraUsageDescription`, form upload file của UnityWebRequest, hoặc Backend có multer/busboy/formidable/express-fileupload, `multipart/form-data`, `express.raw`, `data:image/`. Form upload file chỉ được phép trong file biên dịch riêng cho Editor, Development hoặc `WINGS_QA` (ví dụ nút báo lỗi nội bộ gửi ảnh chụp màn hình của game), vì bản phát hành không chứa chúng. Plugin chọn ảnh, camera và quyền thư viện ảnh bị chặn ở mọi file. Guard chỉ quét mã nguồn, không chứng nhận bản build cuối.
 
 **Muốn mở lại tải ảnh** cần quyết định riêng của người dùng, cùng: nhà cung cấp lọc ảnh tự động, hàng chờ duyệt bằng người, đối chiếu hash CSAM đã biết, quy trình báo cáo và gỡ có SLA, rà chính sách Store và duyệt chi phí.
 

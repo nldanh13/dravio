@@ -30,7 +30,7 @@ test('lỗi cài APK hoặc lỗi đặt lại điện thoại giữ nguyên đ�
 test('điện thoại chặn pm clear hoặc bản cũ khác khóa thì gỡ rồi cài lại, chỉ sau đó mới xóa đảo cũ', t => {
   const blocked = { stderr: 'java.lang.SecurityException: CLEAR_APP_USER_DATA' };
   const otherKey = { stderr: 'Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: signatures do not match]' };
-  for (const [refused, error] of [['shell pm clear com.dravio.game', blocked], ['install -r test.apk', otherKey]]) {
+  for (const [refused, error] of [['shell pm clear com.wingstolight.game', blocked], ['install -r test.apk', otherKey]]) {
     const { normal, p1 } = trialSaves(t);
     const calls = [];
     const adb = (...args) => {
@@ -40,7 +40,7 @@ test('điện thoại chặn pm clear hoặc bản cũ khác khóa thì gỡ r�
       return Buffer.from('Success\n');
     };
     installTrial(p1, 'test.apk', adb);
-    assert.deepEqual(calls.slice(-2), ['uninstall com.dravio.game', 'install test.apk']);
+    assert.deepEqual(calls.slice(-2), ['uninstall com.wingstolight.game', 'install test.apk']);
     assert.equal(existsSync(p1.saves), false);
     if (error === otherKey) assert.throws(() => installTrial(normal, 'test.apk', () => { throw adbError(error); }), /khóa khác/);
     assert.ok(existsSync(normal.saves));
@@ -83,7 +83,7 @@ test('máy chặn monkey thì mở game bằng am start, không mở được th
     if (args[1] === 'monkey') throw Error('SecurityException');
     return Buffer.from(args[1] === 'cmd' ? answer : 'Starting: Intent');
   };
-  assert.equal(launchTrial(phone('priority=0\ncom.dravio.game/com.godot.game.GodotAppLauncher\n')), true);
+  assert.equal(launchTrial(phone('priority=0\ncom.wingstolight.game/com.godot.game.GodotAppLauncher\n')), true);
   assert.deepEqual(calls, ['monkey -p', 'cmd package', 'am start']);
   assert.equal(launchTrial(phone('No activity found')), false);
 });
@@ -100,7 +100,7 @@ test('chơi tiếp giữ cả hai đảo, tạo mới chỉ đặt lại đảo 
   assert.deepEqual(calls, [['install', '-r', 'test.apk']]);
   assert.ok(existsSync(normal.saves));
   installTrial(p1, 'test.apk', adb);
-  assert.deepEqual(calls.slice(1), [['install', '-r', 'test.apk'], ['shell', 'pm', 'clear', 'com.dravio.game']]);
+  assert.deepEqual(calls.slice(1), [['install', '-r', 'test.apk'], ['shell', 'pm', 'clear', 'com.wingstolight.game']]);
   assert.equal(existsSync(p1.saves), false);
   assert.equal(readFileSync(join(normal.saves, 'progress'), 'utf8'), 'before');
 });
@@ -145,15 +145,15 @@ test('lỗi nhập liệu không in lại lệnh adb chứa mã mời', () => {
 test('báo cáo chỉ giữ nhật ký game trong lượt thử và che mã mời cả ở dòng lỗi', () => {
   const line = (pid, text) => `12-24 20:13:02.112  ${pid}  307 I ${text}`;
   const log = [
-    line(71, 'ActivityManager: Start proc 333:com.dravio.game/u0a1'),
+    line(71, 'ActivityManager: Start proc 333:com.wingstolight.game/u0a1'),
     line(333, 'Godot: SCRIPT ERROR cũ'),
-    line(33, 'DravioTrial: run-1'),
+    line(33, 'WingsToLightTrial: run-1'),
     line(222, 'godot: ứng dụng khác'),
-    line(71, 'ActivityManager: Start proc 333:com.dravio.game/u0a1 for activity'),
+    line(71, 'ActivityManager: Start proc 333:com.wingstolight.game/u0a1 for activity'),
     line(333, 'godot: SCRIPT ERROR invite-123'),
     line(71, 'ActivityManager: Start proc 333:com.example.other/u0a2'),
     line(333, 'AndroidRuntime: FATAL EXCEPTION của ứng dụng khác dùng lại PID'),
-    line(71, 'ActivityManager: Start proc 444:com.dravio.game/u0a1 for activity'),
+    line(71, 'ActivityManager: Start proc 444:com.wingstolight.game/u0a1 for activity'),
     line(444, 'Godot: OnStop: GodotFragment'),
   ].join('\r\n');
   assert.deepEqual(trialLog(log, 'run-1', 'invite-123', '444'), [

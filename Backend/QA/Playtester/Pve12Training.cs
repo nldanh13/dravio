@@ -1,9 +1,9 @@
-using Dravio.Core.Text;
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
 
-namespace Dravio.QA.Playtester;
+namespace WingsToLight.QA.Playtester;
 
 // Fork the actual day-30 save. All XP, repeat quotas and first wins go through
 // the server. Do not carry any hypothetical levels over from Pve12Probe.

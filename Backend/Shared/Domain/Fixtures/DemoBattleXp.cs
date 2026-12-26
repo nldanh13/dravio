@@ -1,7 +1,7 @@
 using System;
-using Dravio.Domain.State;
+using WingsToLight.Domain.State;
 
-namespace Dravio.Domain.Fixtures
+namespace WingsToLight.Domain.Fixtures
 {
     // Demo dragons have no potential adjustment. An evolution raises the cap.
     // Return the actual XP earned up to the cap, including all crossed levels.

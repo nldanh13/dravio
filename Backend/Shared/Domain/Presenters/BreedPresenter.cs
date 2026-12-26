@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Dravio.Core.Text;
-using Dravio.Domain.State;
-using Dravio.Domain.ViewModels;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.State;
+using WingsToLight.Domain.ViewModels;
 
-namespace Dravio.Domain.Presenters
+namespace WingsToLight.Domain.Presenters
 {
     /// <summary>
     /// Lai tạo (S37, H04 §8, D07-Detail §4). Ứng viên không hợp lệ mờ kèm lý do đầu tiên; đã chọn một bên thì ẩn rồng khác họ.

@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url';
 export const clientRoot = fileURLToPath(new URL('..', import.meta.url));
 const backend = resolve(clientRoot, '../Backend');
 
-const islandServer = process.env.DRAVIO_ISLAND_SERVER ||
-  join(backend, 'IslandServer/bin/Release/net8.0', process.platform === 'win32' ? 'Dravio.IslandServer.exe' : 'Dravio.IslandServer');
+const islandServer = process.env.WINGS_ISLAND_SERVER ||
+  join(backend, 'IslandServer/bin/Release/net8.0', process.platform === 'win32' ? 'WingsToLight.IslandServer.exe' : 'WingsToLight.IslandServer');
 
 // Chỉ để kiểm thử: IslandServer không có lệnh chỉnh giờ, nên đổi giờ của riêng tiến trình bằng libfaketime.
 export function clockScript(directory, offset) {
@@ -44,8 +44,8 @@ export async function startServer(saveDirectory, { executable = islandServer, fe
   const port = await freePort();
   const server = spawn(process.execPath, [join(backend, 'Realtime/server.mjs')], {
     env: {
-      ...process.env, DRAVIO_ISLAND_SERVER: executable, DRAVIO_ISLAND_DIR: join(saveDirectory, 'island'),
-      DRAVIO_REALTIME_TOKEN: token, DRAVIO_REALTIME_P1: '1', DRAVIO_REALTIME_FEATURES: features.join(','), DRAVIO_REALTIME_PORT: String(port),
+      ...process.env, WINGS_ISLAND_SERVER: executable, WINGS_ISLAND_DIR: join(saveDirectory, 'island'),
+      WINGS_REALTIME_TOKEN: token, WINGS_REALTIME_P1: '1', WINGS_REALTIME_FEATURES: features.join(','), WINGS_REALTIME_PORT: String(port),
     },
     stdio: observeSessions ? ['ignore', 'pipe', 'inherit', 'ipc'] : ['ignore', 'pipe', 'inherit'],
   });
@@ -62,7 +62,7 @@ export async function startServer(saveDirectory, { executable = islandServer, fe
   return {
     port, token,
     get initialReplies() { return initialReplies; },
-    env: { DRAVIO_REALTIME_URL: 'http://127.0.0.1:' + port, DRAVIO_REALTIME_TOKEN: token },
+    env: { WINGS_REALTIME_URL: 'http://127.0.0.1:' + port, WINGS_REALTIME_TOKEN: token },
     stop: () => new Promise(done => {
       if (server.exitCode !== null || server.signalCode !== null) return done();
       server.removeAllListeners('exit');

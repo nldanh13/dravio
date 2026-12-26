@@ -1,7 +1,7 @@
 using System;
-using Rules = Dravio.Domain.State.DemoGrowthCatalog;
+using Rules = WingsToLight.Domain.State.DemoGrowthCatalog;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>
     /// D06 §2–5, §8 and ROSTER_V1 for the explicitly scheduled Demo cohort.

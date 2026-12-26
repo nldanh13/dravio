@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Dravio.Core.Text
+namespace WingsToLight.Core.Text
 {
     /// <summary>
     /// So khớp ô tìm: bỏ dấu tiếng Việt, đ → d, chữ thường, gộp khoảng trắng. Bảng tự viết thay

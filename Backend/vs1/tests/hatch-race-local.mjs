@@ -14,7 +14,7 @@ assert.equal(db.pathname,'/postgres');assert.equal(decodeURIComponent(db.usernam
 const env={...process.env};
 for(const k of Object.keys(env))if(k.startsWith('PG'))delete env[k];
 Object.assign(env,{PGHOST:db.hostname.replace(/^\[|\]$/g,''),PGPORT:db.port,PGDATABASE:'postgres',PGUSER:'postgres',
- PGPASSWORD:decodeURIComponent(db.password),PGSSLMODE:'disable',PGCONNECT_TIMEOUT:'5',PGAPPNAME:'dravio_hatch_race'});
+ PGPASSWORD:decodeURIComponent(db.password),PGSSLMODE:'disable',PGCONNECT_TIMEOUT:'5',PGAPPNAME:'wings_hatch_race'});
 const sql=async q=>(await exec('psql',['-X','-qAt','-v','ON_ERROR_STOP=1','-c',q],{env,timeout:90000})).stdout.trim();
 const quote=s=>"'"+s.replaceAll("'","''")+"'";
 const uid=quote(randomUUID()),sid=quote(randomUUID());

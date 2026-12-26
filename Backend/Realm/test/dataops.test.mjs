@@ -20,7 +20,7 @@ import { exportOnce, GROUP } from '../analytics.mjs';
 import { change, ensureAudit } from '../ops.mjs';
 import { archiverStatus, drill } from '../dr.mjs';
 
-const { DRAVIO_TEST_DATABASE_URL: database, DRAVIO_TEST_REDIS_URL: redisUrl, DRAVIO_TEST_PG_BIN: pgBin } = process.env;
+const { WINGS_TEST_DATABASE_URL: database, WINGS_TEST_REDIS_URL: redisUrl, WINGS_TEST_PG_BIN: pgBin } = process.env;
 
 // Same layout as IslandRequest.Write in Backend/Shared (IslandChannel.cs).
 function frame({ seq = 1, id = 'a'.repeat(32), uid = 'u', endpoint = null }) {
@@ -69,11 +69,11 @@ test('economy totals reject malformed projections and diff both directions', () 
 });
 
 test('alerts accept only Slack, Telegram or a loopback test hook', () => {
-  assert.throws(() => createAlerts({ DRAVIO_ALERT_SLACK_WEBHOOK: 'https://evil.example/hook' }));
-  assert.throws(() => createAlerts({ DRAVIO_ALERT_TELEGRAM_TOKEN: 'x' }));
-  assert.throws(() => createAlerts({ DRAVIO_ALERT_TEST_WEBHOOK: 'http://10.0.0.1/x' }));
+  assert.throws(() => createAlerts({ WINGS_ALERT_SLACK_WEBHOOK: 'https://evil.example/hook' }));
+  assert.throws(() => createAlerts({ WINGS_ALERT_TELEGRAM_TOKEN: 'x' }));
+  assert.throws(() => createAlerts({ WINGS_ALERT_TEST_WEBHOOK: 'http://10.0.0.1/x' }));
   assert.equal(createAlerts({}).configured, false);
-  assert.equal(createAlerts({ DRAVIO_ALERT_SLACK_WEBHOOK: 'https://hooks.slack.com/services/T/B/x' }).configured, true);
+  assert.equal(createAlerts({ WINGS_ALERT_SLACK_WEBHOOK: 'https://hooks.slack.com/services/T/B/x' }).configured, true);
 });
 
 test('traces export OTLP JSON with parented phases and log slow commands', async t => {
@@ -178,9 +178,9 @@ test('economy sentinel flags realm spikes and per-account caps once, survives re
     const { ensureAccounts } = await import('../accounts.mjs');
     await ensureAccounts(pool, 'eco', 5000);
     const fence = randomUUID();
-    await pool.query('UPDATE dravio_realms SET fence=$1 WHERE realm_id=$2', [fence, 'eco']);
+    await pool.query('UPDATE wings_realms SET fence=$1 WHERE realm_id=$2', [fence, 'eco']);
     const ids = [randomUUID(), randomUUID()];
-    for (const id of ids) await pool.query(`INSERT INTO dravio_profiles (realm_id,account_id,token_digest)
+    for (const id of ids) await pool.query(`INSERT INTO wings_profiles (realm_id,account_id,token_digest)
       VALUES ('eco',$1,$2)`, [id, randomBytes(32)]);
     await ensureEconomy(pool);
     let now = Date.UTC(2026, 11, 21, 0, 0, 5);
@@ -214,13 +214,13 @@ test('economy sentinel flags realm spikes and per-account caps once, survives re
     assert.equal(sent.length, 2);
     assert.ok(sent.every(s => !s.includes(ids[0])), 'account id in an outbound alert');
     assert.match(sent.find(s => s.includes('egg.Common')), /ops\.mjs pause eco breeding/);
-    const stored = await pool.query('SELECT rule, account_id FROM dravio_economy_flags ORDER BY rule');
+    const stored = await pool.query('SELECT rule, account_id FROM wings_economy_flags ORDER BY rule');
     assert.deepEqual(stored.rows.map(r => r.rule), ['account_cap', 'realm_spike']);
     assert.equal(stored.rows[0].account_id, ids[0]);
     assert.deepEqual(await eco.check(), []);
 
     // A host that lost its lease cannot write counts.
-    await pool.query('UPDATE dravio_realms SET fence=$1', [randomUUID()]);
+    await pool.query('UPDATE wings_realms SET fence=$1', [randomUUID()]);
     wallet.gold += 1;
     publish(ids[0]);
     await eco.flush();
@@ -240,11 +240,11 @@ test('kill switch changes are audited append-only before they take effect',
       assert.equal(decode(await redis.hGetAll(killKey(realm))).get('breeding').reason, 'egg loop');
       await assert.rejects(change({ db, redis, realmId: realm, operator: 'x', feature: 'breeding', pause: false, reason: '' }));
       await change({ db, redis, realmId: realm, operator: 'Duy Anh', feature: 'breeding', pause: false, reason: 'fixed in 1.2.1' });
-      const { rows } = await db.query('SELECT action, feature, operator FROM dravio_ops_audit ORDER BY id');
+      const { rows } = await db.query('SELECT action, feature, operator FROM wings_ops_audit ORDER BY id');
       assert.deepEqual(rows.map(r => r.action), ['pause', 'resume']);
-      await assert.rejects(db.query('UPDATE dravio_ops_audit SET reason=$1', ['x']), /append-only/);
-      await assert.rejects(db.query('DELETE FROM dravio_ops_audit'), /append-only/);
-      await assert.rejects(db.query('TRUNCATE dravio_ops_audit'), /append-only/);
+      await assert.rejects(db.query('UPDATE wings_ops_audit SET reason=$1', ['x']), /append-only/);
+      await assert.rejects(db.query('DELETE FROM wings_ops_audit'), /append-only/);
+      await assert.rejects(db.query('TRUNCATE wings_ops_audit'), /append-only/);
       await ensureAudit(db);
       const status = await archiverStatus(db, 60);
       assert.equal(typeof status.ok, 'boolean');
@@ -265,16 +265,16 @@ test('point-in-time drill restores exactly to the target and reports RTO',
     sh('pg_ctl', ['-D', live, '-l', join(root, 'live.log'), '-w', '-o',
       `-c listen_addresses='' -c unix_socket_directories=${sock} -c wal_level=replica -c archive_mode=on ` +
       `-c archive_timeout=1 -c "archive_command=cp %p ${wal}/%f"`, 'start']);
-    const psql = (sql, db = 'dravio') => sh('psql', ['-h', sock, '-U', 'postgres', '-d', db, '-XAtq', '-c', sql]).trim();
-    psql('CREATE DATABASE dravio', 'postgres');
-    psql(`CREATE TABLE dravio_profiles (realm_id text, account_id uuid, snapshot bytea, updated_at timestamptz DEFAULT now());
-      INSERT INTO dravio_profiles SELECT 'home', gen_random_uuid(), NULL FROM generate_series(1,10)`);
+    const psql = (sql, db = 'wings') => sh('psql', ['-h', sock, '-U', 'postgres', '-d', db, '-XAtq', '-c', sql]).trim();
+    psql('CREATE DATABASE wings', 'postgres');
+    psql(`CREATE TABLE wings_profiles (realm_id text, account_id uuid, snapshot bytea, updated_at timestamptz DEFAULT now());
+      INSERT INTO wings_profiles SELECT 'home', gen_random_uuid(), NULL FROM generate_series(1,10)`);
     sh('pg_basebackup', ['-h', sock, '-U', 'postgres', '-D', base, '-X', 'none', '-c', 'fast']);
-    psql(`INSERT INTO dravio_profiles SELECT 'home', gen_random_uuid(), NULL FROM generate_series(1,5)`);
+    psql(`INSERT INTO wings_profiles SELECT 'home', gen_random_uuid(), NULL FROM generate_series(1,5)`);
     await new Promise(r => setTimeout(r, 1100));
     const target = psql('SELECT to_char(clock_timestamp() AT TIME ZONE \'UTC\', \'YYYY-MM-DD"T"HH24:MI:SS.US"Z"\')');
     await new Promise(r => setTimeout(r, 1100));
-    psql(`INSERT INTO dravio_profiles SELECT 'home', gen_random_uuid(), NULL FROM generate_series(1,100)`);
+    psql(`INSERT INTO wings_profiles SELECT 'home', gen_random_uuid(), NULL FROM generate_series(1,100)`);
     psql('SELECT pg_switch_wal()');
     await new Promise(r => setTimeout(r, 2000));
     const status = await (async () => {
@@ -291,11 +291,11 @@ test('point-in-time drill restores exactly to the target and reports RTO',
     const latest = await drill({ base, wal, maxRtoSeconds: 60 });
     assert.equal(latest.realms[0].profiles, 115);
     assert.ok(atTarget.rtoSeconds <= (Date.now() - before) / 1000);
-    assert.equal(psql('SELECT count(*) FROM dravio_profiles'), '115', 'drill touched the live cluster');
+    assert.equal(psql('SELECT count(*) FROM wings_profiles'), '115', 'drill touched the live cluster');
   });
 
 test('live host: kill switch reaches a connected island, commands are traced, counted and streamed',
-  { skip: !database || !redisUrl || !process.env.DRAVIO_ISLAND_SERVER, timeout: 40000 }, async t => {
+  { skip: !database || !redisUrl || !process.env.WINGS_ISLAND_SERVER, timeout: 40000 }, async t => {
     const { execFileSync, spawn } = await import('node:child_process');
     const { resolve } = await import('node:path');
     const { Client } = await import('@colyseus/sdk');
@@ -310,10 +310,10 @@ test('live host: kill switch reaches a connected island, commands are traced, co
     url.searchParams.set('options', '-c search_path=' + (await pool.query('SELECT current_schema() AS s')).rows[0].s);
     const realm = 'live-' + randomUUID().slice(0, 8);
     const cwd = resolve(import.meta.dirname, '..');
-    const env = { ...process.env, DATABASE_URL: url.href, REDIS_URL: redisUrl, DRAVIO_REALM_ID: realm,
-      DRAVIO_REALM_PORT: '0', DRAVIO_REALM_SOCIAL_PORT: '0', DRAVIO_REALM_WORKERS: '2',
-      DRAVIO_REALM_ECONOMY: '1', DRAVIO_ECONOMY_FLUSH_SECONDS: '1', DRAVIO_REALM_ANALYTICS: '1',
-      DRAVIO_ANALYTICS_SALT: randomBytes(32).toString('hex'), DRAVIO_TRACE_SLOW_MS: '1',
+    const env = { ...process.env, DATABASE_URL: url.href, REDIS_URL: redisUrl, WINGS_REALM_ID: realm,
+      WINGS_REALM_PORT: '0', WINGS_REALM_SOCIAL_PORT: '0', WINGS_REALM_WORKERS: '2',
+      WINGS_REALM_ECONOMY: '1', WINGS_ECONOMY_FLUSH_SECONDS: '1', WINGS_REALM_ANALYTICS: '1',
+      WINGS_ANALYTICS_SALT: randomBytes(32).toString('hex'), WINGS_TRACE_SLOW_MS: '1',
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://127.0.0.1:' + collector.address().port };
     const issued = JSON.parse(execFileSync(process.execPath, ['host.mjs', '--provision'], { cwd, env }));
     const redis = createClient({ url: redisUrl });
@@ -364,10 +364,10 @@ test('live host: kill switch reaches a connected island, commands are traced, co
     assert.equal(roots.length, 2);
     for (const phase of ['worker.compute', 'pg.commit', 'client.send'])
       assert.ok(spans.some(s => s.name === phase && s.parentSpanId === roots[0].spanId), phase);
-    assert.ok(roots.some(r => r.attributes.some(a => a.key === 'dravio.paused' && a.value.stringValue === 'breeding')));
+    assert.ok(roots.some(r => r.attributes.some(a => a.key === 'wings.paused' && a.value.stringValue === 'breeding')));
     assert.match(logs, /slow island command/);
     assert.ok(!logs.includes(issued.token));
-    const marks = await pool.query('SELECT totals FROM dravio_economy_marks WHERE account_id=$1', [issued.accountId]);
+    const marks = await pool.query('SELECT totals FROM wings_economy_marks WHERE account_id=$1', [issued.accountId]);
     assert.equal(marks.rowCount, 1);
   });
 

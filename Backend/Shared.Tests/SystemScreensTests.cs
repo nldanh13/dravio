@@ -1,17 +1,17 @@
 using System.Linq;
 using System.Text.RegularExpressions;
-using Dravio.Core.Text;
-using Dravio.Domain.Presenters;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.Presenters;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     /// <summary>Màn hệ thống P0: mã lỗi không lộ ra ngoài, hai tầng báo mạng, điều khoản lần đầu, yêu cầu xóa tài khoản.</summary>
     public class SystemScreensTests
     {
         static readonly Lang[] Langs = { Lang.Vi, Lang.En };
         /// <summary>MÃ_LỖI, địa chỉ web, địa chỉ IP, tên công nghệ, dấu ngoặc tham số chưa điền.</summary>
-        static readonly Regex Technical = new Regex(@"[A-Z]{2,}_[A-Z]|https?:|wss?:|\d+\.\d+\.\d+\.\d+|localhost|Colyseus|Node\.js|DravioServer|Exception|\{|\}",
+        static readonly Regex Technical = new Regex(@"[A-Z]{2,}_[A-Z]|https?:|wss?:|\d+\.\d+\.\d+\.\d+|localhost|Colyseus|Node\.js|WingsToLightServer|Exception|\{|\}",
             RegexOptions.CultureInvariant);
 
         [Test]

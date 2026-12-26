@@ -31,11 +31,11 @@ export function parseArguments(args){
 export async function inspectProject(path){
  const root=await realpath(path);
  const info=await lstat(root);
- if(root!==resolve(path)||!/^dravio-vs1\.[A-Za-z0-9]+$/.test(basename(root))||!info.isDirectory()||
+ if(root!==resolve(path)||!/^wings-vs1\.[A-Za-z0-9]+$/.test(basename(root))||!info.isDirectory()||
   (info.mode&0o077)!==0||(process.getuid&&info.uid!==process.getuid()))throw fail('PROJECT_NOT_DISPOSABLE');
  const directory=await lstat(join(root,'supabase'));
  if(!directory.isDirectory()||directory.isSymbolicLink())throw fail('PROJECT_NOT_DISPOSABLE');
- for(const local of ['.dravio-vs1-disposable','supabase/config.toml']){
+ for(const local of ['.wings-vs1-disposable','supabase/config.toml']){
   const file=await lstat(join(root,local));
   if(!file.isFile()||file.isSymbolicLink())throw fail('PROJECT_NOT_DISPOSABLE');
  }
@@ -139,7 +139,7 @@ export async function diagnose(options,io={command,inspectProject}){
 
 export async function main(args){
  if(args.length===1&&args[0]==='--help'){
-  console.log('Usage: node Backend/vs1/dev/fixture-doctor.mjs --project /absolute/dravio-vs1.ID --container supabase_db_PROJECT [--apply-founder-catchup|--apply-manual-care|--apply-build-settlement|--apply-quest-progress|--renew-expired]');
+  console.log('Usage: node Backend/vs1/dev/fixture-doctor.mjs --project /absolute/wings-vs1.ID --container supabase_db_PROJECT [--apply-founder-catchup|--apply-manual-care|--apply-build-settlement|--apply-quest-progress|--renew-expired]');
   console.log('Default: read-only inspection. --renew-expired renews one expired completed tutorial for up to 2h. Explicit migrations upgrade one exact disposable version (012 to 013, 013 to 014, 014 feed ordering or 014 quest visibility) without renewing enrollment or resetting progress.');
   return;
  }

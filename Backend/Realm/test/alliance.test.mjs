@@ -26,8 +26,8 @@ test('sentry raid requires allies and sufficient combined attack', () => {
   assert.match(raidResult([1260, 1100]), /Chiến thắng.*1 lượt/);
 });
 
-const connectionString = process.env.DRAVIO_TEST_DATABASE_URL;
-const redisUrl = process.env.DRAVIO_TEST_REDIS_URL;
+const connectionString = process.env.WINGS_TEST_DATABASE_URL;
+const redisUrl = process.env.WINGS_TEST_REDIS_URL;
 
 test('private guilds persist and isolate membership, chat and rallies across reconnects',
   { skip: !connectionString || !redisUrl, timeout: 45000 }, async t => {
@@ -110,7 +110,7 @@ test('private guilds persist and isolate membership, chat and rallies across rec
     await action(a,{op:'report',id:incoming.id,body:'forged'});
     await action(a,{op:'report',id:incoming.id});
     await assert.rejects(second.action(d,{op:'report',id:incoming.id}),/Không tìm thấy/);
-    const savedReport = await pool.query('SELECT body,target FROM dravio_chat_reports');
+    const savedReport = await pool.query('SELECT body,target FROM wings_chat_reports');
     assert.deepEqual(savedReport.rows,[{body:'Cảm ơn!',target:b}]);
     await assert.rejects(action(a,{op:'block',id:a}),/không hợp lệ/);
     await assert.rejects(action(a,{op:'block',id:d}),/không thuộc/);
@@ -126,7 +126,7 @@ test('private guilds persist and isolate membership, chat and rallies across rec
     const { markRead } = services[0];
     assert.equal((await snapshot(a)).unread, 1, 'own message is never unread');
     assert.equal((await snapshot(b)).unread, 0, 'history before joining is not unread');
-    const members = async () => (await pool.query('SELECT account_id,chat_read_at FROM dravio_members ORDER BY account_id')).rows;
+    const members = async () => (await pool.query('SELECT account_id,chat_read_at FROM wings_members ORDER BY account_id')).rows;
     const marksBefore = await members();
     await delay(5100); // chat cooldown
     await action(b, { op: 'chat', text: 'Tôi sẵn sàng!' });
@@ -154,12 +154,12 @@ test('private guilds persist and isolate membership, chat and rallies across rec
     await Promise.all([action(b, support), action(b, support)]);
     assert.equal((await snapshot(b)).rally.count, 2);
     await assert.rejects(action(a, { op: 'rally' }), /Đã có/);
-    await pool.query("UPDATE dravio_rallies SET ends_at=clock_timestamp()-interval '1 second' WHERE raid_id=$1",
+    await pool.query("UPDATE wings_rallies SET ends_at=clock_timestamp()-interval '1 second' WHERE raid_id=$1",
       [rally.id]);
     await assert.rejects(action(b, support), /hết thời gian/);
     const resolves = await Promise.allSettled([action(a, resolve), action(b, resolve)]);
     assert.equal(resolves.filter(r => r.status === 'fulfilled').length, 1);
-    await pool.query("UPDATE dravio_messages SET sent_at=now()-interval '31 days' WHERE sender=$1", [a]);
+    await pool.query("UPDATE wings_messages SET sent_at=now()-interval '31 days' WHERE sender=$1", [a]);
     const resumed = await createAllianceService(args);
     services.push(resumed);
     const finished = (await resumed.snapshot(b)).rally;
@@ -170,10 +170,10 @@ test('private guilds persist and isolate membership, chat and rallies across rec
     assert.deepEqual(report[0],{id:rally.id,at:report[0].at,win:true,turns:5,hp:0,teams:2});
     assert.deepEqual((await resumed.snapshot(a)).rallyReports,report);
     assert.deepEqual((await second.snapshot(d)).rallyReports,[]);
-    assert.equal((await pool.query('SELECT 1 FROM dravio_rally_reports WHERE realm_id=$1',[realmId])).rowCount,1);
-    assert.equal((await pool.query('SELECT 1 FROM dravio_rally_report_refs WHERE realm_id=$1',[realmId])).rowCount,2);
+    assert.equal((await pool.query('SELECT 1 FROM wings_rally_reports WHERE realm_id=$1',[realmId])).rowCount,1);
+    assert.equal((await pool.query('SELECT 1 FROM wings_rally_report_refs WHERE realm_id=$1',[realmId])).rowCount,2);
 
-    assert.equal((await pool.query('SELECT 1 FROM dravio_messages WHERE sender=$1', [a])).rowCount, 0);
+    assert.equal((await pool.query('SELECT 1 FROM wings_messages WHERE sender=$1', [a])).rowCount, 0);
     await action(a, { op: 'rally' });
     const nextRaid = (await snapshot(b)).rally;
     await action(b, { op: 'support', id: nextRaid.id });
@@ -217,12 +217,12 @@ test('private guilds persist and isolate membership, chat and rallies across rec
     assert.equal(board.scores[0].name, 'Bình Minh');
     assert.equal((await second.snapshot(d)).contest, null);
     // Move only this isolated test's rows to the preceding round.
-    await pool.query('UPDATE dravio_beacon_teams SET round=round-1 WHERE realm_id=$1', [realmId]);
+    await pool.query('UPDATE wings_beacon_teams SET round=round-1 WHERE realm_id=$1', [realmId]);
     const afterRound = (await experimental.snapshot(a)).contest;
     assert.equal(afterRound.winner, 'Bình Minh');
     assert.equal(afterRound.joined, false);
     assert.deepEqual(afterRound.scores, []);
-    await pool.query('DELETE FROM dravio_beacon_teams WHERE realm_id=$1 AND account_id=$2', [realmId,supporter]);
+    await pool.query('DELETE FROM wings_beacon_teams WHERE realm_id=$1 AND account_id=$2', [realmId,supporter]);
     assert.equal((await experimental.snapshot(a)).contest.winner, 'Hòa');
     await experimental.action(supporter, { op: 'leave' });
     const again = await createAllianceService({ ...args, contest: true });
@@ -238,7 +238,7 @@ test('private guilds persist and isolate membership, chat and rallies across rec
     if (window.closed) {
       await assert.rejects(attempt,/Chưa đến giờ|đã đổi/);
       assert(window.nextOpensAt > Date.now()/1000);
-      assert.equal((await pool.query('SELECT 1 FROM dravio_beacon_teams WHERE realm_id=$1',[other])).rowCount,0);
+      assert.equal((await pool.query('SELECT 1 FROM wings_beacon_teams WHERE realm_id=$1',[other])).rowCount,0);
     } else {
       await attempt;
       assert.equal((await rotating.snapshot(d)).contest.joined,true);
@@ -254,30 +254,30 @@ test('private guilds persist and isolate membership, chat and rallies across rec
     const crowd=full.filter(m=>m.id!==a).map(m=>m.id);
     await Promise.all([...crowd,...crowd.slice(0,21)].map(id=>action(id,{op:'support',id:nextRaid.id})));
     assert.equal((await snapshot(a)).rally.count,30);
-    await pool.query("UPDATE dravio_rallies SET ends_at=now()-interval '1 second' WHERE realm_id=$1 AND raid_id=$2",[realmId,nextRaid.id]);
+    await pool.query("UPDATE wings_rallies SET ends_at=now()-interval '1 second' WHERE realm_id=$1 AND raid_id=$2",[realmId,nextRaid.id]);
     const finalizers=await Promise.allSettled(full.map(m=>action(m.id,{op:'resolve',id:nextRaid.id})));
     assert.equal(finalizers.filter(r=>r.status==='fulfilled').length,1);
-    assert.equal((await pool.query('SELECT 1 FROM dravio_rally_reports WHERE realm_id=$1 AND report_id=$2',[realmId,nextRaid.id])).rowCount,1);
-    assert.equal((await pool.query('SELECT 1 FROM dravio_rally_report_refs WHERE realm_id=$1 AND report_id=$2',[realmId,nextRaid.id])).rowCount,30);
+    assert.equal((await pool.query('SELECT 1 FROM wings_rally_reports WHERE realm_id=$1 AND report_id=$2',[realmId,nextRaid.id])).rowCount,1);
+    assert.equal((await pool.query('SELECT 1 FROM wings_rally_report_refs WHERE realm_id=$1 AND report_id=$2',[realmId,nextRaid.id])).rowCount,30);
     assert.equal((await snapshot(crowd[0])).rallyReports[0].teams,30);
     assert.deepEqual((await snapshot(b)).rallyReports,report);
     // Expiry filters immediately and the next retention pass cascades refs.
-    await pool.query("UPDATE dravio_rally_reports SET resolved_at=now()-interval '14 days 1 second' WHERE realm_id=$1 AND report_id=$2",[realmId,rally.id]);
+    await pool.query("UPDATE wings_rally_reports SET resolved_at=now()-interval '14 days 1 second' WHERE realm_id=$1 AND report_id=$2",[realmId,rally.id]);
     assert.deepEqual((await snapshot(b)).rallyReports,[]);
     const cleaned=await createAllianceService(args);
     services.push(cleaned);
-    assert.equal((await pool.query('SELECT 1 FROM dravio_rally_report_refs WHERE realm_id=$1 AND report_id=$2',[realmId,rally.id])).rowCount,0);
+    assert.equal((await pool.query('SELECT 1 FROM wings_rally_report_refs WHERE realm_id=$1 AND report_id=$2',[realmId,rally.id])).rowCount,0);
     // Archived report stays accessible after the last guild member leaves.
     await second.action(d,{op:'rally'});
     const solo=(await second.snapshot(d)).rally;
-    await pool.query("UPDATE dravio_rallies SET ends_at=now()-interval '1 second' WHERE realm_id=$1 AND raid_id=$2",[other,solo.id]);
+    await pool.query("UPDATE wings_rallies SET ends_at=now()-interval '1 second' WHERE realm_id=$1 AND raid_id=$2",[other,solo.id]);
     await second.action(d,{op:'resolve',id:solo.id});
     await second.action(d,{op:'leave'});
     assert.equal((await second.snapshot(d)).guildId,'');
     assert.equal((await second.snapshot(d)).rallyReports[0].id,solo.id);
     assert.ok(!(await snapshot(a)).rallyReports.some(r=>r.id===solo.id));
-    await pool.query('UPDATE dravio_realms SET fence=NULL WHERE realm_id=$1', [realmId]);
+    await pool.query('UPDATE wings_realms SET fence=NULL WHERE realm_id=$1', [realmId]);
     await assert.rejects(action(a, { op: 'leave' }), /hết hạn/);
     await assert.rejects(snapshot(a), /hết hạn/);
-    assert.equal((await pool.query('SELECT 1 FROM dravio_members WHERE guild_id=$1', [guild.guildId])).rowCount, 30);
+    assert.equal((await pool.query('SELECT 1 FROM wings_members WHERE guild_id=$1', [guild.guildId])).rowCount, 30);
   });

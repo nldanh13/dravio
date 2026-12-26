@@ -19,7 +19,7 @@ test('growth stages and neutral biology agree with all pinned P1 species', () =>
 });
 
 test('a stale biology pin cannot overwrite the checked-in growth table', t => {
-  const copy = mkdtempSync(join(tmpdir(), 'dravio-growth-'));
+  const copy = mkdtempSync(join(tmpdir(), 'wings-growth-'));
   t.after(() => rmSync(copy, {recursive: true, force: true}));
   for (const file of [generator, projection, 'GameData/implementation-profile.json',
     'GameData/resolve-implementation.mjs', manifest.lookup.biology_rules,

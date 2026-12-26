@@ -1,4 +1,4 @@
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>
     /// Ngưỡng hiển thị dùng cho khung UI. Giá trị chép từ GameData/GCD-1.0 (biology_rules, builder_rules,
@@ -34,7 +34,7 @@ namespace Dravio.Domain.State
         public int FoodPerPointBaby = 1, FoodPerPointJuvenile = 2, FoodPerPointAdult = 3;
 
         /// <summary>biology_rules.day_night_seconds: ngày 4500, hoàng hôn 600, đêm 1500, bình minh 600 (120 phút, D06.48).</summary>
-        public Dravio.Core.DayNightCycle DayNight = new Dravio.Core.DayNightCycle(4500, 600, 1500, 600);
+        public WingsToLight.Core.DayNightCycle DayNight = new WingsToLight.Core.DayNightCycle(4500, 600, 1500, 600);
 
         public int FoodPerPoint(AgeStage age) =>
             age == AgeStage.Baby ? FoodPerPointBaby : age == AgeStage.Juvenile ? FoodPerPointJuvenile : FoodPerPointAdult;

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>One of the two ways a building can specialise (D04-Detail §5). Values are for era II–III and IV–V.</summary>
     public sealed class SpecializationDef

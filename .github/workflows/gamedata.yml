@@ -79,11 +79,11 @@ jobs:
       - name: Verify deterministic DTO projection and make fixtures
         run: |
           node GameData/generate-vertical-slice-dtos.mjs --check
-          node GameData/GCD-1.0/validate-vertical-slice-wire.mjs --fixtures /tmp/dravio-slice-fixtures.json
+          node GameData/GCD-1.0/validate-vertical-slice-wire.mjs --fixtures /tmp/wings-slice-fixtures.json
       - name: Compile TypeScript contracts
-        run: npm exec --yes --package=typescript@5.9.3 -- tsc --noEmit --strict GameData/contracts/vertical-slice-v1/dravio-slice-dtos.ts
+        run: npm exec --yes --package=typescript@5.9.3 -- tsc --noEmit --strict GameData/contracts/vertical-slice-v1/wings-slice-dtos.ts
       - name: Compile C# and deserialize shared positive fixtures
-        run: dotnet run --project GameData/contracts/vertical-slice-v1/tests/SliceDto.Tests.csproj --configuration Release -- /tmp/dravio-slice-fixtures.json
+        run: dotnet run --project GameData/contracts/vertical-slice-v1/tests/SliceDto.Tests.csproj --configuration Release -- /tmp/wings-slice-fixtures.json
 
   alpha-pre-release:
     runs-on: ubuntu-latest
@@ -100,7 +100,7 @@ jobs:
       - name: Mức sẵn sàng phát hành theo GameData
         run: node GameData/check-release-readiness.mjs
       - name: Test IslandServer
-        run: dotnet run --project Backend/IslandServer.Tests/Dravio.IslandServer.Tests.csproj -c Release
+        run: dotnet run --project Backend/IslandServer.Tests/WingsToLight.IslandServer.Tests.csproj -c Release
       - name: Bot chơi thử trên IslandServer
         run: |
           dotnet run --project Backend/QA/Playtester -c Release
@@ -114,7 +114,7 @@ jobs:
         with:
           dotnet-version: '8.0.x'
       - name: Test luật game C# dùng chung (Backend/Shared)
-        run: dotnet test Backend/Shared.Tests/Dravio.Shared.Tests.csproj
+        run: dotnet test Backend/Shared.Tests/WingsToLight.Shared.Tests.csproj
 
   windows-snapshots:
     runs-on: windows-latest
@@ -126,7 +126,7 @@ jobs:
       - name: Windows snapshot publication and interrupted writes
         shell: pwsh
         run: |
-          dotnet run --project Backend/IslandServer.Tests/Dravio.IslandServer.Tests.csproj -c Release -- --snapshot-test
+          dotnet run --project Backend/IslandServer.Tests/WingsToLight.IslandServer.Tests.csproj -c Release -- --snapshot-test
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet run --project Backend/QA/Playtester -c Release -- chaos --seed 20261223
           exit $LASTEXITCODE

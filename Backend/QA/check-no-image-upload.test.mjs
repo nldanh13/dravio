@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {checkNoImageUpload} from './check-no-image-upload.mjs';
 
 test('preset-only identity: flags picker plugins, camera/gallery permissions and upload middleware',t=>{
-  const dir=mkdtempSync(join(tmpdir(),'dravio-ugc-qa-'));
+  const dir=mkdtempSync(join(tmpdir(),'wings-ugc-qa-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const client=join(dir,'Client'),backend=join(dir,'Backend');
   mkdirSync(join(client,'addons','nativegallery'),{recursive:true});
@@ -31,7 +31,7 @@ test('preset-only identity: flags picker plugins, camera/gallery permissions and
 });
 
 test('client scripts and export settings may not upload files or ask for photos',t=>{
-  const dir=mkdtempSync(join(tmpdir(),'dravio-ugc-qa-'));
+  const dir=mkdtempSync(join(tmpdir(),'wings-ugc-qa-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const client=join(dir,'Client'),backend=join(dir,'Backend');
   mkdirSync(join(client,'.godot'),{recursive:true});mkdirSync(backend,{recursive:true});

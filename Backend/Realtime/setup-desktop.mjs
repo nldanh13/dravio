@@ -14,7 +14,7 @@ if (process.argv.length !== 2 &&
     (process.argv.length !== 4 || !['win-x64', 'linux-x64'].includes(rid) || !/^[a-f0-9]{32}$/.test(id))) {
   throw Error('Invalid desktop build target or stage identifier.');
 }
-const target = rid ? join(library, 'DravioServer-' + id, 'Realtime') : join(library, 'DravioRealtime');
+const target = rid ? join(library, 'WingsToLightServer-' + id, 'Realtime') : join(library, 'WingsToLightRealtime');
 function install(folder, ...options) {
   const run = spawnSync('npm', ['ci', '--ignore-scripts', '--no-bin-links', '--omit=dev', '--no-audit', '--no-fund', ...options], {
     cwd: folder, shell: process.platform === 'win32', stdio: 'inherit', windowsHide: true,
@@ -22,7 +22,7 @@ function install(folder, ...options) {
   if (run.error || run.status !== 0) throw Error('Could not install Colyseus.');
 }
 mkdirSync(library, { recursive: true });
-const stage = mkdtempSync(join(library, 'DravioRealtime-'));
+const stage = mkdtempSync(join(library, 'WingsToLightRealtime-'));
 try {
   for (const name of ['package.json', 'package-lock.json', 'server.mjs', 'staging.mjs']) copyFileSync(join(root, name), join(stage, name));
   install(stage, '--omit=optional');

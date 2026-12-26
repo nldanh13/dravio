@@ -35,7 +35,7 @@ Chỉ dùng hình chụp từ bản build thật và đúng tính năng người
 ### Đo hiệu quả, không dùng SDK ngoài
 
 - Theo dõi theo trang trong App Store Connect (Analytics → Product Page) và Play Console (Store listing performance).
-- Trong game chỉ đo FTUE hiện có (`DRAVIO_REALM_FTUE`). Không thu IDFA/GAID, không ghép dữ liệu người dùng giữa hai nền tảng.
+- Trong game chỉ đo FTUE hiện có (`WINGS_REALM_FTUE`). Không thu IDFA/GAID, không ghép dữ liệu người dùng giữa hai nền tảng.
 - So từng trang với trang mặc định sau ít nhất 7 ngày và đủ lượt xem. Giữ trang thắng, gỡ trang thua.
 
 ## 3. Mời bạn vào đúng Vương quốc (deferred deep link)
@@ -44,12 +44,12 @@ Chỉ dùng hình chụp từ bản build thật và đúng tính năng người
 
 1. Người mời mở Vương quốc và yêu cầu mã mời (op `invite` trên social socket). Máy chủ cấp mã dạng `<realm_id>.<26 ký tự base32>`, hạn 7 ngày.
 2. Game tạo link `https://<tên miền mời>/i/<mã>`. Trang web đó (cần dựng riêng, tĩnh) hiển thị mã, nút sao chép và hai nút Store:
-   - Android: `https://play.google.com/store/apps/details?id=<PACKAGE>&referrer=dravio_invite%3D<mã>`.
+   - Android: `https://play.google.com/store/apps/details?id=<PACKAGE>&referrer=wings_invite%3D<mã>`.
    - iOS: link App Store, có `ppid` của trang mặc định hoặc trang `alliance`.
 3. Người được mời cài game.
    - Android: lần mở đầu, `DeferredInviteIntake` đọc **Google Play Install Referrer** và nhận mã.
    - iOS: Apple không có cơ chế deferred deep link chính thức. Người chơi bấm **Nhập mã mời** và dán mã đã sao chép ở trang mời. Có thể thêm SDK bên thứ ba sau này qua giao diện `IDeferredLinkSource`, không đụng code nghiệp vụ.
-   - Đã cài sẵn: Universal Link / App Link `https://<tên miền mời>/i/<mã>` hoặc `dravio://invite?code=<mã>` mở thẳng game.
+   - Đã cài sẵn: Universal Link / App Link `https://<tên miền mời>/i/<mã>` hoặc `wings://invite?code=<mã>` mở thẳng game.
 4. Mã được giữ trên máy tối đa 7 ngày cho tới khi tạo tài khoản. Mã đầu tiên hợp lệ được giữ, link sau không âm thầm đổi vương quốc.
 5. Tạo tài khoản: hiện vẫn là lệnh operator `--provision --invite <mã>` (xem [OPERATIONS](../../../Backend/Realm/OPERATIONS.md#mời-bạn-vào-đúng-vương-quốc-thử-nghiệm)). Khi có đăng nhập công khai theo cổng D01, mã đi cùng yêu cầu tạo tài khoản và dùng đúng hàm `redeemer` đó.
 
@@ -58,7 +58,7 @@ Chỉ dùng hình chụp từ bản build thật và đúng tính năng người
 - Mã chỉ định tuyến. Nó không đăng nhập, không cấp vật phẩm, tiền hay phần thưởng, và không lộ UID của người mời.
 - Mã dùng một lần. Đổi mã, tạo tài khoản và ghi quan hệ mời nằm trong một giao dịch: mã sai, hết hạn, đã dùng hoặc thuộc vương quốc khác thì không có tài khoản nào được tạo.
 - Người mời cần Nhà chính cấp 3, tối đa 5 mã chưa dùng và 10 mã mỗi 24 giờ. Gửi lại cùng request ID nhận lại đúng mã cũ.
-- "Nằm cạnh đảo người mời": hiện đảo của mỗi người là riêng tư, chưa có bản đồ đặt đảo chung (D15 thuộc P2, đang tắt). Máy chủ ghi `neighbor_of` trong `dravio_referrals` để dùng khi bản đồ đó được mở. Chưa có thay đổi vị trí nào trong game.
+- "Nằm cạnh đảo người mời": hiện đảo của mỗi người là riêng tư, chưa có bản đồ đặt đảo chung (D15 thuộc P2, đang tắt). Máy chủ ghi `neighbor_of` trong `wings_referrals` để dùng khi bản đồ đó được mở. Chưa có thay đổi vị trí nào trong game.
 - Không thưởng cho việc mời. Thưởng mời bạn là một quyết định kinh tế riêng (D11/D24), cần PR và phê duyệt riêng.
 
 ### Việc còn lại ngoài code
@@ -67,7 +67,7 @@ Chỉ dùng hình chụp từ bản build thật và đúng tính năng người
 |---|---|---|
 | Chọn tên miền mời, dựng trang tĩnh `/i/<mã>` | Vận hành | Không thu cookie hay dữ liệu cá nhân trên trang |
 | `apple-app-site-association` với `applinks` cho `/i/*` | iOS | Thêm Associated Domains vào entitlement, rồi ghi tên miền vào `InviteConfiguration.ApprovedHost` |
-| `assetlinks.json` và intent filter `autoVerify` cho `/i/*` và scheme `dravio` | Android | Cùng PR với ApprovedHost |
+| `assetlinks.json` và intent filter `autoVerify` cho `/i/*` và scheme `wings` | Android | Cùng PR với ApprovedHost |
 | Thêm Gradle `com.android.installreferrer:installreferrer` | Android | Thiếu thư viện thì nguồn referrer im lặng, không lỗi |
 | Ô **Nhập mã mời** ở màn tạo tài khoản | Client | Gọi `DeferredInviteIntake.Enter`. Chặn tới khi có luồng tạo tài khoản công khai |
 | Tạo trang CPP/CSL cho `breed`, `alliance`, `island` | Marketing | Theo bảng §2 |

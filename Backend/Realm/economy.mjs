@@ -7,7 +7,7 @@ import { ensureSchema } from './schema.mjs';
 //
 // After each bucket closes the sentinel compares what was minted realm-wide
 // against the median of the previous hour, and each account against a hard
-// per-bucket cap. A breach is stored once in dravio_economy_flags and sent
+// per-bucket cap. A breach is stored once in wings_economy_flags and sent
 // to Slack/Telegram with the kill switch that would stop it. The sentinel
 // never pauses, rolls back or edits anything on its own.
 
@@ -36,9 +36,9 @@ export function loadRules(raw) {
   const rules = { ...DEFAULT_RULES, ...custom,
     floors: { ...DEFAULT_RULES.floors, ...custom.floors },
     perAccount: { ...DEFAULT_RULES.perAccount, ...custom.perAccount } };
-  if (!(rules.multiplier > 1) || !Number.isInteger(rules.history) || rules.history < 1) throw Error('DRAVIO_ECONOMY_RULES');
+  if (!(rules.multiplier > 1) || !Number.isInteger(rules.history) || rules.history < 1) throw Error('WINGS_ECONOMY_RULES');
   for (const v of [...Object.values(rules.floors), ...Object.values(rules.perAccount)])
-    if (!(Number.isFinite(v) && v >= 0)) throw Error('DRAVIO_ECONOMY_RULES');
+    if (!(Number.isFinite(v) && v >= 0)) throw Error('WINGS_ECONOMY_RULES');
   return rules;
 }
 
@@ -78,16 +78,16 @@ function median(values) {
 
 export async function ensureEconomy(pool) {
   await ensureSchema(pool, `
-    CREATE TABLE IF NOT EXISTS dravio_economy_buckets (
+    CREATE TABLE IF NOT EXISTS wings_economy_buckets (
       realm_id text NOT NULL, bucket_start timestamptz NOT NULL, metric text NOT NULL,
       minted bigint NOT NULL DEFAULT 0 CHECK (minted >= 0), burned bigint NOT NULL DEFAULT 0 CHECK (burned >= 0),
       accounts integer NOT NULL DEFAULT 0,
       PRIMARY KEY (realm_id, bucket_start, metric));
-    CREATE TABLE IF NOT EXISTS dravio_economy_marks (
+    CREATE TABLE IF NOT EXISTS wings_economy_marks (
       realm_id text NOT NULL, account_id uuid NOT NULL, totals jsonb NOT NULL,
       observed_at timestamptz NOT NULL DEFAULT now(),
-      PRIMARY KEY (realm_id, account_id), FOREIGN KEY (realm_id, account_id) REFERENCES dravio_profiles);
-    CREATE TABLE IF NOT EXISTS dravio_economy_flags (
+      PRIMARY KEY (realm_id, account_id), FOREIGN KEY (realm_id, account_id) REFERENCES wings_profiles);
+    CREATE TABLE IF NOT EXISTS wings_economy_flags (
       realm_id text NOT NULL, bucket_start timestamptz NOT NULL, metric text NOT NULL, rule text NOT NULL,
       value bigint NOT NULL, threshold double precision NOT NULL, account_id uuid,
       created_at timestamptz NOT NULL DEFAULT now(),
@@ -105,7 +105,7 @@ export function createEconomy({ pool, realmId, fence, alerts, rules = DEFAULT_RU
 
   async function open(accountId) {
     const { rows } = await pool.query(
-      'SELECT totals FROM dravio_economy_marks WHERE realm_id=$1 AND account_id=$2', [realmId, accountId]);
+      'SELECT totals FROM wings_economy_marks WHERE realm_id=$1 AND account_id=$2', [realmId, accountId]);
     if (rows[0]) marks.set(accountId, rows[0].totals);
   }
 
@@ -146,18 +146,18 @@ export function createEconomy({ pool, realmId, fence, alerts, rules = DEFAULT_RU
         const db = await pool.connect();
         try {
           await db.query('BEGIN');
-          const owner = await db.query('SELECT 1 FROM dravio_realms WHERE realm_id=$1 AND fence=$2 FOR SHARE', [realmId, fence]);
+          const owner = await db.query('SELECT 1 FROM wings_realms WHERE realm_id=$1 AND fence=$2 FOR SHARE', [realmId, fence]);
           if (!owner.rowCount) throw Error('Stale realm fence');
           for (const [k, a] of rows) {
             const [bucket, metric] = k.split('|');
-            await db.query(`INSERT INTO dravio_economy_buckets AS b (realm_id,bucket_start,metric,minted,burned,accounts)
+            await db.query(`INSERT INTO wings_economy_buckets AS b (realm_id,bucket_start,metric,minted,burned,accounts)
               VALUES ($1,to_timestamp($2),$3,$4,$5,$6) ON CONFLICT (realm_id,bucket_start,metric) DO UPDATE SET
               minted=b.minted+excluded.minted, burned=b.burned+excluded.burned, accounts=b.accounts+excluded.accounts`,
               [realmId, Number(bucket), metric, a.minted, a.burned, a.accounts.size]);
           }
           for (const id of marked) {
             if (!marks.has(id)) continue;
-            await db.query(`INSERT INTO dravio_economy_marks (realm_id,account_id,totals) VALUES ($1,$2,$3)
+            await db.query(`INSERT INTO wings_economy_marks (realm_id,account_id,totals) VALUES ($1,$2,$3)
               ON CONFLICT (realm_id,account_id) DO UPDATE SET totals=excluded.totals, observed_at=now()`,
               [realmId, id, JSON.stringify(marks.get(id))]);
           }
@@ -188,7 +188,7 @@ export function createEconomy({ pool, realmId, fence, alerts, rules = DEFAULT_RU
     while (checked + bucketSeconds < current) {
       const bucket = checked + bucketSeconds;
       const { rows } = await pool.query(`SELECT metric, minted::float8 AS minted,
-          extract(epoch FROM bucket_start)::bigint AS at FROM dravio_economy_buckets
+          extract(epoch FROM bucket_start)::bigint AS at FROM wings_economy_buckets
         WHERE realm_id=$1 AND bucket_start BETWEEN to_timestamp($2) AND to_timestamp($3)`,
         [realmId, bucket - 12 * bucketSeconds, bucket]);
       const now = rows.filter(r => Number(r.at) === bucket);
@@ -219,7 +219,7 @@ export function createEconomy({ pool, realmId, fence, alerts, rules = DEFAULT_RU
     }
     const raised = [];
     for (const f of found) {
-      const inserted = await pool.query(`INSERT INTO dravio_economy_flags
+      const inserted = await pool.query(`INSERT INTO wings_economy_flags
         (realm_id,bucket_start,metric,rule,value,threshold,account_id) VALUES ($1,to_timestamp($2),$3,$4,$5,$6,$7)
         ON CONFLICT DO NOTHING`, [realmId, f.bucket, f.metric, f.rule, Math.round(f.value), f.threshold, f.accountId ?? null]);
       if (!inserted.rowCount) continue;
@@ -240,9 +240,9 @@ export function createEconomy({ pool, realmId, fence, alerts, rules = DEFAULT_RU
 // Read-only summary for operators (inspect.mjs economy).
 export async function economySummary(db, realmId) {
   const flags = await db.query(`SELECT bucket_start, metric, rule, value, threshold, account_id
-    FROM dravio_economy_flags WHERE realm_id=$1 ORDER BY bucket_start DESC LIMIT 50`, [realmId]);
+    FROM wings_economy_flags WHERE realm_id=$1 ORDER BY bucket_start DESC LIMIT 50`, [realmId]);
   const recent = await db.query(`SELECT metric, sum(minted)::bigint AS minted, sum(burned)::bigint AS burned
-    FROM dravio_economy_buckets WHERE realm_id=$1 AND bucket_start > now()-interval '1 hour'
+    FROM wings_economy_buckets WHERE realm_id=$1 AND bucket_start > now()-interval '1 hour'
     GROUP BY metric ORDER BY metric`, [realmId]);
   return { lastHour: recent.rows, flags: flags.rows };
 }
