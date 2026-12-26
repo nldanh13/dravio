@@ -13,6 +13,76 @@ var _tab: String = "active"
 var _shown: int = PAGE
 
 
+## UX10 §6. Nhả ô chân dung đã cuộn xa để các hàng sau vẫn có ảnh riêng.
+class PortraitGrid extends GridContainer:
+	var _dragons: Array[DragonState] = []
+	var _faces: Array[TextureRect] = []
+	var _first: int = 0
+	var _end: int = 0
+	var _buffer: int
+	var _scrolling: bool = false
+
+	func picture(dragon: DragonState) -> Control:
+		var face := UiKit.image(Art.species(dragon.species_id), 84)
+		_dragons.append(dragon)
+		_faces.append(face)
+		return UiKit.framed(face, dragon.rarity, 100)
+
+	func _ready() -> void:
+		if DisplayServer.get_name() == "headless":
+			return
+		_buffer = 1 if PaceKeeper.level(Settings.quality, PaceKeeper.memory()) == PaceKeeper.LOW else 2
+		# Chờ GridContainer xếp xong, kể cả khi khôi phục vị trí cuộn sau khi đổi bộ lọc.
+		sort_children.connect(_refresh, CONNECT_DEFERRED)
+		item_rect_changed.connect(_refresh, CONNECT_DEFERRED)
+		visibility_changed.connect(_refresh, CONNECT_DEFERRED)
+		var list := get_parent_control() as ScrollContainer
+		list.resized.connect(_refresh, CONNECT_DEFERRED)
+		list.scroll_started.connect(_on_scroll.bind(true))
+		list.scroll_ended.connect(_on_scroll.bind(false))
+
+	func _on_scroll(moving: bool) -> void:
+		_scrolling = moving
+		Portraits.wait_for_scroll()
+
+	## Tìm hàng theo vị trí thật vì mỗi hàng có thể cao khác nhau khi tăng cỡ chữ.
+	## Ở mép trên tìm hàng đầu còn lộ, ở mép dưới tìm hàng đầu nằm hẳn bên ngoài.
+	func _row_at(y: float, bottom: bool = false) -> int:
+		var low := 0
+		var high := ceili(float(_faces.size()) / columns)
+		while low < high:
+			var mid := (low + high) >> 1
+			var cell := get_child(mid * columns) as Control
+			var before := cell.position.y < y if bottom else cell.get_rect().end.y <= y
+			if before:
+				low = mid + 1
+			else:
+				high = mid
+		return low
+
+	func _refresh() -> void:
+		if not is_inside_tree():
+			return
+		if _scrolling:
+			Portraits.wait_for_scroll()
+		var first := 0
+		var end := 0
+		if is_visible_in_tree() and size.y > 0:
+			var top := -position.y
+			first = maxi(0, _row_at(top) - _buffer) * columns
+			end = mini(_faces.size(), (_row_at(top + get_parent_control().size.y, true) + _buffer) * columns)
+		if first == _first and end == _end:
+			return
+		for i in range(_first, _end):
+			if i < first or i >= end:
+				Portraits.set_in_range(_dragons[i], _faces[i], false)
+		for i in range(first, end):
+			if i < _first or i >= _end:
+				Portraits.set_in_range(_dragons[i], _faces[i], true)
+		_first = first
+		_end = end
+
+
 func _init() -> void:
 	super("ui.hud.main.dragons")
 
@@ -52,12 +122,12 @@ func _render(state: IslandState) -> void:
 	var ids: PackedStringArray = []
 	for dragon: DragonState in dragons:
 		ids.append(dragon.id)
-	var grid: GridContainer = GridContainer.new()
+	var grid := PortraitGrid.new()
 	grid.columns = UiKit.columns(2)
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	for dragon: DragonState in dragons.slice(0, _shown):
-		grid.add_child(_card(dragon, state, ids))
+		grid.add_child(_card(dragon, state, ids, grid.picture(dragon)))
 	if grid.get_child_count() == 0:
 		grid.free()
 		if filtering and not _herd(state).is_empty():
@@ -143,9 +213,8 @@ func _head(state: IslandState) -> Control:
 	return line
 
 
-func _card(dragon: DragonState, state: IslandState, ids: PackedStringArray) -> Control:
+func _card(dragon: DragonState, state: IslandState, ids: PackedStringArray, picture: Control) -> Control:
 	var content: HBoxContainer = UiKit.row(16)
-	var picture: Control = UiKit.dragon(dragon, 100)
 	if state.favorites.has(dragon.id):
 		var star: Glyph = Glyph.new("star", Palette.HONEY, 34)
 		star.position = Vector2(-4, -4)

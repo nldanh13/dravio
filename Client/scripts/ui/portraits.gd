@@ -9,6 +9,43 @@ const SIDE: int = 10
 ## Số rồng chụp sẵn khi vào đảo.
 const AHEAD: int = 20
 
+## Nhiều thẻ và đảo có thể cùng cần một ảnh. Thẻ vẫn được nhận ảnh
+## khi đảo đã đóng, kể cả khi đăng ký trong lúc camera đang chụp.
+class Request:
+	var dragon: DragonState
+	var cards: Array[WeakRef] = []
+	var prepare_if: Callable
+
+	func needed() -> bool:
+		return has_card() or (prepare_if.is_valid() and prepare_if.call())
+
+	func has_card() -> bool:
+		for ref: WeakRef in cards:
+			var card := ref.get_ref() as TextureRect
+			if card != null and not card.is_queued_for_deletion():
+				return true
+		return false
+
+	## UX10 §6. Khi cuộn dọc, ưu tiên hàng gần giữa vùng đang xem.
+	## Một chân dung có thể dùng cho nhiều thẻ, kể cả thẻ đã cuộn ra ngoài.
+	func distance_to_center() -> float:
+		var nearest := INF
+		for ref: WeakRef in cards:
+			var card := ref.get_ref() as TextureRect
+			if card == null or card.is_queued_for_deletion() or not card.is_visible_in_tree():
+				continue
+			var frame := card.get_viewport_rect()
+			var parent := card.get_parent_control()
+			while parent != null and frame.has_area():
+				if parent.clip_contents:
+					frame = frame.intersection(parent.get_global_rect())
+				parent = parent.get_parent_control()
+			var bounds := card.get_global_rect()
+			if frame.intersection(bounds).has_area():
+				nearest = minf(nearest, absf(bounds.get_center().y - frame.get_center().y))
+		return nearest
+
+
 static var _host: Portraits
 
 var _shot: SubViewport = SubViewport.new()
@@ -20,9 +57,9 @@ var _model: DragonModel
 var _cells: Dictionary[String, int] = {}
 ## Ảnh cắt đang được thẻ nào đó giữ thì ô ấy chưa dùng lại được.
 var _pictures: Dictionary[String, WeakRef] = {}
-var _waiting: Dictionary[String, DragonState] = {}
-var _wanted: Dictionary[String, Array] = {}
+var _waiting: Dictionary[String, Request] = {}
 var _busy: bool = false
+var _settle := Timer.new()
 
 
 ## Ảnh của [param dragon], tự đổi từ ảnh loài sang ảnh riêng khi chụp xong.
@@ -33,11 +70,38 @@ static func image(dragon: DragonState, size: float) -> TextureRect:
 	return node
 
 
+## Chỉ thẻ trong vùng cuộn và vài hàng kế bên mới giữ ô trên tấm ảnh chung.
+static func set_in_range(dragon: DragonState, card: TextureRect, wanted: bool) -> void:
+	if wanted:
+		if _is_ready():
+			_host._serve(dragon, card)
+		return
+	card.texture = Art.species(dragon.species_id)
+	# Có thể vừa rời hàng trong lúc máy đang chụp. Vẫn giao ảnh cho các thẻ khác cùng hình.
+	if is_instance_valid(_host):
+		var id := key(dragon)
+		var request: Request = _host._waiting.get(id)
+		if request != null:
+			for ref: WeakRef in request.cards:
+				if ref.get_ref() == card:
+					request.cards.erase(ref)
+					break
+			# Giữ yêu cầu đang chụp để thẻ quay lại không đọc ô chưa vẽ xong.
+			if request.cards.is_empty() and not request.prepare_if.is_valid() and not _host._cells.has(id):
+				_host._waiting.erase(id)
+
+
+## UX10 §6. Thẻ vẫn lấy ảnh có sẵn ngay. Chỉ hoãn lượt chụp mới đến khi ngừng cuộn 150 ms.
+static func wait_for_scroll() -> void:
+	if is_instance_valid(_host) and _host.is_inside_tree():
+		_host._settle.start(0.15)
+
+
 ## Chụp sẵn lúc rảnh để mở danh sách ra là thấy đúng ảnh ngay.
-static func prepare(dragons: Array[DragonState]) -> void:
+static func prepare(dragons: Array[DragonState], prepare_if: Callable) -> void:
 	if _is_ready():
 		for dragon: DragonState in dragons.slice(0, AHEAD):
-			_host._serve(dragon, null)
+			_host._serve(dragon, null, prepare_if)
 
 
 static func _is_ready() -> bool:
@@ -54,6 +118,8 @@ static func key(dragon: DragonState) -> String:
 
 
 func _init() -> void:
+	_settle.one_shot = true
+	add_child(_settle)
 	_shot.size = Vector2i.ONE * CELL
 	_shot.own_world_3d = true
 	_shot.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -80,36 +146,69 @@ func _init() -> void:
 	_sheet.add_child(_stamp)
 
 
-func _serve(dragon: DragonState, node: TextureRect) -> void:
+func _serve(dragon: DragonState, node: TextureRect, prepare_if: Callable = Callable()) -> void:
 	var id: String = key(dragon)
 	if _cells.has(id) and not _waiting.has(id):
 		if node != null:
 			node.texture = _picture(id)
 		return
-	_waiting[id] = dragon
-	var nodes: Array = _wanted.get_or_add(id, [])
-	nodes.append(weakref(node) if node != null else null)
+	var request: Request = _waiting.get_or_add(id, Request.new())
+	request.dragon = dragon
+	if node != null:
+		request.cards.append(weakref(node))
+	else:
+		request.prepare_if = prepare_if
 	if not _busy:
 		_busy = true
 		_work.call_deferred()
 
 
+## Xét lại sau mỗi ảnh vì người chơi có thể đã cuộn sang hàng khác.
+func _next_portrait() -> String:
+	var closest := ""
+	var distance := INF
+	var offscreen := ""
+	var ahead := ""
+	for id: String in _waiting:
+		var request := _waiting[id]
+		var gap := request.distance_to_center()
+		if gap < distance:
+			closest = id
+			distance = gap
+		if not closest.is_empty():
+			continue
+		if request.has_card():
+			if offscreen.is_empty():
+				offscreen = id
+		elif not request.prepare_if.is_valid():
+			return id # Thẻ đã đóng, lấy ra bỏ ngay.
+		elif ahead.is_empty():
+			ahead = id
+	if not closest.is_empty():
+		return closest
+	return offscreen if not offscreen.is_empty() else ahead
+
+
 func _work() -> void:
 	while not _waiting.is_empty():
-		var id: String = _waiting.keys()[0]
-		var nodes: Array = _wanted[id]
-		# Thẻ đã đóng trước khi tới lượt thì khỏi chụp.
-		var needed: bool = nodes.any(func(node: WeakRef) -> bool: return node == null or node.get_ref() != null)
-		var cell: int = _free_cell() if needed else -1
-		if cell >= 0:
+		if not _settle.is_stopped():
+			await _settle.timeout
+			continue
+		var id := _next_portrait()
+		var request := _waiting[id]
+		if request.needed():
+			var cell := _free_cell()
+			if cell < 0:
+				# Mọi ô đều đang dùng. Giữ ảnh loài cho cả phần còn lại, tránh quét lại từng thẻ.
+				_waiting.clear()
+				break
 			_cells[id] = cell
-			await _take(_waiting[id], cell)
-			var picture: AtlasTexture = _picture(id)
-			for node: WeakRef in _wanted[id]:
-				if node != null and node.get_ref() != null:
-					(node.get_ref() as TextureRect).texture = picture
+			await _take(request.dragon, cell)
+			for ref: WeakRef in request.cards:
+				var card := ref.get_ref() as TextureRect
+				if card != null and not card.is_queued_for_deletion():
+					card.texture = _picture(id)
 		_waiting.erase(id)
-		_wanted.erase(id)
 	_busy = false
 
 
