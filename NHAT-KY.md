@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Dung nham, vân sét và đốm biển sâu chuyển động
+
+- Phần phát sáng vẽ sẵn trên da của DRG_008, DRG_013 và DRG_030 nay sáng lên theo nhịp: sét chạy dọc thân, dung nham và đốm sáng thở chậm. Con non sáng yếu, trưởng thành sáng rực.
+- Chót đuôi DRG_008 có tia điện nhảy từ lúc đang lớn. Bật Giảm chuyển động thì các lớp này đứng yên.
+
 ## 26/12/2026 · Rồng lớn dần rõ hơn, rồng lửa có lửa cháy thật ở đuôi
 
 - Cánh, sừng và vật ở chót đuôi (nấm, tia sét, vây, chùy) nhỏ lúc còn non rồi to dần theo ba tuổi, đủ 30 loài. Tính vào xương nên không thêm model nào.

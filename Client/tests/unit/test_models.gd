@@ -49,7 +49,7 @@ func test_dragons_grow_with_age() -> void:
 
 ## Con non cánh nhỏ, sừng ngắn, chưa có lửa; lớn lên thì từng thứ to dần.
 func test_wings_horns_and_tail_fire_grow_with_age() -> void:
-	for id: String in ["DRG_006", "DRG_008", "DRG_021"]:
+	for id: String in ["DRG_006", "DRG_007", "DRG_008", "DRG_021"]:
 		var last: Dictionary[String, float] = {"wing_l_upper": 0.0, "wing_r_upper": 0.0, "horns": 0.0}
 		var fire: float = 0.0
 		for age: int in 3:
@@ -60,7 +60,7 @@ func test_wings_horns_and_tail_fire_grow_with_age() -> void:
 				check(size > last[bone], "%s %s at age %d" % [id, bone, age])
 				last[bone] = size
 			var flame: TailFire = model.find_child("TailFire", true, false)
-			if TailFire.SPECIES.has(id):
+			if TailFire.SPECIES.has(id) or TailFire.SPARKS.has(id):
 				equal(flame != null, age > 0, "%s fire at age %d" % [id, age])
 				if flame != null:
 					check(flame.scale.y > fire, "%s fire grows" % id)
@@ -105,6 +105,17 @@ func test_known_look_genes_show_on_every_species() -> void:
 		equal(dressed.height, plain.height, "size stays")
 		plain.free()
 		dressed.free()
+
+
+func test_glowing_skins_stay_alive_with_genes_and_evolution() -> void:
+	for id: String in LivingSkin.LOOKS:
+		var plain: DragonModel = DragonModel.new(id)
+		var body: MeshInstance3D = plain.find_child("Body", true, false)
+		check(body.material_overlay is ShaderMaterial and (body.material_overlay as ShaderMaterial).get_shader_parameter(&"albedo_texture") != null, id + " has a living skin")
+		plain.free()
+	var other: DragonModel = DragonModel.new("DRG_001")
+	check((other.find_child("Body", true, false) as MeshInstance3D).material_overlay == null, "Other skins cost nothing more")
+	other.free()
 
 
 func test_only_different_looks_change_the_dragon() -> void:

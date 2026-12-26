@@ -38,6 +38,7 @@ var still: bool = false
 var _player: AnimationPlayer
 var _look: ShaderMaterial
 var _fire: TailFire
+var _living: ShaderMaterial
 
 
 func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, form: String = "", genes: Dictionary[String, String] = {}, size: float = 1.0) -> void:
@@ -51,6 +52,7 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	var body: MeshInstance3D = skeleton.get_node("Body")
 	height = body.mesh.get_aabb().end.y * model.scale.y
 	reach = body.mesh.get_aabb().end.z * model.scale.z
+	_living = LivingSkin.dress(body, id, age)
 	EvolvedLook.dress(skeleton, body, Catalog.p1().evolution(form))
 	_look = GeneLook.dress(skeleton, body, id, genes)
 	_grow(skeleton, "wing_l_upper", AGE_WING[age])
@@ -119,6 +121,8 @@ func _on_clip(clip: String) -> void:
 
 
 func _apply_motion() -> void:
+	if _living != null:
+		_living.set_shader_parameter(&"speed", 0.0 if Settings.reduced_motion or still else 1.0)
 	if _fire != null:
 		_fire.set_moving(not Settings.reduced_motion and not still)
 	if _look != null:
