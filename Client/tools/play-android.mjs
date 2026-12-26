@@ -3,7 +3,7 @@
 //   node Client/tools/play-android.mjs                 chơi tiếp đảo cũ
 //   node Client/tools/play-android.mjs --p1            dùng đảo thử P1 riêng, không mở tính năng mở rộng
 //   node Client/tools/play-android.mjs --new --shots anh/   chụp ảnh rồi thoát; lỗi nếu game không vào được đảo
-// Cần adb, đã bật Gỡ lỗi USB, và Client/build/Dravio.apk từ build-android.mjs. Điện thoại nối máy chủ qua cáp USB, không mở cổng ra mạng.
+// Cần adb, đã bật Gỡ lỗi USB, và Client/build/WingsToLight.apk từ build-android.mjs. Điện thoại nối máy chủ qua cáp USB, không mở cổng ra mạng.
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
@@ -22,7 +22,9 @@ const key = async code => {
   await wait(400);
 };
 
-const apk = join(clientRoot, 'build/Dravio.apk');
+// Dravio.apk là tên trước khi đổi; máy nào còn tệp cũ thì vẫn cài được.
+const apks = ['WingsToLight.apk', 'Dravio.apk'].map(name => join(clientRoot, 'build', name));
+const apk = apks.find(existsSync) ?? apks[0];
 if (!existsSync(apk)) throw Error('Chưa có APK. Chạy: node Client/tools/build-android.mjs');
 const { saves } = options;
 installTrial(options, apk, adb);
