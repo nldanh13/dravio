@@ -5,9 +5,13 @@ extends RefCounted
 ## Từ chừng này lượt cùng nhịp trở lên thì bỏ lớp phụ để còn đọc được trận.
 const CROWD: int = 4
 const SLOW_FPS: float = 30.0
-## Trong ảnh luồng phun, thân mục tiêu nằm ở phần này của bề ngang.
+## Trên tấm luồng phun, thân mục tiêu nằm ở phần này của bề ngang.
 const JET_CONTACT: float = 0.72
 const STREAMS: int = 4
+## Vòng nén ở miệng co lại rồi bật ra trong chừng này giây.
+const MUZZLE: float = 0.3
+## Số nấc của một đợt chạy trên đất, từ chân người đánh tới từng mục tiêu.
+const STEPS: int = 3
 
 ## Máy thử chụp ảnh chậm vẫn cần đủ lớp.
 var always_full: bool = false
@@ -103,8 +107,8 @@ func _layer(move: BattleReplay.Move, layer: FxLibrary.Layer, kind: FxLibrary.Sty
 		"breath", "roar":
 			_breathe(move, layer.draw, kind, seconds, delay)
 			return
-		"fan":
-			_pool.fan(from.position + from.basis.z * 0.5, _furthest(move), kind, seconds, delay)
+		"march", "roll":
+			_march(move, layer, kind, seconds, unit_seconds)
 			return
 	if layer.at == "mouth" and layer.draw == "glow":
 		_pool.kindle(from.muzzle, size, kind, seconds, delay)
@@ -123,7 +127,7 @@ func _layer(move: BattleReplay.Move, layer: FxLibrary.Layer, kind: FxLibrary.Sty
 		var unit: BattleActor = _actors[units[i]]
 		var late: float = delay + layer.stagger * unit_seconds * i
 		if layer.draw == "signature":
-			# Lửa đã nổ hoặc đang cuộn quanh người thì không nổ thêm lần nữa.
+			# Lửa đã nổ hoặc đang trùm quanh người thì không nổ thêm lần nữa.
 			if kind.signature == "blast" and (_recipe(move).has("blast") or _recipe(move).has("breath")):
 				continue
 			if _dressed.has(units[i]):
@@ -141,20 +145,35 @@ func _layer(move: BattleReplay.Move, layer: FxLibrary.Layer, kind: FxLibrary.Sty
 			_draw(layer, kind, unit.ground(), unit.center(), size * fit, seconds, late)
 
 
-## Hơi thở là một luồng riêng cho từng mục tiêu, cùng gốc ở miệng, nên lửa cuộn quanh đúng thân từng con.
+## Đợt chạy trên đất: từng nấc nổi lên nối nhau từ chân người đánh tới sát mục tiêu, càng xa càng lớn.
+## "march" là hình riêng của nguyên tố (đá trồi, băng mọc), "roll" là khối bụi khói cuộn.
+func _march(move: BattleReplay.Move, layer: FxLibrary.Layer, kind: FxLibrary.Style, seconds: float, unit_seconds: float) -> void:
+	var from: Vector3 = _actors[move.actor].ground()
+	for target: int in move.targets.slice(0, STREAMS):
+		var way: Vector3 = _actors[target].ground() - from
+		for i: int in STEPS:
+			var foot: Vector3 = from + way * (0.24 + 0.22 * i)
+			var size: float = layer.size * (0.6 + 0.2 * i)
+			var late: float = (layer.delay + layer.stagger * i) * unit_seconds
+			if layer.draw == "roll" or kind.signature == "blast":
+				_pool.blast(foot + Vector3(0, size * 0.3, 0), way, size * 1.5, kind, seconds, late)
+			else:
+				_pool.place(kind.signature, foot, foot + Vector3(0, 0.6, 0), size, kind, seconds, late)
+
+
+## Hơi thở là một luồng riêng cho từng mục tiêu, cùng gốc ở miệng, nên luồng dừng đúng ô từng con.
 ## Tiếng gầm là một luồng rộng hướng vào giữa cả nhóm.
 func _breathe(move: BattleReplay.Move, figure: String, kind: FxLibrary.Style, seconds: float, delay: float) -> void:
 	var from: BattleActor = _actors[move.actor]
 	if figure == "breath":
+		var ahead: Callable = func() -> Vector3: return _actors[move.targets[0]].center().lerp(_actors[move.targets[-1]].center(), 0.5)
+		_pool.muzzle(from.muzzle, ahead, 0.55, kind, MUZZLE, maxf(0.0, delay - MUZZLE * 0.4))
 		for target: int in move.targets.slice(0, STREAMS):
 			var unit: BattleActor = _actors[target]
 			var end: Callable = func() -> Vector3: return from.muzzle().lerp(unit.center(), 1.0 / JET_CONTACT)
 			var long: float = from.muzzle().distance_to(unit.center()) / JET_CONTACT
 			_pool.breathe(figure, from.muzzle, end, clampf(long * 0.25, 1.0, 1.9), kind, seconds, delay)
-		if move.targets.size() == 2 and _actors[move.targets[0]].position.distance_to(_actors[move.targets[1]].position) > 3.0:
-			# Hai mục tiêu xa nhau: thêm một luồng ở giữa cho thành hình quạt, không thành chữ V.
-			var gap: Callable = func() -> Vector3: return from.muzzle().lerp((_actors[move.targets[0]].center() + _actors[move.targets[1]].center()) / 2.0, 1.15)
-			_pool.breathe(figure, from.muzzle, gap, 1.5, kind, seconds, delay)
+			_after(delay + seconds * 0.12, func() -> void: _pool.ride(from.muzzle(), unit.center(), kind, seconds * 0.4))
 		return
 	var mouth: Vector3 = from.muzzle()
 	var middle: Vector3 = Vector3.ZERO

@@ -12,8 +12,8 @@ Bốn lớp tách rời, nên nâng cấp lớp nào chỉ sửa đúng chỗ đ
 ## Việc thường làm
 
 - **Chiêu riêng cho một kỹ năng:** thêm một công thức vào `recipes`, rồi ghi `"SKL_xxx": "tên công thức"` vào `skills`. Kỹ năng không ghi thì dùng công thức trùng tên kiểu ra đòn trong `data/pve.json`.
-- **Đổi vẻ một nguyên tố:** sửa `styles`. `signature` là hình hiện trên mục tiêu, `mark` là vết để lại trên đất; `residue` có chín kiểu vết và `comet` có chín kiểu đạn bay, chọn theo `form`. `streak` từ 0 (hơi thở cuộn như khói) tới 1 (kéo thành sợi như nước).
-- **Khói, nhiệt:** `smoke` là màu khói khi nguội, `heat` là phần tự sáng (từ 0,8 thì cú trúng văng tia lửa), `thick` là khói đặc hay loãng; dưới khoảng 0,6 thì hơi thở thành luồng sợi thay cho khói cuộn.
+- **Đổi vẻ một nguyên tố:** sửa `styles`. `signature` là hình hiện trên mục tiêu, `mark` là vết để lại trên đất; `residue` có chín kiểu vết và `comet` có chín kiểu đạn bay, chọn theo `form`.
+- **Ánh sáng:** `heat` là phần tự sáng; từ 0,8 thì cú trúng văng tia lửa.
 - **Hình mới, kể cả hình dùng ảnh của họa sĩ:** thêm một tệp shader vào `shaders/fx`, khai tên và cách đặt trong `figures`: `ground` nằm trên đất, `standing` mọc từ chân, `floating` ngang thân, `line` nối hai điểm.
 
 ## Một lớp trong công thức
@@ -22,7 +22,7 @@ Bốn lớp tách rời, nên nâng cấp lớp nào chỉ sửa đúng chỗ đ
 
 | Khóa | Ý nghĩa |
 |---|---|
-| `draw` | Tên hình, hoặc `signature`, `mark`, hoặc hạt: `gather`, `dust`, `rise`, hoặc `bolt` (đạn bay). `breath` và `roar` loe từ miệng tới giữa nhóm mục tiêu |
+| `draw` | Tên hình, hoặc `signature`, `mark`, hoặc hạt: `gather`, `dust`, `rise`, `bolt` (đạn bay), `march` và `roll` (chạy trên đất từ chân người đánh tới mục tiêu: hình riêng của nguyên tố, hoặc cục bụi). `breath` là mỗi mục tiêu một luồng, `roar` là một luồng rộng |
 | `at` | `caster`, `target` (mục tiêu chính), `each` (từng mục tiêu), `middle` (giữa các mục tiêu), `mouth` (miệng người ra đòn, đi theo đầu) |
 | `size` | Bán kính hoặc nửa chiều cao, mét, tự co giãn theo vóc đơn vị. Có `reach` thì cộng thêm khoảng cách tới mục tiêu xa nhất |
 | `seconds`, `delay`, `stagger` | Bội số của lúc lấy đà (`charge`) hoặc của 0,4 giây (`hit`); `stagger` là độ trễ thêm cho mỗi mục tiêu kế tiếp |
@@ -30,15 +30,18 @@ Bốn lớp tách rời, nên nâng cấp lớp nào chỉ sửa đúng chỗ đ
 
 Test `test_fx.gd` báo ngay nếu gõ sai tên hình, công thức hoặc khóa. Hiệu ứng không được đổi nhịp hay số liệu trận.
 
-## Khói lửa nướng sẵn
+## Chất đất sét
 
-`breath`, `blast`, `comet` lấy hình từ mô phỏng lửa ba chiều, `shard`, `rocks` từ khối dựng sẵn, đều là ảnh nhiều khung trong `assets/fx` do `tools/art/bake_fx.py` vẽ ra. Ảnh chỉ chứa độ đục, nhiệt và ánh sáng; màu do shader nhuộm nên chín nguyên tố dùng chung. Hình mới dùng ảnh phải khai trong `FxPool.BOOKS`.
+Rồng, quái và sân là khối vẽ tay sắc nét, nên hiệu ứng cũng vậy: mảng màu phẳng, cạnh gọn, viền sẫm mỏng, tan bằng cách teo và đứt mảng chứ không mờ dần. `fx_matte.gdshaderinc` lo phần đó: `cut()` cắt mép, `matte()` chia ba mảng sáng tối. Không thêm khói mềm viền mờ.
 
-Trong ảnh luồng phun, lửa đập vào một vật cản ở 72% bề ngang (`FxDirector.JET_CONTACT`). Sân đặt mỗi mục tiêu một luồng sao cho thân nó nằm đúng chỗ vật cản, nên lửa cuộn quanh người thật.
+- `breath`, `blast` có dáng riêng theo `form`: lửa thành lưỡi, nước và gió thành dải, băng và đất thành mảnh có góc, tối thành đốm mực, sét gãy khúc.
+- Mục tiêu nằm ở 72% bề ngang luồng (`FxDirector.JET_CONTACT`), luồng dừng ngay sau đó để đọc được ô nào bị đánh.
+- Luồng và cú nổ đặt sau lưng mục tiêu (`FxPool.BEHIND`), nên luôn thấy dáng nó và lúc nó giật lùi.
+- `shard`, `rocks` là khối dựng sẵn, ảnh nhiều khung trong `assets/fx` do `tools/art/bake_fx.py` vẽ. Hình mới dùng ảnh phải khai trong `FxPool.BOOKS`.
 
 ## Giữ cho chiêu liền mạch
 
-- Một lớp chính, các lớp khác phải nhường. Lửa đã cuộn quanh người thì không thêm cú nổ hay chớp sao.
+- Một lớp chính, các lớp khác phải nhường. Lửa đã trùm quanh người thì không thêm cú nổ hay chớp sao.
 - Hết sáng trong một phần tư đầu, sau đó chỉ rách ra và tan. Thấy dài là đã quá dài.
 - Người đánh giữ thế tới khi luồng ngừng (`BattleArena.STREAM`), người trúng bị ép suốt lúc đó rồi mới về chỗ chậm.
 

@@ -5,7 +5,7 @@ extends RefCounted
 const PATH: String = "res://data/battle_fx.json"
 const SHADERS: String = "res://shaders/fx/"
 ## Những thứ vẽ được ngoài các hình trong "figures".
-const SPECIAL: PackedStringArray = ["signature", "mark", "gather", "dust", "rise", "bolt"]
+const SPECIAL: PackedStringArray = ["signature", "mark", "gather", "dust", "rise", "bolt", "march", "roll"]
 const PLACES: PackedStringArray = ["caster", "target", "each", "middle", "mouth"]
 const KEYS: PackedStringArray = ["draw", "at", "size", "reach", "seconds", "delay", "stagger", "extra"]
 
@@ -21,18 +21,12 @@ enum Bit { DOT, SHARD, DROP, LEAF, PUFF, BUBBLE, PLUS, ARROW }
 class Style extends RefCounted:
 	var color: Color
 	var core: Color
-	## Màu khói khi đã nguội.
-	var smoke: Color
-	## Phần tự sáng của khói lửa, 0–1. Từ [constant HOT] trở lên thì văng tia lửa kéo vệt.
+	## Phần tự sáng, 0–1. Từ [constant HOT] trở lên thì văng tia lửa kéo vệt.
 	var heat: float
-	## Khói đặc (1) hay loãng (0).
-	var thick: float
 	var bit: Bit
 	## Lực kéo hạt theo trục đứng, âm là rơi.
 	var pull: float
 	var rough: float
-	## 0 thì hơi thở cuộn như khói, 1 thì kéo thành sợi như nước.
-	var streak: float
 	## Vị trí trong [constant FORMS]; phong cách không phải nguyên tố thì dùng hình của ánh sáng.
 	var form: int
 	var signature: String
@@ -80,13 +74,10 @@ func _init() -> void:
 		var made: Style = Style.new()
 		made.color = Color(str(row["color"]))
 		made.core = Color(str(row["core"]))
-		made.smoke = Color(str(row.get("smoke", row["core"])))
 		made.heat = row.get("heat", 0.5)
-		made.thick = row.get("thick", 0.6)
 		made.bit = Bit[str(row["bit"]).to_upper()]
 		made.pull = row["pull"]
 		made.rough = row["rough"]
-		made.streak = row["streak"]
 		made.form = FORMS.find(str(row.get("form", "light")))
 		made.signature = str(row["signature"])
 		made.mark = str(row["mark"])

@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_premul_alpha, shadows_disabled;
 #include "fx_common.gdshaderinc"
-#include "fx_book.gdshaderinc"
+#include "fx_matte.gdshaderinc"
 // Đạn bay, đầu ở bên phải. form chọn hình theo nguyên tố, cùng thứ tự với FxLibrary.FORMS.
 uniform sampler2D grain : filter_linear, repeat_enable;
 uniform int form = 0;
@@ -23,16 +23,15 @@ void fragment() {
 	float mist = smoothstep(0.0, 0.5, 1.0 - abs(p.y + (torn - 0.5) * 0.5 * back) / max(wide, 0.02)) * step(p.x, 0.0) * smoothstep(1.0, 0.3, back) * smoothstep(0.2, 0.6, torn + 0.3 * (1.0 - back));
 	float body = 0.0;
 	float hot = 0.0;
-	// Đuôi lửa: chính là luồng phun quay ngược, gốc luồng nằm ở đầu đạn.
-	vec4 wake = book_at(vec2((0.35 - p.x) * 0.13, 0.52 + p.y * 0.2), vec2(4.0, 8.0), 9.0 + t * 9.0);
-	wake.r = smoothstep(0.05, 0.5, wake.r) * smoothstep(1.0, 0.6, back) * smoothstep(0.35, 0.0, p.x);
-	mist = max(mist * 0.4, wake.r * smoothstep(-0.1, -0.5, p.x));
+	mist = cut(mist, 0.3);
 	if (form == 0) {
-		// Cầu lửa, lưỡi lửa liếm ngược về sau.
+		// Cầu lửa kéo đuôi thành mấy lưỡi, mép gọn.
 		float lick = texture(grain, vec2(atan(p.y, p.x) * 0.32 + seed, r * 0.35 - t * 1.6)).r;
-		float ball = smoothstep(0.62, 0.22, r + (lick - 0.45) * 0.75);
-		body = max(wake.r, ball);
-		hot = max(wake.g * wake.r, ball * 0.95);
+		float tongue = 0.55 * (1.0 - pow(back, 0.7)) * (0.55 + 0.45 * abs(sin(p.x * 2.4 + t * 26.0))) + (torn - 0.5) * 0.5 * smoothstep(0.0, 0.3, back);
+		float deep = p.x > 0.0 ? 0.56 - r : (tongue - abs(p.y));
+		deep = (deep + (lick - 0.5) * 0.25) * 2.4;
+		body = cut(deep, 0.0);
+		hot = deep * 0.75 + 0.18 * (1.0 - back);
 	} else if (form == 1) {
 		// Chiếc lá xoay, hai lá nhỏ bay theo.
 		for (int i = 0; i < 3; i++) {
@@ -95,16 +94,20 @@ void fragment() {
 		body = max(ray, streak_line * 0.8);
 		hot = max(ray * smoothstep(0.7, 0.1, r), streak_line * 0.5);
 	} else {
-		// Cầu tối viền sáng, khói cuộn theo sau.
-		float rim = smoothstep(0.17, 0.0, abs(r - 0.46 - (torn - 0.5) * 0.12));
-		body = max(max(smoothstep(0.56, 0.44, r), rim), mist * 0.85);
-		hot = rim * 0.8 * smoothstep(0.65, 0.3, r);
+		// Giọt mực đặc, mấy đốm tròn nhỏ dần nối đuôi.
+		float blob = 0.52 - r;
+		for (int i = 1; i < 6; i++) {
+			float own = float(i);
+			blob = max(blob, 0.4 - own * 0.06 - length(p - vec2(-own * reach * 0.29, sin(own * 2.6 + seed * 6.0 + t * 8.0) * 0.16)));
+		}
+		body = cut(blob, 0.0);
+		hot = blob * 1.7 + p.y * 0.25;
 	}
 	body = clamp(body, 0.0, 1.0) * smoothstep(0.0, 0.1, t) * color.a;
 	hot = clamp(hot, 0.0, 1.0);
 	// Màu đã nhân độ đục: phần nóng cộng thêm ánh sáng, phần còn lại che nền như thường.
-	float halo = pow(max(1.0 - r, 0.0), 2.0) * 0.8 * heat;
-	vec3 paint = form == 0 ? burn(hot, 0.7) : mix(color.rgb, core.rgb, hot);
+	float halo = pow(max(1.0 - r, 0.0), 2.0) * 0.4;
+	vec3 paint = form == 0 || form == 8 ? matte(hot, 1.0) : mix(color.rgb, core.rgb, hot);
 	ALBEDO = paint * body + color.rgb * halo * (1.0 - body);
-	ALPHA = body * (form == 1 || form == 2 || form == 5 ? 1.0 - hot * 0.05 : form == 0 ? 1.0 : 1.0 - hot * 0.35);
+	ALPHA = body * (form == 1 || form == 2 || form == 5 ? 1.0 - hot * 0.05 : form == 0 || form == 8 ? 1.0 : 1.0 - hot * 0.35);
 }

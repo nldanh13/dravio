@@ -13,13 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
-## 26/12/2026 · Hiệu ứng trận có khối, có ánh sáng
+## 26/12/2026 · Hiệu ứng trận cùng chất đất sét với rồng
 
-- Hơi thở và cú nổ lấy hình từ mô phỏng lửa ba chiều: luồng phun ra khỏi miệng, đập vào từng mục tiêu rồi cuộn quanh nó, nguội dần và rách ra thành khói.
-- Rồng giữ nguyên thế phun tới khi hết luồng. Địch bị ép lùi và run trong lửa, hết luồng mới gượng về chỗ. Trước đây rồng rụt đầu về khi lửa còn đang phun.
-- Mỗi chiêu bớt lớp phụ và tan nhanh gấp đôi. Cú nổ ngả theo hướng đòn đánh.
-- Lúc ra chiêu sân tối nhẹ, ánh màu nguyên tố hắt xuống đất. Đánh thường không làm tối sân. Tắt hết khi bật Giảm chuyển động.
-- Hình được vẽ sẵn bằng `tools/art/bake_fx.py` nên lúc chơi chỉ là hiện ảnh.
+- Hơi thở, cú nổ, đạn bay, cào, quật, gầm, sóng đất đều là mảng màu phẳng, cạnh gọn, viền sẫm mỏng như rồng và sân. Không còn khói mềm viền mờ; hết chiêu thì teo và đứt mảng.
+- Mỗi nguyên tố một dáng: lưỡi lửa, phiến băng, dải nước có bọt trắng, đốm mực, tia sét, tảng đá, dải lá, dải gió, chùm sáng. Tàn lửa, mảnh băng, lá... bay dọc luồng.
+- Luồng hẹp ở miệng, có vòng nén bật ra rồi mới bung, dừng ngay ở ô bị đánh. Luồng, cú nổ, đá và băng nằm sau lưng địch nên luôn thấy dáng địch.
+- Rồng giữ thế phun tới khi hết luồng, địch bị ép lùi và run suốt lúc đó. Đập đất và quét cánh chạy từng nấc từ chân rồng tới từng mục tiêu.
+- Lúc ra chiêu sân tối nhẹ, ánh màu nguyên tố hắt xuống đất. Tắt khi bật Giảm chuyển động.
 
 ## 26/12/2026 · Hơi thở của rồng
 
