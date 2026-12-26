@@ -127,7 +127,11 @@ func bolt(mouth: Callable, to: Vector3, size: float, kind: FxLibrary.Style, dela
 		return start[0].lerp(to, part) + Vector3(0, sin(part * PI) * 0.7, 0)
 	var fly: Tween = create_tween()
 	fly.tween_interval(delay)
-	fly.tween_callback(func() -> void: start[0] = mouth.call())
+	var bits: Array[CPUParticles3D] = [null]
+	fly.tween_callback(func() -> void:
+		start[0] = mouth.call()
+		_spray(start[0], (to - start[0]).normalized(), 26.0, 3.2, kind, 0.3, size * 0.45, 0.08)
+		bits[0] = _shed(start[0], size, kind, flight))
 	fly.tween_method(func(t: float) -> void:
 		var part: float = t * t * (1.6 - 0.6 * t)
 		var head: Vector3 = spot.call(part)
@@ -135,16 +139,27 @@ func bolt(mouth: Callable, to: Vector3, size: float, kind: FxLibrary.Style, dela
 		if way.length() < 0.001:
 			return
 		# Đuôi dài dần theo quãng đã bay, không thò ra sau miệng.
-		var long: float = minf(size * COMET_LONG, size * 1.8 + head.distance_to(start[0]) * 0.5)
+		var long: float = minf(size * COMET_LONG, size * 1.2 + head.distance_to(start[0]) * 0.5)
 		var turned: Basis = _along(way.normalized())
+		if bits[0] != null:
+			bits[0].position = _near(head)
+		(orb.material_override as ShaderMaterial).set_shader_parameter(&"reach", long / size)
 		orb.transform = Transform3D(turned * Basis.from_scale(Vector3(long, size, 1)), _near(head) - turned.x * (long - size)), 0.0, 1.0, flight)
 
 
 # ── Hạt ─────────────────────────────────────────────────────────────────────
 
-## Hạt văng ra mọi phía từ chỗ trúng.
-func splash(at: Vector3, kind: FxLibrary.Style, strength: float, seconds: float) -> void:
-	_spray(at, Vector3.UP, 85.0, 3.4 * strength, kind, seconds, 0.42 * strength, 0.2)
+## Hạt rơi lại dọc đường bay của viên đạn.
+func _shed(at: Vector3, size: float, kind: FxLibrary.Style, flight: float) -> CPUParticles3D:
+	var emitter: CPUParticles3D = _spray(at, Vector3.UP, 60.0, 0.5, kind, flight, size * 0.5, size * 0.25, flight)
+	if emitter != null:
+		emitter.explosiveness = 0.0
+	return emitter
+
+
+## Hạt văng khỏi chỗ trúng theo [param way], hướng của đòn đánh.
+func splash(at: Vector3, way: Vector3, kind: FxLibrary.Style, strength: float, seconds: float) -> void:
+	_spray(at, way + Vector3.UP * 0.7, 48.0, 4.2 * strength, kind, seconds, 0.42 * strength, 0.2)
 
 
 ## Hạt từ xung quanh hút vào thân lúc lấy đà.
@@ -168,12 +183,13 @@ func dust(at: Vector3, radius: float, kind: FxLibrary.Style, seconds: float) -> 
 	_spray(at + Vector3(0, 0.15, 0), Vector3.UP, 65.0, 3.0, kind, seconds, 0.45, radius)
 
 
-## Mọi hạt tung ra một lần. Phun dần sẽ để lộ những hạt chưa tới lượt ở gốc.
-func _spray(at: Vector3, way: Vector3, spread: float, speed: float, kind: FxLibrary.Style, seconds: float, size: float, radius: float) -> CPUParticles3D:
+## [param extra] là thời gian giữ thêm hệ hạt nếu nó nhả dần. Mặc định mọi hạt tung ra một lần. Phun dần sẽ để lộ những hạt chưa tới lượt ở gốc.
+func _spray(at: Vector3, way: Vector3, spread: float, speed: float, kind: FxLibrary.Style, seconds: float, size: float, radius: float, extra: float = 0.0) -> CPUParticles3D:
 	var emitter: CPUParticles3D = _take(_emitters) as CPUParticles3D
 	if emitter == null:
 		return null
 	emitter.mesh = bit_mesh(kind.bit)
+	emitter.explosiveness = 1.0
 	emitter.lifetime = maxf(seconds, 0.05)
 	emitter.direction = way
 	emitter.spread = spread
@@ -194,7 +210,7 @@ func _spray(at: Vector3, way: Vector3, spread: float, speed: float, kind: FxLibr
 	emitter.position = at
 	emitter.restart()
 	var done: Tween = create_tween()
-	done.tween_interval(seconds + 0.05)
+	done.tween_interval(seconds + extra + 0.05)
 	done.tween_callback(_give.bind(emitter))
 	return emitter
 
@@ -212,6 +228,7 @@ func _play(figure: String, at: Transform3D, kind: FxLibrary.Style, seconds: floa
 	material.set_shader_parameter(&"core", kind.core)
 	material.set_shader_parameter(&"rough", kind.rough)
 	material.set_shader_parameter(&"streak", kind.streak)
+	material.set_shader_parameter(&"form", kind.form)
 	material.set_shader_parameter(&"grain", GRAIN)
 	material.set_shader_parameter(&"seed", _random.randf())
 	material.set_shader_parameter(&"t", 0.0)

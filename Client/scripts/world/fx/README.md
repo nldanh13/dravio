@@ -12,7 +12,7 @@ Bốn lớp tách rời, nên nâng cấp lớp nào chỉ sửa đúng chỗ đ
 ## Việc thường làm
 
 - **Chiêu riêng cho một kỹ năng:** thêm một công thức vào `recipes`, rồi ghi `"SKL_xxx": "tên công thức"` vào `skills`. Kỹ năng không ghi thì dùng công thức trùng tên kiểu ra đòn trong `data/pve.json`.
-- **Đổi vẻ một nguyên tố:** sửa `styles`. `signature` là hình hiện trên mục tiêu, `mark` là vết để lại trên đất. `streak` từ 0 (hơi thở cuộn như khói) tới 1 (kéo thành sợi như nước).
+- **Đổi vẻ một nguyên tố:** sửa `styles`. `signature` là hình hiện trên mục tiêu, `mark` là vết để lại trên đất; `residue` có chín kiểu vết và `comet` có chín kiểu đạn bay, chọn theo `form`. `streak` từ 0 (hơi thở cuộn như khói) tới 1 (kéo thành sợi như nước).
 - **Hình mới, kể cả hình dùng ảnh của họa sĩ:** thêm một tệp shader vào `shaders/fx`, khai tên và cách đặt trong `figures`: `ground` nằm trên đất, `standing` mọc từ chân, `floating` ngang thân, `line` nối hai điểm.
 
 ## Một lớp trong công thức

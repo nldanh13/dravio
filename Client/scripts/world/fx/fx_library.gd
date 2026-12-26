@@ -9,6 +9,9 @@ const SPECIAL: PackedStringArray = ["signature", "mark", "gather", "dust", "rise
 const PLACES: PackedStringArray = ["caster", "target", "each", "middle", "mouth"]
 const KEYS: PackedStringArray = ["draw", "at", "size", "reach", "seconds", "delay", "stagger", "extra"]
 
+## Nét riêng của từng nguyên tố trong shaders/fx/comet và residue; số thứ tự ở đây là uniform form.
+const FORMS: PackedStringArray = ["fire", "wood", "earth", "lightning", "water", "ice", "wind", "light", "dark"]
+
 ## PLUS trở đi phải đứng thẳng để đọc được, các dạng trước đó xoay tùy ý.
 enum Bit { DOT, SHARD, DROP, LEAF, PUFF, BUBBLE, PLUS, ARROW }
 
@@ -21,6 +24,8 @@ class Style extends RefCounted:
 	var rough: float
 	## 0 thì hơi thở cuộn như khói, 1 thì kéo thành sợi như nước.
 	var streak: float
+	## Vị trí trong [constant FORMS]; phong cách không phải nguyên tố thì dùng hình của ánh sáng.
+	var form: int
 	var signature: String
 	var mark: String
 
@@ -67,6 +72,7 @@ func _init() -> void:
 		made.pull = row["pull"]
 		made.rough = row["rough"]
 		made.streak = row["streak"]
+		made.form = FORMS.find(str(row.get("form", "light")))
 		made.signature = str(row["signature"])
 		made.mark = str(row["mark"])
 		styles[id] = made

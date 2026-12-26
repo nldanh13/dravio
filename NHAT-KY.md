@@ -17,7 +17,9 @@
 
 - Trong trận, chiêu hơi thở phun ra từ đúng miệng rồng và bám theo đầu, thay cho vệt nằm bẹt dưới đất. Lửa và khói cuộn, nước và gió kéo thành sợi. Tiếng gầm, quét cánh và quật đuôi có hình riêng, không còn mượn hình hơi thở.
 - Lúc ra chiêu, ánh nguyên tố chạy từ đuôi dọc thân lên miệng rồi tắt. Trúng đòn thì viền thân lóe theo màu đòn thay cho lớp trắng đục, và rồng núi lửa, rồng sét, rồng vực sâu không còn mất ánh sáng trên da sau cú trúng đầu tiên.
-- Đạn bay là một vệt sao chổi thay cho năm chấm tròn. Nước tóe thành ngọn sóng tròn thay cho gai nhọn. Hình ở rìa sân nằm đúng trên mục tiêu.
+- Đạn bay của chín nguyên tố có chín hình: cầu lửa, lá xoay, tảng đá, tia sét, khối nước, mũi băng, lưỡi gió, ngôi sao, cầu tối. Hạt bật ra khỏi miệng lúc phóng và rơi lại dọc đường bay.
+- Trúng địch thì hạt văng xuôi theo đòn. Mộc mọc dây leo, Thổ bắn đá, Băng dựng tinh thể, Thủy dựng vành nước; trước đây bốn loại này gần như chung một hình gai. Hình ở rìa sân nằm đúng trên mục tiêu.
+- Tại chỗ địch còn lại vệt cháy, vũng nước, sương giá, rêu cỏ, đất nứt... trong khoảng hai giây, và ánh nguyên tố vương trên thân rồi nhạt dần.
 - Trên đảo và trong hồ sơ, rồng thở ra hơi theo nguyên tố khi ngủ, ngáp, vươn vai và mừng rỡ: đốm lửa, bọt nước, hơi lạnh, lá, tia chớp nhỏ. Rồng lớn bước đi tung chút bụi. Chỉ vài con gần tâm nhìn, tắt khi bật Giảm chuyển động.
 
 ## 26/12/2026 · Bản đồ quần đảo thoáng hơn

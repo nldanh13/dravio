@@ -10,6 +10,7 @@ func test_recipes_name_only_things_that_exist() -> void:
 	for id: String in library.styles:
 		check(library.figures.has(library.styles[id].signature) and library.figures.has(library.styles[id].mark), "signature of " + id)
 	for element: String in Palette.ELEMENTS:
+		equal(FxLibrary.FORMS[library.style(element).form], element, "shape of " + element)
 		check(library.styles.has(element), "style of " + element)
 	for id: String in library.recipes:
 		for layer: FxLibrary.Layer in library.recipes[id].charge + library.recipes[id].hit:

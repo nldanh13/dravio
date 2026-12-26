@@ -184,10 +184,10 @@ func react(actor: int, target: int, event: BattleState.Event, seconds: float) ->
 		if event.amount == 0:
 			director.block(unit, seconds)
 		else:
-			director.impact(unit, actors[actor].element if actor >= 0 else "light", 1.4 if event.crit else 0.9 if not event.skill_id.is_empty() else 0.75, seconds)
+			director.impact(unit, actors[actor].element if actor >= 0 else "light", 1.4 if event.crit else 0.9 if not event.skill_id.is_empty() else 0.75, seconds, actors[actor].position if actor >= 0 else unit.position)
 	if event.amount > 0:
 		var blow: FxLibrary.Style = FxLibrary.main().style(actors[actor].element if actor >= 0 else "light")
-		unit.flinch(seconds, 1.6 if event.crit else 1.0, blow.core)
+		unit.flinch(seconds, 1.6 if event.crit else 1.0, blow, PveCatalog.p1().skill(event.skill_id) != null)
 	if event.crit and event.amount > 0:
 		shake(0.7)
 	if event.defeat:

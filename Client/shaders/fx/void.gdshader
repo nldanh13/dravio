@@ -9,10 +9,10 @@ void fragment() {
 	float body = 0.0;
 	float hot = 0.0;
 	float size = 0.85 * live(0.25, 0.45);
-	float swirl = fbm(vec2(a * 1.6 + r * 5.0 + t * 7.0, r * 4.0 - t * 3.0 + seed * 9.0));
+	float swirl = fbm(vec2(cos(a + r * 4.0 + t * 6.0), sin(a + r * 4.0 + t * 6.0)) * (1.2 + r) + seed * 9.0);
 	float rim = smoothstep(0.24, 0.0, abs(r - size * 0.72 - (swirl - 0.5) * 0.25));
 	float hole = smoothstep(size * 0.8, size * 0.6, r);
-	body = max(hole * 0.8, rim) * smoothstep(1.0, 0.85, t);
+	body = max(hole * 0.6, rim) * smoothstep(1.0, 0.85, t);
 	hot = rim * (1.0 - hole * 0.4) * smoothstep(0.35, 0.8, swirl);
 	body = clamp(body, 0.0, 1.0) * color.a;
 	hot = clamp(hot, 0.0, 1.0);

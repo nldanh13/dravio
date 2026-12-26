@@ -12,6 +12,7 @@ const FOE_TURN: float = 35.0
 const FILL: float = 0.92
 const TURN_SECONDS: float = 0.12
 const FLASH_SECONDS: float = 0.16
+const AFTERGLOW_SECONDS: float = 0.9
 ## Không lóe sáng quá ba lần mỗi giây (D21-Detail §8).
 const FLASH_GAP_MS: int = 350
 
@@ -204,9 +205,12 @@ func _model() -> Node3D:
 	return _dragon if _dragon != null else _enemy
 
 
-## [param light] là màu của đòn vừa trúng.
-func flinch(seconds: float, strength: float = 1.0, light: Color = Color.WHITE) -> void:
-	flash(light)
+## [param blow] là nguyên tố của đòn vừa trúng; [param soaked] thì ánh của nó còn vương trên thân một lúc.
+func flinch(seconds: float, strength: float = 1.0, blow: FxLibrary.Style = null, soaked: bool = false) -> void:
+	if blow != null:
+		flash(blow.core, blow.color if soaked else Color.TRANSPARENT)
+	else:
+		flash()
 	# Đang ra đòn thì không bị kéo về giữa chừng.
 	if _striking:
 		return
@@ -228,7 +232,8 @@ func dodge(seconds: float) -> void:
 
 
 ## Viền thân lóe [param light] trong chốc lát.
-func flash(light: Color = Color.WHITE) -> void:
+## [param after] là màu còn vương lại rồi nhạt dần, trong suốt thì thôi.
+func flash(light: Color = Color.WHITE, after: Color = Color.TRANSPARENT) -> void:
 	var now: int = Time.get_ticks_msec()
 	if _down or Settings.reduced_motion or now - _flashed_ms < FLASH_GAP_MS:
 		return
@@ -237,6 +242,9 @@ func flash(light: Color = Color.WHITE) -> void:
 	_aura.set_shader_parameter(&"front", 100.0)
 	_glow = create_tween()
 	_glow.tween_method(_shine, 0.9, 0.0, FLASH_SECONDS)
+	if after.a > 0.0:
+		_glow.tween_callback(func() -> void: _aura.set_shader_parameter(&"tint", after))
+		_glow.tween_method(_shine, 0.75, 0.0, AFTERGLOW_SECONDS).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
 	_glow.tween_callback(_undress)
 
 
