@@ -1,20 +1,20 @@
 class_name LivingSkin
 extends RefCounted
-## Phần phát sáng vẽ sẵn trên da của vài loài được làm cho sống: dung nham thở, vân sét chạy, đốm biển sâu lập lòe.
+## Phần phát sáng vẽ sẵn trên da của vài loài được làm thở nhẹ: dung nham, vân sét, đốm biển sâu.
+## Lớp này vẽ thân rồng thêm một lần, nên mức đồ họa thấp thì bỏ.
 
 const SHADER: Shader = preload("res://shaders/living_skin.gdshader")
 const LOOKS: Dictionary[String, Dictionary] = {
-	"DRG_006": {"glow": Color("ff7a24"), "power": 0.0},
-	"DRG_008": {"glow": Color("ffc94a"), "hue": 0.14, "width": 0.028, "vivid": 0.6, "bright": 0.75, "flash": 1.0, "power": 1.3},
-	"DRG_013": {"glow": Color("ff8a1e"), "hue": 0.035, "width": 0.06, "vivid": 0.72, "bright": 0.62, "flash": 0.0, "power": 1.3},
-	"DRG_030": {"glow": Color("49e6e0"), "hue": 0.49, "width": 0.05, "vivid": 0.5, "bright": 0.62, "flash": 0.0, "power": 0.7},
+	"DRG_008": {"glow": Color("ffc94a"), "pick": Vector3(0, 1, -1), "from": 0.42, "full": 0.6, "power": 0.4},
+	"DRG_013": {"glow": Color("ff7a1e"), "pick": Vector3(1, 0, -1), "from": 0.35, "full": 0.7, "power": 0.55},
+	"DRG_030": {"glow": Color("49e6e0"), "pick": Vector3(-1.5, 1, 0), "from": 0.4, "full": 0.65, "power": 0.35},
 }
 ## Con non sáng yếu, lớn lên rực dần.
 const STRENGTH: PackedFloat32Array = [0.45, 0.75, 1.0]
 
 
 static func dress(body: MeshInstance3D, species_id: String, age: DragonState.Age) -> ShaderMaterial:
-	if not LOOKS.has(species_id):
+	if not LOOKS.has(species_id) or PaceKeeper.level(Settings.quality, PaceKeeper.memory()) == PaceKeeper.LOW:
 		return null
 	var look: Dictionary = LOOKS[species_id]
 	var paint: ShaderMaterial = ShaderMaterial.new()

@@ -60,7 +60,7 @@ func test_wings_horns_and_tail_fire_grow_with_age() -> void:
 				check(size > last[bone], "%s %s at age %d" % [id, bone, age])
 				last[bone] = size
 			var flame: TailFire = model.find_child("TailFire", true, false)
-			if TailFire.SPECIES.has(id) or TailFire.SPARKS.has(id):
+			if TailFire.SPECIES.has(id):
 				equal(flame != null, age > 0, "%s fire at age %d" % [id, age])
 				if flame != null:
 					check(flame.scale.y > fire, "%s fire grows" % id)
@@ -107,12 +107,15 @@ func test_known_look_genes_show_on_every_species() -> void:
 		dressed.free()
 
 
-func test_glowing_skins_stay_alive_with_genes_and_evolution() -> void:
+func test_glowing_skins_breathe_except_on_low_quality() -> void:
+	var quality: String = Settings.quality
 	for id: String in LivingSkin.LOOKS:
-		var plain: DragonModel = DragonModel.new(id)
-		var body: MeshInstance3D = plain.find_child("Body", true, false)
-		check(body.material_overlay is ShaderMaterial and (body.material_overlay as ShaderMaterial).get_shader_parameter(&"albedo_texture") != null, id + " has a living skin")
-		plain.free()
+		for level: String in [PaceKeeper.MEDIUM, PaceKeeper.LOW]:
+			Settings.quality = level
+			var model: DragonModel = DragonModel.new(id)
+			equal((model.find_child("Body", true, false) as MeshInstance3D).material_overlay != null, level != PaceKeeper.LOW, "%s on %s" % [id, level])
+			model.free()
+	Settings.quality = quality
 	var other: DragonModel = DragonModel.new("DRG_001")
 	check((other.find_child("Body", true, false) as MeshInstance3D).material_overlay == null, "Other skins cost nothing more")
 	other.free()

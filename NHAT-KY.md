@@ -13,16 +13,16 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
-## 26/12/2026 · Dung nham, vân sét và đốm biển sâu chuyển động
+## 26/12/2026 · Hiệu ứng rồng nhẹ nhàng, nhẹ máy
 
-- Phần phát sáng vẽ sẵn trên da của DRG_008, DRG_013 và DRG_030 nay sáng lên theo nhịp: sét chạy dọc thân, dung nham và đốm sáng thở chậm. Con non sáng yếu, trưởng thành sáng rực.
-- Lửa đuôi DRG_006 vẽ lại cho bớt giả: viền mềm, lưỡi lửa tách rời, có tàn lửa và ánh ấm hắt lên da đuôi.
-- Chót đuôi DRG_008 lóe tia điện rồi tắt, từ lúc đang lớn. Bật Giảm chuyển động thì các lớp này đứng yên.
+- Vân sét DRG_008, dung nham DRG_013 và đốm sáng DRG_030 sáng lên rồi dịu xuống chậm. Con non sáng yếu, trưởng thành rõ hơn. Mức đồ họa thấp thì bỏ lớp này.
+- Lửa đuôi DRG_006 nhỏ và dịu, viền mềm, một tấm phẳng với một ảnh nhiễu nhỏ dùng chung.
+- Bật Giảm chuyển động thì tất cả đứng yên.
 
 ## 26/12/2026 · Rồng lớn dần rõ hơn, rồng lửa có lửa cháy thật ở đuôi
 
 - Cánh, sừng và vật ở chót đuôi (nấm, tia sét, vây, chùy) nhỏ lúc còn non rồi to dần theo ba tuổi, đủ 30 loài. Tính vào xương nên không thêm model nào.
-- Khối lửa dính liền đuôi của DRG_006 đã được cắt khỏi model (`tools/art/cut_flame.py`), thay bằng lửa động: con non chưa có, con đang lớn có lửa nhỏ, trưởng thành lửa to. Bật Giảm chuyển động thì lửa đứng yên.
+- Khối lửa dính liền đuôi của DRG_006 đã được cắt khỏi model (`tools/art/cut_flame.py`), thay bằng lửa động: con non chưa có, con đang lớn có lửa nhỏ, trưởng thành lửa to hơn. Bật Giảm chuyển động thì lửa đứng yên.
 
 ## 26/12/2026 · Hàng chờ xây không mất giờ, báo khi nào bắt đầu
 
