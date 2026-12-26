@@ -622,6 +622,27 @@ func test_opening_a_screen_interrupts_island_touches() -> void:
 	hits.clear()
 	_tap(camera, point)
 	equal(hits, PackedStringArray(["farm"]), "a fresh tap can still harvest")
+
+	# StillIsland chụp nền lúc mở màn. Không để đảo trôi tiếp phía sau ảnh.
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	_drag(camera, false)
+	camera._glide.custom_step(0.1)
+	var captured := camera.view()
+	check(camera._glide.is_running(), "the swipe is still coasting when the screen opens")
+	Router.open("gesture_test")
+	_finish_glide(camera)
+	Router.back()
+	equal(camera.view(), captured, "return to the same view as the captured background")
+
+	var goal := IslandCamera.CENTER + Vector3(6, 0, -4)
+	camera.focus_on(goal, IslandCamera.NEAR_DISTANCE)
+	camera._glide.custom_step(0.1)
+	Router.open("gesture_test")
+	_finish_glide(camera)
+	Router.back()
+	equal(camera.view(), Vector3(goal.x, goal.z, IslandCamera.NEAR_DISTANCE), "keep deliberate navigation")
+	Settings.reduced_motion = before
 	host.free()
 	Router._factories.assign(factories)
 	Router.setup(old_host if is_instance_valid(old_host) else null)

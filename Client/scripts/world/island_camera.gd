@@ -95,7 +95,7 @@ func _ready() -> void:
 	_edge_timer.wait_time = 1.0 / 30
 	_edge_timer.timeout.connect(_push_edge)
 	add_child(_edge_timer)
-	Router.opened.connect(_interrupt_touches.unbind(1))
+	Router.opened.connect(_on_screen_opened)
 	# Khi đổi khung hình, cùng vị trí ngón tay có thể trỏ sang công trình khác.
 	get_viewport().size_changed.connect(_reset_touches)
 	_apply()
@@ -177,10 +177,20 @@ func _unhandled_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	# Nhả ngón ngoài app thì không có sự kiện nhả.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
-		# Giữ góc nhìn lúc rời đảo, nhưng vẫn để camera đi tới mục tiêu đã chọn.
-		if _glide_is_inertia and _glide != null:
-			_glide.kill()
+		_stop_inertia()
 		_reset_touches()
+
+
+func _on_screen_opened(_screen: Control) -> void:
+	# Dừng đà vuốt trước khi StillIsland chụp nền để khi đóng màn không bị lệch hình.
+	_stop_inertia()
+	_interrupt_touches()
+
+
+func _stop_inertia() -> void:
+	# Vẫn để camera đi tới mục tiêu người chơi đã chọn.
+	if _glide_is_inertia and _glide != null:
+		_glide.kill()
 
 
 ## Nhả ngón sau khi mở màn con hoặc đóng thẻ xây không được tính là chạm mới.
