@@ -16,7 +16,7 @@ const DOWN: float = 18.0
 const NECK_SHARE: float = 0.4
 ## Clip nào còn chừa chỗ cho đầu nhìn quanh; không có trong bảng thì đầu theo hẳn clip.
 const ATTENTION: Dictionary[StringName, float] = {
-	&"idle": 1.0, &"idle_restless": 0.8, &"idle_lazy": 0.7, &"idle_sit": 0.9, &"walk": 0.7, &"walk_young": 0.8, &"walk_tired": 0.3, &"work": 0.25, &"happy": 0.4, &"guard": 0.4, &"fly": 0.5,
+	&"idle": 1.0, &"idle_restless": 0.8, &"idle_lazy": 0.7, &"idle_sit": 0.9, &"walk": 0.7, &"walk_young": 0.8, &"walk_tired": 0.3, &"work": 0.25, &"happy": 0.4, &"guard": 0.7, &"fly": 0.5, &"breathe": 0.35, &"attack": 0.2, &"hit": 0.15,
 }
 ## Clip mà đuôi, cánh đang buông hẳn.
 const LIMP: PackedStringArray = ["sleep", "sleep_left", "sleep_right", "defeat"]
