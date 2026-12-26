@@ -3,13 +3,13 @@ extends Node3D
 ## Một người trên đảo: đi theo đường vòng qua nhà cửa rồi làm việc hoặc cử chỉ của mình.
 ## Chỉ để nhìn: không chắn đường rồng, không có chỉ số. Không chạy mã mỗi khung hình.
 
-const SPEED: float = 1.5
+const SPEED: float = 1.1
 const TURN_TIME: float = 0.3
 ## Đường dài hơn chừng này giây thì mờ đi rồi hiện ở nơi tới, để người chơi khỏi chờ (AN06 §3).
 const LONGEST: float = 6.0
 const FADE: float = 0.35
-## To hơn tỷ lệ thật một chút để đứng cạnh rồng vẫn thấy rõ mặt.
-const SIZE: Vector3 = Vector3.ONE * 1.3
+## Thấp hơn cửa nhà và mái nhà, vẫn đủ to để thấy mặt.
+const SIZE: Vector3 = Vector3.ONE * 0.7
 
 var model: PersonModel
 ## Cấp công trình mà người thợ này đang xây tới.
@@ -85,7 +85,7 @@ func travel(goal: Vector3, then: Callable, hurry: bool = false, loaded: bool = f
 		var gait: StringName = &"carry" if loaded else &"walk"
 		model.set_loaded(loaded)
 		model.rest = gait
-		model.play(gait, SPEED * 0.75)
+		model.play(gait, SPEED / SIZE.x)
 	_walk = create_tween()
 	var from: Vector3 = position
 	var yaw: float = rotation.y
