@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 27/12/2026 · Phối lại màu cả 30 loài rồng
+
+- Theo ảnh mẫu Duy Anh gửi: mặt sáng và ấm, lưng sẫm hơn cùng tông, bụng kem, má hồng. Rồng Sét, Núi Lửa, Hắc Xà và Vực Sâu không có má hồng.
+- Màu cũ gắt vì nắng trên đảo làm da sáng gấp rưỡi ảnh gốc. Bảng màu mới ghi màu muốn thấy trên đảo, công cụ tự bù phần nắng (`tools/art/blend_colors.py`).
+- Chỉ ảnh màu thay đổi. Hình, xương và chuyển động giữ nguyên.
+
 ## 26/12/2026 · Rồng thở và bước bằng cả đùi, vai
 
 - Ngực và bụng phồng xẹp theo hơi thở, khớp với từng động tác: ngủ thở sâu, thủ thế nín hơi, hít căng ngực rồi mới phun. Là một phép đẩy da trong shader, không thêm khớp.
