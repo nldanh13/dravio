@@ -16,11 +16,11 @@ static func shadow(skeleton: Skeleton3D, body: MeshInstance3D, id: String) -> Me
 		var size := Vector2(1.28, 1.25) if coil else Vector2(0.82, 1.08)
 		_spot(tool, body.skin, skeleton.find_bone(core), Vector2(0, -0.18 if coil else 0.02), size, false)
 		if id == "DRG_001":
-			# Tâm đế tiếp đất ở LOD0. Đầu gối nằm lùi sau các ngón chân.
-			_spot(tool, body.skin, skeleton.find_bone("leg_fl_lower"), Vector2(0.318, 0.546))
-			_spot(tool, body.skin, skeleton.find_bone("leg_fr_lower"), Vector2(-0.349, 0.502))
-			_spot(tool, body.skin, skeleton.find_bone("leg_hl_lower"), Vector2(0.314, -0.329))
-			_spot(tool, body.skin, skeleton.find_bone("leg_hr_lower"), Vector2(-0.345, -0.338))
+			# Tâm đế tiếp đất ở LOD0. Cổ chân nằm lùi sau các ngón chân.
+			_spot(tool, body.skin, skeleton.find_bone("leg_fl_foot"), Vector2(0.318, 0.546))
+			_spot(tool, body.skin, skeleton.find_bone("leg_fr_foot"), Vector2(-0.349, 0.502))
+			_spot(tool, body.skin, skeleton.find_bone("leg_hl_foot"), Vector2(0.314, -0.329))
+			_spot(tool, body.skin, skeleton.find_bone("leg_hr_foot"), Vector2(-0.345, -0.338))
 		var material := ShaderMaterial.new()
 		material.shader = preload("res://assets/shaders/dragon_ground.gdshader")
 		tool.set_material(material)
