@@ -493,7 +493,7 @@ static func dragon_line(dragon: DragonState) -> String:
 
 
 static func satiety_bar(dragon: DragonState) -> HBoxContainer:
-	return UiKit.stat_bar("satiety", dragon.satiety / 100.0, "%s %d%%" % [I18n.t("ui.godot.satiety"), dragon.satiety])
+	return UiKit.stat_bar("satiety", dragon.satiety / 100.0, "%d%%" % dragon.satiety)
 
 
 func _draw_obstacle(id: String) -> void:

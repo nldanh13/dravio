@@ -756,7 +756,8 @@ func _pve() -> void:
 	await _press(I18n.t("ui.pve.quick"))
 	await _until(func() -> bool: return Router.current() == "battle", "Quick fight did not start")
 	# Lần này xem hết trận ở tốc độ nhanh nhất thay vì bỏ qua.
-	await _press_named("4×")
+	while Settings.battle_speed < 4:
+		await _press_named("%d×" % Settings.battle_speed)
 	await _wait(0.3)
 	await _shot("pve_fast")
 	await _until(func() -> bool: return _find(_is_button.bind(I18n.t("ui.result.home"))) != null, "The replay did not reach its result")
@@ -3517,7 +3518,7 @@ func _reach(button: Button, test: Callable, root: Node = _main) -> Vector2:
 
 static func _is_button(node: Node, text: String) -> bool:
 	var button: Button = node as Button
-	return button != null and (button.text == text or button is StageNode and button.name == "Stage" + text) and button.is_visible_in_tree() and not button.disabled
+	return button != null and (button.text == text or button.text.is_empty() and button.accessibility_name == text or button is StageNode and button.name == "Stage" + text) and button.is_visible_in_tree() and not button.disabled
 
 
 func _find(test: Callable, root: Node = _main) -> Node:
