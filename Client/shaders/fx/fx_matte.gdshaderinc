@@ -5,7 +5,8 @@ uniform float shine = 0.0;
 
 float cut(float value, float at) {
 	float soft = clamp(fwidth(value), 0.004, 0.12);
-	return smoothstep(at - soft, at + soft, value);
+	// Bằng đúng mốc thì chưa hiện, để nét đã teo hết không còn sợi tóc mờ.
+	return smoothstep(at, at + soft * 2.0, value);
 }
 
 // [tone]: 0 là mảng tối, 1 là lõi sáng. [deep]: ở trong mép bao nhiêu, để kẻ viền.

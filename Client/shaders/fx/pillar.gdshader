@@ -1,31 +1,36 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_premul_alpha, shadows_disabled;
 #include "fx_common.gdshaderinc"
-// Cột sáng rọi xuống: lõi trắng, tia dọc lay động, vành sáng leo dần lên quanh cột.
-uniform sampler2D grain : filter_linear, repeat_enable;
-
+#include "fx_matte.gdshaderinc"
+// Ánh sáng nâng lên quanh người: cột mỏng trong, các vệt thuôn vọt lên và hai vành ôm phía trước. Ở giữa để thoáng cho thấy người.
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float h = 1.0 - UV.y;
-	float wide = 0.7 * live(0.12, 0.3) + 0.02;
+	float wide = 0.62 * live(0.12, 0.55) + 0.02;
 	float x = p.x / wide;
-	float rays = texture(grain, vec2(x * 0.35 + seed + t * 0.12, h * 0.05 + t * 0.2)).r;
-	float fine = texture(grain, vec2(x * 1.1 - seed - t * 0.2, h * 0.04)).r;
-	float curtain = smoothstep(1.0, 0.25, abs(x)) * mix(0.3, 1.0, smoothstep(0.35, 0.7, rays * 0.6 + fine * 0.4));
-	float heart = smoothstep(0.42, 0.0, abs(x)) * smoothstep(0.75, 0.1, t);
-	float top = smoothstep(1.0, 0.45, h + (rays - 0.5) * 0.35);
-	float body = max(curtain * 0.75, heart * 0.9) * top * smoothstep(0.0, 0.05 + 0.2 * p.x * p.x, h);
-	// Ba vành elip trôi lên.
-	for (int i = 0; i < 3; i++) {
-		float up = fract(t * 1.7 + float(i) / 3.0) * 0.75;
-		float ring = length(vec2(x / 1.05, (h - up - 0.06) * 6.5));
-		body = max(body, smoothstep(0.16, 0.0, abs(ring - 1.0)) * smoothstep(0.75, 0.3, up) * 0.8);
+	float deep = -1.0;
+	for (int i = 0; i < 9; i++) {
+		float own = float(i);
+		float luck = hash(vec2(own, floor(seed * 40.0)));
+		// Vệt dồn ra hai bên, ít vệt chắn trước mặt.
+		float way = (own - 4.0) / 4.0;
+		way = sign(way) * mix(0.35, 1.0, abs(way));
+		float age = fract(luck * 5.0 + t * 1.9);
+		float low = age * 0.75;
+		float part = clamp((h - low) / mix(0.16, 0.34, luck), 0.0, 1.0);
+		float thin = 0.12 * pow(part, 0.6) * (1.0 - part) * 2.2 * sin(age * PI);
+		deep = max(deep, (thin - abs(x - way * 0.92)) * 5.0);
 	}
-	float pool = smoothstep(0.95, 0.0, length(vec2(p.x, h * 3.2)));
-	body = max(body, pool * 0.8) * smoothstep(1.0, 0.65, t);
-	float hot = clamp(max(heart, pool * pool) + 0.45 * smoothstep(0.5, 0.75, fine), 0.0, 1.0);
-	body = clamp(body, 0.0, 1.0) * color.a;
-	// Màu đã nhân độ đục: phần nóng cộng thêm ánh sáng, phần còn lại che nền như thường.
-	ALBEDO = mix(mix(color.rgb, core.rgb, hot), vec3(1.0), heart * 0.6) * body;
-	ALPHA = body * (1.0 - hot * 0.45);
+	for (int i = 0; i < 2; i++) {
+		float up = fract(t * 1.3 + float(i) * 0.5) * 0.7;
+		vec2 q = vec2(x / 1.02, (h - up - 0.1) * 5.5);
+		// Chỉ nửa trước của vành, nên trông như quấn quanh người.
+		float ring = (0.13 * smoothstep(0.7, 0.25, up) * sqrt(max(0.0, 1.0 - x * x)) - abs(length(q) - 1.0)) * 2.5;
+		deep = max(deep, q.y < 0.0 ? ring : -1.0);
+	}
+	float streaks = cut(deep, 0.0);
+	float column = cut(1.0 - abs(x), 0.0) * smoothstep(0.8, 0.0, h) * 0.3;
+	float body = max(streaks, column) * smoothstep(0.0, 0.03, h) * smoothstep(1.0, 0.7, t) * color.a;
+	ALBEDO = mix(mix(color.rgb, core.rgb, 0.5), matte(deep * 1.6 + 0.3, deep), streaks) * body;
+	ALPHA = body;
 }

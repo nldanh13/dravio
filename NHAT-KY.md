@@ -17,6 +17,7 @@
 
 - Bấm đúp `EFFECTS.bat` để mở: chọn rồng, chọn chiêu, kéo thanh chỉnh màu, cỡ, độ bung, tốc độ, viền và thấy ngay, bấm Lưu là vào game. Xem chậm được tới 0,1×.
 - Bảy núm chỉnh mới cho mỗi nguyên tố nằm trong `Client/data/battle_fx.json`, không phải sửa code. Bảng "muốn đổi gì thì sửa ở đâu" nằm trong `Client/scripts/world/fx/README.md`.
+- Hồi máu, khiên, dải chuyền máu, tia sét, chớp trúng đòn, lốc xoáy và vệt dưới đất cũng chuyển sang mảng phẳng cạnh gọn. Hồi máu không còn cột trắng che kín rồng.
 
 ## 26/12/2026 · Hiệu ứng trận cùng chất đất sét với rồng
 

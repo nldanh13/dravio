@@ -123,12 +123,13 @@ func _move() -> BattleReplay.Move:
 	var move: BattleReplay.Move = BattleReplay.Move.new()
 	move.skill_id = _skill
 	move.actor = 0
-	move.targets = PackedInt32Array([0]) if _helps() else PackedInt32Array(range(1, _targets + 1))
+	move.targets = PackedInt32Array([0]) if _helps() and PveCatalog.p1().skill(_skill).shape != "beam" else PackedInt32Array(range(1, _targets + 1))
 	return move
 
 
 func _helps() -> bool:
-	return PveCatalog.p1().skill(_skill).shape in ["pulse", "aura"]
+	var effect: String = PveCatalog.p1().skill(_skill).effect
+	return ["heal", "shield", "buff"].any(func(word: String) -> bool: return effect.contains(word))
 
 
 func _land() -> void:

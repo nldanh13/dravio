@@ -2,7 +2,7 @@
  "_comment": "Công thức hiệu ứng trận, sửa tay. Cách sửa: scripts/world/fx/README.md. Chỉ là hình: không đổi sát thương hay nhịp trận.",
  "figures": {
   "ring": "ground", "bloom": "ground", "warning": "ground", "rune": "ground", "crack": "ground", "vortex": "ground", "residue": "ground",
-  "flame": "standing", "blast": "standing", "lightning": "standing", "shard": "standing", "wave": "standing", "whirl": "standing", "pillar": "standing", "vine": "standing", "rocks": "standing",
+  "blast": "standing", "lightning": "standing", "shard": "standing", "wave": "standing", "whirl": "standing", "pillar": "standing", "vine": "standing", "rocks": "standing",
   "claw": "floating", "slash": "floating", "star": "floating", "shield": "floating", "glow": "floating", "void": "floating",
   "beam": "line", "breath": "line", "muzzle": "line", "roar": "line", "comet": "line"
  },
