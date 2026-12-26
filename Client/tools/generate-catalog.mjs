@@ -196,7 +196,7 @@ const catalog = {
           cost: Object.fromEntries(Object.entries(e.cost).filter(([, amount]) => amount > 0)), seconds: e.seconds,
           ...(e.items?.length && { items: Object.fromEntries(e.items.map(i => [i.id, i.qty])) }), ...(e.lineage_rule_id && { lineage: true }) };
       }),
-      cap: evolutions[0].level_cap_bonus, attempts: source('evolution_rules.json').base_attempts,
+      cap: evolutions[0].level_cap_bonus, attempts: source('evolution_rules.json').base_attempts, extra: source('evolution_rules.json').extension_max, essence: source('evolution_rules.json').extension_essence_item_id,
       caps: progression.rarity_level_cap,
       gifts: { xp: EVOLUTION_TIERS.map(tier => formGifts.reward_by_tier[tier].dragon_xp), form: Object.values(formGifts.reward_by_tier.E1.items[0]), tier: Object.values(tierGifts.reward.items[0]) },
     },

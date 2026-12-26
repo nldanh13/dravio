@@ -4327,9 +4327,69 @@
   "Bắt đầu",
   "Start"
  ],
+ "ui.evo.switch": [
+  "Đổi nhánh",
+  "Switch branch"
+ ],
+ "ui.evo.switch.ask": [
+  "Đổi sang {name}?",
+  "Switch to {name}?"
+ ],
+ "ui.evo.switch.busy": [
+  "Đang có rồng khác tiến hóa hoặc chờ lượt. Đổi nhánh không xếp hàng được.",
+  "Another dragon is evolving or in line. Switching branches cannot be queued."
+ ],
+ "ui.evo.switch.changes": [
+  "Thay đổi",
+  "Changes"
+ ],
+ "ui.evo.switch.done": [
+  "Đổi nhánh thành công!",
+  "Branch switched!"
+ ],
+ "ui.evo.switch.rule": [
+  "Chỉ số tính lại theo nhánh mới. Đổi xong phải chờ {n} ngày mới đổi lại được.",
+  "Stats are worked out again for the new branch. After a switch, wait {n} {n|day|days} before the next one."
+ ],
+ "ui.evo.switch.wait": [
+  "Đổi nhánh lại được sau {t}",
+  "Can switch again in {t}"
+ ],
+ "ui.evo.switch.warn": [
+  "Rồng này còn {n} bậc phía trước, đổi xong sẽ phải mở thêm lượt mới lên hết được.",
+  "This dragon has {n} more {n|form|forms} ahead and will need extra tries to reach the last one."
+ ],
  "ui.evo.time": [
   "Còn {t}",
   "{t} left"
+ ],
+ "ui.evo.tries": [
+  "Lượt tiến hóa",
+  "Evolution tries"
+ ],
+ "ui.evo.tries.add": [
+  "Thêm lượt",
+  "Add a try"
+ ],
+ "ui.evo.tries.after": [
+  "Số lượt còn lại: {a} → {b}",
+  "Tries left: {a} → {b}"
+ ],
+ "ui.evo.tries.ask": [
+  "Thêm một lượt cho {name}?",
+  "Add a try for {name}?"
+ ],
+ "ui.evo.tries.full": [
+  "Đã thêm đủ {n} lượt",
+  "All extra tries added ({n})"
+ ],
+ "ui.evo.tries.limit": [
+  "Mỗi rồng thêm được nhiều nhất {n} lượt, con này đã thêm {k}.",
+  "Each dragon can gain up to {n} extra {n|try|tries}. This one has gained {k}."
+ ],
+ "ui.evo.tries.rule": [
+  "Còn {n} lượt. Mỗi lần tiến hóa hay đổi nhánh dùng một lượt, dừng giữa chừng thì không mất.",
+  "{n} {n|try|tries} left. Evolving or switching branches uses one. Stopping midway uses none."
  ],
  "ui.evo.waiting": [
   "Đang chờ, lượt thứ {n}",
