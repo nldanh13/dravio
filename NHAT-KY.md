@@ -18,6 +18,7 @@
 - Trên đảo, rồng còn 62% cỡ cũ và người còn khoảng 54%, nên thấp hơn hoặc ngang mái nhà. Trong trận, chân dung và các màn khác rồng giữ nguyên cỡ.
 - Đá nhỏ lại một chút. Đảo mở ra ở góc nhìn xa hơn khoảng 12%; ai đã tự thu phóng thì game vẫn giữ mức cũ.
 - Giàn giáo quanh Nhà chính được làm lại với nhiều chi tiết hơn, thanh gỗ không còn rách thành mảnh nhọn.
+
 ## 26/12/2026 · Rồng đổi được nhánh tiến hóa và mở thêm lượt, tắt sẵn trên máy chủ thật
 
 - Rồng đã tiến hóa đổi được sang nhánh kia cùng bậc: nửa giá tài nguyên của bậc đó, 12 giờ, dùng 1 lượt, 7 ngày sau mới đổi lại được. Bậc ba không lấy Vảy cổ vì một món không chia đôi được. Chỉ số tính lại theo nhánh mới; cấp, EXP, kỹ năng và trần cấp giữ nguyên.
