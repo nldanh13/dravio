@@ -44,7 +44,7 @@ func _init() -> void:
 	clip_contents = true
 	# Bản đồ dài hơn khung, nên khi nhìn toàn vùng biển phủ nốt phần thừa.
 	var sea: ColorRect = ColorRect.new()
-	sea.color = Palette.SEA
+	sea.color = IsleChart.DEEP
 	sea.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UiKit.fill(sea)
 	add_child(sea)
@@ -301,6 +301,9 @@ func _move_flights() -> void:
 class Sheet extends Control:
 	signal tapped(at: Vector2)
 
+	## Bờ cách điểm chừng này theo chiều ngang.
+	const SHORE: float = 78.0
+	var _chart: IsleChart = IsleChart.new()
 	var overview: bool = false:
 		set(value):
 			overview = value
@@ -312,6 +315,25 @@ class Sheet extends Control:
 	func _init() -> void:
 		size = WorldMap.sheet_size()
 		mouse_filter = Control.MOUSE_FILTER_PASS
+		add_child(_chart, false, Node.INTERNAL_MODE_FRONT)
+
+	func _ready() -> void:
+		var catalog: WorldCatalog = WorldCatalog.p2()
+		var legs: PackedVector4Array = []
+		var soils: PackedColorArray = []
+		for poi: WorldCatalog.Poi in catalog.pois:
+			var at: Vector2 = _at(poi.id)
+			legs.append(Vector4(at.x, at.y, at.x, at.y))
+			soils.append(Palette.AREAS[poi.area()])
+		# Tuyến đất nối liền hai đảo thành một.
+		for route: WorldCatalog.Route in catalog.routes:
+			if not route.sea:
+				legs.append(Vector4(_at(route.from).x, _at(route.from).y, _at(route.to).x, _at(route.to).y))
+				soils.append(Palette.AREAS[catalog.poi(route.from).area()])
+		_chart.tune("squash", 1.5)
+		_chart.tune("trodden_ways", false)
+		_chart.tune("calm", 60.0)
+		_chart.paint(size, legs, soils, SHORE)
 
 	func _gui_input(event: InputEvent) -> void:
 		var click: InputEventMouseButton = event as InputEventMouseButton
@@ -328,11 +350,7 @@ class Sheet extends Control:
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Palette.SEA)
-		_waves()
-		_land(1.24, 96.0, Palette.SEA_FOAM)
-		_land(1.0, 70.0, Palette.SAND)
-		_land(0.84, 54.0, Color.TRANSPARENT)
+		draw_texture_rect(_chart.get_texture(), Rect2(Vector2.ZERO, size), false)
 		_area_names()
 		if not overview:
 			_rings()
@@ -364,26 +382,6 @@ class Sheet extends Control:
 				draw_line(home + Vector2(cos(from), sin(from) / 2) * reach, home + Vector2(cos(to), sin(to) / 2) * reach, Color(Palette.PANEL, 0.75), 2.5, true)
 			var text: String = I18n.t("ui.world.ring", {"n": str(minutes)})
 			draw_string(font, home + Vector2(cos(1.4), sin(1.4) / 2) * reach + Vector2(8, 26), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Palette.PANEL)
-
-	## Đảo là các gò quanh mỗi điểm, nối nhau dọc tuyến đất. Màu trong suốt nghĩa là cỏ theo vùng cảnh.
-	func _land(reach: float, neck: float, color: Color) -> void:
-		var catalog: WorldCatalog = WorldCatalog.p2()
-		for route: WorldCatalog.Route in catalog.routes:
-			if not route.sea:
-				var grass: Color = Palette.AREAS[catalog.poi(route.from).area()]
-				draw_line(_at(route.from), _at(route.to), color if color.a > 0 else grass, neck, true)
-		for i: int in catalog.pois.size():
-			var shore: PackedVector2Array = []
-			for step: int in 40:
-				var angle: float = TAU * step / 40
-				var wave: float = 1.0 + 0.07 * sin(angle * 3.0 + i) + 0.04 * sin(angle * 5.0 + i * 2.1)
-				shore.append(_at(catalog.pois[i].id) + Vector2(cos(angle) * 88, sin(angle) * 58) * wave * reach)
-			draw_colored_polygon(shore, color if color.a > 0 else Palette.AREAS[catalog.pois[i].area()])
-
-	func _waves() -> void:
-		for i: int in 150:
-			var at: Vector2 = Vector2(fmod(i * 397.0, size.x), fmod(i * 251.0 + i * i * 13.0, size.y))
-			draw_arc(at, 11, PI * 1.15, PI * 1.85, 8, Color(Palette.SEA_FOAM, 0.75), 2.5, true)
 
 	func _area_names() -> void:
 		for area: int in Palette.AREAS.size():
@@ -482,7 +480,7 @@ class Mini extends Control:
 	func _draw() -> void:
 		var scale_by: float = _scale()
 		draw_rect(Rect2(Vector2.ZERO, size), Palette.WOOD_DARK)
-		draw_rect(Rect2(Vector2.ZERO, size).grow(-3), Palette.SEA.darkened(0.12))
+		draw_rect(Rect2(Vector2.ZERO, size).grow(-3), IsleChart.LAGOON.darkened(0.15))
 		for poi: WorldCatalog.Poi in WorldCatalog.p2().pois:
 			var known: bool = _map._sheet._known.has(poi.id)
 			draw_circle(WorldMap.place(poi.cell) * scale_by, 4.5 if known else 3.5, Palette.HONEY if known else Palette.FOG, true, -1.0, true)

@@ -87,6 +87,8 @@ func _team() -> Array[DragonState]:
 
 func _name_marks() -> void:
 	if _marks != null:
+		# Chưa có phản ứng nào thì không có gì để xem.
+		_marks.visible = not StatusRules.reactions(_team()).is_empty()
 		_marks.text = I18n.t("ui.status.button", {"n": str(StatusRules.reactions(_team()).size())})
 		_marks.accessibility_name = _marks.text
 
@@ -523,7 +525,7 @@ func _footer(state: IslandState, now: int) -> Control:
 func _hint() -> String:
 	if not _trial.is_empty() and _tried == PveRules.payload(_stage, _lineup, _tactics):
 		return _trial
-	return I18n.t("ui.prep.fewer", {"n": str(_stage.team)}) if _count(_lineup) < _stage.team else I18n.t("ui.prep.tactic.%s.desc" % _tactics)
+	return I18n.t("ui.prep.fewer", {"n": str(_stage.team)}) if _count(_lineup) < _stage.team else ""
 
 
 func _problem(state: IslandState, now: int) -> String:
