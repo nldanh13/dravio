@@ -2,6 +2,7 @@ extends TestCase
 ## Đường nhập rồng .glb (tools/import_dragon.gd). Tệp giả ở đây có xương xoay lung tung và nhỏ một nửa, như khi xuất từ Blender.
 
 const Import := preload("res://tools/models/dragon_import.gd")
+const Joints := preload("res://tools/models/dragon_joints.gd")
 const Tool: String = "res://tools/import_dragon.gd"
 
 
@@ -13,7 +14,7 @@ func test_rig_list_matches_the_models_in_the_game() -> void:
 		for bone: int in skeleton.get_bone_count():
 			var parent: int = skeleton.get_bone_parent(bone)
 			bones.append(skeleton.get_bone_name(bone) + (":" + skeleton.get_bone_name(parent) if parent >= 0 else ""))
-		equal(" ".join(bones), Import.RIGS[i / 5], id)
+		equal(" ".join(bones), Joints.rig_of(Import.RIGS[i / 5]), id)
 		var base: int = skeleton.find_bone(Import.BASES[i / 5])
 		check(skeleton.get_bone_global_rest(base).origin.distance_to(Import.BASE_PLACES[i / 5]) < 0.001, id + " base")
 		skeleton.get_parent().free()
@@ -24,7 +25,7 @@ func test_blender_dragon_keeps_its_shape_and_moves_the_same() -> void:
 		var family: int = Import.family_of(id)
 		var plain: Node3D = (load(DragonModel.FOLDER + id + ".scn") as PackedScene).instantiate()
 		var clips: AnimationLibrary = load(DragonModel.FOLDER + DragonModel.CLIPS[family])
-		var scene: Node3D = _blender(plain, clips)
+		var scene: Node3D = _blender(plain, clips, family)
 		var made: Import = Import.new()
 		check(made.convert_scene(scene, id, clips), id + ": " + "; ".join(made.errors))
 		var before: AABB = (plain.get_node("Skeleton/Body") as MeshInstance3D).mesh.get_aabb()
@@ -36,7 +37,7 @@ func test_blender_dragon_keeps_its_shape_and_moves_the_same() -> void:
 			check(skeleton.has_node(socket + "/" + socket), "%s has no %s" % [id, socket])
 		for clip: String in ["walk", "attack"]:
 			for t: float in [0.0, 0.2, 0.5]:
-				var gap: float = _gap(plain.get_node("Skeleton") as Skeleton3D, clips.get_animation(clip), skeleton, made.library.get_animation(clip), t)
+				var gap: float = _gap(plain.get_node("Skeleton") as Skeleton3D, _from_template(clips.get_animation(clip), family), skeleton, made.library.get_animation(clip), t)
 				check(gap < 0.02, "%s %s at %.1f s is off by %.3f" % [id, clip, t, gap])
 		equal(made.library.get_animation_list().size(), clips.get_animation_list().size(), id + " keeps the shared clips")
 		made.root.free()
@@ -71,8 +72,20 @@ func test_every_glb_goes_through_the_import_script() -> void:
 	check(FileAccess.file_exists(Tool), Tool)
 
 
+## Clip như họa sĩ giao: chỉ có xương của khung mẫu, không có khớp thêm của game (dragon_joints.gd).
+func _from_template(clip: Animation, family: int) -> Animation:
+	var names: PackedStringArray = []
+	for entry: String in Import.RIGS[family].split(" "):
+		names.append(entry.get_slice(":", 0))
+	var made: Animation = clip.duplicate()
+	for track: int in range(made.get_track_count() - 1, -1, -1):
+		if not names.has(made.track_get_path(track).get_subname(0)):
+			made.remove_track(track)
+	return made
+
+
 ## Cùng con rồng và clip, nhưng mỗi xương có hướng nghỉ riêng và cả tệp nhỏ một nửa.
-func _blender(plain: Node3D, clips: AnimationLibrary) -> Node3D:
+func _blender(plain: Node3D, clips: AnimationLibrary, family: int = 0) -> Node3D:
 	var from: Skeleton3D = plain.get_node("Skeleton")
 	var scene: Node3D = Node3D.new()
 	var armature: Node3D = Node3D.new()
@@ -97,7 +110,7 @@ func _blender(plain: Node3D, clips: AnimationLibrary) -> Node3D:
 	body.skin = skeleton.create_skin_from_rest_transforms()
 	var library: AnimationLibrary = AnimationLibrary.new()
 	for clip: String in ["walk", "attack"]:
-		var source: Animation = clips.get_animation(clip)
+		var source: Animation = _from_template(clips.get_animation(clip), family)
 		var made: Animation = Animation.new()
 		made.length = source.length
 		for track: int in source.get_track_count():
@@ -122,14 +135,23 @@ func _blender(plain: Node3D, clips: AnimationLibrary) -> Node3D:
 	return scene
 
 
-## Khớp lệch xa nhất giữa hai bộ xương ở cùng một lúc của clip.
+## Khớp lệch xa nhất giữa hai bộ xương ở cùng một lúc của clip; [param b] chỉ có xương của khung mẫu.
 func _gap(a: Skeleton3D, first: Animation, b: Skeleton3D, second: Animation, t: float) -> float:
 	_pose(a, first, t)
 	_pose(b, second, t)
 	var worst: float = 0.0
-	for i: int in a.get_bone_count():
-		worst = maxf(worst, a.get_bone_global_pose(i).origin.distance_to(b.get_bone_global_pose(i).origin))
+	for i: int in b.get_bone_count():
+		worst = maxf(worst, _at(a, a.find_bone(b.get_bone_name(i))).distance_to(_at(b, i)))
 	return worst
+
+
+## Tự nhân từ gốc ra: get_bone_global_pose giữ mãi lần đọc đầu khi khung xương chưa nằm trong cây.
+func _at(skeleton: Skeleton3D, bone: int) -> Vector3:
+	var place: Transform3D = Transform3D.IDENTITY
+	while bone >= 0:
+		place = skeleton.get_bone_pose(bone) * place
+		bone = skeleton.get_bone_parent(bone)
+	return place.origin
 
 
 func _pose(skeleton: Skeleton3D, clip: Animation, t: float) -> void:

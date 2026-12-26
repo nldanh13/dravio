@@ -37,6 +37,14 @@ func refresh(state: IslandState) -> void:
 		_frame(LandRules.square(LandRules.next(state).grid))
 
 
+## Chân biển báo, INF khi chưa có biển.
+func sign_place() -> Vector3:
+	for child: Node in get_children():
+		if child is Node3D and child is not MeshInstance3D and not child.is_queued_for_deletion():
+			return (child as Node3D).position
+	return Vector3.INF
+
+
 func _frame(area: Rect2i) -> void:
 	var middle: Vector2 = Vector2(area.get_center())
 	var half: float = area.size.x / 2.0

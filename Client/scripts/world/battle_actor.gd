@@ -42,6 +42,10 @@ static func dragon(portrait: BattleState.Portrait, form: String = "", genes: Dic
 	actor._dragon.lift_off()
 	actor.height = actor._dragon.height * actor._settle(actor._dragon, DRAGON_SCALE)
 	actor.element = portrait.element
+	# Vào trận thì chỉ nhìn đối thủ, không ngó nghiêng.
+	actor._dragon.spirit().curious = false
+	actor._dragon.rest = &"guard"
+	actor._dragon.calm = randf_range(1.05, 1.25)
 	actor._rig.add_child(actor._dragon)
 	# Cùng chiều cao nhưng độ dài đuôi và sải cánh khác nhau. Bỏ qua bóng dưới chân.
 	var body := actor._dragon.find_child("Body", true, false) as MeshInstance3D
@@ -118,6 +122,8 @@ func _settle(model: Node3D, most: float) -> float:
 
 
 func face(point: Vector3) -> void:
+	if _dragon != null and is_inside_tree():
+		_dragon.spirit().look_at_point((get_parent() as Node3D).to_global(point) + Vector3.UP * height * 0.6, 1.5)
 	var way: Vector3 = point - position
 	var yaw: float = rotation.y + angle_difference(rotation.y, atan2(way.x, way.z))
 	if _turn != null:
@@ -167,7 +173,8 @@ func strike(seconds: float, reach: float, hold: float = 0.0) -> void:
 	if not _can_move():
 		return
 	_striking = true
-	_play(&"attack", 0.5 / seconds)
+	# Đòn bắn từ xa phun từ miệng; cả hai clip đều chạm ở 0,5 s.
+	_play(&"attack" if _dragon == null or reach > 0.5 else &"breathe", 0.5 / seconds)
 	_motion = create_tween()
 	_ease(Vector3(0, 0, -0.26), Vector3(1.05, 0.92, 0.95), seconds * 0.45, Tween.EASE_OUT, Tween.TRANS_CUBIC)
 	_ease(Vector3(0, 0, reach), Vector3(0.96, 1.0, 1.1), seconds * 0.55, Tween.EASE_IN, Tween.TRANS_CUBIC)
@@ -238,11 +245,23 @@ func _wear(material: Material) -> void:
 		skin.material_overlay = material
 
 
+## Mở màn: rồng gầm thách thức, mỗi con lệch nhau [param delay] giây.
+func challenge(delay: float) -> void:
+	if _dragon == null or Settings.reduced_motion or not is_inside_tree():
+		return
+	var tween: Tween = create_tween()
+	tween.tween_interval(maxf(delay, 0.01))
+	tween.tween_callback(func() -> void:
+		if not _down and not _striking:
+			_play(&"reveal_roar", 1.35))
+
+
 ## Thắng trận thì nhảy mừng.
 func cheer() -> void:
 	if _down or Settings.reduced_motion:
 		return
 	if _dragon != null:
+		_dragon.rest = &"idle"
 		_play(&"happy")
 	else:
 		rise(0.6)

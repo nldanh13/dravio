@@ -3343,6 +3343,22 @@
   "Hồ sơ",
   "Profile"
  ],
+ "ui.dplay.bathe": [
+  "Tắm biển",
+  "Swim"
+ ],
+ "ui.dplay.show_off": [
+  "Trổ tài",
+  "Show off"
+ ],
+ "ui.dplay.stroke": [
+  "Vuốt ve",
+  "Pet"
+ ],
+ "ui.dplay.tease": [
+  "Trêu bạn",
+  "Prank"
+ ],
  "ui.dprof.breed": [
   "Lai tạo",
   "Breed"
@@ -5591,6 +5607,14 @@
   "Kéo {name} hoặc chạm ô trống để đổi chỗ xây",
   "Drag {name} or tap an empty spot to choose where to build"
  ],
+ "ui.godot.pve_age": [
+  "Rồng đến tuổi Thiếu niên mới ra trận được",
+  "Dragons can fight once they are Juvenile"
+ ],
+ "ui.godot.pve_age_at": [
+  "Rồng đến tuổi Thiếu niên mới ra trận được. {name} lớn lúc {t}",
+  "Dragons can fight once they are Juvenile. {name} grows up at {t}"
+ ],
  "ui.godot.satiety": [
   "Độ no",
   "Fullness"
@@ -5602,6 +5626,10 @@
  "ui.godot.server": [
   "Địa chỉ máy chủ",
   "Server address"
+ ],
+ "ui.godot.server_empty": [
+  "Nhập địa chỉ máy chủ",
+  "Enter the server address"
  ],
  "ui.godot.server_invalid": [
   "Địa chỉ cần bắt đầu bằng https://",

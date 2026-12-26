@@ -10,6 +10,9 @@ signal moved
 signal painted(cell: Vector2i, started: bool)
 ## Vật đang xếp chỗ đi theo ngón tay, trong lúc [member placing].
 signal carried(cell: Vector2i)
+## Điểm đất ngay dưới ngón tay đang kéo một vật, và lúc buông ngón ấy ra.
+signal pulled(ground: Vector3)
+signal let_go
 
 const PITCH: float = -50.0
 const YAW: float = -45.0
@@ -265,9 +268,12 @@ func _on_touch(touch: InputEventScreenTouch) -> void:
 
 
 func _drop() -> void:
+	var held := _carrying
 	_carrying = false
 	_hold_timer.stop()
 	_edge_timer.stop()
+	if held:
+		let_go.emit()
 
 
 ## Đảo trôi thêm một chút theo đà rồi dừng.
@@ -298,6 +304,7 @@ func _on_held() -> void:
 
 func _carry(finger: Vector2) -> void:
 	carried.emit(_cell_at(finger + LIFT))
+	pulled.emit(ground_at(finger))
 	if _edge_push(finger) == Vector2.ZERO:
 		_edge_timer.stop()
 	elif _edge_timer.is_stopped():
@@ -319,6 +326,7 @@ func _push_edge() -> void:
 	var step: Vector2 = _edge_push(finger) * EDGE_SPEED * _edge_timer.wait_time
 	_set_view(_focus + ground_at(middle + step) - ground_at(middle), _distance)
 	carried.emit(_cell_at(finger + LIFT))
+	pulled.emit(ground_at(finger))
 
 
 func _on_drag(drag: InputEventScreenDrag) -> void:

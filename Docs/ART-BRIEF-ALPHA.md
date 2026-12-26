@@ -99,7 +99,7 @@ Làm sau: `Primary`, `PanelClose`, `EggStart` và nhạc nền.
 ## 6. Giao tệp và duyệt
 
 1. Rồng: đặt `DRG_00x.glb` vào `Client/art/dragons/`. Mở Godot là tệp tự thành model trong game; các bước và lỗi thường gặp ở [Nhập rồng 3D](NHAP-RONG-3D.md).
-   - Tệp mới của họa sĩ nên qua sáu bước, mỗi bước một mã loài: `mend_weights.py` (gắn lại sừng, đuôi bám nhầm xương), `deepen_skin.py` (chiều sâu cho vảy), `clean_stains.py` (chỉ loài có vết màu lạc), `add_lids.py` (chỉ khi thiếu mí mắt), `fit_lids.py`, `paint_eyes.py`, đều trong `tools/art/` và cần `bpy`. Thêm chỗ hai mắt vào `EYES` và màu mắt vào `LOOKS` trước. Luôn chạy từ tệp gốc.
+   - Tệp mới của họa sĩ nên qua bảy bước, mỗi bước một mã loài: `mend_weights.py` (gắn lại sừng, đuôi bám nhầm xương), `free_legs.py` (đùi, vai đi theo chân; mỗi tệp chỉ chạy một lần), `deepen_skin.py` (chiều sâu cho vảy), `clean_stains.py` (chỉ loài có vết màu lạc), `add_lids.py` (chỉ khi thiếu mí mắt), `fit_lids.py`, `paint_eyes.py`, đều trong `tools/art/` và cần `bpy`. Thêm chỗ hai mắt vào `EYES` và màu mắt vào `LOOKS` trước. Luôn chạy từ tệp gốc.
 2. Công trình:
    - Bản gốc nhiều triệu tam giác (Meshy): chạy `python tools/art/prepare_building.py BLD_00x nguon.glb Client/art/buildings/BLD_00x.glb [ban-nhe.glb]` (cần `pip install bpy`). Công cụ đưa về đúng cỡ, đúng số tam giác, tô màu và bóng của bản gốc lên một ảnh. Có bản nhẹ làm tay thì đưa vào cuối lệnh để dùng lưới đó.
    - Kho và Kho tinh thể chưa có bản Meshy, dựng bằng `tools/art/build_storage.py`. Có bản Meshy thì thay bằng lệnh trên.

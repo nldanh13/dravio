@@ -10,7 +10,7 @@ const BREATH_FORMAT: int = Mesh.ARRAY_CUSTOM_R_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM
 ## Da nở nhiều nhất chừng này (mét) khi hít căng, và phần của mỗi xương quanh lồng ngực.
 const BREATH: float = 0.035
 const LUNGS: Dictionary[String, float] = {
-	"chest": 1.0, "spine_mid": 0.9, "pelvis": 0.5, "spine_02": 0.5, "spine_03": 1.0, "spine_04": 1.0, "spine_05": 0.8, "spine_06": 0.4,
+	"chest": 1.0, "pelvis": 0.5, "spine_02": 0.5, "spine_03": 1.0, "spine_04": 1.0, "spine_05": 0.8, "spine_06": 0.4,
 }
 ## Sai số cho phép của LOD1 và LOD2, tính bằng mét ở cỡ gốc. Godot đổi mức khi sai số ấy nhỏ hơn một điểm ảnh.
 ## LOD2 làm nhòe mặt và sừng, nên chỉ được hiện khi con rồng còn rất nhỏ trên màn hình.

@@ -638,7 +638,7 @@ func test_new_look_keeps_the_same_trip_and_growth_stops_the_feet() -> void:
 	view._next()
 	check(view._walk == trip and trip.is_running(), "resume the original trip")
 	equal(_clip(view), "walk", "no sliding after the celebration")
-	check(is_equal_approx(view.clips().get_playing_speed(), cadence), "use the normal stride for this trip after growth")
+	check(is_equal_approx(view.clips().get_playing_speed(), view.model().step_rate(&"walk", 0.8)), "longer legs take slower steps for the same trip")
 	trip.custom_step(8.0)
 	equal(view.position, goal, "reach the same destination")
 	equal(arrivals.size(), 1, "arrive exactly once")
@@ -698,7 +698,7 @@ func test_growth_on_the_same_update_as_a_reroute_keeps_the_jump() -> void:
 	# Lệnh giao việc được ưu tiên ngay cả khi đang mừng.
 	dragon.age = DragonState.Age.ADULT
 	view.refresh(dragon, MoodRules.Mood.WORKING, "farm", spot)
-	view._walk.custom_step(0.2)
+	view._walk.custom_step(DragonView.TURN_LONGEST + 0.2)
 	equal(_clip(view), "walk", "work starts without waiting for the jump")
 	check(view.position != view.home, "leave for the assigned post")
 	view.free()
@@ -715,6 +715,8 @@ func test_growth_while_waiting_for_a_parent_finishes_before_the_first_step() -> 
 	Settings.add_child(child)
 	var goal := child.home + Vector3.RIGHT * 3.0
 	var arrivals: PackedStringArray = []
+	# Đã quay sẵn về hướng đi, khỏi mất nhịp xoay người lúc khởi hành.
+	child.rotation.y = PI / 2
 	child._go(PackedVector3Array([goal]), 0.8, func() -> void: arrivals.append("child"), 0.5)
 	child._gait = &"walk_young"
 	var trip := child._walk
@@ -898,3 +900,21 @@ func test_dragons_act_together() -> void:
 
 func _clip(view: DragonView) -> String:
 	return view._model._player.current_animation
+
+
+## Quay lưng lại đích thì xoay người trước, không trượt lùi; quay sẵn về đích thì đi ngay.
+func test_a_dragon_turns_before_walking_the_other_way() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	var paths := IslandPaths.new()
+	paths.refresh(IslandState.new())
+	var view := DragonView.new(_dragon("turning"), RoadView.middle(Vector2i(32, 32)), paths, {} as Dictionary[String, DragonView])
+	Settings.add_child(view)
+	for facing: float in [PI / 2, -PI / 2]:
+		view.position = view.home
+		view.rotation.y = facing
+		view._go(PackedVector3Array([view.home + Vector3.RIGHT * 3.0]), 0.8, func() -> void: pass)
+		view._walk.custom_step(0.25)
+		equal(view.position != view.home, facing > 0.0, "facing %.1f" % facing)
+	view.free()
+	Settings.reduced_motion = before

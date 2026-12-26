@@ -1,9 +1,10 @@
-"""Gắn lại cánh và đuôi của hai loài bị nhầm xương hàng loạt, để hai cánh khép, mở riêng từng bên.
+"""Gắn lại cánh, chân và đuôi của ba loài bị nhầm xương hàng loạt, để hai cánh khép, mở riêng từng bên.
 
 Rồng 009: cả hai cánh cùng bám xương cánh trái. Rồng 021: nửa trong của cánh bám cổ, cả đuôi bám một đốt.
+Rồng 026: chân sau bên phải bám hẳn vào hông.
 mend_weights.py không sửa được vì cánh mỏng và xa xương nên không nhận đủ nhiệt; ở đây chia theo chỗ đứng của từng đỉnh.
 Hình lúc nghỉ, tên xương không đổi. Chạy sau mend_weights.py, trước free_legs.py; mỗi tệp chỉ chạy một lần.
-Chạy: python tools/art/seat_wings.py [DRG_009 DRG_021]
+Chạy: python tools/art/seat_wings.py [DRG_009 DRG_021 DRG_026]
 """
 import json
 import struct
@@ -56,9 +57,27 @@ def gale(spots: np.ndarray, table: np.ndarray, at) -> None:
         table[own, at("wing_%s_upper" % side)] += (grip * (1 - fore))[own]
         table[own, at("wing_%s_lower" % side)] += (grip * fore)[own]
     bones = [at("tail_01"), at("tail_02"), at("tip")]
-    tail = table[:, bones].sum(1)
+    # Hông và lông đuôi quét sát đất cũng dính vào chân; phía sau ống chân thì không có gì của chân.
+    legs = [at("leg_%s_%s" % (side, title)) for side in "lr" for title in ("thigh", "shin")]
+    back = -spots[:, 2] - 0.8 * np.maximum(spots[:, 1] - 0.2, 0)
+    behind, far = ramp(back, (-0.02, 0.08)), ramp(-spots[:, 2], (0.2, 0.35))
+    stray = table[:, legs].sum(1) * behind
+    table[:, at("pelvis")] += stray * (1 - far)
+    tail = table[:, bones].sum(1) + stray * far
+    table[:, legs] *= (1 - behind)[:, None]
     second, tip = ramp(-spots[:, 2], (0.42, 0.56)), ramp(-spots[:, 2], (0.62, 0.78))
     table[:, bones] = tail[:, None] * np.stack([1 - second, second * (1 - tip), second * tip], 1)
+
+
+def tide(spots: np.ndarray, table: np.ndarray, at) -> None:
+    upper, lower = at("fin_hr_upper"), at("fin_hr_lower")
+    own = [at("pelvis"), upper, lower]
+    held = table[:, own].sum(1)
+    x, y, z = spots.T
+    side = 1 - ramp(y, (0.2, 0.26)) * (1 - ramp(-x, (0.02, 0.14)))
+    grip = side * (1 - ramp(y, (0.26, 0.5))) * ramp(-z, (0.06, 0.15)) * ramp(z, (-0.5, -0.43)) * (x < 0.12)
+    shin = 1 - ramp(y, (0.13, 0.29))
+    table[:, own] = held[:, None] * np.stack([1 - grip, grip * (1 - shin), grip * shin], 1)
 
 
 def seat(name: str, fix) -> None:
@@ -89,10 +108,10 @@ def seat(name: str, fix) -> None:
             weights[:] = shares
             bones[:] = np.where(shares > 0, best, 0)
     fit_lids.write(path, doc, data, {})
-    print(name, "đã gắn lại cánh")
+    print(name, "đã gắn lại")
 
 
-FIXES = {"DRG_009": ember, "DRG_021": gale}
+FIXES = {"DRG_009": ember, "DRG_021": gale, "DRG_026": tide}
 
 if __name__ == "__main__":
     for dragon in sys.argv[1:] or FIXES:
