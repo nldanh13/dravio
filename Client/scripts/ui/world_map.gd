@@ -303,6 +303,8 @@ class Sheet extends Control:
 
 	## Bờ cách điểm chừng này theo chiều ngang.
 	const SHORE: float = 78.0
+	## Biển vẽ rộng thêm chừng này ở trên và dưới lưới, để nhìn toàn vùng không thấy mép ảnh.
+	const SPARE: Vector2 = Vector2(0, 460)
 	var _chart: IsleChart = IsleChart.new()
 	var overview: bool = false:
 		set(value):
@@ -322,18 +324,20 @@ class Sheet extends Control:
 		var legs: PackedVector4Array = []
 		var soils: PackedColorArray = []
 		for poi: WorldCatalog.Poi in catalog.pois:
-			var at: Vector2 = _at(poi.id)
+			var at: Vector2 = _at(poi.id) + SPARE
 			legs.append(Vector4(at.x, at.y, at.x, at.y))
 			soils.append(Palette.AREAS[poi.area()])
 		# Tuyến đất nối liền hai đảo thành một.
 		for route: WorldCatalog.Route in catalog.routes:
 			if not route.sea:
-				legs.append(Vector4(_at(route.from).x, _at(route.from).y, _at(route.to).x, _at(route.to).y))
+				var from: Vector2 = _at(route.from) + SPARE
+				var to: Vector2 = _at(route.to) + SPARE
+				legs.append(Vector4(from.x, from.y, to.x, to.y))
 				soils.append(Palette.AREAS[catalog.poi(route.from).area()])
 		_chart.tune("squash", 1.5)
 		_chart.tune("trodden_ways", false)
-		_chart.tune("calm", 60.0)
-		_chart.paint(size, legs, soils, SHORE)
+		_chart.tune("calm", 240.0)
+		_chart.paint(size + SPARE * 2, legs, soils, SHORE)
 
 	func _gui_input(event: InputEvent) -> void:
 		var click: InputEventMouseButton = event as InputEventMouseButton
@@ -350,7 +354,7 @@ class Sheet extends Control:
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_texture_rect(_chart.get_texture(), Rect2(Vector2.ZERO, size), false)
+		draw_texture_rect(_chart.get_texture(), Rect2(-SPARE, size + SPARE * 2), false)
 		_area_names()
 		if not overview:
 			_rings()
@@ -391,7 +395,7 @@ class Sheet extends Control:
 			var height: int = 76 if overview else 30
 			if overview:
 				at.y -= 80 # chữ lớn hơn nên nhích lên khỏi đảo bên dưới
-			at.x = minf(at.x, size.x - 20 - font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, height).x)
+			at.x = minf(at.x, size.x - (72 if overview else 20) - font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, height).x)
 			draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, height, Color(Palette.PANEL, 0.9))
 
 	func _dash(from: Vector2, to: Vector2, color: Color, width: float) -> void:
@@ -442,22 +446,30 @@ class Legend extends Control:
 		var middle: Vector2 = Vector2(30, 46)
 		var north: Vector2 = Vector2(2, -1).normalized()
 		var side: Vector2 = north.orthogonal() * 7
-		draw_rect(Rect2(Vector2.ZERO, size), Palette.WOOD_DARK)
+		# Vẽ thẳng lên biển như nét mực hải đồ, viền sẫm để vẫn đọc được khi nằm trên đảo.
+		draw_colored_polygon([middle + north * 23, middle + side * 1.5, middle - north * 23, middle - side * 1.5], Palette.WOOD_DARK)
 		draw_colored_polygon([middle + north * 18, middle + side, middle - side], Palette.DANGER.lightened(0.25))
 		draw_colored_polygon([middle - north * 18, middle + side, middle - side], Palette.PANEL)
-		draw_string(font, middle + north * 25 + Vector2(-8, 4), I18n.t("ui.world.north"), HORIZONTAL_ALIGNMENT_CENTER, 16, 17, Palette.TEXT_SCENE)
+		_write(font, middle + north * 29 + Vector2(-8, 4), I18n.t("ui.world.north"), HORIZONTAL_ALIGNMENT_CENTER, 16, 17)
 		# Thước chạy theo trục đông của lưới, đúng tỉ lệ bản đồ.
 		var from: Vector2 = Vector2(57, 12)
 		var to: Vector2 = from + Vector2(WorldMap.TILE / 2, WorldMap.TILE / 4) * TILES
+		var tip: Vector2 = (to - from).normalized() * 2
+		draw_line(from - tip, to + tip, Palette.WOOD_DARK, 8.0, true)
 		draw_line(from, to, Palette.PANEL, 4.0, true)
 		var time: String = I18n.duration(roundi(TILES * ExpeditionRules.seconds_per_tile(Session.state)))
-		draw_string(font, Vector2(98, 22), I18n.t("ui.world.scale", {"n": str(TILES), "t": time}), HORIZONTAL_ALIGNMENT_LEFT, size.x - 102, 16, Palette.TEXT_SCENE)
+		_write(font, Vector2(98, 22), I18n.t("ui.world.scale", {"n": str(TILES), "t": time}), HORIZONTAL_ALIGNMENT_LEFT, size.x - 102, 16)
+
+	func _write(font: Font, at: Vector2, text: String, side: HorizontalAlignment, width: float, height: int) -> void:
+		draw_string_outline(font, at, text, side, width, height, 6, Palette.WOOD_DARK)
+		draw_string(font, at, text, side, width, height, Palette.TEXT_SCENE)
 
 
 ## Bản đồ nhỏ: chấm các điểm và khung đang xem. Chạm để nhảy tới.
 class Mini extends Control:
 	const WIDTH: float = 210.0
 	var _map: WorldMap
+	var _plate: StyleBoxFlat = StyleBoxFlat.new()
 
 	func _init(map: WorldMap) -> void:
 		_map = map
@@ -466,6 +478,10 @@ class Mini extends Control:
 		set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 		position += Vector2(14, -14)
 		accessibility_name = I18n.t("ui.world.overview")
+		_plate.bg_color = IsleChart.LAGOON.darkened(0.15)
+		_plate.border_color = Palette.WOOD_DARK
+		_plate.set_border_width_all(3)
+		_plate.set_corner_radius_all(12)
 		add_to_group(UiKit.KEEPS_DRAGS)
 
 	func _ready() -> void:
@@ -479,8 +495,7 @@ class Mini extends Control:
 
 	func _draw() -> void:
 		var scale_by: float = _scale()
-		draw_rect(Rect2(Vector2.ZERO, size), Palette.WOOD_DARK)
-		draw_rect(Rect2(Vector2.ZERO, size).grow(-3), IsleChart.LAGOON.darkened(0.15))
+		draw_style_box(_plate, Rect2(Vector2.ZERO, size))
 		for poi: WorldCatalog.Poi in WorldCatalog.p2().pois:
 			var known: bool = _map._sheet._known.has(poi.id)
 			draw_circle(WorldMap.place(poi.cell) * scale_by, 4.5 if known else 3.5, Palette.HONEY if known else Palette.FOG, true, -1.0, true)
