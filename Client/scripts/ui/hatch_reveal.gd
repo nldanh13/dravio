@@ -11,6 +11,8 @@ const RING: float = 430.0
 const MOST_GENES: int = 3
 ## Thần thoại thì cảnh đẩy lại gần một nhịp.
 const CLOSER: float = 1.08
+## Tia nắng gọn trong quầng sáng để không bị mép màn cắt.
+const RAYS: float = 0.84
 ## Bản rút gọn dừng lại ngắm rồng chừng này giây.
 const LINGER: float = 1.3
 ## Cạnh khung rồng 3D; rộng hơn sân khấu để cánh và đuôi không bị cắt.
@@ -202,6 +204,9 @@ func _play() -> void:
 	_tween.parallel().tween_property(_egg, "scale", Vector2.ONE * 1.15, 0.2)
 	_tween.tween_property(_portrait, "scale", Vector2.ONE, 0.36).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween.parallel().tween_property(_portrait, "modulate:a", 1.0, 0.2)
+	var rays: Control = _glow.get_child(0)
+	rays.scale = Vector2.ONE * 0.6
+	_tween.parallel().tween_property(rays, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	if _ring != null:
 		_ring.scale = Vector2.ONE * 0.4
 		_tween.parallel().tween_property(_ring, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -249,6 +254,7 @@ func _settle() -> void:
 	_egg.hide()
 	_skip.hide()
 	_glow.modulate.a = 0.7
+	(_glow.get_child(0) as Control).scale = Vector2.ONE
 	_portrait.modulate.a = 1.0
 	_portrait.scale = Vector2.ONE
 	_portrait.unveil()
@@ -328,4 +334,11 @@ static func _make_glow(side: float, light: Color) -> TextureRect:
 	texture.fill_to = Vector2(1.0, 0.5)
 	texture.width = 256
 	texture.height = 256
-	return UiKit.image(texture, side)
+	var glow: TextureRect = UiKit.image(texture, side)
+	# Tia nắng trắng trong ảnh, nhuộm theo ánh sáng của bậc hiếm.
+	var rays: TextureRect = UiKit.image(Art.texture("fx.hatch.rays"), side * RAYS)
+	rays.position = Vector2.ONE * side * (1.0 - RAYS) / 2
+	rays.pivot_offset = rays.size / 2
+	rays.modulate = Color(light.lightened(0.3), 0.5)
+	glow.add_child(rays)
+	return glow

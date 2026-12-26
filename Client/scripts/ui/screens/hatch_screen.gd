@@ -49,7 +49,7 @@ func _render(state: IslandState) -> void:
 		sort = UiKit.tab(I18n.t("ui.hatch.sort", {"s": I18n.t("ui.hatch.sort." + _sort)}), false, _next_sort)
 	left.add_child(UiKit.section(I18n.t("ui.hatch.storage", {"c": str(HatchRules.egg_used(state)), "d": str(HatchRules.egg_cap(state))}), "", sort))
 	if eggs.is_empty():
-		left.add_child(UiKit.empty(Glyph.new("egg", Palette.PLANK, 120), I18n.t("ui.hatch.empty"), UiKit.button(I18n.t("ui.gear.go_pve"), Router.open.bind("pve")) if state.account.hq_level >= TodoRules.PVE_HQ else null))
+		left.add_child(UiKit.empty(UiKit.clay("egg", 120), I18n.t("ui.hatch.empty"), UiKit.button(I18n.t("ui.gear.go_pve"), Router.open.bind("pve")) if state.account.hq_level >= TodoRules.PVE_HQ else null))
 	else:
 		var grid: GridContainer = GridContainer.new()
 		grid.columns = UiKit.columns(4)
@@ -67,7 +67,7 @@ func _render(state: IslandState) -> void:
 	var picked: EggState = state.egg(_picked)
 	if picked == null:
 		right.alignment = BoxContainer.ALIGNMENT_CENTER
-		right.add_child(Glyph.new("egg", Palette.PLANK, 150))
+		right.add_child(UiKit.clay("egg", 150))
 		right.add_child(UiKit.label(I18n.t("ui.hatch.pick_egg"), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	else:
 		_detail(right, state, picked, ready == 0)
@@ -89,7 +89,7 @@ func _nest(job: JobState, first: bool, icon: float) -> Control:
 	line.custom_minimum_size.y = 96
 	if job == null:
 		line.alignment = BoxContainer.ALIGNMENT_CENTER
-		var ghost: Glyph = Glyph.new("egg", Palette.PLANK, icon - 12.0)
+		var ghost: Control = UiKit.clay("egg", icon - 12.0)
 		ghost.modulate.a = 0.6
 		line.add_child(ghost)
 		# Nhiều ổ thì mỗi ổ hẹp: chữ xuống dòng thay vì cụt.
@@ -127,7 +127,7 @@ func _nest(job: JobState, first: bool, icon: float) -> Control:
 static func _locked_nest(tech: ResearchCatalog.Tech, state: IslandState) -> Control:
 	var words: String = I18n.t("ui.hatch.slot_locked", {"tech": ResearchRules.name_of(tech.id)})
 	var line: HBoxContainer = UiKit.row(8)
-	line.add_child(Glyph.new("lock", Palette.PLANK, 36))
+	line.add_child(UiKit.clay("lock", 36))
 	var note: Label = UiKit.small_caption(words)
 	note.max_lines_visible = 3
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL

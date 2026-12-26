@@ -42,7 +42,7 @@ func _render(state: IslandState) -> void:
 		var left: Label = UiKit.label("", "SoftLabel")
 		list.add_child(_entry(WEEKEND, UiKit.image(Art.event("weekend"), 64), I18n.t("ui.event.weekend.name"), left))
 		count_down(EventRules.weekend_end(Session.server_now()), _show_left.bind(left))
-	list.add_child(_entry(CALENDAR, Glyph.new("clock", Palette.WOOD_DARK, 56), I18n.t("ui.fest.calendar"), null))
+	list.add_child(_entry(CALENDAR, UiKit.clay("clock", 56), I18n.t("ui.fest.calendar"), null))
 	if not state.festival.owned.is_empty():
 		list.add_child(UiKit.flexible(UiKit.button(I18n.t("ui.fest.to_showcase"), Router.open.bind("leader", {"tab": "showcase"}))))
 	columns.add_child(UiKit.share(keep_scroll("list", list), 36))

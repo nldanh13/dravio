@@ -114,7 +114,7 @@ func _cell(species: Catalog.Species, state: IslandState) -> Control:
 	if status == CodexRules.Status.UNKNOWN:
 		# Chưa gặp thì chỉ một bóng trứng; chữ "???" lặp ở mọi ô không nói thêm gì.
 		content.alignment = BoxContainer.ALIGNMENT_CENTER
-		var ghost: Glyph = Glyph.new("egg", Palette.PLANK, 84)
+		var ghost: Control = UiKit.clay("egg", 84)
 		ghost.modulate.a = 0.6
 		content.add_child(ghost)
 	else:
@@ -155,7 +155,7 @@ func _detail(side: VBoxContainer, state: IslandState, species: Catalog.Species) 
 		info.add_child(_stage(_sample(species, _age), ""))
 		info.add_child(UiKit.flexible(UiKit.button(I18n.t("ui.codex.age", {"a": I18n.t(AGES[_age])}), _next_age)))
 	else:
-		info.add_child(UiKit.portrait(species.id, species.rarity, 128) if known else Glyph.new("egg", Palette.PLANK, 128) as Control)
+		info.add_child(UiKit.portrait(species.id, species.rarity, 128) if known else UiKit.clay("egg", 128))
 	if known:
 		info.add_child(UiKit.traits(species.element, species.rarity))
 		info.add_child(UiKit.trimmed(UiKit.label("%s · %s" % [I18n.t("ui.hatch.family", {"f": I18n.name_of(Catalog.p1().family(species.family).name)}), I18n.t(HatchScreen.SIZES[species.size])], "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER)))

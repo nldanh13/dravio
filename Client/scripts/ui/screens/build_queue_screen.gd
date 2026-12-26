@@ -27,7 +27,7 @@ func _render(state: IslandState) -> void:
 	columns.add_child(UiKit.share(right, 50))
 	right.add_child(UiKit.section(I18n.t("ui.queue.waiting"), "%d/%d" % [state.build_orders.size(), BuildRules.queue_capacity(state)]))
 	if state.build_orders.is_empty():
-		right.add_child(UiKit.empty(Glyph.new("clock", Palette.PLANK, 110), I18n.t("ui.queue.empty")))
+		right.add_child(UiKit.empty(UiKit.clay("clock", 110), I18n.t("ui.queue.empty")))
 		return
 	var waiting: VBoxContainer = UiKit.column(8)
 	var starts: Array[int] = BuildRules.queue_starts(state, Session.server_now())

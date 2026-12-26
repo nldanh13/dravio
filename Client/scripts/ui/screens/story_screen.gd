@@ -170,7 +170,7 @@ func _quest_row(quest: StoryCatalog.Quest, chosen: bool, state: IslandState) -> 
 			if state.account.tutorial_done:
 				before = I18n.t("ui.story.after", {"name": I18n.name_of(StoryCatalog.load_once().quest(quest.previous).name)})
 			info.add_child(UiKit.trimmed(UiKit.label(before, "SoftLabel")))
-			content.add_child(Glyph.new("lock", Palette.PLANK, 40))
+			content.add_child(UiKit.clay("lock", 40))
 			content.modulate.a = 0.75
 			return UiKit.panel("CardPanel", content)
 		QuestRules.Status.CLAIMED:

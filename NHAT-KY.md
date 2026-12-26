@@ -82,6 +82,12 @@
 - Thẻ Nhà chính ghi "Mở khóa ở cấp 4: Màn PvE 6…" để không bị hiểu là phải thắng màn 6. Không đổi điều kiện nâng cấp.
 - Màn đăng nhập: ô địa chỉ trống thì nhắc nhập địa chỉ. Khi báo lỗi, chữ đã nhập được giữ lại.
 
+## 26/12/2026 · Hình đất sét cho ô khóa, chỗ trống và lúc nở trứng
+
+- Mười hình trong gói giao diện đất sét của Duy Anh thay các hình vẽ tạm bằng nét: ổ khóa, trứng chưa gặp, đồng hồ, sách, ngọc Lõi Đảo, khiên, kiếm, bùa, sao và dấu cộng ở màn Lai tạo. Nền và bóng kem đã được tách sạch. Gọi bằng `UiKit.clay`.
+- Lúc nở trứng và nhận trứng hiếm có thêm tia nắng, nhuộm theo màu độ hiếm.
+- Giữ nguyên bản đồ PvE, hình vật phẩm, trang bị, trứng từng loài, và nút đóng, lùi vẽ bằng nét vì chúng rõ hơn ở cỡ nhỏ.
+
 ## 26/12/2026 · Rồng hết méo, mắt có hồn
 
 - Sừng, tai và đuôi của 28 loài trước đây gắn nhầm vào ngực, cánh hoặc chân, nên cúi đầu là bị kéo dài. Nay chúng đi theo đúng đầu và đuôi (`tools/art/mend_weights.py`). Tên xương và dáng gốc giữ nguyên.

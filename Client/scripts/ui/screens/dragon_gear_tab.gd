@@ -44,7 +44,7 @@ func draw(side: VBoxContainer, main: VBoxContainer, dragon: DragonState, state: 
 		var go: Button = null
 		if state.account.hq_level >= TodoRules.PVE_HQ:
 			go = UiKit.button(I18n.t("ui.gear.go_pve"), Router.open.bind("pve"))
-		main.add_child(UiKit.empty(Glyph.of_slot(_slot, 96), I18n.t("ui.gear.empty") if state.gear.is_empty() else I18n.t("ui.gear.empty_list"), go))
+		main.add_child(UiKit.empty(UiKit.clay_slot(_slot, 96), I18n.t("ui.gear.empty") if state.gear.is_empty() else I18n.t("ui.gear.empty_list"), go))
 		return
 	var list: VBoxContainer = UiKit.column(8)
 	for item: GearState in items:
@@ -64,7 +64,7 @@ func _slot_cell(dragon: DragonState, state: IslandState, slot: String) -> Contro
 	content.add_child(UiKit.label(I18n.t("ui.gear.slot." + slot), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	var caption: String = I18n.t("ui.gear.empty_slot")
 	if dragon.level < level:
-		content.add_child(Glyph.new("lock", Palette.PLANK, 44))
+		content.add_child(UiKit.clay("lock", 44))
 		caption = I18n.t("ui.gear.slot_locked", {"n": str(level)})
 	elif worn != null:
 		var def: Catalog.Gear = Catalog.p1().gear(worn.def_id)
@@ -192,7 +192,7 @@ func _draw_make(info: VBoxContainer, dragon: DragonState, state: IslandState, it
 		var gem: Catalog.Item = Catalog.p1().item(make.gems[i])
 		var content: VBoxContainer = UiKit.column(0)
 		var closed: bool = i >= ForgeRules.open_sockets(dragon)
-		content.add_child(UiKit.item(gem, 40) if gem != null else Glyph.new("lock" if closed else "plus", Palette.PLANK if closed else Palette.WOOD, 40))
+		content.add_child(UiKit.item(gem, 40) if gem != null else UiKit.clay("lock", 40) if closed else Glyph.new("plus", Palette.WOOD, 40))
 		content.add_child(UiKit.label("+%d%%" % gem.percent if gem != null else I18n.t("ui.forge.gem.add"), "SoftLabel", HORIZONTAL_ALIGNMENT_CENTER))
 		var node: Button = UiKit.cell(content, _window.open_dialog.bind(_draw_gem.bind(item.id, i, closed)), false, 6)
 		node.custom_minimum_size.x = 84

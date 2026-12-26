@@ -191,7 +191,7 @@ func _parent(dragon: DragonState, index: int, next: bool) -> Control:
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
 	info.add_child(UiKit.label(I18n.t("ui.breed.parent_a" if index == 0 else "ui.breed.parent_b"), "SoftLabel"))
 	if dragon == null:
-		line.add_child(Glyph.new("plus", Palette.WOOD, 60))
+		line.add_child(UiKit.clay("plus", 60))
 		info.add_child(UiKit.paragraph(I18n.t("ui.breed.pick"), "NumberLabel", 110))
 	else:
 		line.add_child(UiKit.dragon(dragon, 76))
@@ -264,7 +264,7 @@ func _forecast(side: VBoxContainer, state: IslandState, a: DragonState, b: Drago
 		cost.alignment = BoxContainer.ALIGNMENT_CENTER
 		side.add_child(cost)
 	else:
-		side.add_child(UiKit.empty(Glyph.new("egg", Palette.PLANK, 150), I18n.t(block)))
+		side.add_child(UiKit.empty(UiKit.clay("egg", 150), I18n.t(block)))
 		block = "" if block == "ui.breed.need_pair" else block
 	if not block.is_empty():
 		side.add_child(UiKit.centred(I18n.t(block), "ErrorLabel"))
@@ -329,7 +329,7 @@ func _outcome(state: IslandState, species_id: String, share: int) -> Control:
 		line.add_child(UiKit.image(Art.species(species_id), 44))
 		line.add_child(UiKit.label(I18n.name_of(Catalog.p1().species(species_id).name), "NumberLabel"))
 	else:
-		line.add_child(Glyph.new("egg", Palette.PLANK, 44))
+		line.add_child(UiKit.clay("egg", 44))
 		line.add_child(UiKit.label(I18n.t("ui.breed.unknown_species"), "NumberLabel"))
 	line.add_child(UiKit.spacer())
 	line.add_child(UiKit.label(_percent(share), "NumberLabel"))

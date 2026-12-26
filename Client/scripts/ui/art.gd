@@ -48,6 +48,11 @@ static func _early() -> PackedStringArray:
 	return out
 
 
+## Hình đất sét cho ô khóa và chỗ trống. Vật phẩm, trang bị, trứng thật có hình riêng ở [method _icon].
+static func clay(kind: String) -> Texture2D:
+	return texture("icon.clay." + kind)
+
+
 static func resource_icon(id: String) -> Texture2D:
 	return texture("icon.res." + id)
 

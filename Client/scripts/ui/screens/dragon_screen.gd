@@ -308,7 +308,7 @@ func _ready_skills(content: VBoxContainer, dragon: DragonState) -> void:
 		var open: bool = slot <= SkillRules.slots_at(dragon.level)
 		var stack: VBoxContainer = UiKit.column(4)
 		stack.alignment = BoxContainer.ALIGNMENT_CENTER
-		stack.add_child(DragonSkillsTab.sign_of(Catalog.p1().skill(skill.id), 40) if skill != null else Glyph.new("plus" if open else "lock", Palette.PLANK, 40))
+		stack.add_child(DragonSkillsTab.sign_of(Catalog.p1().skill(skill.id), 40) if skill != null else Glyph.new("plus", Palette.PLANK, 40) if open else UiKit.clay("lock", 40))
 		stack.add_child(UiKit.small_caption(I18n.name_of(Catalog.p1().skill(skill.id).name) if skill != null
 				else I18n.t("ui.skills.slot_empty") if open else I18n.t("ui.skills.slot_locked", {"n": str(SkillRules.unlock_level(slot))})))
 		var node: Button = UiKit.cell(stack, select_tab.bind("skills"), false, 8)

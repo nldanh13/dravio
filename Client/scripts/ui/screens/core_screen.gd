@@ -42,7 +42,7 @@ func _render(state: IslandState) -> void:
 	match phase:
 		CoreRules.Phase.CALM: _calm(right, state, now)
 		CoreRules.Phase.STORM: _storm(right, state, now)
-		_: right.add_child(UiKit.empty(Glyph.new("shield", Palette.ENERGY, 110), I18n.t(CoreRules.phase_key(phase) + ".note")))
+		_: right.add_child(UiKit.empty(UiKit.clay("shield", 110), I18n.t(CoreRules.phase_key(phase) + ".note")))
 
 
 static func _first_tender(state: IslandState, now: int) -> String:
@@ -56,7 +56,7 @@ static func _first_tender(state: IslandState, now: int) -> String:
 
 func _situation(side: VBoxContainer, state: IslandState, now: int) -> void:
 	var core: CoreState = state.core
-	var gem: Glyph = Glyph.new("gem", Palette.ENERGY if _phase != CoreRules.Phase.STORM else Palette.STORM, 120)
+	var gem: Control = UiKit.clay("gem", 120)
 	gem.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	side.add_child(gem)
 	side.add_child(UiKit.centred(I18n.t(CoreRules.phase_key(_phase)), "HeadingLabel"))

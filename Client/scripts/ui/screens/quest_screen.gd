@@ -90,7 +90,7 @@ static func todo_icon(kind: TodoRules.Kind) -> Texture2D:
 func _todo_row(item: TodoRules.Item, state: IslandState, first: bool) -> Control:
 	var content: HBoxContainer = UiKit.row(18)
 	var egg: bool = item.kind == TodoRules.Kind.HATCH_READY or item.kind == TodoRules.Kind.HATCH
-	content.add_child(Glyph.new("egg", Palette.PLANK, 64) if egg else UiKit.image(todo_icon(item.kind), 64) as Control)
+	content.add_child(UiKit.clay("egg", 64) if egg else UiKit.image(todo_icon(item.kind), 64))
 	var info: VBoxContainer = UiKit.column(2)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.alignment = BoxContainer.ALIGNMENT_CENTER

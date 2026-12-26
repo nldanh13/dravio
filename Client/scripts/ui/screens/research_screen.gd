@@ -106,13 +106,13 @@ func _slot(slot: ResearchState.Slot, index: int, state: IslandState) -> Control:
 	var content: HBoxContainer = UiKit.row(14)
 	content.custom_minimum_size.y = 64
 	if slot.is_idle():
-		content.add_child(Glyph.new("book", Palette.PLANK, 40))
+		content.add_child(UiKit.clay("book", 40))
 		var free: Label = UiKit.trimmed(UiKit.label(I18n.t("ui.research.slot_free"), "SoftLabel"))
 		free.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		content.add_child(free)
 		return UiKit.panel("ChipPanel", content)
 	var running: VBoxContainer = null
-	content.add_child(Glyph.new("book" if not slot.tech_id.is_empty() else "clock", Palette.WOOD, 40))
+	content.add_child(UiKit.clay("book" if not slot.tech_id.is_empty() else "clock", 40))
 	if not slot.tech_id.is_empty():
 		var bar: ProgressBar = UiKit.bar(0.0, " ")
 		var caption: Label = bar.get_child(0)
