@@ -80,6 +80,9 @@ func _ready() -> void:
 	_portrait = DragonDiorama.new(dragon, "", 5.0)
 	_portrait.accessibility_name = dragon.display_name(I18n.locale)
 	_portrait.size = Vector2.ONE * DRAGON
+	# Xà long cuộn đuôi lúc nghỉ nhưng duỗi ngang khi nhảy mừng.
+	if Catalog.p1().species(dragon.species_id).family == DragonView.SERPENT:
+		_portrait.fit_rotation()
 	_portrait.pivot_offset = _portrait.size / 2
 	_center(_portrait, DRAGON)
 	if _receipt.codex_first:
@@ -179,6 +182,8 @@ func _play() -> void:
 	_portrait.scale = Vector2.ONE * 0.6
 	_info.modulate.a = 0.0
 	_info.process_mode = Node.PROCESS_MODE_DISABLED
+	# Thẻ trong suốt vẫn nằm trên một phần quả trứng và chặn cú chạm để tua.
+	_info.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	_glow.modulate.a = 0.0
 	# Trứng nở ngay giữa màn, xong mới nhường chỗ bên phải cho lời báo.
 	if not _brief:
@@ -250,6 +255,7 @@ func _settle() -> void:
 	_greet()
 	_info.modulate.a = 1.0
 	_info.process_mode = Node.PROCESS_MODE_INHERIT
+	_info.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
 	if _ring != null:
 		_ring.scale = Vector2.ONE
 		_ring.modulate.a = 1.0

@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5sdajm1i7u1p"
-path.bptc="res://.godot/imported/DRG_001_Wood_Albedo.png-75a89adff0c44092a8b4c64b2c48cadc.bptc.ctex"
-path.astc="res://.godot/imported/DRG_001_Wood_Albedo.png-75a89adff0c44092a8b4c64b2c48cadc.astc.ctex"
+uid="uid://0oxoem4i7kjt"
+path.bptc="res://.godot/imported/DRG_001_Wood_Albedo.png-c26c1084fc55960e94cf8f473443860b.bptc.ctex"
+path.astc="res://.godot/imported/DRG_001_Wood_Albedo.png-c26c1084fc55960e94cf8f473443860b.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "60b8cea05224d7035c075e110cba4a8f"
+"md5": "6bfd73de9bb713782f0491a4fa33376b"
 }
 
 [deps]
 
-source_file="res://art/dragons/DRG_001_Wood_Albedo.png"
-dest_files=["res://.godot/imported/DRG_001_Wood_Albedo.png-75a89adff0c44092a8b4c64b2c48cadc.bptc.ctex", "res://.godot/imported/DRG_001_Wood_Albedo.png-75a89adff0c44092a8b4c64b2c48cadc.astc.ctex"]
+source_file="res://assets/models/raw/DRG_001_Wood_Albedo.png"
+dest_files=["res://.godot/imported/DRG_001_Wood_Albedo.png-c26c1084fc55960e94cf8f473443860b.bptc.ctex", "res://.godot/imported/DRG_001_Wood_Albedo.png-c26c1084fc55960e94cf8f473443860b.astc.ctex"]
 
 [params]
 

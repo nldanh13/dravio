@@ -13,6 +13,10 @@ const SKY: Color = Color("7cc3ea")
 const HORIZON: Color = Color("ffe2b0")
 const WATER: Color = Color("5fb2bd")
 const FAR: float = 60.0
+const SHORE_Y: float = 0.12
+const SAND_HEIGHT: float = 0.32
+
+static var _pending_sky: Sky
 
 var _dragon: DragonState
 var _model: DragonModel
@@ -25,8 +29,9 @@ func _init(dragon: DragonState) -> void:
 
 func _ready() -> void:
 	UiKit.fill(self)
-	var frame: SubViewportContainer = SubViewportContainer.new()
-	frame.stretch = true
+	var frame := TextureRect.new()
+	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	frame.mouse_filter = Control.MOUSE_FILTER_STOP
 	UiKit.fill(frame)
 	frame.gui_input.connect(_on_tap)
 	add_child(frame)
@@ -34,6 +39,9 @@ func _ready() -> void:
 	view.own_world_3d = true
 	view.msaa_3d = Viewport.MSAA_DISABLED if Gpu.is_software() else Viewport.MSAA_4X
 	frame.add_child(view)
+	frame.texture = view.get_texture()
+	get_viewport().size_changed.connect(_resize_shore.bind(view))
+	_resize_shore(view)
 	_build(view)
 	_line = UiKit.label(I18n.t("ui.release.gone", {"name": _dragon.display_name(I18n.locale)}), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	UiKit.sized(_line, 40)
@@ -51,10 +59,17 @@ func _ready() -> void:
 		_play()
 
 
+## Dựng theo số pixel của cảnh đảo, giữ ít nhất độ nét cũ ở mức Thấp.
+func _resize_shore(view: SubViewport) -> void:
+	var screen := get_viewport()
+	var density := screen.get_stretch_transform().get_scale() * screen.scaling_3d_scale
+	view.size = Vector2i((screen.get_visible_rect().size * density.max(Vector2.ONE)).round())
+
+
 func _build(view: SubViewport) -> void:
 	_model = DragonModel.new(_dragon.species_id, _dragon.age, _dragon.form, _dragon.known_genes)
 	RarityGlow.dress(_model, _dragon)
-	_model.position.y = 0.12
+	_model.position.y = SHORE_Y
 	_model.rotation_degrees.y = 24
 	view.add_child(_model)
 	var size: float = maxf(_model.height, 1.4)
@@ -64,7 +79,7 @@ func _build(view: SubViewport) -> void:
 	var middle: Vector3 = Vector3(0, 0, size * 0.7)
 	for disc: MeshInstance3D in [
 		MeshKit.cylinder(shore, Palette.SEA_FOAM, size * 2.7, size * 2.6, 0.1, middle + Vector3.DOWN * 0.24),
-		MeshKit.cylinder(shore, Palette.SAND, size * 2.5, size * 2.2, 0.32, middle + Vector3.DOWN * 0.04),
+		MeshKit.cylinder(shore, Palette.SAND, size * 2.5, size * 2.2, SAND_HEIGHT, middle + Vector3.UP * (SHORE_Y - SAND_HEIGHT)),
 	] as Array[MeshInstance3D]:
 		(disc.mesh as CylinderMesh).radial_segments = 64
 	for cloud: Vector3 in [Vector3(-26, 13, -70), Vector3(-19, 11.5, -72), Vector3(24, 17, -80), Vector3(33, 15.5, -78)] as Array[Vector3]:
@@ -77,15 +92,7 @@ func _build(view: SubViewport) -> void:
 	camera.fov = 34
 	camera.far = 200
 	var air: Environment = Environment.new()
-	var dome: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
-	dome.sky_top_color = SKY
-	dome.sky_horizon_color = HORIZON
-	dome.ground_horizon_color = HORIZON
-	dome.ground_bottom_color = Palette.SEA
-	dome.sun_angle_max = 0.0
-	dome.sky_energy_multiplier = 1.15
-	air.sky = Sky.new()
-	air.sky.sky_material = dome
+	air.sky = _shore_sky()
 	air.background_mode = Environment.BG_SKY
 	air.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	air.ambient_light_color = Color.WHITE
@@ -93,6 +100,24 @@ func _build(view: SubViewport) -> void:
 	camera.environment = air
 	camera.look_at_from_position(Vector3(0, size * 1.1, size * 3.9), Vector3(0, size * 0.72, 0))
 	view.add_child(camera)
+
+
+## Đóng cảnh trước lần vẽ đầu có thể làm GLES3 mất dấu texture của bầu trời.
+## Giữ chung đến hết khung này. Sau đó chỉ cảnh còn mở mới giữ bầu trời.
+static func _shore_sky() -> Sky:
+	if _pending_sky != null:
+		return _pending_sky
+	var dome: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
+	dome.sky_top_color = SKY
+	dome.sky_horizon_color = HORIZON
+	dome.ground_horizon_color = HORIZON
+	dome.ground_bottom_color = Palette.SEA
+	dome.sun_angle_max = 0.0
+	dome.sky_energy_multiplier = 1.15
+	_pending_sky = Sky.new()
+	_pending_sky.sky_material = dome
+	RenderingServer.frame_post_draw.connect(func() -> void: _pending_sky = null, CONNECT_ONE_SHOT)
+	return _pending_sky
 
 
 func _play() -> void:
@@ -103,6 +128,7 @@ func _play() -> void:
 	tween.tween_interval(BOW)
 	tween.tween_callback(_model.play.bind(&"happy", 1.2))
 	tween.tween_property(_model, "rotation_degrees:y", 172.0, TURN).set_trans(Tween.TRANS_SINE)
+	tween.tween_callback(_model.lift_off)
 	tween.tween_property(_line, "modulate:a", 1.0, 0.3)
 	tween.parallel().tween_method(func(t: float) -> void:
 		_model.position = from + Vector3(7.0 * t * t, 9.0 * sin(t * PI * 0.5) * t, -FAR * t * t)
