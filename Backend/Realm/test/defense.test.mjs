@@ -20,7 +20,7 @@ import { ensureAccounts, leaseRealm, provision } from '../accounts.mjs';
 
 const sha = (...p) => { const h = createHash('sha256'); for (const x of p) h.update(x); return h.digest(); };
 // Shared with Backend/Shared.Tests/SessionSealTests.cs.
-const sealVector = '4ce2601ad41dce1196532165135d60df.{"seq":1,"op":"refresh"}';
+const sealVector = '361530df6ba9c5568013456e73853177.{"seq":1,"op":"refresh"}';
 const database = process.env.WINGS_TEST_DATABASE_URL, redisUrl = process.env.WINGS_TEST_REDIS_URL;
 
 async function isolated(t, prefix) {
