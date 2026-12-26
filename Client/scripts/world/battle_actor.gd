@@ -35,6 +35,8 @@ static func dragon(portrait: BattleState.Portrait, form: String = "", genes: Dic
 	var actor: BattleActor = BattleActor.new()
 	actor._dragon = DragonModel.new(portrait.species_id, portrait.age, form, genes)
 	actor._dragon.scale *= DRAGON_SCALE
+	# Cả sân dùng chung vệt bóng của BattleShades.
+	actor._dragon.lift_off()
 	actor.height = actor._dragon.height * DRAGON_SCALE
 	actor.element = portrait.element
 	actor._rig.add_child(actor._dragon)
@@ -73,6 +75,23 @@ func face(point: Vector3) -> void:
 func ground() -> Vector3:
 	var at: Vector3 = position + basis * _rig.position
 	return Vector3(at.x, 0, at.z)
+
+
+## Bề ngang và bề dài của vệt bóng dưới chân; bằng 0 khi quái đã tan biến.
+func footprint() -> Vector2:
+	if _dragon != null:
+		return SoftShades.footprint(_dragon)
+	return _enemy.footprint() if _enemy.visible else Vector2.ZERO
+
+
+## Đang rời mặt đất bao nhiêu mét.
+func lifted() -> float:
+	return _rig.position.y + _model().position.y
+
+
+## Hướng thân, tính cả phần quái xoay về phía camera.
+func heading() -> float:
+	return rotation.y + _model().rotation.y
 
 
 func center() -> Vector3:

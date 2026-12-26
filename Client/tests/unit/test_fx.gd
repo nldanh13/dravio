@@ -55,3 +55,26 @@ func test_new_move_continues_from_the_current_pose() -> void:
 	actor._motion.custom_step(1.0)
 	check(actor._rig.position.is_zero_approx(), "ends at home")
 	actor.free()
+
+
+func test_every_fighter_has_one_shade_that_follows_the_feet() -> void:
+	var battle: BattleState = BattleState.new()
+	battle.stage_id = "PVE_006"
+	battle.team = ["A", "B"]
+	battle.enemy_maxima = [100, 100]
+	var arena: BattleArena = BattleArena.new(BattleReplay.new(battle))
+	Session.add_child(arena)
+	var shades: BattleShades = arena.find_children("*", "BattleShades", false, false)[0]
+	check(shades.multimesh.instance_count == arena.actors.size(), "one shade each")
+	for actor: BattleActor in arena.actors:
+		check(actor.footprint().x > 0.3 and actor.footprint().y > 0.3, "a visible shade")
+		for contact: Node in actor.find_children("Contact", "MeshInstance3D", true, false):
+			check(not (contact as Node3D).visible, "no second shade under a dragon")
+	var foe: BattleActor = arena.actors[2]
+	foe._rig.position = Vector3(0, 0.9, 1.4)
+	var at: Transform3D = BattleShades.spot(foe)
+	check(at.origin.is_equal_approx(foe.ground() + Vector3(0, BattleShades.LIFT, 0)), "the shade stays on the ground under a leap")
+	check(is_equal_approx(at.basis.get_scale().x, foe.footprint().x / 2.0), "a leap shrinks the shade")
+	foe._enemy.hide()
+	check(foe.footprint() == Vector2.ZERO, "a vanished foe leaves no shade")
+	arena.free()

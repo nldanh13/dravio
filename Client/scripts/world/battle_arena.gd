@@ -51,6 +51,7 @@ func _init(replay: BattleReplay) -> void:
 		actor.rotation_degrees.y = 90.0 if unit < replay.team_size else -90.0
 		add_child(actor)
 		actors.append(actor)
+	add_child(BattleShades.new(actors))
 	camera.fov = FOV
 	camera.near = 1.0
 	camera.far = 90.0
