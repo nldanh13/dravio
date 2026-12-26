@@ -128,6 +128,52 @@ func test_builder_follows_a_moved_farm_during_and_after_delivery() -> void:
 	Settings.reduced_motion = before
 
 
+func test_builder_detours_only_if_the_delivery_route_is_blocked() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	# Cùng một ô đặt kho, nhưng lần thứ hai thợ đã bước vào trong nền kho.
+	for delay: float in [0.25, 1.4]:
+		var state := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+		var farm := state.building_of_type(IslandState.FARM)
+		var store := state.building_of_type(LedgerScreen.STORAGE)
+		state.account.tutorial_done = true
+		state.jobs.assign([_job(farm.id)])
+		var paths := IslandPaths.new()
+		var people := IslandPeople.new(paths, {} as Dictionary[String, DragonView])
+		Settings.add_child(people)
+		people._opened = true
+		people.refresh(state, paths.refresh(state))
+		var worker := people._builders[farm.id + "#0"]
+		var wood := worker.model._load
+		worker._walk.custom_step(delay)
+		var here := worker.position
+		var dest := Vector2i(27, 26)
+		check(BuildRules.can_place(Catalog.p1().building(store.type_id), dest, state, store.id), "store can legally move onto the route")
+		store.x = dest.x
+		store.y = dest.y
+		people.refresh(state, paths.refresh(state))
+		var trip := worker._walk
+		if delay == 0.25:
+			check(worker.position.is_equal_approx(here) and worker.model._load == wood, "turn with the same bundle")
+			people.refresh(state, true)
+			check(worker._walk == trip, "keep the detour if it is clear")
+			var crossed := false
+			for i: int in 26:
+				trip.custom_step(0.1)
+				if not paths.is_free(IslandPaths.cell_of(worker.position)):
+					crossed = true
+			check(not crossed and worker.position.distance_to(here) > 3.0, "walk around the store")
+			trip.custom_step(0.9)
+		else:
+			check(not paths.is_free(IslandPaths.cell_of(here)), "store covers the worker")
+			check(worker.position.is_equal_approx(worker.work_spot) and worker.model.scale.x < 0.1, "appear at work instead of inside the store")
+			trip.custom_step(PersonView.FADE + 0.01)
+		check(not worker.is_walking() and worker.position.is_equal_approx(worker.work_spot), "detour keeps the three-second walking limit")
+		check(worker.model.rest == &"hammer" and worker.model._load == null, "put down the wood at the farm")
+		people.free()
+	Settings.reduced_motion = before
+
+
 func test_offscreen_builder_keeps_moving_after_leaving_the_job() -> void:
 	var before := Settings.reduced_motion
 	Settings.reduced_motion = false

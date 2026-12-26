@@ -45,7 +45,7 @@ func refresh(state: IslandState, moved: bool) -> void:
 	if not state.account.tutorial_done:
 		return
 	_sync_leader(state, moved)
-	_sync_builders(state)
+	_sync_builders(state, moved)
 	_opened = true
 
 
@@ -180,7 +180,7 @@ static func places(state: IslandState) -> PackedStringArray:
 	return out
 
 
-func _sync_builders(state: IslandState) -> void:
+func _sync_builders(state: IslandState, moved: bool = false) -> void:
 	var wanted: PackedStringArray = places(state)
 	for key: String in _builders.keys():
 		if not wanted.has(key):
@@ -202,8 +202,8 @@ func _sync_builders(state: IslandState) -> void:
 			add_child(worker)
 		if state.construction_job(id) != null:
 			worker.goal_level = state.construction_job(id).target_level
-		# Chỉ đổi đường khi chính công trình này dời chỗ, kể cả giữa lượt vác gỗ.
-		if worker.work_spot == spot:
+		# Công trình khác có thể vừa chắn lối. Giữ nhịp bước nếu đường còn thông.
+		if worker.work_spot == spot and not (moved and worker.delivery_blocked()):
 			continue
 		worker.work_spot = spot
 		if worker.position.is_equal_approx(spot):

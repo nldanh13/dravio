@@ -16,6 +16,9 @@ var model: PersonModel
 var goal_level: int = 0
 ## Chỗ gõ búa được giao, kể cả khi thợ còn đang tới.
 var work_spot: Vector3 = Vector3.INF
+## Những đoạn còn đi bộ trước khi vào nền công trình hoặc chuyển chỗ.
+var _delivery: Array[Vector3] = []
+var _walk_limit: float = LONGEST / 2
 var _paths: IslandPaths
 var _walk: Tween
 
@@ -33,7 +36,17 @@ func is_walking() -> bool:
 	return _walk != null and _walk.is_running()
 
 
+func delivery_blocked() -> bool:
+	var from := position
+	for point: Vector3 in _delivery:
+		if not _paths.clear_segment(from, point):
+			return true
+		from = point
+	return false
+
+
 func stop() -> void:
+	_delivery.clear()
 	if _walk != null:
 		_walk.kill()
 		_walk = null
@@ -45,8 +58,18 @@ func stop() -> void:
 ## [param loaded] thì vác bó gỗ trên vai.
 ## [param entry] là tâm ô kề chỗ làm, chỉ thợ mới bước từ đó vào mép nền.
 func travel(goal: Vector3, then: Callable, hurry: bool = false, loaded: bool = false, entry: Vector3 = Vector3.INF) -> void:
-	stop()
-	var way: PackedVector3Array = _paths.route(position, goal if entry == Vector3.INF else entry)
+	# Đổi lối giữa chặng không đặt bó gỗ xuống hay tính lại ba giây từ đầu.
+	var rerouting := entry != Vector3.INF and not _delivery.is_empty() and is_walking() and not Settings.reduced_motion
+	if rerouting:
+		_walk_limit = maxf(0.0, _walk_limit - _walk.get_total_elapsed_time())
+		_walk.kill()
+		_delivery.clear()
+	else:
+		stop()
+		_walk_limit = LONGEST / 2
+	# Nhà mới phủ lên người thợ thì không còn chỗ để đi hoặc thu nhỏ tại chỗ.
+	var covered := rerouting and not _paths.is_free(IslandPaths.cell_of(position))
+	var way := PackedVector3Array() if covered else _paths.route(position, goal if entry == Vector3.INF else entry)
 	if entry != Vector3.INF and not way.is_empty():
 		way.append(goal)
 	if Settings.reduced_motion or not is_inside_tree() or way.is_empty() and not hurry:
@@ -55,13 +78,14 @@ func travel(goal: Vector3, then: Callable, hurry: bool = false, loaded: bool = f
 		return
 	if way.is_empty():
 		_walk = create_tween()
-		_hop(goal)
+		_hop(goal, covered)
 		_walk.tween_callback(_arrive.bind(then))
 		return
-	var gait: StringName = &"carry" if loaded else &"walk"
-	model.set_loaded(loaded)
-	model.rest = gait
-	model.play(gait, SPEED * 0.75)
+	if not rerouting:
+		var gait: StringName = &"carry" if loaded else &"walk"
+		model.set_loaded(loaded)
+		model.rest = gait
+		model.play(gait, SPEED * 0.75)
 	_walk = create_tween()
 	var from: Vector3 = position
 	var yaw: float = rotation.y
@@ -73,12 +97,16 @@ func travel(goal: Vector3, then: Callable, hurry: bool = false, loaded: bool = f
 		var facing: float = yaw + angle_difference(yaw, atan2(step.x, step.z))
 		var seconds: float = step.length() / SPEED
 		# A* gộp các ô thẳng hàng. Chặng đầu đã có thể dài hơn ba giây.
-		var fade := hurry and spent + seconds > LONGEST / 2
+		var fade := hurry and spent + seconds > _walk_limit
 		if fade:
-			seconds = LONGEST / 2 - spent
+			seconds = _walk_limit - spent
 		var end := from.move_toward(stop_at, SPEED * seconds) if fade else stop_at
 		_walk.tween_property(self, "position", end, seconds)
 		_walk.parallel().tween_property(self, "rotation:y", facing, minf(TURN_TIME, seconds))
+		# Bước cuối từ ô kề vào chỗ gõ búa được phép đi trên nền nhà.
+		if entry != Vector3.INF and stop_at != goal:
+			_delivery.append(end)
+			_walk.tween_callback(func() -> void: _delivery.pop_front())
 		from = stop_at
 		yaw = facing
 		spent += seconds
@@ -89,9 +117,13 @@ func travel(goal: Vector3, then: Callable, hurry: bool = false, loaded: bool = f
 
 
 ## Thu nhỏ rồi hiện ra ở nơi tới.
-func _hop(goal: Vector3) -> void:
-	_walk.tween_property(model, "scale", SIZE * 0.01, FADE)
-	_walk.tween_callback(func() -> void: position = goal)
+func _hop(goal: Vector3, covered: bool = false) -> void:
+	if covered:
+		model.scale = SIZE * 0.01
+		position = goal
+	else:
+		_walk.tween_property(model, "scale", SIZE * 0.01, FADE)
+		_walk.tween_callback(func() -> void: position = goal)
 	_walk.tween_property(model, "scale", SIZE, FADE)
 
 
