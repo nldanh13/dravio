@@ -20,6 +20,8 @@ const WAIT_SECONDS: Array[float] = [1.0, 10.0]
 const WAIT_TEXTS: Array[String] = ["ui.sys.sending", "ui.sys.slow"]
 
 @onready var _boot: Control = %Boot
+## Logo và khung giấy cho mã mời và báo lỗi; lúc đang tải thì ẩn.
+@onready var _boot_center: Control = %Center
 @onready var _boot_body: VBoxContainer = %BootBody
 @onready var _version: MarginContainer = %Version
 @onready var _overlay: Control = %Overlay
@@ -27,6 +29,7 @@ const WAIT_TEXTS: Array[String] = ["ui.sys.sending", "ui.sys.slow"]
 
 var _config: ServerConfig
 var _island: IslandScene
+var _picture: BootPicture = BootPicture.new()
 var _progress: BootProgress
 var _building: bool = false
 var _retry: Timer
@@ -41,10 +44,9 @@ var _wait: Timer = Timer.new()
 
 
 func _ready() -> void:
-	var view: Vista = Vista.new(Color("7cc7ea"), Color("fff1cf"), Palette.GRASS, 0.0, true)
-	UiKit.fill(view)
-	_boot.add_child(view)
-	_boot.move_child(view, 0)
+	UiKit.fill(_picture)
+	_boot.add_child(_picture)
+	_boot.move_child(_picture, 0)
 	Session.link_changed.connect(_on_link)
 	Session.state_changed.connect(_on_state)
 	Session.advanced.connect(_on_advanced)
@@ -96,7 +98,7 @@ func _on_state(_state: IslandState) -> void:
 func _close_boot() -> void:
 	_boot.hide()
 	UiKit.clear(_boot_body)
-	_progress = null
+	_drop_progress()
 
 
 func _on_advanced(phase: IslandSocket.Phase) -> void:
@@ -174,9 +176,17 @@ func _boot_progress() -> BootProgress:
 	if _progress == null:
 		_boot.show()
 		UiKit.clear(_boot_body)
+		_boot_center.hide()
+		_picture.with_logo = true
 		_progress = BootProgress.new()
-		_boot_body.add_child(_progress)
+		_picture.add_child(_progress)
 	return _progress
+
+
+func _drop_progress() -> void:
+	if _progress != null:
+		_progress.queue_free()
+		_progress = null
 
 
 ## Góc dưới phải (S01): phiên bản và mã người chơi rút gọn, giữ hai giây để sao chép khi cần hỗ trợ mà chưa vào được đảo.
@@ -184,23 +194,35 @@ func _draw_version() -> void:
 	var uid: String = VisitLog.last_uid()
 	var version: String = str(ProjectSettings.get_setting("application/config/version"))
 	if uid.is_empty():
-		_version.add_child(UiKit.panel("ChipPanel", UiKit.label(I18n.t("ui.boot.version_only", {"v": version}), "SoftLabel")))
+		_version.add_child(_on_sea(UiKit.label(I18n.t("ui.boot.version_only", {"v": version}), "SoftLabel")))
 		return
 	var copy: HoldButton = HoldButton.new(I18n.t("ui.boot.version", {"v": version, "id": LeaderScreen.short_uid(uid)}), _copy_id.bind(uid))
 	copy.theme_type_variation = "GhostButton"
-	_version.add_child(UiKit.panel("ChipPanel", copy))
+	copy.add_theme_font_size_override("font_size", copy.get_theme_font_size("font_size", "SoftLabel"))
+	_version.add_child(_on_sea(copy))
 
 
 func _copy_id(uid: String) -> void:
 	DisplayServer.clipboard_set(uid)
 	UiKit.clear(_version)
-	_version.add_child(UiKit.label(I18n.t("ui.boot.copied"), "SoftLabel"))
+	_version.add_child(_on_sea(UiKit.label(I18n.t("ui.boot.copied"), "SoftLabel")))
+
+
+## Chữ trắng viền xanh sẫm, đọc được ngay trên mặt biển.
+func _on_sea(node: Control) -> Control:
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		node.add_theme_color_override(state, Palette.TEXT_SCENE)
+	node.add_theme_color_override("font_outline_color", Color(Palette.SEA_DEEP, 0.8))
+	node.add_theme_constant_override("outline_size", 6)
+	return node
 
 
 func _draw_boot(title: String, text: String) -> void:
 	_boot.show()
 	UiKit.clear(_boot_body)
-	_progress = null
+	_drop_progress()
+	_picture.with_logo = false
+	_boot_center.show()
 	_boot_body.add_child(UiKit.label(title, "HeadingLabel", HORIZONTAL_ALIGNMENT_CENTER))
 	if not text.is_empty():
 		var words: Label = UiKit.paragraph(text, "SoftLabel", 640)

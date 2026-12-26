@@ -36,6 +36,8 @@ const HEALTH: Color = Color("d65a4a")
 const XP: Color = Color("8a6bd1")
 ## Biển, cát và cỏ của bản đồ ải.
 const SEA: Color = Color("8fd0d3")
+## Viền chữ trắng trên biển của màn khởi động.
+const SEA_DEEP: Color = Color("1a5478")
 const SEA_FOAM: Color = Color("c9ecea")
 const SAND: Color = Color("f3dca6")
 const GRASS: Color = Color("b5d487")

@@ -64,6 +64,12 @@
 - Rồng nhìn theo bạn, theo bạn mình và theo con đầu đàn, đuôi và cánh đung đưa trễ theo thân. Muốn đi hướng ngược lại thì xoay người trước rồi mới bước.
 - Chỉ mười con gần nhất có phần nhìn theo và đung đưa. Tắt khi chọn chất lượng thấp hoặc giảm chuyển động. Cách dựng lại: [Nhập rồng 3D](Docs/NHAP-RONG-3D.md).
 
+## 26/12/2026 · Màn khởi động mới
+
+- Mở game thấy tranh đảo, logo có cánh và thanh tải dây leo với quả trứng bay ở đầu phần đã xong, theo ảnh mẫu Duy Anh gửi. Nhập mã mời và báo lỗi dùng chung tranh này.
+- Thanh vẫn chạy theo bước thật và không quay lùi. Trứng và mũi tên đứng yên khi bật Giảm chuyển động.
+- Đã chụp thử 4:3, 16:9, 20:9, 21:9 và cỡ chữ 150%. Chưa thử trên điện thoại thật.
+
 ## 26/12/2026 · Hiệu ứng trận cùng chất đất sét với rồng
 
 - Hơi thở, cú nổ, đạn bay, cào, quật, gầm, sóng đất đều là mảng màu phẳng, cạnh gọn, viền sẫm mỏng như rồng và sân. Không còn khói mềm viền mờ; hết chiêu thì teo và đứt mảng.

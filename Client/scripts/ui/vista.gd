@@ -1,6 +1,6 @@
 class_name Vista
 extends Control
-## Phong cảnh vẽ bằng nét: trời chuyển sắc, nắng, mây và đồi. Đứng sau rồng trong hồ sơ và phủ kín màn khởi động.
+## Phong cảnh vẽ bằng nét: trời chuyển sắc, nắng, mây và đồi. Đứng sau rồng trong hồ sơ.
 
 const HILL_STEPS: int = 24
 
@@ -9,15 +9,13 @@ var _low: Color
 var _hill: Color
 ## Bo góc để nằm lọt trong khung.
 var _radius: float
-var _wide_view: bool
 
 
-func _init(sky: Color, low: Color, hill: Color, radius: float = 0.0, wide_view: bool = false) -> void:
+func _init(sky: Color, low: Color, hill: Color, radius: float = 0.0) -> void:
 	_sky = sky
 	_low = low
 	_hill = hill
 	_radius = radius
-	_wide_view = wide_view
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 	resized.connect(queue_redraw)
@@ -38,17 +36,14 @@ func _draw() -> void:
 	for point: Vector2 in frame:
 		colors.append(_sky.lerp(_low, clampf(point.y / (size.y * 0.8), 0.0, 1.0)))
 	draw_polygon(frame, colors)
-	var sun: Vector2 = size * (Vector2(0.5, 0.4) if _wide_view else Vector2(0.74, 0.24))
+	var sun: Vector2 = size * Vector2(0.74, 0.24)
 	_rays(sun, frame)
 	var unit: float = minf(size.x, size.y)
 	for i: int in 3:
 		draw_circle(sun, unit * (0.34 - i * 0.09), Color(1, 0.97, 0.82, 0.22), true, -1.0, true)
-	var clouds: Array = [[0.12, 0.17, 0.1], [0.88, 0.13, 0.12], [0.25, 0.42, 0.07], [0.79, 0.46, 0.08]] if _wide_view else [[0.17, 0.2, 0.1], [0.9, 0.44, 0.09]]
+	var clouds: Array = [[0.17, 0.2, 0.1], [0.9, 0.44, 0.09]]
 	for spot: Array in clouds:
 		_cloud(Vector2(spot[0], spot[1]) * size, unit * spot[2], frame)
-	if _wide_view:
-		_isle(Vector2(0.13, 0.63) * size, unit * 0.13)
-		_isle(Vector2(0.9, 0.68) * size, unit * 0.1)
 	_ridge(0.76, 0.07, 1.3, 0.4, _hill.lerp(_low, 0.5), frame)
 	_ridge(0.84, 0.06, 1.0, 2.6, _hill.lerp(_low, 0.18), frame)
 	_ridge(0.93, 0.04, 0.8, 4.4, _hill.darkened(0.06), frame)
@@ -70,21 +65,6 @@ func _cloud(at: Vector2, side: float, frame: PackedVector2Array) -> void:
 			for i: int in 32:
 				ball.append(at + Vector2(lump.x, lump.y - layer * 0.12) * side + Vector2.from_angle(TAU * i / 32) * lump.z * side)
 			_fill(ball, Color.WHITE if layer == 1 else _sky.lerp(Color.WHITE, 0.72), frame, true)
-
-
-## Đảo bay phủ cỏ, đáy đá nhọn dần.
-func _isle(at: Vector2, side: float) -> void:
-	_solid([at + Vector2(-side, 0), at + Vector2(side, 0), at + Vector2(side * 0.55, side * 0.45), at + Vector2(side * 0.1, side * 0.95), at + Vector2(-side * 0.4, side * 0.5)], Palette.WOOD.lerp(_low, 0.25))
-	_solid([at + Vector2(0, 0), at + Vector2(side, 0), at + Vector2(side * 0.55, side * 0.45), at + Vector2(side * 0.1, side * 0.95)], Palette.WOOD.lerp(_low, 0.05))
-	draw_set_transform(at, 0.0, Vector2(1, 0.24))
-	draw_circle(Vector2.ZERO, side * 1.06, _hill.darkened(0.12), true, -1.0, true)
-	draw_circle(Vector2(0, -side * 0.12), side * 1.04, _hill.lightened(0.12), true, -1.0, true)
-	draw_set_transform(Vector2.ZERO)
-	for tree: Vector2 in [Vector2(-0.45, 0.3), Vector2(0.1, 0.42), Vector2(0.55, 0.26)] as Array[Vector2]:
-		var foot: Vector2 = at + Vector2(tree.x * side, 0)
-		draw_line(foot, foot + Vector2(0, -tree.y * side), Palette.WOOD_DARK.lerp(_low, 0.2), side * 0.07, true)
-		draw_circle(foot + Vector2(0, -tree.y * side * 1.3), tree.y * side * 0.62, _hill.darkened(0.25), true, -1.0, true)
-		draw_circle(foot + Vector2(-tree.y * side * 0.12, -tree.y * side * 1.42), tree.y * side * 0.46, _hill.darkened(0.08), true, -1.0, true)
 
 
 func _ridge(level: float, swing: float, waves: float, shift: float, color: Color, frame: PackedVector2Array) -> void:

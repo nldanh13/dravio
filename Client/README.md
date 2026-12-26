@@ -90,6 +90,7 @@ Công thức chiêu, phong cách nguyên tố và hình vẽ tách riêng; cách
 
 - Hình dáng nút, thẻ, cửa sổ nằm ở `tools/build_theme.gd`, màu ở `scripts/ui/palette.gd`. Sửa xong chạy `godot --headless --path Client -s res://tools/build_theme.gd`.
 - Nền có chiều sâu là `scripts/ui/painted_box.gd` (chuyển sắc, vệt sáng, chân nổi, vân gỗ), vẽ bằng nét nên không cần ảnh. Vân gỗ sinh bằng `tools/build_skin.gd`. Huy hiệu tiêu đề của từng màn ở `scripts/ui/crest.gd`, phông trời ở `scripts/ui/vista.gd`.
+- Màn khởi động đặt mọi thứ theo tọa độ của tranh nền: tranh và logo ở `scripts/ui/boot_picture.gd`, thanh tải ở `scripts/ui/boot_bar.gd`, chữ ở `scripts/ui/boot_progress.gd`. Ảnh là `boot.*` và `logo.wings` trong skin.
 - Bản đồ có biển dùng `scripts/ui/isle_chart.gd`: đưa các đoạn đường và màu đất, shader tự vẽ bờ cát, nước nông và bọt sóng quanh chúng, một lần thành ảnh. Cây và mốc của từng vùng ở `scripts/ui/isle_art.gd`.
 - Mỗi màn nhiều nhất một nút vàng (`PrimaryButton`). Vùng chạm tối thiểu 64 × 64 px ở khung 1280 × 720.
 - Chuyển động phản hồi đi qua `scripts/ui/juice.gd`, tự tắt khi bật Giảm chuyển động. Màn trống dùng `UiKit.empty`, phần thưởng dùng `UiKit.reward_flow`.
