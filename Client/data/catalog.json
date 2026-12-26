@@ -10993,6 +10993,8 @@
    ],
    "cap": 2,
    "attempts": 3,
+   "extra": 3,
+   "essence": "ITM_007",
    "caps": [
     40,
     42,

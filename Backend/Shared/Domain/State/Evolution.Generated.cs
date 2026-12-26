@@ -3,7 +3,8 @@ namespace Dravio.Domain.State
 {
     public sealed partial class Evolution
     {
-        public const int CapBonus = 2, Attempts = 3;
+        public const int CapBonus = 2, Attempts = 3, ExtraAttempts = 3;
+        public const string ExtraItem = "ITM_007";
         internal const int AncientNewBp = 50, AncientInheritBp = 5000;
         public const string FormItem = "ITM_006", TierItem = "ITM_007";
         public const int FormItems = 2, TierItems = 1;

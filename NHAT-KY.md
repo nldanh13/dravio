@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Rồng đổi được nhánh tiến hóa và mở thêm lượt, tắt sẵn trên máy chủ thật
+
+- Rồng đã tiến hóa đổi được sang nhánh kia cùng bậc: nửa giá tài nguyên của bậc đó, 12 giờ, dùng 1 lượt, 7 ngày sau mới đổi lại được. Bậc ba không lấy Vảy cổ vì một món không chia đôi được. Chỉ số tính lại theo nhánh mới; cấp, EXP, kỹ năng và trần cấp giữ nguyên.
+- Mỗi rồng có 3 lượt cả đời, thêm được tối đa 3 lượt, mỗi lượt 1 Tinh hoa tiến hóa. Chưa có mua lượt bằng kim cương và chưa có hoàn nguyên.
+- Đổi nhánh không xếp hàng chờ, không tính vào thành tựu tiến hóa. Hình chưa từng có vẫn được quà lần đầu, đổi qua đổi lại thì không.
+- Cờ `DRAVIO_EVOLUTION_BRANCH`. Bản lưu lên 44 khi có rồng đã mở lượt hoặc đổi nhánh.
+
 ## 26/12/2026 · Bốn màn không còn vỡ bố cục khi chữ to hoặc tên dài
 
 - Ở chữ 150%, dòng dự báo ngoại hình của con đẩy cửa sổ Lai rộng quá màn nên cả màn bị thu còn 79%. Nay dòng đó tự xuống hàng.

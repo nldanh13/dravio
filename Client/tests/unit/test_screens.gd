@@ -157,6 +157,30 @@ func _check_evolution() -> void:
 	_check_screen(DragonScreen.new(), args)
 	dragon.form = EvolutionRules.following(dragon.form).id
 	_check_screen(DragonScreen.new(), args)
+	# Đổi nhánh và thêm lượt: còn lượt, hết lượt, đang chờ đổi lại, đang đổi và đã đổi xong.
+	state.branches_enabled = true
+	_check_screen(DragonScreen.new(), args)
+	dragon.extra_tries = 3
+	dragon.next_switch_at = Session.server_now() + 86400
+	_check_screen(DragonScreen.new(), args)
+	for viewed: bool in [false, true]:
+		if viewed:
+			dragon.next_switch_at = 0
+		var screen: DragonScreen = DragonScreen.new()
+		screen.args = args
+		_host.add_child(screen)
+		screen._evolve._show_switch(true)
+		_check_window(screen, "Switching branch, ready %s, %s" % [viewed, I18n.locale])
+		screen.free()
+	state.evolution = EvolutionRules.Running.new()
+	state.evolution.dragon = dragon.id
+	state.evolution.node = EvolutionRules.other_branch(dragon).id
+	for left: int in [3600, 0]:
+		state.evolution.end_at = Session.server_now() + left
+		_check_screen(DragonScreen.new(), args)
+	state.evolution = null
+	dragon.extra_tries = 0
+	state.branches_enabled = false
 	state.form_gifts_enabled = false
 	state.third_forms_enabled = false
 	state.second_forms_enabled = false
