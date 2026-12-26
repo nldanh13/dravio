@@ -13,6 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Rồng chớp mắt đúng chỗ, đúng màu da
+
+- Mí mắt của 23 loài được đặt lại sát da, trùng con mắt đã vẽ và lấy màu da quanh mắt (`tools/art/fit_lids.py`). Trước đó lúc nhắm mắt hiện hai lỗ đen, có loài chỉ khép một bên.
+- Mí lúc mở mắt thu hẳn vào trong đầu, nên hết mảng tối trên sống mũi DRG_028 và cạnh mắt DRG_029.
+
 ## 26/12/2026 · Hiệu ứng rồng nhẹ nhàng, nhẹ máy
 
 - Vân sét DRG_008, dung nham DRG_013 và đốm sáng DRG_030 sáng lên rồi dịu xuống chậm. Con non sáng yếu, trưởng thành rõ hơn. Mức đồ họa thấp thì bỏ lớp này.
