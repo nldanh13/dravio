@@ -648,6 +648,8 @@ func _concepts() -> void:
 	view._model.rest = &"idle"
 	# Hết giờ nghỉ đúng lúc này thì rồng có thể đi ngủ và không ngáp nữa.
 	view._rest.stop()
+	# Đang nhảy mừng hay ăn dở thì rồng làm xong mới nhận cử chỉ đổi buổi.
+	await _until(func() -> bool: return not view._model._is_acting(), "The dragon never finishes its gesture", 10)
 	HerdHours.spread = 0.1
 	DayLight.fixed = 80 * 60
 	sky.refresh()
