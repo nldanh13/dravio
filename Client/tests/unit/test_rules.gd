@@ -795,6 +795,17 @@ func test_an_upgrade_says_what_it_brings() -> void:
 	var gains: PackedStringArray = BuildRules.gains(farm, 2, state)
 	equal(gains[0], I18n.t("ui.bld.gain.rate", {"a": I18n.number(def.level(1).rate * 3 / 2), "b": I18n.number(def.level(2).rate * 3 / 2)}), "bonuses carry over")
 	equal(gains[1], I18n.t("ui.bld.gain.capacity", {"a": I18n.number(def.level(1).capacity), "b": I18n.number(def.level(2).capacity)}))
+	# Mọi mức thêm từ rồng: số ở dòng nâng cấp phải bằng số trên thanh sản lượng.
+	for kind: String in ["BLD_004", "BLD_005", "BLD_006", "BLD_007"]:
+		farm.type_id = kind
+		var levels: Catalog.Building = Catalog.p1().building(kind)
+		if levels == null or levels.level(1).rate == 0:
+			continue
+		farm.buffer_cap = levels.level(1).capacity
+		for bonus: int in range(0, 101):
+			farm.rate_per_hour_milli = levels.level(1).rate * (1000 + bonus * 10)
+			var shown: String = I18n.number(farm.rate_per_hour_milli / 1000)
+			check(BuildRules.gains(farm, 2, state)[0].begins_with(shown + " "), "%s +%d%% shows %s" % [kind, bonus, shown])
 	farm.type_id = "BLD_008"
 	check(BuildRules.gains(farm, 2, state)[0].contains(I18n.number(1350)), "the warehouse protects more")
 	farm.level = 25
