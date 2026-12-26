@@ -85,8 +85,8 @@ var _hatched_before: int = -1
 ## Đọc trước khi lần mở này ghi đè.
 var _last_visit: VisitLog
 var _previous: IslandState
-## Công trình vừa vơi hàng ở bản đảo mới nhất, chờ biên nhận xác nhận là do thu hoạch.
-var _drained: PackedStringArray = []
+## Điểm xuất phát của từng biểu tượng, chờ biên nhận xác nhận là do thu hoạch.
+var _drained_from: Dictionary[String, Vector2] = {}
 
 
 ## Rồng có thể tự đi khỏi màn khi camera đứng yên. Chỉ theo dõi con đang mở thẻ.
@@ -259,6 +259,11 @@ func _exit_tree() -> void:
 
 
 func _on_state(state: IslandState) -> void:
+	# Lưu tâm sau khi tách các bong bóng, trước khi bản đảo mới ẩn hoặc xếp lại chúng.
+	_drained_from.clear()
+	if _previous != null:
+		for id: String in BuildRules.drained(_previous, state, Session.server_now()):
+			_drained_from[id] = _bubbles[id] if _bubbles.has(id) else _camera.unproject_position(_buildings[id].bubble_anchor())
 	BattleWatch.open(state)
 	_terrain.grow(LandRules.grid(state))
 	_camera.fit(LandRules.grid(state))
@@ -320,7 +325,6 @@ func _tell_finished(state: IslandState) -> void:
 	var news: PackedStringArray = HerdRules.news(_previous, state) if _previous != null and state.account.tutorial_done else PackedStringArray()
 	var grown: bool = _previous != null and state.land_step > _previous.land_step
 	var built: PackedStringArray = BuildRules.finished(_previous, state) if _previous != null else PackedStringArray()
-	_drained = BuildRules.drained(_previous, state, Session.server_now()) if _previous != null else PackedStringArray()
 	if _previous != null and state.account.tutorial_done:
 		_levels.follow(_previous, state)
 	if _previous != null:
@@ -1072,9 +1076,10 @@ func _on_receipt(receipt: CommandReceipt) -> void:
 			_dragons[id].eat()
 			_needs.fed(id)
 	if receipt.buildings_collected > 0 and Router.depth() == 0:
-		for i: int in _drained.size():
-			var view: BuildingView = _buildings[_drained[i]]
-			_hud.fly(Catalog.p1().building(view.type_id).produces, _camera.unproject_position(view.bubble_anchor()), i)
+		var order: int = 0
+		for id: String in _drained_from:
+			_hud.fly(Catalog.p1().building(_buildings[id].type_id).produces, _drained_from[id], order)
+			order += 1
 	var text: String = ReceiptText.of(receipt, Session.state)
 	if not text.is_empty():
 		_notice.say(text)

@@ -188,6 +188,7 @@ func _check_building_labels() -> void:
 	island._hud_host.offset_left = 0.0
 	await _check_card_resize(island, store)
 	_check_harvest_targets(island)
+	await _check_harvest_flights(island)
 	island.free()
 	Session.state = null
 
@@ -241,6 +242,54 @@ func _check_harvest_targets(island: IslandScene) -> void:
 	island._confirm_placing()
 	_check(island._bubble_at(preview) == view.target, "Chạm hụt bong bóng khi đang chờ lệnh dời")
 	_check(island._bubble_at(restored) != view.target, "Ô cũ vẫn nhận thu hoạch sau khi dời")
+
+
+func _check_harvest_flights(island: IslandScene) -> void:
+	# S20 §8. Đặt hai nơi sản xuất sát nhau để bong bóng phải dạt ra khi nhìn toàn đảo.
+	var farm := Session.state.building_of_type(IslandState.FARM)
+	var wood := Session.state.building("B_LUMBER")
+	var original := get_window().size
+	get_window().size = Vector2i(1280, 720)
+	await get_tree().process_frame
+	var cell := Vector2i(farm.x - 1, farm.y - 3)
+	_check(BuildRules.can_place(Catalog.p1().building(wood.type_id), cell, Session.state, wood.id), "Ô thử xưởng gỗ bị chắn")
+	wood.x = cell.x
+	wood.y = cell.y
+	for producer: BuildingState in [farm, wood]:
+		producer.carry_milli = producer.buffer_cap * 1000
+	island._sync_buildings(Session.state)
+	var camera := island._camera
+	var view := island._buildings[farm.id]
+	camera._set_view(view.position, IslandCamera.FAR_DISTANCE)
+	var starts: Array[Vector2] = [island._bubbles[farm.id], island._bubbles[wood.id]]
+	_check(starts[0].distance_to(camera.unproject_position(view.bubble_anchor())) > 1.0, "Chưa tách hai bong bóng")
+
+	# GameSession phát ảnh đảo mới trước biên nhận. Lúc nhận, cả hai bong bóng đã ẩn.
+	var after := IslandCodec.decode_reply(FileAccess.get_file_as_bytes("res://tests/fixtures/battle_reply.bin"), 0).state
+	after.revision = Session.state.revision + 1
+	after.account.tutorial_done = true
+	after.account.hq_level = Hud.CODEX_HQ
+	after.building(wood.id).x = wood.x
+	after.building(wood.id).y = wood.y
+	Session.state = after
+	Session.state_changed.emit(after)
+	_check(not island._bubbles.has(farm.id) and not island._bubbles.has(wood.id), "Còn bong bóng sau khi thu")
+	var receipt := CommandReceipt.new()
+	receipt.accepted = true
+	receipt.buildings_collected = starts.size()
+	var hud := island._hud
+	var first := hud.get_child_count()
+	var reduced := Settings.reduced_motion
+	Settings.reduced_motion = false
+	Session.receipt_received.emit(receipt)
+	Settings.reduced_motion = reduced
+	get_window().size = original
+	_check(hud.get_child_count() == first + starts.size(), "Thiếu biểu tượng khi thu nhiều công trình")
+	if hud.get_child_count() != first + starts.size():
+		return
+	for i: int in starts.size():
+		var icon := hud.get_child(first + i) as TextureRect
+		_check(icon != null and icon.get_global_rect().get_center().distance_to(starts[i]) < 0.1, "Biểu tượng %d bay lệch tâm bong bóng" % i)
 
 
 func _check_card_resize(island: IslandScene, store: BuildingView) -> void:
