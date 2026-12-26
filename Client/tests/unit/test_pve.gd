@@ -294,8 +294,14 @@ func test_notes_add_up_same_tick_hits() -> void:
 
 
 func test_camera_fits_adult_dragons_between_the_cutout_and_health_cards() -> void:
+	_check_adult_team(["DRG_027", "DRG_028", "DRG_029", "DRG_030", "DRG_026"])
+	_check_adult_team(["DRG_021", "DRG_022", "DRG_023", "DRG_024", "DRG_025"])
+	_check_adult_team(["DRG_006", "DRG_007", "DRG_008", "DRG_009", "DRG_010"])
+
+
+func _check_adult_team(team: Array[String]) -> void:
 	var battle := _team_battle()
-	battle.team = ["DRG_027", "DRG_028", "DRG_029", "DRG_030", "DRG_026"]
+	battle.team = team
 	for slot: int in battle.team.size():
 		var id := battle.team[slot]
 		battle.hp_max[id] = 100
@@ -322,8 +328,10 @@ func test_camera_fits_adult_dragons_between_the_cutout_and_health_cards() -> voi
 			var body := dragon.find_child("Body", true, false) as MeshInstance3D
 			check(_fits_body(arena.camera, body, free), "%s dragon %s fits the visible arena" % [stage, battle.team[slot]])
 			dragon._player.play(&"idle", 0.0)
-			dragon._player.seek(0.0, true)
-			check(_fits_idle(arena.camera, body, free), "%s idle %s clears the cards" % [stage, battle.team[slot]])
+			# Cánh Vũ long vươn xa nhất ở giữa nhịp, Hải long quét đuôi ngay đầu nhịp.
+			for phase: float in [0.0, 0.5]:
+				dragon._player.seek(phase * dragon._player.current_animation_length, true)
+				check(_fits_idle(arena.camera, body, free), "%s idle %s at %.1f clears HUD" % [stage, battle.team[slot], phase])
 		arena.free()
 	host.free()
 

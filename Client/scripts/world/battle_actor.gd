@@ -42,12 +42,28 @@ static func dragon(portrait: BattleState.Portrait, form: String = "", genes: Dic
 	# Cùng chiều cao nhưng độ dài đuôi và sải cánh khác nhau. Bỏ qua bóng dưới chân.
 	var body := actor._dragon.find_child("Body", true, false) as MeshInstance3D
 	actor._measure(body)
-	# Đuôi Hải long quét sang trái thêm tới 26% chiều cao trong idle.
-	# Chừa sẵn tầm quét để camera không phải chạy theo từng nhịp đuôi.
 	var species := Catalog.p1().species(portrait.species_id)
-	if species != null and species.family == "FAM_006":
-		actor.body_bounds = actor.body_bounds.expand(actor.body_bounds.position + Vector3.LEFT * actor.height * 0.28)
+	if species != null:
+		actor._allow_idle_motion(body, species.family)
 	return actor
+
+
+## Chừa tầm quét một lần khi vào trận để camera không chạy theo từng nhịp.
+func _allow_idle_motion(body: MeshInstance3D, family: String) -> void:
+	if family == "FAM_006":
+		# Đuôi Hải long quét sang trái thêm tới 26% chiều cao trong idle.
+		body_bounds = body_bounds.expand(body_bounds.position + Vector3.LEFT * height * 0.28)
+	elif family == "FAM_002" or family == "FAM_005":
+		# Vũ long vượt mép trên khoảng 4% chiều cao ở giữa nhịp.
+		# Hộp bao của lưới gốc chưa tính phần cánh dài thêm do tỷ lệ xương.
+		var skeleton := body.get_parent() as Skeleton3D
+		var span := 1.0
+		for joint: String in ["wing_l_upper", "wing_r_upper"]:
+			var wing := skeleton.find_bone(joint)
+			if wing >= 0:
+				span = maxf(span, skeleton.get_bone_pose_scale(wing).x)
+		var lift := 0.05 if family == "FAM_005" else 0.0
+		body_bounds = body_bounds.expand(body_bounds.end + Vector3.UP * height * (lift + span - 1.0))
 
 
 static func foe(enemy: PveCatalog.Enemy) -> BattleActor:
