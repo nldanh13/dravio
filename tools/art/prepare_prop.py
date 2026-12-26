@@ -1,8 +1,9 @@
-"""Giảm lưới một vật nhỏ dựng bằng Meshy (trứng, cây, đá, giàn giáo) thành .glb cho game, dùng chung các bước với công trình.
+"""Giảm lưới một vật nhỏ hoặc kẻ địch dựng bằng Meshy (trứng, cây, đá, giàn giáo, trang trí, quái PvE) thành .glb cho game, dùng chung các bước với công trình.
 
 Cần Blender 5.3 (hoặc `pip install bpy`):
     python tools/art/prepare_prop.py OakTree nguon.glb Client/art/props/OakTree.glb
 Sau đó: godot --headless --path Client -s res://tools/import_buildings.gd -- OakTree
+Kẻ địch: python tools/art/prepare_prop.py ENM_007 nguon.glb Client/art/enemies/ENM_007.glb
 """
 import sys
 from pathlib import Path
@@ -23,15 +24,50 @@ SIZES = {
     "FenceLantern": (1.9, 900, 512),
     "ShoreDock": (2.9, 2200, 1024),
     "TreasureChest": (0.9, 1000, 512),
+    "FallenTree": (1.9, 900, 512),
+    # Đồ ngày lễ ở góc Nhà chính, mỗi lúc chỉ có một.
+    "ChristmasTree": (1.35, 1600, 512),
+    "PumpkinTrio": (1.4, 1200, 512),
+    "TetBlossom": (1.25, 2400, 1024),
+    "HeartBlossom": (1.15, 1400, 512),
+    "StarLantern": (0.95, 800, 512),
+    "BalloonGift": (0.75, 1200, 512),
 }
+WRAPPED = {"TetBlossom": 0.012}
+# Trang trí đảo: sáu loại trong mỗi bộ (hoa, cây, đèn, tượng, cờ, đá cảnh). Tượng đứng trên 2 × 2 ô, còn lại một ô.
+DECOR = [(0.95, 900, 512), (1.0, 900, 512), (0.62, 800, 512), (1.9, 1400, 512), (0.62, 700, 512), (0.9, 500, 512)]
+DECOR_SIZES = {"DEC_015": (0.95, 900, 512), "DEC_023": (0.95, 700, 512), "DEC_027": (0.95, 900, 512)}
 EGG = (0.8, 700, 512)
+# Kẻ địch PvE đặt trong art/enemies: chiều cao (m) ngang hình nặn cũ để không đổi khung trận đánh; thân dài thì chặn ở FOE_LONG.
+FOES = {
+    "ENM_007": 1.45, "ENM_010": 1.5, "ENM_011": 1.1, "ENM_012": 1.3, "ENM_014": 1.55, "ENM_015": 1.5, "ENM_017": 1.6, "ENM_018": 1.4,
+    "ENM_019": 1.75, "ENM_020": 1.6, "ENM_021": 1.35, "ENM_022": 1.75, "ENM_023": 1.6, "ENM_024": 1.7, "ENM_025": 1.75,
+}
+FOE_LONG = 2.3
+FOE = (3000, 1024)
 
+
+def side_for(path, tall):
+    """Cạnh đáy ứng với chiều cao mong muốn."""
+    at = kit.points(kit.load(path, 1.0).data)
+    return min(tall / (at[:, 2].max() - at[:, 2].min()), FOE_LONG)
+
+
+def size_of(name, path):
+    if name in FOES:
+        return (side_for(path, FOES[name]), *FOE)
+    if name.startswith("Egg_"):
+        return EGG
+    if name.startswith("DEC_"):
+        return DECOR_SIZES.get(name, DECOR[(int(name[4:]) - 1) % len(DECOR)])
+    return SIZES[name]
 
 
 if __name__ == "__main__":
     name, origin, target = sys.argv[1:4]
-    side, triangles, picture = EGG if name.startswith("Egg_") else SIZES[name]
+    side, triangles, picture = size_of(name, origin)
     kit.PICTURE = picture
+    kit.VOXEL = WRAPPED.get(name, 0.0)
     # Giàn giáo có nền đất như công trình; vật khác đứng thẳng trên cỏ.
     grounded = name.startswith("Scaffold_")
     if not grounded:

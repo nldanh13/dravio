@@ -18,6 +18,8 @@ SIZES = {"BLD_001": (4.5, 3000), "BLD_002": (1.5, 2200), "BLD_011": (1.5, 2400),
 DEFAULT = (2.5, 2600)
 # Vùng giữ nhiều tam giác hơn, theo x, y, z của Blender: sừng rồng trên mái hồi và ống khói.
 KEEP = {"BLD_001": [((-0.3, 0.3), (-1.9, 1.9), (2.95, 9.0)), ((-1.5, -0.45), (-0.2, 0.9), (2.85, 9.0))]}
+# Cỡ ô (m) khi phải bọc lại lưới: bản gốc nhiều mảnh rời như chùm hoa thì giảm thẳng sẽ rách. 0 là không bọc.
+VOXEL = 0.0
 BAKE = 2048
 PICTURE = 1024
 SOFT_ANGLE = math.radians(38)
@@ -83,6 +85,11 @@ def reduce(source, name, triangles):
     bmesh.ops.remove_doubles(shape, verts=shape.verts, dist=1e-5)
     shape.to_mesh(body.data)
     shape.free()
+    if VOXEL:
+        wrap = body.modifiers.new("wrap", "REMESH")
+        wrap.mode = "VOXEL"
+        wrap.voxel_size = VOXEL
+        bpy.ops.object.modifier_apply(modifier="wrap")
     decimate(body, 60000)
     group = ""
     if name in KEEP:

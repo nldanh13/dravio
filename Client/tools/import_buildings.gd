@@ -1,10 +1,10 @@
 extends SceneTree
-## Đổi .glb trong art/buildings và art/props thành lưới có ảnh màu ở assets/models/buildings và assets/models/props; game dùng ngay, không sửa code.
+## Đổi .glb trong art/buildings, art/props và art/enemies thành lưới có ảnh màu ở thư mục cùng tên trong assets/models; game dùng ngay, không sửa code.
 ## Chạy: godot --headless --path <thư mục client> -s res://tools/import_buildings.gd [-- BLD_001 ...]
 
 const SOURCE: String = "res://art/"
 const TARGET: String = "res://assets/models/"
-const FOLDERS: PackedStringArray = ["buildings/", "props/"]
+const FOLDERS: PackedStringArray = ["buildings/", "props/", "enemies/"]
 const MAX_TRIANGLES: int = 3000
 ## Giàn giáo Nhà chính nhiều thanh mảnh, và cả đảo chỉ có một.
 const MORE_TRIANGLES: Dictionary[String, int] = {"props/Scaffold_5": 7200}
