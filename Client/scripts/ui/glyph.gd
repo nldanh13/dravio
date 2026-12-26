@@ -108,6 +108,22 @@ func _draw() -> void:
 			_shape(_heart(42), dark)
 			_shape(_heart(33), tint)
 			_disc(35, 38, 7, light)
+		"laugh":
+			_disc(50, 50, 42, dark)
+			_disc(50, 50, 35, tint)
+			_line([28, 42, 36, 34], dark, 6)
+			_line([36, 34, 44, 42], dark, 6)
+			_line([56, 42, 64, 34], dark, 6)
+			_line([64, 34, 72, 42], dark, 6)
+			_shape([28, 54, 72, 54, 66, 68, 56, 75, 44, 75, 34, 68], dark)
+			_shape([38, 66, 50, 62, 62, 66, 55, 71, 45, 71], Palette.HEALTH)
+		"wave":
+			for y: float in [30.0, 52.0, 74.0] as Array[float]:
+				var crest: PackedVector2Array = []
+				for i: int in 33:
+					crest.append(Vector2(10 + i * 2.5, y + sin(i * PI / 8) * 7) * _unit)
+				draw_polyline(crest, dark, 15 * _unit, true)
+				draw_polyline(crest, tint, 8 * _unit, true)
 		"xp":
 			_disc(50, 50, 44, dark)
 			_disc(50, 50, 36, tint)
