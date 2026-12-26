@@ -38,6 +38,30 @@ func test_every_skill_can_be_staged() -> void:
 	arena.free()
 
 
+## Đồng đội lấy đà thì cả đội ngoái theo, còn con đang ra đòn nhìn mục tiêu.
+func test_the_team_watches_whoever_strikes() -> void:
+	var battle: BattleState = BattleState.new()
+	battle.stage_id = "PVE_006"
+	battle.enemy_maxima = [100]
+	for id: String in ["DRG_006", "DRG_021"]:
+		battle.team.append(id)
+		var portrait: BattleState.Portrait = BattleState.Portrait.new()
+		portrait.species_id = id
+		portrait.age = DragonState.Age.ADULT
+		battle.portraits[id] = portrait
+	var arena: BattleArena = BattleArena.new(BattleReplay.new(battle))
+	Session.add_child(arena)
+	var move: BattleReplay.Move = BattleReplay.Move.new()
+	move.actor = 0
+	move.targets = [2]
+	arena.prepare(move, 0.5, false, 1)
+	var watched: Vector3 = arena.actors[1]._dragon.spirit()._point
+	var aimed: Vector3 = arena.actors[0]._dragon.spirit()._point
+	check(watched.distance_to(arena.to_global(arena.actors[0].position)) < 2.0, "the ally looks at the striker")
+	check(aimed.distance_to(arena.to_global(arena.actors[2].position)) < 2.0, "the striker looks at its target")
+	arena.free()
+
+
 ## Hình dùng ảnh nướng sẵn mà quên khai ảnh thì chỉ hiện một ô trắng.
 func test_baked_figures_have_their_pictures() -> void:
 	for figure: String in FxLibrary.main().figures:

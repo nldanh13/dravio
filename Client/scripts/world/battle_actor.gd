@@ -129,9 +129,19 @@ func _settle(model: Node3D, most: float) -> float:
 	return part
 
 
+## Ngoái theo trận đấu mà không quay người: đồng đội ra đòn thì cả đội nhìn theo.
+func watch(point: Vector3, seconds: float) -> void:
+	if _dragon != null and is_inside_tree() and not _down and not Settings.reduced_motion:
+		_look_at(point, seconds)
+
+
+func _look_at(point: Vector3, seconds: float) -> void:
+	_dragon.spirit().look_at_point((get_parent() as Node3D).to_global(point) + Vector3.UP * height * 0.6, seconds)
+
+
 func face(point: Vector3) -> void:
 	if _dragon != null and is_inside_tree():
-		_dragon.spirit().look_at_point((get_parent() as Node3D).to_global(point) + Vector3.UP * height * 0.6, 1.5)
+		_look_at(point, 1.5)
 	var way: Vector3 = point - position
 	var yaw: float = rotation.y + angle_difference(rotation.y, atan2(way.x, way.z))
 	if _turn != null:
