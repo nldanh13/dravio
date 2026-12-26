@@ -75,10 +75,17 @@ static func _side(camera: IslandCamera) -> float:
 	return BubbleLayout.diameter(camera.distance()) * SHARE
 
 
-## Chạm trúng dấu cũng là chạm con rồng.
+## Khi rồng đi ngang nhau, ưu tiên dấu có tâm gần ngón tay nhất.
 func at(screen: Vector2, camera: IslandCamera) -> WorldTarget:
+	var radius := _side(camera) * 0.5
+	var closest := INF
+	var picked: WorldTarget
 	for id: String in _signs:
 		var node: Sprite3D = _signs[id]
-		if is_instance_valid(node) and node.visible and _dragons.has(id) and camera.unproject_position(node.global_position).distance_to(screen) <= _side(camera) / 2:
-			return _dragons[id].target()
-	return null
+		if not is_instance_valid(node) or not node.is_visible_in_tree() or not _dragons.has(id):
+			continue
+		var away := camera.unproject_position(node.global_position).distance_squared_to(screen)
+		if away <= radius * radius and away < closest:
+			closest = away
+			picked = _dragons[id].target()
+	return picked
