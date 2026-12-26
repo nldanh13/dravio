@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Dravio.Core.Net
+namespace WingsToLight.Core.Net
 {
     // Client half of Backend/Realm/seal.mjs. After `auth` the server announces
     // a per-connection nonce; every later command carries seq = previous + 1
@@ -11,7 +11,7 @@ namespace Dravio.Core.Net
     // be replayed, reordered or edited. The key is derived, never transmitted.
     public sealed class SessionSeal : IDisposable
     {
-        const string Label = "dravio-seal-v1|";
+        const string Label = "wings-seal-v1|";
         const int MacBytes = 16;
         readonly HMACSHA256 _mac;
         long _seq;

@@ -2,9 +2,9 @@ using System;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Dravio.Core.Network;
+using WingsToLight.Core.Network;
 
-namespace Dravio.Integration.SliceWire;
+namespace WingsToLight.Integration.SliceWire;
 
 // Local review only. A login is verified by Auth; a game binding additionally
 // requires a validated bootstrap. A takeover challenge is never a binding.

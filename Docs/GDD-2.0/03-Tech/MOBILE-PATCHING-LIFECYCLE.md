@@ -1,6 +1,6 @@
 # Tải tài nguyên và vòng đời app mobile
 
-> Mã client nêu dưới đây thuộc bản Unity đã lưu ở [nhánh `archive/unity-client`](https://github.com/nldanh13/dravio/tree/archive/unity-client/Client). Client Godot 4 chưa làm phần này ([ADR 0014](../../adr/0014-client-godot-4-standard.md)).
+> Mã client nêu dưới đây thuộc bản Unity đã lưu ở [nhánh `archive/unity-client`](https://github.com/nldanh13/wingstolight/tree/archive/unity-client/Client). Client Godot 4 chưa làm phần này ([ADR 0014](../../adr/0014-client-godot-4-standard.md)).
 
 Trạng thái: **hợp đồng kỹ thuật và mã nền, tắt mặc định**. Không đổi phạm vi P1 trong [CURRENT](../../CURRENT.md). Chưa có CDN được duyệt, chưa có bộ Addressables từ xa trong bản build, chưa có bản iOS hay Android chạy máy chủ thật. Mã ở đây chỉ hoạt động khi có nguồn tải đã duyệt.
 
@@ -20,7 +20,7 @@ Tệp JSON trên CDN, được `PatchManifestRules.Validate` kiểm trước khi
 {
   "schema": 1,
   "content_version": "1.0.3",
-  "base_url": "https://<tên miền CDN đã duyệt>/dravio/",
+  "base_url": "https://<tên miền CDN đã duyệt>/wings/",
   "bundles": [
     { "name": "dragons_core.bundle", "size": 41234567, "sha256": "<64 hex>", "group": "boot", "unpacked_size": 0 },
     { "name": "islands_hd.bundle", "size": 98765432, "sha256": "<64 hex>", "group": "background", "unpacked_size": 0 }
@@ -58,14 +58,14 @@ Trên iOS, thư mục bản vá được đặt cờ không sao lưu iCloud, vì
 
 ### Nối với Addressables
 
-Gói tùy chọn `com.dravio.dragon-addressables` thêm `PatchedBundleLocator`. Nó đổi id của bundle từ xa thành đường dẫn tệp đã kiểm SHA-256, nên Addressables đọc từ đĩa và không tự mở một lượt tải không hỗ trợ Range. Bundle chưa tải xong giữ nguyên id cũ. Catalog Addressables nằm trong bản cài hoặc trong nhóm `boot`. `DragonModelPack` vẫn đối chiếu SHA-256 với bản duyệt skin như trước.
+Gói tùy chọn `com.wings.dragon-addressables` thêm `PatchedBundleLocator`. Nó đổi id của bundle từ xa thành đường dẫn tệp đã kiểm SHA-256, nên Addressables đọc từ đĩa và không tự mở một lượt tải không hỗ trợ Range. Bundle chưa tải xong giữ nguyên id cũ. Catalog Addressables nằm trong bản cài hoặc trong nhóm `boot`. `DragonModelPack` vẫn đối chiếu SHA-256 với bản duyệt skin như trước.
 
 ## 4. Kiểm dung lượng trống
 
 Trước mỗi tệp, `StorageBudget.Check` so dung lượng trống với: phần còn thiếu của mọi tệp chưa xong, cộng `unpacked_size`, cộng biên an toàn `max(64 MiB, 10%)`.
 
 - Android: `android.os.StatFs.getAvailableBytes`.
-- iOS: `NSURLVolumeAvailableCapacityForImportantUsageKey` (plugin `Plugins/iOS/DravioFreeSpace.mm`), có tính cả dung lượng iOS tự giải phóng được.
+- iOS: `NSURLVolumeAvailableCapacityForImportantUsageKey` (plugin `Plugins/iOS/WingsToLightFreeSpace.mm`), có tính cả dung lượng iOS tự giải phóng được.
 - Desktop: `DriveInfo.AvailableFreeSpace`.
 - Nếu hệ điều hành không trả lời được (-1) thì không chặn. Lỗi ghi đĩa vẫn dừng tải và chuyển sang trạng thái `NeedSpace`.
 
@@ -95,5 +95,5 @@ Khi thiếu, `Space.Shortfall` cho biết số byte cần giải phóng. UI hi�
 ## 7. Bật cho bản thử
 
 1. Dựng bucket R2 với tên miền riêng, tải manifest và bundle theo §2.
-2. Bản Editor hoặc bản build có define `DEBUG` (Development Build): đặt `DRAVIO_PATCH_MANIFEST_URL=https://.../manifest.json`. Bản phát hành bỏ qua biến này.
+2. Bản Editor hoặc bản build có define `DEBUG` (Development Build): đặt `WINGS_PATCH_MANIFEST_URL=https://.../manifest.json`. Bản phát hành bỏ qua biến này.
 3. Khi host và nội dung đã duyệt, ghi vào `PatchConfiguration.Approved` qua một PR riêng.

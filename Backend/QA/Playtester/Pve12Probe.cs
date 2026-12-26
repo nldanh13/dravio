@@ -1,8 +1,8 @@
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
 
-namespace Dravio.QA.Playtester;
+namespace WingsToLight.QA.Playtester;
 
 // Paired trials on a detached copy. No server commands, rewards or changes to the grinder.
 internal sealed class Pve12Probe

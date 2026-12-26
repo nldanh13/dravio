@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 
-namespace Dravio.Integration.SliceWire;
+namespace WingsToLight.Integration.SliceWire;
 
 // Read-only local integration projection for UI consumers. All values come
 // from a previously validated checkpoint; no reward, timer or eligibility

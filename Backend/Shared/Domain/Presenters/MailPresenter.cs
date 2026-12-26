@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Dravio.Core.Text;
-using Dravio.Domain.State;
-using Dravio.Domain.ViewModels;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.State;
+using WingsToLight.Domain.ViewModels;
 
-namespace Dravio.Domain.Presenters
+namespace WingsToLight.Domain.Presenters
 {
     /// <summary>
     /// Hộp thư K3 (S51, H06 §6, UX08 E3): tab Phần thưởng · Thông báo, danh sách trái 40% dòng 72, chi tiết phải 60%.

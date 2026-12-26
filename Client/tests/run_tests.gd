@@ -20,7 +20,7 @@ var _folder: String = ""
 
 ## Cảnh đảo ghi góc nhìn khi đóng. Mỗi lượt unit cần user:// riêng, kể cả khi chạy song song.
 func _isolate() -> bool:
-	var expected := OS.get_environment("DRAVIO_UNIT_PROFILE")
+	var expected := OS.get_environment("WINGS_UNIT_PROFILE")
 	if not expected.is_empty() and ProjectSettings.globalize_path("user://").trim_suffix("/") != expected:
 		return false
 	if DisplayServer.get_name() != "headless":

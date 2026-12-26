@@ -8,7 +8,7 @@ command -v supabase >/dev/null || { echo 'Install Supabase CLI first.' >&2; exit
 command -v docker >/dev/null || { echo 'Docker is required.' >&2; exit 1; }
 supabase --version
 docker info >/dev/null
-work="$(mktemp -d "${TMPDIR:-/tmp}/dravio-vs1.XXXXXXXX")"
+work="$(mktemp -d "${TMPDIR:-/tmp}/wings-vs1.XXXXXXXX")"
 network=""
 started=0
 network_created=0
@@ -22,8 +22,8 @@ unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_ID
 cd "$work"
 work="$(pwd -P)"
 chmod 700 "$work"
-: > .dravio-vs1-disposable
-export DRAVIO_VS1_DISPOSABLE="$work"
+: > .wings-vs1-disposable
+export WINGS_VS1_DISPOSABLE="$work"
 supabase init
 # pg_prove discovers the CLI's project-scoped network by name.
 project_id="$(sed -n 's/^project_id = "\([^"]*\)"$/\1/p' supabase/config.toml)"

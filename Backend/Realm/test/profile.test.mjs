@@ -48,9 +48,9 @@ test('worker framing waits for persistence and rejects truncated and oversized f
   await assert.rejects(readFrames([frame], assert.fail), /Invalid length/);
 });
 
-const database = process.env.DRAVIO_TEST_DATABASE_URL;
-const redis = process.env.DRAVIO_TEST_REDIS_URL;
-const executable = process.env.DRAVIO_ISLAND_SERVER;
+const database = process.env.WINGS_TEST_DATABASE_URL;
+const redis = process.env.WINGS_TEST_REDIS_URL;
+const executable = process.env.WINGS_ISLAND_SERVER;
 
 test('PostgreSQL isolates realms and fences stale writers after ownership changes',
   { skip: !database, timeout: 15000 }, async t => {
@@ -60,8 +60,8 @@ test('PostgreSQL isolates realms and fences stale writers after ownership change
     t.after(async () => {
       await lease?.release();
       try {
-        await pool.query('DELETE FROM dravio_profiles WHERE realm_id=$1', [realm]);
-        await pool.query('DELETE FROM dravio_realms WHERE realm_id=$1', [realm]);
+        await pool.query('DELETE FROM wings_profiles WHERE realm_id=$1', [realm]);
+        await pool.query('DELETE FROM wings_realms WHERE realm_id=$1', [realm]);
       } finally { await pool.end(); }
     });
     await ensureAccounts(pool, realm, 5000);
@@ -98,8 +98,8 @@ test('offline credential rotation preserves the snapshot and revokes the old tok
     t.after(async()=>{
       await lease?.release();
       try {
-        await pool.query('DELETE FROM dravio_profiles WHERE realm_id=ANY($1)',[[realm,other]]);
-        await pool.query('DELETE FROM dravio_realms WHERE realm_id=ANY($1)',[[realm,other]]);
+        await pool.query('DELETE FROM wings_profiles WHERE realm_id=ANY($1)',[[realm,other]]);
+        await pool.query('DELETE FROM wings_realms WHERE realm_id=ANY($1)',[[realm,other]]);
       } finally {await pool.end();}
     });
     await ensureAccounts(pool,realm,5000);
@@ -156,8 +156,8 @@ test('two SDK accounts use independent C# islands and resume committed commands 
     const realm = 'test-' + randomUUID();
     const cwd = resolve(import.meta.dirname, '..');
     const env = {
-      ...process.env, DATABASE_URL: database, REDIS_URL: redis, DRAVIO_REALM_ID: realm,
-      DRAVIO_REALM_PORT: '0', DRAVIO_REALM_SOCIAL_PORT: '0', DRAVIO_REALM_WORKERS: '2',
+      ...process.env, DATABASE_URL: database, REDIS_URL: redis, WINGS_REALM_ID: realm,
+      WINGS_REALM_PORT: '0', WINGS_REALM_SOCIAL_PORT: '0', WINGS_REALM_WORKERS: '2',
       DEBUG: 'colyseus:*',
     };
     const issue = (...args) => JSON.parse(execFileSync(process.execPath,
@@ -174,8 +174,8 @@ test('two SDK accounts use independent C# islands and resume committed commands 
       const [code] = await exited;
       clearTimeout(guard);
       try {
-        await pool.query('DELETE FROM dravio_profiles WHERE realm_id=$1', [realm]);
-        await pool.query('DELETE FROM dravio_realms WHERE realm_id=$1', [realm]);
+        await pool.query('DELETE FROM wings_profiles WHERE realm_id=$1', [realm]);
+        await pool.query('DELETE FROM wings_realms WHERE realm_id=$1', [realm]);
       } finally { await pool.end(); }
       for (const account of [one, two, three]) assert.ok(!logs.includes(account.token));
       if (process.platform !== 'win32') assert.equal(code, 0);
@@ -206,7 +206,7 @@ test('two SDK accounts use independent C# islands and resume committed commands 
     assert.equal(other.includes(uid), false);
     const request = command(uid);
     assert.equal((await send(a, request)).readBigInt64LE(32), 1n);
-    const snapshot = await pool.query('SELECT snapshot FROM dravio_profiles WHERE realm_id=$1 AND account_id=$2',
+    const snapshot = await pool.query('SELECT snapshot FROM wings_profiles WHERE realm_id=$1 AND account_id=$2',
       [realm, one.accountId]);
     // Persistent island.sav contains the sequence after its 40-byte envelope,
     // 4-byte version and 8-byte clock. It must already exist at acknowledgement.
@@ -227,16 +227,16 @@ test('two SDK accounts use independent C# islands and resume committed commands 
 
     await t.test('a failed commit closes the stale worker before sending a success reply', async () => {
       const key = [realm, two.accountId];
-      await pool.query('UPDATE dravio_profiles SET version=version+1 WHERE realm_id=$1 AND account_id=$2', key);
+      await pool.query('UPDATE wings_profiles SET version=version+1 WHERE realm_id=$1 AND account_id=$2', key);
       const lost = new Promise(resolve => b.onLeave(() => resolve('closed')));
       const pending = send(b, command(other.toString('latin1').match(/[0-9a-f]{32}/)[0]));
       assert.equal(await Promise.race([lost, pending]), 'closed');
-      const stored = await pool.query('SELECT snapshot FROM dravio_profiles WHERE realm_id=$1 AND account_id=$2', key);
+      const stored = await pool.query('SELECT snapshot FROM wings_profiles WHERE realm_id=$1 AND account_id=$2', key);
       assert.equal(validateSave(stored.rows[0].snapshot).readBigInt64LE(52), 0n);
     });
 
     await t.test('operator migration carries the original island and receipt into a new account', async () => {
-      const dir = await mkdtemp(resolve(tmpdir(), 'dravio-import-'));
+      const dir = await mkdtemp(resolve(tmpdir(), 'wings-import-'));
       try {
         const path = resolve(dir, 'island.sav');
         await writeFile(path, snapshot.rows[0].snapshot);
@@ -255,14 +255,14 @@ test('standby waits without binding, then takes over both ports and the last com
   { skip: !database || !redis || !executable, timeout: 30000 }, async t => {
     const realm = 'test-' + randomUUID();
     const cwd = resolve(import.meta.dirname, '..');
-    const scratch = await mkdtemp(resolve(tmpdir(), 'dravio-failover-'));
+    const scratch = await mkdtemp(resolve(tmpdir(), 'wings-failover-'));
     const env = {
-      ...process.env, DATABASE_URL: database, REDIS_URL: redis, DRAVIO_REALM_ID: realm,
-      DRAVIO_REALM_PORT: '0', DRAVIO_REALM_SOCIAL_PORT: '0',
+      ...process.env, DATABASE_URL: database, REDIS_URL: redis, WINGS_REALM_ID: realm,
+      WINGS_REALM_PORT: '0', WINGS_REALM_SOCIAL_PORT: '0',
       TMPDIR: scratch, TMP: scratch, TEMP: scratch,
     };
     const pool = new pg.Pool({ connectionString: database });
-    const fence = async () => (await pool.query('SELECT fence FROM dravio_realms WHERE realm_id=$1',
+    const fence = async () => (await pool.query('SELECT fence FROM wings_realms WHERE realm_id=$1',
       [realm])).rows[0].fence;
     const children = [];
     function launch(...args) {
@@ -283,8 +283,8 @@ test('standby waits without binding, then takes over both ports and the last com
         clearTimeout(guard);
       }
       try {
-        await pool.query('DELETE FROM dravio_profiles WHERE realm_id=$1', [realm]);
-        await pool.query('DELETE FROM dravio_realms WHERE realm_id=$1', [realm]);
+        await pool.query('DELETE FROM wings_profiles WHERE realm_id=$1', [realm]);
+        await pool.query('DELETE FROM wings_realms WHERE realm_id=$1', [realm]);
       } finally {
         await pool.end();
         await rm(scratch, { force: true, recursive: true, maxRetries: 4 });
@@ -304,8 +304,8 @@ test('standby waits without binding, then takes over both ports and the last com
     assert.equal((await send(room, request)).readBigInt64LE(32), 1n);
     const owner = await fence();
 
-    env.DRAVIO_REALM_PORT = String(ports.port);
-    env.DRAVIO_REALM_SOCIAL_PORT = String(ports.socialPort);
+    env.WINGS_REALM_PORT = String(ports.port);
+    env.WINGS_REALM_SOCIAL_PORT = String(ports.socialPort);
     const standby = launch('--standby');
     assert.match(String((await standby.waiting)[0]), /standby waiting for lease/);
     assert.equal(await Promise.race([standby.ready, delay(1200, 'waiting')]), 'waiting');
@@ -335,8 +335,8 @@ test('SIGTERM drains a blocked in-flight island commit before releasing the real
     const realm='drain-'+randomUUID();
     const cwd=resolve(import.meta.dirname,'..');
     const pool=new pg.Pool({connectionString:database});
-    const env={...process.env,DATABASE_URL:database,REDIS_URL:redis,DRAVIO_REALM_ID:realm,
-      DRAVIO_REALM_PORT:'0',DRAVIO_REALM_SOCIAL_PORT:'0',DRAVIO_REALM_WORKERS:'2'};
+    const env={...process.env,DATABASE_URL:database,REDIS_URL:redis,WINGS_REALM_ID:realm,
+      WINGS_REALM_PORT:'0',WINGS_REALM_SOCIAL_PORT:'0',WINGS_REALM_WORKERS:'2'};
     const account=JSON.parse(execFileSync(process.execPath,['host.mjs','--provision'],{cwd,env}));
     const hosts=[];
     let blocker;
@@ -348,8 +348,8 @@ test('SIGTERM drains a blocked in-flight island commit before releasing the real
         try{await h.exited;}finally{clearTimeout(timer);}
       }
       try{
-        await pool.query('DELETE FROM dravio_profiles WHERE realm_id=$1',[realm]);
-        await pool.query('DELETE FROM dravio_realms WHERE realm_id=$1',[realm]);
+        await pool.query('DELETE FROM wings_profiles WHERE realm_id=$1',[realm]);
+        await pool.query('DELETE FROM wings_realms WHERE realm_id=$1',[realm]);
       }finally{await pool.end();}
     });
     async function launch(){
@@ -375,13 +375,13 @@ test('SIGTERM drains a blocked in-flight island commit before releasing the real
     blocker=await pool.connect();
     await blocker.query('BEGIN');
     const pid=(await blocker.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
-    await blocker.query('SELECT 1 FROM dravio_profiles WHERE realm_id=$1 AND account_id=$2 FOR UPDATE',[realm,account.accountId]);
+    await blocker.query('SELECT 1 FROM wings_profiles WHERE realm_id=$1 AND account_id=$2 FOR UPDATE',[realm,account.accountId]);
     room.sendBytes(1,packet);
     let waiting=false;
     for(let i=0;i<100&&!waiting;i++){
       waiting=(await pool.query(`SELECT EXISTS(SELECT 1 FROM pg_stat_activity
-        WHERE $1::int=ANY(pg_blocking_pids(pid)) AND application_name='dravio-realm'
-          AND query LIKE '%UPDATE dravio_profiles%') AS yes`,[pid])).rows[0].yes;
+        WHERE $1::int=ANY(pg_blocking_pids(pid)) AND application_name='wings-realm'
+          AND query LIKE '%UPDATE wings_profiles%') AS yes`,[pid])).rows[0].yes;
       if(!waiting) await delay(20);
     }
     assert(waiting,'The real worker commit must be waiting on our lock');
@@ -393,7 +393,7 @@ test('SIGTERM drains a blocked in-flight island commit before releasing the real
     blocker.release();blocker=null;
     const [code]=await old.exited;
     if(process.platform!=='win32')assert.equal(code,0,old.diagnostics.join(''));
-    const saved=(await pool.query('SELECT snapshot FROM dravio_profiles WHERE realm_id=$1 AND account_id=$2',[realm,account.accountId])).rows[0].snapshot;
+    const saved=(await pool.query('SELECT snapshot FROM wings_profiles WHERE realm_id=$1 AND account_id=$2',[realm,account.accountId])).rows[0].snapshot;
     assert.equal(validateSave(saved).readBigInt64LE(52),1n);
     const next=await launch(), resumed=await connect(next);
     assert.equal((await send(resumed)).readBigInt64LE(32),1n);

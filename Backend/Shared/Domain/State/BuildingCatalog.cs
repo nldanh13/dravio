@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>Một cấp công trình theo building_levels_release (nhà chính theo hq_levels_release).</summary>
     public sealed class BuildingLevelDef

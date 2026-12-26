@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
-using Dravio.Core;
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
+using WingsToLight.Core;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
 
-namespace Dravio.IslandServer
+namespace WingsToLight.IslandServer
 {
     // One OS-locked island, one writer. A transaction is confirmed only after
     // both the complete snapshot and the last receipt have reached storage.
@@ -57,29 +57,29 @@ namespace Dravio.IslandServer
                     _previousVisit = _saved;
                     _now = Math.Max(_now, _saved);
                 }
-                _island.World.Enabled = Enabled(expeditions, "DRAVIO_EXPEDITIONS");
-                _island.Core.Enabled = Enabled(survival, "DRAVIO_SURVIVAL");
-                _island.Research.Enabled = Enabled(research, "DRAVIO_RESEARCH");
-                _island.Decor.Enabled = Enabled(decorations, "DRAVIO_DECORATIONS");
-                _island.Layouts.Enabled = Enabled(layouts, "DRAVIO_LAYOUTS");
-                _island.Mastery.Enabled = Enabled(mastery, "DRAVIO_MASTERY");
-                _island.StatusesEnabled = Enabled(statuses, "DRAVIO_STATUSES");
-                _island.History.Enabled = Enabled(history, "DRAVIO_HISTORY");
-                _island.SkillSets.Enabled = Enabled(skillSets, "DRAVIO_SKILL_SETS");
-                _island.Memories.Enabled = Enabled(memories, "DRAVIO_MEMORIES");
-                _island.Genome.Enabled = Enabled(genetics, "DRAVIO_GENETICS");
-                _island.StoryEnabled = Enabled(story, "DRAVIO_STORY");
-                _island.Evolution.Enabled = Enabled(evolution, "DRAVIO_EVOLUTION");
-                _island.Evolution.SecondEnabled = _island.Evolution.Enabled && Enabled(secondForms, "DRAVIO_EVOLUTION_E2");
-                _island.Evolution.ThirdEnabled = _island.Evolution.SecondEnabled && Enabled(thirdForms, "DRAVIO_EVOLUTION_E3");
-                _island.Evolution.RewardsEnabled = _island.Evolution.Enabled && Enabled(formRewards, "DRAVIO_EVOLUTION_REWARDS");
-                _island.Evolution.BranchEnabled = _island.Evolution.Enabled && Enabled(branches, "DRAVIO_EVOLUTION_BRANCH");
-                _island.AchievementsEnabled = Enabled(achievements, "DRAVIO_ACHIEVEMENTS");
-                _island.EventsEnabled = Enabled(events, "DRAVIO_EVENTS");
-                _island.ScrollsEnabled = Enabled(scrolls, "DRAVIO_SCROLLS");
-                _island.MoreWeekly = Enabled(weekly, "DRAVIO_WEEKLY");
-                _island.Festival.Enabled = Enabled(festivals, "DRAVIO_FESTIVALS");
-                _island.Forge.Enabled = Enabled(forge, "DRAVIO_FORGE");
+                _island.World.Enabled = Enabled(expeditions, "WINGS_EXPEDITIONS");
+                _island.Core.Enabled = Enabled(survival, "WINGS_SURVIVAL");
+                _island.Research.Enabled = Enabled(research, "WINGS_RESEARCH");
+                _island.Decor.Enabled = Enabled(decorations, "WINGS_DECORATIONS");
+                _island.Layouts.Enabled = Enabled(layouts, "WINGS_LAYOUTS");
+                _island.Mastery.Enabled = Enabled(mastery, "WINGS_MASTERY");
+                _island.StatusesEnabled = Enabled(statuses, "WINGS_STATUSES");
+                _island.History.Enabled = Enabled(history, "WINGS_HISTORY");
+                _island.SkillSets.Enabled = Enabled(skillSets, "WINGS_SKILL_SETS");
+                _island.Memories.Enabled = Enabled(memories, "WINGS_MEMORIES");
+                _island.Genome.Enabled = Enabled(genetics, "WINGS_GENETICS");
+                _island.StoryEnabled = Enabled(story, "WINGS_STORY");
+                _island.Evolution.Enabled = Enabled(evolution, "WINGS_EVOLUTION");
+                _island.Evolution.SecondEnabled = _island.Evolution.Enabled && Enabled(secondForms, "WINGS_EVOLUTION_E2");
+                _island.Evolution.ThirdEnabled = _island.Evolution.SecondEnabled && Enabled(thirdForms, "WINGS_EVOLUTION_E3");
+                _island.Evolution.RewardsEnabled = _island.Evolution.Enabled && Enabled(formRewards, "WINGS_EVOLUTION_REWARDS");
+                _island.Evolution.BranchEnabled = _island.Evolution.Enabled && Enabled(branches, "WINGS_EVOLUTION_BRANCH");
+                _island.AchievementsEnabled = Enabled(achievements, "WINGS_ACHIEVEMENTS");
+                _island.EventsEnabled = Enabled(events, "WINGS_EVENTS");
+                _island.ScrollsEnabled = Enabled(scrolls, "WINGS_SCROLLS");
+                _island.MoreWeekly = Enabled(weekly, "WINGS_WEEKLY");
+                _island.Festival.Enabled = Enabled(festivals, "WINGS_FESTIVALS");
+                _island.Forge.Enabled = Enabled(forge, "WINGS_FORGE");
             }
             catch { _store.Dispose(); throw; }
         }

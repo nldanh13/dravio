@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Dravio.Domain.State;
+using WingsToLight.Domain.State;
 
-namespace Dravio.Domain.Fixtures
+namespace WingsToLight.Domain.Fixtures
 {
     /// <summary>
     /// Dữ liệu giả cho khung UI (H08 §10 "kho giả"). Tên loài và nguyên tố lấy từ catalog dragons.json
@@ -120,7 +120,7 @@ namespace Dravio.Domain.Fixtures
                 BuildersOwned = 2,
             };
             // Đảo mẫu đã qua hướng dẫn và Hành trình đầu tiên (cờ retroactive).
-            foreach (var d in JourneyCatalog.Steps) s.Account.TutorialFlags.Add(Dravio.Domain.Presenters.JourneyPresenter.EventOf(d));
+            foreach (var d in JourneyCatalog.Steps) s.Account.TutorialFlags.Add(WingsToLight.Domain.Presenters.JourneyPresenter.EventOf(d));
             // Danh hiệu: đã nhận "Nhà sưu tầm 1" và "Người bảo vệ đảo 1", đang đeo cái sau.
             s.Account.TitlesOwned.Add("ACH_001");
             s.Account.TitlesOwned.Add("ACH_041");

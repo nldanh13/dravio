@@ -5,7 +5,7 @@
 ## 1. Các vòng
 | Vòng | Khi nào | Người chơi | Hình thức | Câu hỏi chính |
 |---|---|---|---|---|
-| PT0 Giấy | Tiền sản xuất | 10 người (5 vi, 5 en) | Mô phỏng HTML (Simulations/Dravio-UI-Lab.html), phỏng vấn | Người chơi hiểu gen, lai, tiến hóa ra sao? |
+| PT0 Giấy | Tiền sản xuất | 10 người (5 vi, 5 en) | Mô phỏng HTML (Simulations/Wings-UI-Lab.html), phỏng vấn | Người chơi hiểu gen, lai, tiến hóa ra sao? |
 | PT1 Tân thủ | Cuối P1 sớm | 12 người chưa biết game (6 vi, 6 en) | Ngồi cạnh quan sát, ghi màn hình, nói to suy nghĩ | Có kẹt ở bước nào? 90 giây tới trứng nở có đạt? |
 | PT2 Vòng lõi | P1 xong | 30 người (15 vi, 15 en), chơi tại nhà 7 ngày | Bản thử kín + khảo sát ngày 1, 3, 7 | Phiên có 5–10 phút? Quay lại mấy lần/ngày? Muốn làm gì tiếp? |
 | PT3 Alpha khám phá | Alpha | 50 người (25 vi, 25 en) đúng nhóm mục tiêu, chia lứa nhỏ | Thử kín, phỏng vấn và telemetry theo scope đã duyệt | Phát hiện lỗi chặn, hiểu FTUE và vòng lõi. Sau khi sửa lỗi chính, mở rộng mẫu đánh giá D1 lên ít nhất 200 người và áp dụng đầy đủ [KPI Alpha → Beta](../03-Tech/KPI_ANALYTICS.md). |

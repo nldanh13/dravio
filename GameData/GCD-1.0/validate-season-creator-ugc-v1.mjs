@@ -37,7 +37,7 @@ const cc=c.creator_code;
 t(cc.enabled===false&&/G2/.test(cc.earliest_phase),'creator code after G2');
 t(cc.buyer_benefit==='none'&&cc.changes_price===false&&cc.unlocks_content===false,'code unlocks nothing (store 3.1.1)');
 t(cc.code.issued_by==='studio_only'&&cc.code.self_registration===false,'studio-issued codes');
-t(new RegExp(cc.code.pattern).test('DRAVIO2026')&&!new RegExp(cc.code.pattern).test('http://x'),'code pattern');
+t(new RegExp(cc.code.pattern).test('WINGS2026')&&!new RegExp(cc.code.pattern).test('http://x'),'code pattern');
 t(cc.attribution.player_can_change_or_remove&&cc.attribution.snapshot_at_purchase,'player controls attribution');
 const kinds=new Set(['season_pass','supporter_packs','cosmetic_retail']);
 t(cc.attribution.applies_to.every(k=>kinds.has(k)),'only cosmetic products');

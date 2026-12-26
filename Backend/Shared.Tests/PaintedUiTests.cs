@@ -1,9 +1,9 @@
-using Dravio.Core.Text;
-using Dravio.Domain.Presenters;
-using Dravio.Domain.State;
+using WingsToLight.Core.Text;
+using WingsToLight.Domain.Presenters;
+using WingsToLight.Domain.State;
 using NUnit.Framework;
 
-namespace Dravio.Tests.EditMode
+namespace WingsToLight.Tests.EditMode
 {
     public class PaintedUiTests
     {

@@ -6,7 +6,7 @@
 
 ## Mô phỏng tương tác
 
-[Tải file HTML Wings to Light UI Lab](../Simulations/Dravio-UI-Lab.html). Trên GitHub, dùng Download raw file / tải file rồi mở bằng trình duyệt; GitHub không chạy JavaScript trực tiếp trong preview. File độc lập, không gọi server, không thư viện ngoài.
+[Tải file HTML Wings to Light UI Lab](../Simulations/Wings-UI-Lab.html). Trên GitHub, dùng Download raw file / tải file rồi mở bằng trình duyệt; GitHub không chạy JavaScript trực tiếp trong preview. File độc lập, không gọi server, không thư viện ngoài.
 
 | Mã | Mô phỏng | Trạng thái |
 |---|---|---|

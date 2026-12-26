@@ -1,6 +1,6 @@
 using System;
 
-namespace Dravio.Core.Net
+namespace WingsToLight.Core.Net
 {
     // Only the operator-configured Realm origins may receive an invite. An
     // absent/invalid invite on a configured Realm must not create a local island.

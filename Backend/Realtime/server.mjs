@@ -47,8 +47,8 @@ async function readWorker(stream, deliver) {
 }
 
 // Finished post-P1 features a solo loopback server may open. The closed alpha never gets them.
-const FEATURES = { research: 'DRAVIO_RESEARCH', expeditions: 'DRAVIO_EXPEDITIONS', survival: 'DRAVIO_SURVIVAL', decorations: 'DRAVIO_DECORATIONS',
-  genetics: 'DRAVIO_GENETICS', story: 'DRAVIO_STORY', evolution: 'DRAVIO_EVOLUTION', achievements: 'DRAVIO_ACHIEVEMENTS', events: 'DRAVIO_EVENTS', forge: 'DRAVIO_FORGE', scrolls: 'DRAVIO_SCROLLS', weekly: 'DRAVIO_WEEKLY', festivals: 'DRAVIO_FESTIVALS', layouts: 'DRAVIO_LAYOUTS', mastery: 'DRAVIO_MASTERY', statuses: 'DRAVIO_STATUSES', evolution_e2: 'DRAVIO_EVOLUTION_E2', history: 'DRAVIO_HISTORY', skill_sets: 'DRAVIO_SKILL_SETS', memories: 'DRAVIO_MEMORIES', evolution_e3: 'DRAVIO_EVOLUTION_E3', evolution_rewards: 'DRAVIO_EVOLUTION_REWARDS', evolution_branch: 'DRAVIO_EVOLUTION_BRANCH' };
+const FEATURES = { research: 'WINGS_RESEARCH', expeditions: 'WINGS_EXPEDITIONS', survival: 'WINGS_SURVIVAL', decorations: 'WINGS_DECORATIONS',
+  genetics: 'WINGS_GENETICS', story: 'WINGS_STORY', evolution: 'WINGS_EVOLUTION', achievements: 'WINGS_ACHIEVEMENTS', events: 'WINGS_EVENTS', forge: 'WINGS_FORGE', scrolls: 'WINGS_SCROLLS', weekly: 'WINGS_WEEKLY', festivals: 'WINGS_FESTIVALS', layouts: 'WINGS_LAYOUTS', mastery: 'WINGS_MASTERY', statuses: 'WINGS_STATUSES', evolution_e2: 'WINGS_EVOLUTION_E2', history: 'WINGS_HISTORY', skill_sets: 'WINGS_SKILL_SETS', memories: 'WINGS_MEMORIES', evolution_e3: 'WINGS_EVOLUTION_E3', evolution_rewards: 'WINGS_EVOLUTION_REWARDS', evolution_branch: 'WINGS_EVOLUTION_BRANCH' };
 
 function islandRoom({ token, executable, directory, p1Only, features = [], invitations, stats }, firstReply) {
   // A private, one-seat room alone does not prevent a second create(). Keep
@@ -223,27 +223,27 @@ async function managedConfig() {
 async function main() {
   const managed = process.argv[2] === '--managed';
   if (process.argv.length !== (managed ? 3 : 2)) throw Error('Invalid arguments');
-  const closedAlpha = !managed && process.env.DRAVIO_DEPLOYMENT === 'alpha-p1';
-  if (!managed && (process.env.DRAVIO_DEPLOYMENT || process.env.DRAVIO_ALPHA_ROOT) && !closedAlpha) throw Error('Invalid deployment');
+  const closedAlpha = !managed && process.env.WINGS_DEPLOYMENT === 'alpha-p1';
+  if (!managed && (process.env.WINGS_DEPLOYMENT || process.env.WINGS_ALPHA_ROOT) && !closedAlpha) throw Error('Invalid deployment');
   const startupTimeout = setTimeout(() => process.exit(1), 15000);
   const config = managed ? await managedConfig() : {
-    executable: process.env.DRAVIO_ISLAND_SERVER,
-    directory: process.env.DRAVIO_ISLAND_DIR,
-    token: process.env.DRAVIO_REALTIME_TOKEN,
-    p1Only: process.env.DRAVIO_REALTIME_P1 === '1',
-    features: (process.env.DRAVIO_REALTIME_FEATURES ?? '').split(',').filter(Boolean),
+    executable: process.env.WINGS_ISLAND_SERVER,
+    directory: process.env.WINGS_ISLAND_DIR,
+    token: process.env.WINGS_REALTIME_TOKEN,
+    p1Only: process.env.WINGS_REALTIME_P1 === '1',
+    features: (process.env.WINGS_REALTIME_FEATURES ?? '').split(',').filter(Boolean),
   };
   if (config.features?.length && (closedAlpha || !config.p1Only || config.features.some(name => !Object.hasOwn(FEATURES, name)))) throw Error('Invalid features');
   const stats = { rooms: 0, workers: 0, denied: 0, throttled: 0, connectionErrors: 0 };
   config.stats = stats;
   // Legacy solo or closed roster on one loopback origin.
-  const port = managed ? 0 : Number(process.env.DRAVIO_REALTIME_PORT ?? 2567);
+  const port = managed ? 0 : Number(process.env.WINGS_REALTIME_PORT ?? 2567);
   if (!managed && (!Number.isInteger(port) || (port < 1024 && !(closedAlpha && port === 0)) || port > 65535)) throw Error('Invalid port');
   let unlock;
   if (closedAlpha) {
     if (!config.p1Only || config.token || config.directory || !isAbsolute(config.executable)) throw Error('Invalid alpha configuration');
     process.umask(0o077);
-    const root = process.env.DRAVIO_ALPHA_ROOT;
+    const root = process.env.WINGS_ALPHA_ROOT;
     if (!root) throw Error('Missing alpha root');
     unlock = exclusive(root);
     try {
@@ -251,7 +251,7 @@ async function main() {
       validateProfiles(root, config.invitations);
     } catch (error) { unlock(); throw error; }
   }
-  delete process.env.DRAVIO_REALTIME_TOKEN;
+  delete process.env.WINGS_REALTIME_TOKEN;
   if (!closedAlpha && (!isAbsolute(config.directory) || !isAbsolute(config.executable) || !validToken(config.token))) {
     throw Error('Invalid server configuration');
   }

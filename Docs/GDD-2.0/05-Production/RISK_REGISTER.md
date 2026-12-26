@@ -55,4 +55,4 @@ Không làm trong P1 (không IAP, không PvP, chưa có tương tác giữa UID,
 | R37 | Index phình to trên bảng lớn | Khi bảng ngoài chat/guild log vượt vài GB | Chat và guild log đã chia partition theo ngày (bỏ cả ngày, không DELETE). Bảng khác: đo bloat, dùng `pg_repack` ngoài giờ cao điểm, index mới bằng `createIndexConcurrently` (Backend/Realm/schema.mjs) |
 | R38 | Âm thanh rè hoặc tắt nhạc khi nhiều nguồn phát cùng lúc | Thêm SFX thu hoạch/đảo | Dùng chung bộ giới hạn như `IslandBattleAudio` (vài kênh, giãn cách theo loại, đổi nhẹ cao độ); không phát một tiếng cho mỗi nhà/rồng khi Thu hoạch tất cả |
 
-R13: ưu tiên clearance trước truyền thông, không coi khả năng trùng đã được loại trừ. R12: ảnh hưởng Cao do cosmetic-first. [DRAVIO_READINESS_V3](../00-Product/DRAVIO-READINESS-V3.md).
+R13: ưu tiên clearance trước truyền thông, không coi khả năng trùng đã được loại trừ. R12: ảnh hưởng Cao do cosmetic-first. [WINGS_READINESS_V3](../00-Product/WINGS-READINESS-V3.md).

@@ -1,4 +1,4 @@
-namespace Dravio.Domain.State
+namespace WingsToLight.Domain.State
 {
     /// <summary>Tidying the mailbox (S51 §4): only letters whose gift is already taken go away.</summary>
     public static class Letters

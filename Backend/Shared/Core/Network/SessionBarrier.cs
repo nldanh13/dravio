@@ -1,6 +1,6 @@
 using System;
 
-namespace Dravio.Core.Network
+namespace WingsToLight.Core.Network
 {
     // All methods are called on the client main thread. Authentication, raw
     // DTO validation and atomic read-model application belong to the adapter.

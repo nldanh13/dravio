@@ -1,10 +1,10 @@
 using System.IO;
 using System.Text.RegularExpressions;
-using Dravio.Core;
-using Dravio.Domain.State;
+using WingsToLight.Core;
+using WingsToLight.Domain.State;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     public class DayNightTests
     {

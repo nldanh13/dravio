@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
-using Dravio.Core.Net;
+using WingsToLight.Core.Net;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     public class EndpointListTests
     {

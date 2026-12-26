@@ -3,11 +3,11 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
-using Dravio.Domain.Fixtures;
-using Dravio.Domain.State;
+using WingsToLight.Domain.Fixtures;
+using WingsToLight.Domain.State;
 using NUnit.Framework;
 
-namespace Dravio.Tests
+namespace WingsToLight.Tests
 {
     public sealed class CampaignPendingTests
     {
@@ -37,7 +37,7 @@ namespace Dravio.Tests
         const string Scope = "local:test";
         CampaignPending Store(string scope = Scope) => new CampaignPending(_root, scope, new TestProtector());
 
-        [SetUp] public void SetUp() => _root = Path.Combine(Path.GetTempPath(), "dravio-pending-" + Guid.NewGuid());
+        [SetUp] public void SetUp() => _root = Path.Combine(Path.GetTempPath(), "wings-pending-" + Guid.NewGuid());
         [TearDown] public void TearDown() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
 
         static IslandRequest Command(long seq = 3, string endpoint = "UI_pve_resolve") =>
