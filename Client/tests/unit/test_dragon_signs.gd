@@ -57,3 +57,40 @@ func test_hidden_dragons_do_not_use_up_the_signs() -> void:
 	signs.refresh(state)
 	equal(signs._signs.keys(), [visible.id], "the sign comes back when shown again")
 	view.free()
+
+
+func test_overlapping_signs_pick_the_nearest_visible_center() -> void:
+	var host := SubViewport.new()
+	host.own_world_3d = true
+	host.size = Vector2i(1280, 720)
+	Session.add_child(host)
+	var camera := IslandCamera.new()
+	host.add_child(camera)
+	var state := IslandState.new()
+	state.dragons.assign([_dragon("hungry", 15), _dragon("sick", 90, 100, 35)])
+	var paths := IslandPaths.new()
+	paths.refresh(state)
+	var herd: Dictionary[String, DragonView] = {}
+	for dragon: DragonState in state.dragons:
+		var view := DragonView.new(dragon, IslandCamera.CENTER, paths, herd)
+		herd[dragon.id] = view
+		host.add_child(view)
+	# Rồng đi ngang nhau. Dấu đói được treo trước, tâm trái tim nằm trong vùng chạm của nó.
+	herd["hungry"].position = IslandCamera.CENTER
+	herd["sick"].position = IslandCamera.CENTER + camera.basis.x * 0.5
+	var signs := DragonSigns.new(herd)
+	signs.refresh(state)
+	signs.fit(camera)
+	var fruit := camera.unproject_position(signs._signs["hungry"].global_position)
+	var heart := camera.unproject_position(signs._signs["sick"].global_position)
+	check(fruit.distance_to(heart) < DragonSigns._side(camera) * 0.5, "the two signs overlap")
+	check(signs.at(heart, camera) == herd["sick"].target(), "tap the heart")
+	check(signs.at(fruit.lerp(heart, 0.7), camera) == herd["sick"].target(), "closer to the heart")
+	check(signs.at(fruit.lerp(heart, 0.3), camera) == herd["hungry"].target(), "closer to the fruit")
+	herd["hungry"].hide()
+	check(signs.at(fruit, camera) == herd["sick"].target(), "ignore the hidden sign")
+	check(signs.at(heart + Vector2(0, 35), camera) == null, "outside both signs")
+	camera.restore(Vector3(32, -32, IslandCamera.FAR_DISTANCE))
+	signs.fit(camera)
+	check(signs.at(camera.unproject_position(signs._signs["sick"].global_position), camera) == null, "overview")
+	host.free()
