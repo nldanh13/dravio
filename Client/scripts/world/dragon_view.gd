@@ -36,6 +36,9 @@ const SAME_HEIGHT: float = 1.3
 const LINGER: float = 8.0
 ## Họ không có chân.
 const SERPENT: String = "FAM_004"
+## Đường dài hơn chừng này (mét) thì rồng không chân bay thay vì trườn, và bay nhanh hơn trườn.
+const SOAR_FROM: float = 5.0
+const SOAR_PACE: float = 1.5
 ## Lúc rảnh đứng ngó quanh: dỏng đầu nghe ngóng, đánh hơi, rũ mình. Lúc phô diễn thì tùy tính.
 const OBSERVES: Array[StringName] = [&"alert", &"hungry_sniff", &"shake_dry"]
 const SIGNATURES: Array[Array] = [[&"stretch", &"shake_dry"], [&"happy", &"stretch", &"reveal_roar"], [&"happy", &"reveal_roar", &"happy"]]
@@ -785,6 +788,9 @@ func _travel(goal: Vector3, then: Callable) -> void:
 func _go(way: PackedVector3Array, pace: float, then: Callable, delay: float = 0.0) -> void:
 	_halt()
 	_gait = &"walk_tired" if _tired else &"walk"
+	if _soars(way):
+		_gait = &"fly"
+		pace *= SOAR_PACE
 	_pace = pace
 	_walk = create_tween()
 	_walk.tween_callback(_first_step).set_delay(delay)
@@ -806,6 +812,18 @@ func _go(way: PackedVector3Array, pace: float, then: Callable, delay: float = 0.
 		from = stop
 		yaw = facing
 	_walk.tween_callback(_finish.bind(then))
+
+
+## Rồng không chân trườn những quãng ngắn, còn đường xa thì nhấc mình bay lượn. Con non và con mệt chưa bay được.
+func _soars(way: PackedVector3Array) -> bool:
+	if _tired or _age == DragonState.Age.BABY or not _clips.has_animation(&"fly"):
+		return false
+	var far: float = 0.0
+	var from: Vector3 = position
+	for stop: Vector3 in way:
+		far += from.distance_to(stop)
+		from = stop
+	return far > SOAR_FROM
 
 
 ## Mắt và đầu tìm tới đích trước khi chân bước.

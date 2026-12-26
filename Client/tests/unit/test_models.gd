@@ -33,8 +33,8 @@ func test_every_species_has_its_own_moving_model() -> void:
 		var body: MeshInstance3D = skeleton.get_node("Body")
 		var player: AnimationPlayer = model.find_child("Clips", true, false)
 		check(_triangles(body.mesh as ArrayMesh) <= DRAGON_TRIANGLES, "%s has %d triangles" % [id, _triangles(body.mesh as ArrayMesh)])
-		check(skeleton.get_bone_count() <= 25, id + " has too many bones")
-		for clip: String in ["idle", "walk", "sleep", "work", "eat", "happy", "attack", "hit", "defeat", "breathe", "alert", "hungry_sniff", "shake_dry", "reveal_roar", "dangle", "swim", "nose_touch", "greet_bow", "parent_greet", "play_pounce", "play_dodge", "shy_turn", "beg_food", "yawn", "stretch", "look_sky", "evolve_pose", "idle_restless", "idle_lazy", "walk_young", "walk_tired", "sleep_left", "sleep_right"]:
+		check(skeleton.get_bone_count() <= 33, id + " has too many bones")
+		for clip: String in ["idle", "walk", "sleep", "work", "eat", "happy", "attack", "hit", "defeat", "guard", "breathe", "alert", "hungry_sniff", "shake_dry", "reveal_roar", "dangle", "swim", "nose_touch", "greet_bow", "parent_greet", "play_pounce", "play_dodge", "shy_turn", "beg_food", "yawn", "stretch", "look_sky", "evolve_pose", "idle_restless", "idle_lazy", "walk_young", "walk_tired", "sleep_left", "sleep_right"]:
 			check(player.has_animation(clip), "%s cannot %s" % [id, clip])
 			for track: int in player.get_animation(clip).get_track_count():
 				var bone: String = player.get_animation(clip).track_get_path(track).get_subname(0)
@@ -319,7 +319,7 @@ func test_wood_each_paw_touches_ground_at_every_lod() -> void:
 	equal(levels.size(), 3, "Wood has three levels of detail")
 	for level: int in levels.size():
 		var indices := levels[level]
-		var soles := {"leg_fl_lower": {}, "leg_fr_lower": {}, "leg_hl_lower": {}, "leg_hr_lower": {}}
+		var soles := {"leg_fl_foot": {}, "leg_fr_foot": {}, "leg_hl_foot": {}, "leg_hr_foot": {}}
 		var lowest := INF
 		for i: int in indices:
 			lowest = minf(lowest, vertices[i].y)
@@ -387,7 +387,7 @@ func test_wood_paws_touch_ground_during_stance_and_stride() -> void:
 		var skeleton := model.find_child("Skeleton", true, false) as Skeleton3D
 		var paws: Array[int] = []
 		for side: String in ["fl", "fr", "hl", "hr"]:
-			paws.append(skeleton.find_bone("leg_" + side + "_lower"))
+			paws.append(skeleton.find_bone("leg_" + side + "_foot"))
 		for clip: String in ["idle", "idle_restless", "idle_lazy", "walk", "walk_young", "walk_tired", "eat", "work", "attack", "happy", "sleep", "sleep_left", "sleep_right", "defeat", "shy_turn", "play_pounce", "play_dodge"]:
 			player.play(clip, 0)
 			var low := INF
@@ -463,7 +463,7 @@ func test_wood_blends_keep_the_soles_near_the_floor() -> void:
 			for frame: int in 30:
 				player.advance(1.0 / 60.0)
 				for side: String in ["fl", "fr", "hl", "hr"]:
-					var bone := skeleton.find_bone("leg_" + side + "_lower")
+					var bone := skeleton.find_bone("leg_" + side + "_foot")
 					var ankle := skeleton.get_bone_global_rest(bone).origin.y
 					var foot := skeleton.get_bone_global_pose(bone)
 					low = minf(low, (foot * Vector3(0, -ankle, -0.06)).y)
@@ -480,8 +480,8 @@ func test_wood_contacts_leave_siblings_and_artist_clips_alone() -> void:
 	check(wood._player.get_animation(&"walk") == baby._player.get_animation(&"walk"), "reuse the fitted walk")
 	check(other._player.get_animation(&"walk") != wood._player.get_animation(&"walk"), "each species has its own footing")
 	check(other._player.get_animation(&"dangle") == shared.get_animation(&"dangle"), "clips off the ground stay shared")
-	var path := ^"Skeleton:leg_fl_lower"
-	check(shared.get_animation(&"walk").find_track(path, Animation.TYPE_POSITION_3D) < 0, "no added keys in the shared library")
+	var path := ^"Skeleton:leg_fl_foot"
+	check(wood._player.get_animation(&"walk").find_track(path, Animation.TYPE_POSITION_3D) < 0, "feet turn at the joint, never slide off the leg")
 	var artist := AnimationLibrary.new()
 	artist.add_animation(&"idle", shared.get_animation(&"idle"))
 	var original: Animation = shared.get_animation(&"defeat").duplicate()
@@ -1342,7 +1342,7 @@ func test_every_walking_foot_grips_the_ground() -> void:
 		var model := DragonModel.new(id)
 		Session.add_child(model)
 		var skeleton := model.find_child("Skeleton", true, false) as Skeleton3D
-		var foot := maxi(skeleton.find_bone("leg_hl_lower"), maxi(skeleton.find_bone("fin_hl_lower"), skeleton.find_bone("leg_l_shin")))
+		var foot := maxi(skeleton.find_bone("leg_hl_foot"), maxi(skeleton.find_bone("fin_hl_foot"), skeleton.find_bone("leg_l_toes")))
 		if foot < 0:
 			check(DragonImport.Import.family_of(id) == 3, id + " has no feet")
 			model.free()
@@ -1357,6 +1357,68 @@ func test_every_walking_foot_grips_the_ground() -> void:
 			model._player.seek(part * walk.length, true)
 			spots.append(skeleton.get_bone_global_pose(foot).origin.z + speed * part * walk.length)
 		check(absf(spots[0] - spots[1]) < 0.03 and absf(spots[1] - spots[2]) < 0.03, "%s slips: %s" % [id, spots])
+		model.free()
+
+
+## Gối sau và gối chim gập ra trước, khuỷu chân trước gập ra sau, dù đứng, đi hay nằm.
+func test_knees_and_elbows_bend_the_way_animals_do() -> void:
+	for i: int in range(1, 31):
+		var id := "DRG_%03d" % i
+		var model := DragonModel.new(id)
+		Session.add_child(model)
+		var skeleton := model.find_child("Skeleton", true, false) as Skeleton3D
+		for leg: String in ["leg_fl", "leg_hl", "fin_fl", "fin_hl", "leg_l"]:
+			var hip := maxi(skeleton.find_bone(leg + "_upper"), skeleton.find_bone(leg + "_thigh"))
+			var knee := maxi(skeleton.find_bone(leg + "_lower"), skeleton.find_bone(leg + "_shin"))
+			if hip < 0:
+				continue
+			for clip: StringName in [&"idle", &"walk", &"sleep"]:
+				model._player.play(clip, 0.0)
+				for part: float in [0.1, 0.4, 0.7]:
+					model._player.seek(part * model._player.current_animation_length, true)
+					var top := skeleton.get_bone_global_pose(hip).origin
+					var middle := skeleton.get_bone_global_pose(knee).origin
+					var ankle := skeleton.get_bone_global_pose(skeleton.find_bone(leg + "_foot")).origin
+					var line := ankle - top
+					var ahead := (middle - top - line * ((middle - top).dot(line) / line.length_squared())).z
+					var wanted := -1.0 if leg.ends_with("_fl") else 1.0
+					# Nằm bẹp thì gối ngả hẳn ra ngoài.
+					check(ahead * wanted > (-0.02 if clip == &"sleep" else -0.004), "%s %s bends the wrong way in %s: %.3f" % [id, leg, clip, ahead])
+		model.free()
+
+
+## Trườn thật: đốt giữa thân đi lại đúng vệt mà đốt trước vừa đi qua.
+func test_serpents_follow_their_own_track() -> void:
+	for i: int in range(16, 21):
+		var id := "DRG_%03d" % i
+		var model := DragonModel.new(id)
+		Session.add_child(model)
+		var skeleton := model.find_child("Skeleton", true, false) as Skeleton3D
+		var walk := model._player.get_animation(&"walk")
+		var speed: float = walk.get_meta("ground_speed", 0.0)
+		model._player.play(&"walk", 0.0)
+		var track := PackedVector2Array()
+		var later := PackedVector2Array()
+		for frame: int in 80:
+			var t := frame * 0.03
+			model._player.seek(fposmod(t, walk.length), true)
+			for bone: String in ["spine_06", "spine_10"]:
+				var at := skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin
+				var spot := Vector2(at.x, at.z + speed * t)
+				if bone == "spine_06":
+					track.append(spot)
+				elif frame > 45:
+					later.append(spot)
+		var worst := 0.0
+		var wide := 0.0
+		for spot: Vector2 in later:
+			var near := INF
+			for k: int in track.size() - 1:
+				near = minf(near, spot.distance_to(Geometry2D.get_closest_point_to_segment(spot, track[k], track[k + 1])))
+			worst = maxf(worst, near)
+			wide = maxf(wide, absf(spot.x))
+		check(worst < 0.06, "%s slides off its track by %.3f" % [id, worst])
+		check(wide > 0.15, "%s barely winds: %.2f" % [id, wide])
 		model.free()
 
 

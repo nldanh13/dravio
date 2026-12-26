@@ -44,6 +44,7 @@ static func dragon(portrait: BattleState.Portrait, form: String = "", genes: Dic
 	actor.element = portrait.element
 	# Vào trận thì chỉ nhìn đối thủ, không ngó nghiêng.
 	actor._dragon.spirit().curious = false
+	actor._dragon.rest = &"guard"
 	actor._dragon.calm = randf_range(1.05, 1.25)
 	actor._rig.add_child(actor._dragon)
 	# Cùng chiều cao nhưng độ dài đuôi và sải cánh khác nhau. Bỏ qua bóng dưới chân.
@@ -260,6 +261,7 @@ func cheer() -> void:
 	if _down or Settings.reduced_motion:
 		return
 	if _dragon != null:
+		_dragon.rest = &"idle"
 		_play(&"happy")
 	else:
 		rise(0.6)

@@ -3,7 +3,7 @@ extends SkeletonModifier3D
 ## Lớp chuyển động sống đặt chồng lên clip (AN03 §4): đầu dõi theo điều nó để ý, đuôi và cánh trễ nhịp theo thân,
 ## người nghiêng vào khúc cua. Tư thế của clip không bị sửa; tắt lớp này thì rồng diễn đúng như clip.
 
-## Nhiều nhất chừng này con gần camera nhất được tính, ở mức đồ họa vừa và cao.
+## Nhiều nhất chừng này con gần camera nhất được tính, ở mức đồ họa cao; mức vừa thì một nửa.
 const CROWD: int = 10
 ## Quá xa camera thì không ai nhận ra nữa.
 const FAR: float = 70.0
@@ -16,7 +16,7 @@ const DOWN: float = 18.0
 const NECK_SHARE: float = 0.4
 ## Clip nào còn chừa chỗ cho đầu nhìn quanh; không có trong bảng thì đầu theo hẳn clip.
 const ATTENTION: Dictionary[StringName, float] = {
-	&"idle": 1.0, &"idle_restless": 0.8, &"idle_lazy": 0.7, &"walk": 0.7, &"walk_young": 0.8, &"walk_tired": 0.3, &"work": 0.25, &"happy": 0.4,
+	&"idle": 1.0, &"idle_restless": 0.8, &"idle_lazy": 0.7, &"walk": 0.7, &"walk_young": 0.8, &"walk_tired": 0.3, &"work": 0.25, &"happy": 0.4, &"guard": 0.4, &"fly": 0.5,
 }
 ## Clip mà đuôi, cánh đang buông hẳn.
 const LIMP: PackedStringArray = ["sleep", "sleep_left", "sleep_right", "defeat"]
@@ -32,6 +32,8 @@ var pep: float = 1.0
 var _model: Node3D
 var _player: AnimationPlayer
 var _wanted: bool = false
+## Quãng tới camera ở lần xét gần nhất; các con khác so với số này, khỏi đo lại cả đàn.
+var _near: float = INF
 var _neck: PackedInt32Array = []
 var _head: int
 var _tail: PackedInt32Array = []
@@ -72,9 +74,9 @@ func _init(model: Node3D, skeleton: Skeleton3D, player: AnimationPlayer) -> void
 	var coil: bool = _base < 0
 	if coil:
 		_base = skeleton.find_bone("spine_04")
-	for title: String in ["spine_02", "spine_01"] if coil else ["neck_01"]:
+	for title: String in ["spine_02", "spine_01"] if coil else ["neck_01", "neck_02"]:
 		_neck.append(skeleton.find_bone(title))
-	for i: int in range(9, 15) if coil else range(1, 5):
+	for i: int in range(9, 15) if coil else range(1, 7):
 		var bone: int = skeleton.find_bone(("spine_%02d" if coil else "tail_%02d") % i)
 		if bone >= 0:
 			_tail.append(bone)
@@ -127,17 +129,17 @@ func look_away() -> void:
 
 ## Chỉ những con gần camera nhất và đang trong khung hình mới tốn công tính.
 func _choose() -> void:
-	var on: bool = _wanted and is_inside_tree() and PaceKeeper.level(Settings.quality, PaceKeeper.memory()) != PaceKeeper.LOW
+	var level: String = PaceKeeper.level(Settings.quality, PaceKeeper.memory())
+	var on: bool = _wanted and is_inside_tree() and level != PaceKeeper.LOW
+	_near = _away(get_viewport().get_camera_3d()) if on else INF
 	if on:
-		var camera: Camera3D = get_viewport().get_camera_3d()
-		var away: float = _away(camera)
-		on = away < FAR
+		on = _near < FAR
 		if on:
 			var closer: int = 0
 			for other: DragonSpirit in _all:
-				if other != self and other._wanted and other.get_viewport() == get_viewport() and other._away(camera) < away:
+				if other != self and other._near < _near and other.get_viewport() == get_viewport():
 					closer += 1
-			on = closer < CROWD
+			on = closer < (CROWD if level == PaceKeeper.HIGH else CROWD / 2)
 	if on and not active:
 		_fresh = true
 	active = on

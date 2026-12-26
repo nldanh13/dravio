@@ -2,6 +2,7 @@ extends SceneTree
 ## Dựng model của công trình và rồng vào assets/models. Model là tệp sinh ra: sửa hình thì sửa tools/models rồi chạy lại.
 ## Chạy: godot --headless --path <thư mục client> -s res://tools/build_models.gd [-- BLD_001 DRG_001 ...]
 ## Chỉ clip: -- --clips-only DRG_001 (đại diện của họ), rồi -- --steps [DRG_001 ...] để đặt lại bàn chân từng loài.
+## Thêm khớp cho cảnh nhập từ trước: -- --joints [DRG_001 ...]
 
 const BUILDINGS: String = "res://assets/models/buildings/"
 const DRAGONS: String = "res://assets/models/dragons/"
@@ -17,6 +18,8 @@ const BuildingSculptor := preload("models/building_sculptor.gd")
 const DragonSculptor := preload("models/dragon_sculptor.gd")
 const DragonClips := preload("models/dragon_clips.gd")
 const DragonFeet := preload("models/dragon_feet.gd")
+const DragonJoints := preload("models/dragon_joints.gd")
+const ImportDragon := preload("import_dragon.gd")
 const Import := preload("models/dragon_import.gd")
 const Specs := preload("models/dragon_specs.gd")
 
@@ -35,6 +38,13 @@ func _initialize() -> void:
 	for folder: String in [BUILDINGS, DRAGONS]:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	var wanted: PackedStringArray = OS.get_cmdline_user_args()
+	if wanted.has("--joints"):
+		for i: int in range(1, 31):
+			var id: String = "DRG_%03d" % i
+			if wanted.size() == 1 or wanted.has(id):
+				_save_joints(id)
+		quit(1 if _failed else 0)
+		return
 	if wanted.has("--steps"):
 		for i: int in range(1, 31):
 			var id: String = "DRG_%03d" % i
@@ -48,10 +58,7 @@ func _initialize() -> void:
 			quit(1)
 			return
 		var family: Specs.Rig = Specs.of(wanted[1]).rig
-		var bones: PackedStringArray = []
-		for entry: String in Import.RIGS[family].split(" "):
-			bones.append(entry.get_slice(":", 0))
-		_save_clips(family, bones, Import.BASE_PLACES[family])
+		_save_clips(family, DragonJoints.names_of(Import.RIGS[family]), Import.BASE_PLACES[family])
 		quit(1 if _failed else 0)
 		return
 	for def: Catalog.Building in Catalog.p1().buildings:
@@ -87,13 +94,26 @@ func _initialize() -> void:
 		if not done.has(rig):
 			done[rig] = true
 			var base: int = made.bone("spine_04" if rig == Specs.Rig.SERPENT else "pelvis")
-			_save_clips(rig, made.bone_names, made.bone_places[base])
+			_save_clips(rig, DragonJoints.names_of(Import.RIGS[rig]), made.bone_places[base])
 	quit(1 if _failed else 0)
 
 
 func _save_clips(rig: Specs.Rig, bones: PackedStringArray, base: Vector3) -> void:
 	var path: String = DRAGONS + _clips_name(rig)
 	_save(_keep_art(DragonClips.new().library(rig, bones, base), path), path, 0)
+
+
+## Thêm khớp cho cảnh đã nhập từ trước. Nhập lại .glb thì khớp tự có, không cần chạy.
+func _save_joints(id: String) -> void:
+	var path: String = DRAGONS + id + ".scn"
+	var before: PackedScene = load(path)
+	var scene: Node = before.instantiate(PackedScene.GEN_EDIT_STATE_MAIN)
+	if DragonJoints.add(scene):
+		var packed: PackedScene = PackedScene.new()
+		packed.pack(scene)
+		ImportDragon._keep_node_ids(packed, before)
+		_save(packed, path, 0)
+	scene.free()
 
 
 ## Đặt lại bàn chân của một loài theo clip của họ. Chạy lại sau khi đổi clip chung hoặc đổi khớp của model.
@@ -162,6 +182,7 @@ func _scene(made: DragonSculptor, id: String) -> PackedScene:
 	root_node.add_child(player)
 	player.owner = root_node
 	var packed: PackedScene = PackedScene.new()
+	DragonJoints.add(root_node)
 	packed.pack(root_node)
 	root_node.free()
 	return packed

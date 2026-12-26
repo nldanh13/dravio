@@ -140,6 +140,11 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	_player.playback_default_blend_time = 0.2
 	_player.set_blend_time(&"idle", &"sleep", 0.5)
 	_player.set_blend_time(&"sleep", &"idle", 0.5)
+	if _player.has_animation(&"fly"):
+		# Xổ vòng cuộn, cất mình và hạ xuống cần thời gian hơn đổi bước chân.
+		for clip: StringName in [&"walk", &"walk_young", &"walk_tired", &"fly"]:
+			_player.set_blend_time(&"idle", clip, 0.5)
+			_player.set_blend_time(clip, &"idle", 0.6)
 	_player.current_animation_changed.connect(_on_clip)
 	_spirit = DragonSpirit.new(self, skeleton, _player)
 	skeleton.add_child(_spirit)
@@ -211,7 +216,12 @@ static func _grow(skeleton: Skeleton3D, title: String, share: float) -> void:
 ## Giữa đầu, trong không gian của model này khi đứng yên.
 func head() -> Vector3:
 	var skeleton: Skeleton3D = find_child("Skeleton", true, false)
-	return transform * ((skeleton.get_parent() as Node3D).transform * skeleton.get_bone_global_rest(skeleton.find_bone("eyes")).origin)
+	var eyes: Vector3 = skeleton.get_bone_global_rest(skeleton.find_bone("eyes")).origin
+	# Đứng yên thì gối hơi chùng, nên cả thân thấp hơn dáng gốc của lưới một chút.
+	var base: int = maxi(skeleton.find_bone("pelvis"), skeleton.find_bone("spine_04"))
+	var idle: Animation = _player.get_animation(&"idle")
+	eyes.y += idle.position_track_interpolate(idle.find_track("Skeleton:" + skeleton.get_bone_name(base), Animation.TYPE_POSITION_3D), 0.0).y - skeleton.get_bone_global_rest(base).origin.y
+	return transform * ((skeleton.get_parent() as Node3D).transform * eyes)
 
 
 ## Khi chụp chân dung, tính cả phần sừng cao thêm do tuổi và gen.
@@ -281,7 +291,7 @@ func play(clip: StringName, rate: float = 1.0) -> void:
 
 ## Gen hiệu ứng chỉ sáng lúc rồng thong thả (species_phenotypes: idle_signature_only).
 func _on_clip(clip: String) -> void:
-	var idle: bool = clip.begins_with("idle") or clip.is_empty()
+	var idle: bool = clip.begins_with("idle") or clip == "guard" or clip.is_empty()
 	_player.speed_scale = calm if idle else 1.0
 	if _look != null:
 		_look.set_shader_parameter(&"glowing", idle)

@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Rồng thêm khớp, rồng không chân trườn và bay như rắn
+
+- Thêm khớp eo, cổ, cổ chân và đuôi. Gối, khuỷu gập đúng chiều như thú bốn chân, chim gập cổ chân ra sau. Kiểm thử canh chiều gập này.
+- Rồng không chân trườn theo đường uốn của thân, cuộn người và gập cổ chữ S khi thủ, phóng đầu ra khi mổ. Đi xa thì bay lượn, rồng con và rồng mệt vẫn trườn.
+- Trong trận, cả sáu họ đứng thế thủ thay cho dáng nghỉ trên đảo.
+- Chưa đo trên điện thoại thật. Cách dựng lại: [Nhập rồng 3D](Docs/NHAP-RONG-3D.md).
+
 ## 26/12/2026 · Rồng chuyển động có hồn hơn
 
 - Viết lại dáng đứng, đi, ăn, mừng, ra đòn, trúng đòn, ngủ và gục của cả sáu họ. Thêm hít hơi rồi phun cho đòn tầm xa, gầm mở trận, giũ nước, bơi và treo mình khi bị nhấc.

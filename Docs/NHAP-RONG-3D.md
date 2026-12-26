@@ -134,7 +134,17 @@ Chạy lại sau khi đổi clip, lưới, xương hoặc trọng số. Bỏ mã
 godot --headless --path Client -s res://tools/build_models.gd -- --steps DRG_006 DRG_021
 ```
 
-Phần sống theo hoàn cảnh nằm ở `scripts/world/dragon_spirit.gd`: đầu nhìn theo vật đáng chú ý, đuôi và cánh đung đưa trễ theo thân, người nghiêng khi rẽ. Phần này chỉ chạy cho mười con gần máy quay nhất, và tắt khi chọn chất lượng thấp hoặc giảm chuyển động.
+Khớp thêm của game nằm ở `tools/models/dragon_joints.gd`, họa sĩ không phải làm: eo (`waist`), đốt cổ thứ hai (`neck_02`), cổ chân (`*_foot`), ngón chân chim (`*_toes`), đuôi sáu đốt (chim bốn đốt). Khung mẫu vẫn tối đa 25 xương, trong game tối đa 33. Trình nhập tự thêm; với model đã nhập thì chạy lệnh dưới (khoảng sáu giây), chỉ đổi xương và trọng số da, không đổi lưới, rồi chạy `--steps`.
+
+```sh
+godot --headless --path Client -s res://tools/build_models.gd -- --joints
+```
+
+- **Có chân:** chân gập theo thú bốn chân, khuỷu và cổ chân sau hướng ra sau, gối hướng ra trước. Chim đi trên ngón nên chỗ gập ra sau là cổ chân.
+- **Không chân:** `tools/models/dragon_slither.gd` vẽ đường cong của cả thân rồi đặt từng đốt lên đó. Khi trườn, đốt sau đi đúng vệt của đốt trước. Khi thủ thì cuộn thân và gập cổ chữ S, khi mổ thì duỗi chữ S đó ra. Đi xa hơn năm mét thì bay lượn (`fly`).
+- **Thế thủ** (`guard`) là dáng nghỉ trong trận của cả sáu họ.
+
+Phần sống theo hoàn cảnh nằm ở `scripts/world/dragon_spirit.gd`: đầu nhìn theo vật đáng chú ý, đuôi và cánh đung đưa trễ theo thân, người nghiêng khi rẽ. Phần này chỉ chạy cho mười con gần máy quay nhất (năm con ở chất lượng vừa), và tắt khi chọn chất lượng thấp hoặc giảm chuyển động.
 
 ## 6. Đưa vào repo
 

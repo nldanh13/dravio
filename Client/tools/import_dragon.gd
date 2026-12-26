@@ -4,6 +4,7 @@ extends EditorScenePostImport
 ## assets/models/dragons/DRG_xxx.scn; có lỗi thì giữ nguyên model đang dùng. Tệp .glb khác đi qua không đổi.
 
 const Import := preload("models/dragon_import.gd")
+const Joints := preload("models/dragon_joints.gd")
 const SOURCE: String = "res://art/dragons/"
 const RAW: String = "res://assets/models/raw/"
 const DRAGONS: String = "res://assets/models/dragons/"
@@ -39,6 +40,7 @@ func _post_import(scene: Node) -> Object:
 	if not fine:
 		push_error("%s: chưa đổi model trong game" % id)
 		return scene
+	Joints.add(made.root)
 	if folder == RAW:
 		_painted(made.root, scene)
 	var packed: PackedScene = PackedScene.new()
