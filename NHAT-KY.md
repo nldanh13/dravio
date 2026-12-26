@@ -13,17 +13,11 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
-## 26/12/2026 · Hiệu ứng chọc phá trên đảo cùng một chất với trong trận
+## 26/12/2026 · Rồng thở và bước bằng cả đùi, vai
 
-- Rồng phun nhau trên đảo giờ dùng đúng luồng hơi trong trận: hẹp ở miệng, dừng ở con bị trúng, mỗi hệ một dáng. Chỉnh màu trong `EFFECTS.bat` thì trên đảo đổi theo.
-- Khói, hơi nước, bụi và hơi thở là cục đất sét gọn cạnh có mặt sáng mặt tối, mòn dần rồi hết, không còn đám mờ (`Client/shaders/fx/puff.gdshader`).
-- Mã: `Client/scripts/world/prank_stream.gd`, `prank_fx.gd`. Chưa thử trên điện thoại thật.
-
-## 26/12/2026 · Phòng thử hiệu ứng
-
-- Bấm đúp `EFFECTS.bat` để mở: chọn rồng, chọn chiêu, kéo thanh chỉnh màu, cỡ, độ bung, tốc độ, viền và thấy ngay, bấm Lưu là vào game. Xem chậm được tới 0,1×.
-- Bảy núm chỉnh mới cho mỗi nguyên tố nằm trong `Client/data/battle_fx.json`, không phải sửa code. Bảng "muốn đổi gì thì sửa ở đâu" nằm trong `Client/scripts/world/fx/README.md`.
-- Hồi máu, khiên, dải chuyền máu, tia sét, chớp trúng đòn, lốc xoáy và vệt dưới đất cũng chuyển sang mảng phẳng cạnh gọn. Hồi máu không còn cột trắng che kín rồng.
+- Ngực và bụng phồng xẹp theo hơi thở, khớp với từng động tác: ngủ thở sâu, thủ thế nín hơi, hít căng ngực rồi mới phun. Là một phép đẩy da trong shader, không thêm khớp.
+- Đùi và vai của 24 loài có chân trước đây dính vào thân nên chỉ cẳng chân động đậy. Nay cả chân đi từ hông (`tools/art/free_legs.py`).
+- Cánh phải DRG_009, cánh và đuôi DRG_021 theo đúng xương của mình (`tools/art/seat_wings.py`). Bàn chân họ chim không còn bị kéo thành mảng khi đi, ngồi. Mí mắt DRG_001 lúc nhắm hết bị đen.
 
 ## 26/12/2026 · Rồng há được miệng, vểnh được tai
 
@@ -46,6 +40,18 @@
 - Chạm một con rồng thì trên đầu nó hiện các nút: Vuốt ve, Trổ tài (phà hơi theo hệ), Trêu bạn (chọc con khác hệ ở gần) và Tắm biển (chạy ra biển bơi rồi vào rũ khô). Thẻ nhanh ở dưới giữ nguyên.
 - Chỉ hiện trò con rồng làm được ngay lúc đó. Rồng đang ngủ, đang làm việc hoặc khi bật Giảm chuyển động thì còn Vuốt ve. Con rồng đứng lại chờ trong lúc bạn chọn.
 - Chỉ để vui, không đổi chỉ số và không gửi gì lên máy chủ. Mã ở `Client/scripts/ui/dragon_menu.gd`, bài kiểm ở `test_dragon_menu.gd`.
+
+## 26/12/2026 · Hiệu ứng chọc phá trên đảo cùng một chất với trong trận
+
+- Rồng phun nhau trên đảo giờ dùng đúng luồng hơi trong trận: hẹp ở miệng, dừng ở con bị trúng, mỗi hệ một dáng. Chỉnh màu trong `EFFECTS.bat` thì trên đảo đổi theo.
+- Khói, hơi nước, bụi và hơi thở là cục đất sét gọn cạnh có mặt sáng mặt tối, mòn dần rồi hết, không còn đám mờ (`Client/shaders/fx/puff.gdshader`).
+- Mã: `Client/scripts/world/prank_stream.gd`, `prank_fx.gd`. Chưa thử trên điện thoại thật.
+
+## 26/12/2026 · Phòng thử hiệu ứng
+
+- Bấm đúp `EFFECTS.bat` để mở: chọn rồng, chọn chiêu, kéo thanh chỉnh màu, cỡ, độ bung, tốc độ, viền và thấy ngay, bấm Lưu là vào game. Xem chậm được tới 0,1×.
+- Bảy núm chỉnh mới cho mỗi nguyên tố nằm trong `Client/data/battle_fx.json`, không phải sửa code. Bảng "muốn đổi gì thì sửa ở đâu" nằm trong `Client/scripts/world/fx/README.md`.
+- Hồi máu, khiên, dải chuyền máu, tia sét, chớp trúng đòn, lốc xoáy và vệt dưới đất cũng chuyển sang mảng phẳng cạnh gọn. Hồi máu không còn cột trắng che kín rồng.
 
 ## 26/12/2026 · Rồng chọc phá nhau
 
