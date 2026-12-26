@@ -77,3 +77,14 @@ func veil(light: Color) -> void:
 
 func unveil() -> void:
 	material = null
+
+
+## Khung hẹp hơn tỷ lệ này thì giữ bề ngang của rồng thay vì bề cao, để sừng và đuôi không bị cắt.
+func keep_whole(slimmest: float) -> void:
+	resized.connect(func() -> void:
+		var camera: Camera3D = _view.get_camera_3d()
+		if camera == null or size.y < 1.0:
+			return
+		var slim: bool = size.x / size.y < slimmest
+		camera.keep_aspect = Camera3D.KEEP_WIDTH if slim else Camera3D.KEEP_HEIGHT
+		camera.fov = 24 * slimmest if slim else 24.0)

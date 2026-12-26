@@ -13,7 +13,7 @@ func _render(state: IslandState) -> void:
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(columns)
 	var left: VBoxContainer = UiKit.column(10)
-	columns.add_child(UiKit.share(left, 45))
+	columns.add_child(UiKit.share(left, 50))
 	left.add_child(UiKit.section(I18n.t("ui.queue.working"), "%d/%d" % [state.busy_builders(), state.account.builders_owned]))
 	if not state.jobs.any(func(job: JobState) -> bool: return job.is_construction()):
 		left.add_child(UiKit.empty(UiKit.image(Art.hud("build"), 110), I18n.t("ui.queue.all_free")))
@@ -24,14 +24,15 @@ func _render(state: IslandState) -> void:
 				working.add_child(_working(job, state))
 		left.add_child(keep_scroll("working", working))
 	var right: VBoxContainer = UiKit.column(10)
-	columns.add_child(UiKit.share(right, 55))
+	columns.add_child(UiKit.share(right, 50))
 	right.add_child(UiKit.section(I18n.t("ui.queue.waiting"), "%d/%d" % [state.build_orders.size(), BuildRules.queue_capacity(state)]))
 	if state.build_orders.is_empty():
 		right.add_child(UiKit.empty(Glyph.new("clock", Palette.PLANK, 110), I18n.t("ui.queue.empty")))
 		return
 	var waiting: VBoxContainer = UiKit.column(8)
+	var starts: Array[int] = BuildRules.queue_starts(state, Session.server_now())
 	for i: int in state.build_orders.size():
-		waiting.add_child(_waiting(i, state))
+		waiting.add_child(_waiting(i, starts[i], state))
 	right.add_child(keep_scroll("waiting", waiting))
 	right.add_child(UiKit.paragraph(I18n.t("ui.queue.held"), "SoftLabel", 200))
 
@@ -61,9 +62,16 @@ func _working(job: JobState, state: IslandState) -> Control:
 	return _card(line)
 
 
-func _waiting(index: int, state: IslandState) -> Control:
+func _waiting(index: int, start_at: int, state: IslandState) -> Control:
 	var order: BuildOrder = state.build_orders[index]
-	var line: HBoxContainer = _line(state.building(order.building_id), order.level, UiKit.amounts(order.cost))
+	var detail: VBoxContainer = UiKit.column(0)
+	detail.add_child(UiKit.amounts(order.cost))
+	var when: Label = UiKit.paragraph(I18n.t("ui.queue.after_pause"), "SoftLabel", 120)
+	detail.add_child(when)
+	if start_at > 0:
+		count_down(start_at, func(left: int) -> void:
+			when.text = I18n.t("ui.queue.starts", {"t": I18n.countdown(left)}) if left > 0 else I18n.t("ui.queue.soon"))
+	var line: HBoxContainer = _line(state.building(order.building_id), order.level, detail)
 	# Các cấp của cùng công trình phải theo thứ tự nên không đổi chỗ cho nhau được.
 	if index > 0 and state.build_orders[index - 1].building_id != order.building_id:
 		line.add_child(UiKit.glyph_button("up", "ui.queue.raise", Session.send.bind(BuildRules.RAISE, order.building_id, BuildRules.order_payload(index))))
@@ -72,6 +80,9 @@ func _waiting(index: int, state: IslandState) -> Control:
 
 
 static func _card(line: HBoxContainer) -> Control:
+	for part: Node in line.get_children():
+		if part is Button:
+			(part as Button).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var card: PanelContainer = UiKit.panel("CardPanel", line)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return card
@@ -81,10 +92,9 @@ static func _line(building: BuildingState, level: int, detail: Control) -> HBoxC
 	var line: HBoxContainer = UiKit.row(12)
 	line.add_child(UiKit.image(Art.building(building.type_id), 64))
 	line.add_child(UiKit.caption(I18n.t("ui.bld.title", {"name": I18n.name_of(Catalog.p1().building(building.type_id).name), "n": str(level)}), detail))
-	if Settings.text_scale > 1.2:
-		# Cỡ chữ lớn nhất: tên xuống dòng thay vì bị cắt.
-		var title: Label = line.get_child(1).get_child(0)
-		title.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		title.resized.connect(UiKit.fit_words.bind(title))
+	# Tên dài xuống dòng thay vì mất số cấp ở cuối.
+	var title: Label = line.get_child(1).get_child(0)
+	title.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.resized.connect(UiKit.fit_words.bind(title))
 	return line

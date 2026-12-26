@@ -21,7 +21,7 @@ const STAND_INS: Dictionary[String, String] = {"spine_02": "chest", "spine_01": 
 const STILL: PackedStringArray = ["root", "horns", "tip", "eyes", "lids"]
 ## Mắt nhắm: cặp mắt ép dẹt lùi vào trong đầu, vệt mi cong hiện ra. Mắt mở thì ngược lại.
 const SHUT: Vector3 = Vector3(0.9, 0.05, 0.75)
-const NO_LIDS: Vector3 = Vector3(0.6, 0.6, 0.6)
+const NO_LIDS: Vector3 = Vector3(0.05, 0.05, 0.05)
 const WALK_CYCLE: PackedFloat32Array = [0.8, 1.0, 1.2, 1.2, 0.6, 1.0]
 
 var _rig: Specs.Rig
