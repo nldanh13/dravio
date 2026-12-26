@@ -347,12 +347,15 @@ static func _stone(to: Node3D, set_at: int, main: Color, accent: Color, rock: Co
 			# Cột đá dựng đứng.
 			_rock(to, rock, Vector3(0.42, 1.3, 0.4), Vector3(-0.08, 0.5, -0.04), 10)
 			_rock(to, rock.darkened(0.1), Vector3(0.36, 0.86, 0.34), Vector3(0.22, 0.26, 0.1), 45)
+			_rock(to, rock.lightened(0.06), Vector3(0.74, 0.26, 0.62), Vector3(0.02, 0.05, 0.02), 25)
 			_round(to, main, Vector3(0.36, 0.1, 0.3), Vector3(-0.24, 0.05, 0.28))
 		3:
 			# Vòm đá bị gió bào.
 			_rock(to, rock, Vector3(0.3, 0.9, 0.32), Vector3(-0.28, 0.32, 0), 15)
 			_rock(to, rock.darkened(0.06), Vector3(0.28, 0.84, 0.3), Vector3(0.28, 0.3, 0), 50)
 			_rock(to, rock.lightened(0.06), Vector3(0.95, 0.3, 0.36), Vector3(0, 0.76, 0), 5)
+			for side: float in [-0.28, 0.28]:
+				_rock(to, rock.darkened(0.03), Vector3(0.42, 0.24, 0.42), Vector3(side, 0.05, 0), 30)
 		_:
 			# Cụm tinh thể mờ.
 			for crystal: Array in [[Vector3(0, 0, 0), 0.9, 0.0], [Vector3(-0.2, 0, 0.08), 0.6, 16.0], [Vector3(0.2, 0, 0.1), 0.52, -18.0]] as Array[Array]:

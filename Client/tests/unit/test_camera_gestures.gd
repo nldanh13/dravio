@@ -37,14 +37,24 @@ func test_centered_overview_fits_land_and_shore_on_phone_screens() -> void:
 	host.add_child(camera)
 	var terrain := IslandTerrain.new()
 	host.add_child(terrain)
-	# Góc gần máy nhất nằm sát đáy khung hình hơn góc đối diện do phối cảnh.
-	var diagonal := Vector3(-1, 0, 1)
+	var water: MeshInstance3D
+	for piece: Node in terrain.get_children():
+		if piece is MeshInstance3D and (piece as MeshInstance3D).material_override == terrain.sea():
+			water = piece
+	check(water != null, "missing sea plane")
+	if water == null:
+		host.free()
+		return
 	for step: Catalog.LandStep in Catalog.p1().land_steps:
 		camera.fit(step.grid)
 		terrain.grow(step.grid)
 		var radius: float = terrain.sea().get_shader_parameter("shore_radius")
-		var shore := IslandCamera.CENTER + diagonal.normalized() * radius * IslandTerrain._reach(PI * 0.75)
-		shore.y = -IslandTerrain.DEPTH * 0.62
+		# Tính cả đường bờ ở đúng độ cao mặt nước, kể cả phía gần máy nhất.
+		var shore := PackedVector3Array()
+		for i: int in IslandTerrain.SEGMENTS:
+			var angle := TAU * i / IslandTerrain.SEGMENTS
+			var offset := radius * IslandTerrain.reach(angle)
+			shore.append(water.position + Vector3(cos(angle), 0, sin(angle)) * offset)
 		for frame: Vector2i in [Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(2340, 1080), Vector2i(2400, 1080)]:
 			host.size = frame
 			camera._set_view(IslandCamera.CENTER, IslandCamera.START_DISTANCE)
@@ -55,7 +65,11 @@ func test_centered_overview_fits_land_and_shore_on_phone_screens() -> void:
 				for z: int in [-1, 1]:
 					var corner := IslandCamera.CENTER + Vector3(x, 0, z) * (step.grid * 0.5)
 					check(screen.has_point(camera.unproject_position(corner)), "buildable corner in frame %s" % label)
-			check(camera.unproject_position(shore).y <= frame.y * 0.98, "space below near shore %s" % label)
+			var bounds := Rect2(camera.unproject_position(shore[0]), Vector2.ZERO)
+			for point: Vector3 in shore:
+				bounds = bounds.expand(camera.unproject_position(point))
+			check(screen.encloses(bounds), "entire shore in frame %s" % label)
+			check(bounds.end.y <= frame.y * 0.98, "space below near shore %s" % label)
 	host.free()
 
 

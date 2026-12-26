@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Hàng chờ xây không mất giờ, báo khi nào bắt đầu
+
+- Sửa ở máy chủ: xếp hàng nâng Nhà chính trong lúc chăm sóc Lõi Đảo rồi thoát game thì thợ đứng không cho tới khi mở lại. Giờ việc bắt đầu đúng lúc chăm sóc xong, kể cả lúc vắng mặt.
+- Màn Hàng chờ xây ghi mỗi việc còn khoảng bao lâu nữa có thợ nhận, tính theo thợ đang bận, mở đất, chăm Lõi Đảo và thứ tự các cấp. Việc chờ một công trình đang tạm dừng thì ghi rõ như vậy.
+- Cùng màn: tên dài không còn mất số cấp ở cuối, nút không bị kéo cao khi chữ to.
+- `BuildRules.queue_starts` theo đúng cách chia việc của `BuildQueue.Advance`: sửa bên này thì sửa cả bên kia.
+
 ## 26/12/2026 · Học viện không còn co nhỏ khi chữ to
 
 - Ở chữ 130%, dòng giải thích thời gian nhanh hơn nhờ đâu đẩy cả màn Học viện thu còn 82%. Nay dòng đó nằm trong phần chi tiết cuộn được, cạnh nút chỉ còn thời gian.
@@ -33,6 +40,24 @@
 - Trên đảo, rồng còn 62% cỡ cũ và người còn khoảng 54%, nên thấp hơn hoặc ngang mái nhà. Trong trận, chân dung và các màn khác rồng giữ nguyên cỡ.
 - Đá nhỏ lại một chút. Đảo mở ra ở góc nhìn xa hơn khoảng 12%; ai đã tự thu phóng thì game vẫn giữ mức cũ.
 - Giàn giáo quanh Nhà chính được làm lại với nhiều chi tiết hơn, thanh gỗ không còn rách thành mảnh nhọn.
+
+## 26/12/2026 · Thêm 10 loài rồng dùng model của chủ dự án
+
+- 10 loài (013, 014, 015, 023, 024, 025, 027, 028, 029, 030) trước chỉ có model thô chưa có xương. Nay đã giảm lưới, gắn xương và dùng trong game với đủ động tác của họ. Tổng cộng 26 trên 30 loài dùng model của chủ dự án.
+- Còn 018, 019, 020 và 022 giữ hình tự dựng vì mới có ảnh mẫu.
+
+## 26/12/2026 · Rồng, công trình và bến thuyền dùng model của chủ dự án
+
+- 16 loài rồng (001 đến 012, 016, 017, 021, 026) dùng model có sẵn của chủ dự án thay cho hình tự dựng, giữ đủ động tác của họ. 14 loài còn lại chưa có model nhẹ nên giữ hình cũ.
+- Nhà thợ xây, Tháp canh, Tháp hộ vệ, Trạm hỗ trợ, Bến viễn chinh và Chợ có hình riêng, sẵn cho lúc mở khóa. Trước đây sáu công trình này mượn hình nhà kho.
+- Quanh đảo có bến thuyền, thuyền buồm, hàng rào đèn, rương và rừng sồi, thông. Nông trại, xưởng gỗ, mỏ đá và mỏ vàng bày hàng ở góc sân khi có thể thu hoạch.
+- Rồng họ Xà long có khung riêng được đổi khung bằng `tools/art/prepare_serpent.py`.
+
+## 26/12/2026 · 25 kẻ địch có hình riêng
+
+- Mọi kẻ địch và trùm PvE được nặn lại theo ảnh mẫu của chủ dự án: bọ, cua, nhện, sói, dơi, chim, người đá, linh hồn, rắn và thằn lằn. Trùm đội vương miện. Trước đây chúng là vài khối ghép thô. Chỉ số không đổi.
+- Trong trận, kẻ địch hơi quay về phía người xem nên thấy rõ mặt.
+- Cây đổ là cây sồi nằm thật, có gốc rễ. Trụ đá và cổng đá trang trí có bệ dưới chân. Miệng của người trên đảo nhỏ và nhạt hơn, không còn như bị lem.
 
 ## 26/12/2026 · Bốn màn không còn vỡ bố cục khi chữ to hoặc tên dài
 

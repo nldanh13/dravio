@@ -346,7 +346,7 @@ static func _head(head: Node3D, look: Look, santa: bool) -> void:
 	# Miệng cười: giữa thấp, hai mép cong lên.
 	for i: int in 3:
 		var side: float = i - 1.0
-		MeshKit.ball(head, Color("a8433c"), Vector3(0.085, 0.034, 0.03), middle + Vector3(side * 0.045, -0.142 + 0.014 * absf(side), 0.246), Vector3(0, 0, 32 * side))
+		MeshKit.ball(head, Color("94504a"), Vector3(0.056, 0.02, 0.024), middle + Vector3(side * 0.032, -0.136 + 0.011 * absf(side), 0.246), Vector3(0, 0, 32 * side))
 	if look >= Look.FERRY:
 		_story_head(head, look, middle)
 		return
