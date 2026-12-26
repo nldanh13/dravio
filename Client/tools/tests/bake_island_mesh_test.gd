@@ -17,6 +17,19 @@ func _initialize() -> void:
 	mat.albedo_texture = null
 	ok = ok and bake(sample) == null
 	ok = ok and bake(_sample(true)) == null
+	# Nhà chính hiện có 2.983 tam giác. Không được cắt lưới để qua trần cũ 2.200.
+	var hall := bake(_grid(30))
+	if hall == null or hall.surface_get_array_index_len(0) != 3000 * 3:
+		push_error("Không giữ được 3.000 tam giác hợp lệ ở mức gần.")
+		ok = false
+	ok = ok and bake(_grid(31)) == null
+	var scaffold := "res://art/props/Scaffold_5.glb"
+	var large := _grid(72)
+	var result_large := bake(large, ProjectSettings.globalize_path(scaffold))
+	ok = ok and result_large != null and result_large.surface_get_array_index_len(0) == 7200 * 3
+	ok = ok and bake(_grid(73), scaffold) == null
+	ok = ok and bake(large, "res://art/buildings/Scaffold_5.glb") == null
+	ok = ok and bake(large, "res://other/props/Scaffold_5.glb") == null
 	if not ok:
 		push_error("Mất ảnh gốc, sai UV, lưới hoặc điều kiện nhận nguồn.")
 	else:
@@ -42,6 +55,16 @@ func _keeps_detail(source: ArrayMesh, result: ArrayMesh) -> bool:
 			and image.get_data().slice(0, image.get_mipmap_offset(1)) == before.get_data() \
 			and skin.albedo_color == original.albedo_color and skin.cull_mode == original.cull_mode \
 			and skin.specular_mode == BaseMaterial3D.SPECULAR_DISABLED
+
+
+## Mỗi hàng có 50 ô, mỗi ô hai tam giác.
+func _grid(rows: int) -> ImporterMesh:
+	var plane := PlaneMesh.new()
+	plane.subdivide_width = 49
+	plane.subdivide_depth = rows - 1
+	var mesh := ImporterMesh.new()
+	mesh.add_surface(Mesh.PRIMITIVE_TRIANGLES, plane.get_mesh_arrays(), [], {}, _sample().get_surface_material(0))
+	return mesh
 
 
 func _sample(outside: bool = false) -> ImporterMesh:

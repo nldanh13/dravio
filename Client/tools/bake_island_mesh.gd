@@ -3,7 +3,7 @@ extends SceneTree
 ## godot --headless --path Client --script res://tools/bake_island_mesh.gd -- <nguồn.glb> <đích.res>
 
 
-const MAX_TRIANGLES := 2200
+const Buildings := preload("res://tools/import_buildings.gd")
 
 
 func _initialize() -> void:
@@ -45,7 +45,7 @@ func convert_glb(source: String, target: String) -> bool:
 			parent = parent.get_parent() as Node3D
 		if applied and node.mesh != null:
 			# Đọc mảng gốc trước khi Godot đóng gói, tránh làm tròn pháp tuyến hai lần.
-			baked = bake(state.get_meshes()[0].mesh)
+			baked = bake(state.get_meshes()[0].mesh, source)
 	scene.free()
 	if baked == null:
 		push_error("Cần GLB tĩnh đã áp biến đổi, một bề mặt, một ảnh màu và một trang UV. ", source)
@@ -57,7 +57,19 @@ func convert_glb(source: String, target: String) -> bool:
 	return true
 
 
-func bake(mesh: ImporterMesh) -> ArrayMesh:
+## Dùng cùng ngân sách với trình nhập game. Tệp trùng tên ngoài thư mục nguồn
+## không được hưởng giới hạn riêng của giàn giáo Nhà chính.
+func _triangle_limit(source_path: String) -> int:
+	if source_path.is_empty():
+		return Buildings.MAX_TRIANGLES
+	var path := ProjectSettings.localize_path(source_path.replace("\\", "/").simplify_path())
+	if not path.begins_with(Buildings.SOURCE):
+		return Buildings.MAX_TRIANGLES
+	var id := path.trim_prefix(Buildings.SOURCE).get_basename()
+	return Buildings.MORE_TRIANGLES.get(id, Buildings.MAX_TRIANGLES)
+
+
+func bake(mesh: ImporterMesh, source_path: String = "") -> ArrayMesh:
 	if mesh == null or mesh.get_surface_count() != 1 or mesh.get_blend_shape_count() != 0:
 		return null
 	if mesh.get_surface_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
@@ -81,7 +93,7 @@ func bake(mesh: ImporterMesh) -> ArrayMesh:
 		return null
 	var ids: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
-	if ids.is_empty() or ids.size() > MAX_TRIANGLES * 3 or ids.size() % 3 != 0:
+	if ids.is_empty() or ids.size() > _triangle_limit(source_path) * 3 or ids.size() % 3 != 0:
 		return null
 	for p: Vector2 in uv:
 		if not p.is_finite() or p.x < 0 or p.y < 0 or p.x > 1 or p.y > 1:
