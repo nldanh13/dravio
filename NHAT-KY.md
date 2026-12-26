@@ -13,6 +13,13 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Bốn chỗ khó hiểu trên điện thoại
+
+- Thẻ màn PvE báo trước khi cả đàn còn là rồng non, kèm giờ con lớn sớm nhất, thay vì để vào chuẩn bị rồi mới bị chặn.
+- Dòng nâng cấp tính sản lượng bằng số nguyên nên khớp số trên thanh (115/giờ, trước đây ghi 114).
+- Thẻ Nhà chính ghi "Mở khóa ở cấp 4: Màn PvE 6…" để không bị hiểu là phải thắng màn 6. Không đổi điều kiện nâng cấp.
+- Màn đăng nhập: ô địa chỉ trống thì nhắc nhập địa chỉ. Khi báo lỗi, chữ đã nhập được giữ lại.
+
 ## 26/12/2026 · Rồng hết méo, mắt có hồn
 
 - Sừng, tai và đuôi của 28 loài trước đây gắn nhầm vào ngực, cánh hoặc chân, nên cúi đầu là bị kéo dài. Nay chúng đi theo đúng đầu và đuôi (`tools/art/mend_weights.py`). Tên xương và dáng gốc giữ nguyên.
