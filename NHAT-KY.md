@@ -13,6 +13,15 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Cua, nhện và Nhà liên minh dùng model của Duy Anh
+
+- Cua (ENM_004) và nhện (ENM_008) thay hai hình nặn cuối cùng, nên cả 25 quái đều là model của Duy Anh. Đoạn code nặn quái đã bỏ.
+- Nhà liên minh (BLD_017) có hình riêng với mái ngói tím, bàn ghế đá và lá cờ vàng, thay cho hình kho dùng tạm. Ảnh trong menu cũng mới.
+
+## 26/12/2026 · Bóng dưới chân trên sân đấu
+
+- Mọi rồng và quái trên sân đấu đều có vệt bóng mờ dưới chân, không còn trông như lơ lửng. Trước đây chỉ sáu loài rồng có. Vệt bóng đi theo khi lao tới, thu nhỏ khi nhảy và biến mất cùng quái bị hạ. Cả sân chỉ tốn một lượt vẽ.
+
 ## 26/12/2026 · Bộ trang trí Sương và vật cảnh sân đấu dùng model của Duy Anh
 
 - Sáu món Sương (DEC_025 đến DEC_030) thay hình dựng từ khối, nên cả 30 món trang trí đều là model của Duy Anh. Đoạn code dựng tạm đã bỏ.

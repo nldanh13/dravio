@@ -1,22 +1,19 @@
 extends SceneTree
-## Dựng model của công trình, rồng và kẻ địch vào assets/models. Model là tệp sinh ra: sửa hình thì sửa tools/models rồi chạy lại.
-## Chạy: godot --headless --path <thư mục client> -s res://tools/build_models.gd [-- BLD_001 DRG_001 ENM_001 ...]
+## Dựng model của công trình và rồng vào assets/models. Model là tệp sinh ra: sửa hình thì sửa tools/models rồi chạy lại.
+## Chạy: godot --headless --path <thư mục client> -s res://tools/build_models.gd [-- BLD_001 DRG_001 ...]
 
 const BUILDINGS: String = "res://assets/models/buildings/"
 const DRAGONS: String = "res://assets/models/dragons/"
-const ENEMIES: String = "res://assets/models/enemies/"
 
 ## Model của họa sĩ, nhập bằng tools/import_dragon.gd; không ghi đè.
 const ART: String = "res://art/dragons/"
 const RAW: String = "res://assets/models/raw/"
-## Công trình và kẻ địch của họa sĩ, nhập bằng tools/import_buildings.gd.
+## Công trình của họa sĩ, nhập bằng tools/import_buildings.gd.
 const HOUSES: String = "res://art/buildings/"
-const FOES: String = "res://art/enemies/"
 
 const Builder := preload("models/model_builder.gd")
 const BuildingSculptor := preload("models/building_sculptor.gd")
 const DragonSculptor := preload("models/dragon_sculptor.gd")
-const EnemySculptor := preload("models/enemy_sculptor.gd")
 const DragonClips := preload("models/dragon_clips.gd")
 const Import := preload("models/dragon_import.gd")
 const Specs := preload("models/dragon_specs.gd")
@@ -25,8 +22,6 @@ var _buildings: PackedStringArray = []
 var _species: PackedStringArray = []
 var _houses: Array[Builder] = []
 var _dragons: Array[DragonSculptor] = []
-var _enemies: Array[Dictionary] = []
-var _foes: Array[EnemySculptor] = []
 var _failed: bool = false
 
 
@@ -35,7 +30,7 @@ func _has_art(id: String) -> bool:
 
 
 func _initialize() -> void:
-	for folder: String in [BUILDINGS, DRAGONS, ENEMIES]:
+	for folder: String in [BUILDINGS, DRAGONS]:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	var wanted: PackedStringArray = OS.get_cmdline_user_args()
 	if wanted.has("--clips-only"):
@@ -65,19 +60,9 @@ func _initialize() -> void:
 			print("%s giữ nguyên: đang dùng model của họa sĩ" % id)
 		else:
 			_species.append(id)
-	var table: String = ProjectSettings.globalize_path("res://").path_join("../GameData/GCD-1.0/enemies.json")
-	for row: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string(table)) as Dictionary)["data"]:
-		var id: String = row["id"]
-		if not wanted.is_empty() and not wanted.has(id):
-			continue
-		if FileAccess.file_exists(FOES + id + ".glb"):
-			print("%s giữ nguyên: đang dùng model của họa sĩ trong %s" % [id, FOES])
-		else:
-			_enemies.append(row)
 	_houses.resize(_buildings.size())
 	_dragons.resize(_species.size())
-	_foes.resize(_enemies.size())
-	var total: int = _houses.size() + _dragons.size() + _foes.size()
+	var total: int = _houses.size() + _dragons.size()
 	if total == 0:
 		quit(0)
 		return
@@ -85,8 +70,6 @@ func _initialize() -> void:
 	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(_sculpt, total))
 	for i: int in _buildings.size():
 		_save(_houses[i].build(false), BUILDINGS + _buildings[i] + ".res", _houses[i].triangles())
-	for i: int in _enemies.size():
-		_save(_foes[i].builder.build(false), ENEMIES + str(_enemies[i]["id"]) + ".res", _foes[i].builder.triangles())
 	var done: Dictionary[int, bool] = {}
 	for i: int in _species.size():
 		var made: DragonSculptor = _dragons[i]
@@ -107,10 +90,6 @@ func _save_clips(rig: Specs.Rig, bones: PackedStringArray, base: Vector3) -> voi
 func _sculpt(index: int) -> void:
 	if index < _buildings.size():
 		_houses[index] = BuildingSculptor.new().build(_buildings[index])
-	elif index >= _buildings.size() + _species.size():
-		var foe: int = index - _buildings.size() - _species.size()
-		_foes[foe] = EnemySculptor.new()
-		_foes[foe].sculpt(str(_enemies[foe]["id"]), str(_enemies[foe]["element"]), bool(_enemies[foe]["boss"]))
 	else:
 		var made: DragonSculptor = DragonSculptor.new()
 		made.sculpt(_species[index - _buildings.size()])
