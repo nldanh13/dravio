@@ -322,12 +322,16 @@ func _on_drag(drag: InputEventScreenDrag) -> void:
 		return
 	var before: Vector2 = _fingers[drag.index]
 	if _fingers.size() == 1:
-		if not _dragging and drag.position.distance_to(_start) < TAP_SLOP:
-			return
+		# Khi ngón thứ hai chạm xuống, đo khoảng cách từ vị trí mới nhất của ngón đầu.
+		_fingers[drag.index] = drag.position
+		if not _dragging:
+			if drag.position.distance_to(_start) < TAP_SLOP:
+				return
+			# Một ngón vượt ngưỡng thì kéo cả quãng tính từ lúc đặt tay.
+			before = _start
 		_hold_timer.stop()
 		if _carrying:
 			_dragging = true
-			_fingers[drag.index] = drag.position
 			_carry(drag.position)
 			return
 		if painting and not _pinched:
@@ -335,10 +339,8 @@ func _on_drag(drag: InputEventScreenDrag) -> void:
 				painted.emit(_cell_at(_start), true)
 			painted.emit(_cell_at(drag.position), false)
 			_dragging = true
-			_fingers[drag.index] = drag.position
 			return
 		_dragging = true
-		_fingers[drag.index] = drag.position
 		var shift: Vector3 = ground_at(before) - ground_at(drag.position)
 		var now: int = Time.get_ticks_msec()
 		_speed = _speed.lerp(shift * 1000.0 / clampi(now - _dragged_ms, 4, 100), 0.5)

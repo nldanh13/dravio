@@ -374,6 +374,41 @@ func _parallel_drag(camera: IslandCamera, center: Vector2, shift: Vector2, first
 	_touch(camera, points[1] + shift, false, false, 1)
 
 
+func test_pinch_starts_where_the_first_finger_is_now() -> void:
+	var host := SubViewport.new()
+	host.size = Vector2i(1280, 720)
+	Session.add_child(host)
+	var camera := IslandCamera.new()
+	host.add_child(camera)
+	var center := Vector2(host.size) * 0.5
+	var points := [center - Vector2(64, 0), center + Vector2(64, 0)]
+	var shift := Vector2(24, 14)
+	# Ngón đầu xê dịch trong ngưỡng chạm, rồi cả hai ngón kéo cùng hướng.
+	for first: int in [0, 1]:
+		camera._set_view(IslandCamera.CENTER, IslandCamera.START_DISTANCE)
+		var start := camera.view()
+		var anchor := camera.ground_at(center)
+		_touch(camera, points[0] - Vector2(12, 0), true)
+		_move_finger(camera, 0, points[0])
+		equal(camera.view(), start, "small motion before pinch keeps the island still")
+		_touch(camera, points[1], true, false, 1)
+		for finger: int in [first, 1 - first]:
+			_move_finger(camera, finger, points[finger] + shift)
+		_touch(camera, points[0] + shift, false)
+		_touch(camera, points[1] + shift, false, false, 1)
+		check(is_equal_approx(camera.distance(), start.z), "parallel fingers keep the zoom")
+		check(camera.unproject_position(anchor).distance_to(center + shift) < 0.1, "pinch uses current midpoint")
+
+	# Chỉ một ngón thì vẫn kéo đủ quãng đường kể từ lúc đặt tay.
+	var ground := camera.ground_at(center)
+	_touch(camera, center, true)
+	_move_finger(camera, 0, center + Vector2(12, 0))
+	_move_finger(camera, 0, center + shift)
+	check(camera.unproject_position(ground).distance_to(center + shift) < 0.1, "one finger keeps the full pan")
+	_touch(camera, center + shift, false, true)
+	host.free()
+
+
 func test_each_zoom_event_only_publishes_its_final_view() -> void:
 	var camera := IslandCamera.new()
 	Session.add_child(camera)
