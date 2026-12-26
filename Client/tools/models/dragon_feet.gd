@@ -295,7 +295,7 @@ func _solve(clip: String, source: Animation, leg: Leg, t: float, parent: Transfo
 		foot = Quaternion.IDENTITY.slerp(flat, sunk)
 		goal = home.lerp(Vector3(under.x, home.y, under.z), sunk) + foot * Vector3(shift.x * (1.0 if leg.left else -1.0), 0, shift.y)
 		goal.y = _ground(leg, foot)
-		cocked = 75.0 * sunk
+		cocked = 71.0 * sunk
 	elif clip == "guard":
 		# Thế thủ: chân dạng rộng cho vững, chân trước nhích lên.
 		goal = Vector3(home.x * 1.14, home.y, home.z + (0.05 if leg.front else -0.05))
@@ -571,7 +571,7 @@ func _keep_above(made: Animation) -> void:
 			var angle: float = 0.0
 			var found: float = 0.0
 			var least: float = low
-			while least < -0.008 and angle < (36.0 if part == "tail" else 16.0 if part == "wings" and _closed else 60.0):
+			while least < -0.008 and angle < ((50.0 if _family == Specs.Rig.FEATHERED else 36.0) if part == "tail" else 16.0 if part == "wings" and _closed else 60.0):
 				angle += 3.0
 				low = _low(made, t, part, joints, angle)
 				if low > least:

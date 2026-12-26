@@ -17,6 +17,8 @@
 
 - Thêm khớp eo, cổ, cổ chân và đuôi. Gối, khuỷu gập đúng chiều như thú bốn chân, chim gập cổ chân ra sau. Kiểm thử canh chiều gập này.
 - Rồng không chân trườn theo đường uốn của thân, cuộn người và gập cổ chữ S khi thủ, phóng đầu ra khi mổ. Đi xa thì bay lượn, rồng con và rồng mệt vẫn trườn.
+- Rồng rảnh lúc đứng, lúc ngồi, lúc nằm ườn, lúc nhấp nhổm, tùy tính cách. Trước đây phần lớn chỉ có một dáng đứng.
+- Rồng có cánh khép cánh ôm hai bên sườn khi nghỉ và đi, chỉ giang ra khi mừng, đánh, dọa. Lưng cong theo khi rẽ, mắt liếc tới trước rồi đầu mới quay theo.
 - Trong trận, cả sáu họ đứng thế thủ thay cho dáng nghỉ trên đảo.
 - Chưa đo trên điện thoại thật. Cách dựng lại: [Nhập rồng 3D](Docs/NHAP-RONG-3D.md).
 
@@ -30,6 +32,8 @@
 ## 26/12/2026 · Rồng hết méo, mắt có hồn
 
 - Sừng, tai và đuôi của 28 loài trước đây gắn nhầm vào ngực, cánh hoặc chân, nên cúi đầu là bị kéo dài. Nay chúng đi theo đúng đầu và đuôi (`tools/art/mend_weights.py`). Tên xương và dáng gốc giữ nguyên.
+- Nhìn từ xa, rồng không còn dẹt và nhòe như tranh bị kéo. Bản ít chi tiết cũ lấy nhầm chỗ trên ảnh màu; nay Godot rút lại từ bản đầy đủ (`MADE_ERRORS` trong `dragon_import.gd`).
+- Hết vết màu bụng dính trên khuỷu chân DRG_002, 003, 010 và vệt sét hồng của DRG_008 (`tools/art/clean_stains.py`).
 - Mắt của 29 loài vẽ lại sắc nét, mỗi loài một màu và một kiểu con ngươi. Rồng biết liếc: đặt `DragonModel.gaze`. DRG_016 và DRG_017 nay có mí mắt.
 - Vảy, sừng và chân có bóng ở kẽ, sáng ở gờ (`tools/art/deepen_skin.py`). Cả 30 loài dùng chung cách tô màu vẽ tay, trước đây chỉ sáu loài (Duy Anh duyệt mở trước khi thử trên điện thoại).
 

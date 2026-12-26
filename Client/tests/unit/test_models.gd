@@ -268,6 +268,24 @@ func test_every_species_has_living_eyes_and_clean_joints() -> void:
 		model.free()
 
 
+## LOD dùng lại đỉnh của LOD0 thì giữ đúng chỗ trên ảnh màu. LOD có đỉnh riêng từng lấy nhầm chỗ,
+## nên nhìn từ xa rồng như tranh bị kéo méo. Chỉ LOD dựng tay của Rồng Mộc được có đỉnh riêng.
+func test_far_dragons_keep_their_painted_surface() -> void:
+	for species: Catalog.Species in Catalog.p1().species_list:
+		if species.id == "DRG_001":
+			continue
+		var model := DragonModel.new(species.id)
+		var mesh: Mesh = (model.find_child("Body", true, false) as MeshInstance3D).mesh
+		var used: Dictionary[int, bool] = {}
+		for corner: int in mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array:
+			used[corner] = true
+		var levels := _wood_levels(mesh)
+		check(levels.size() > 1, species.id + " has a lighter level")
+		for level: PackedInt32Array in levels:
+			check(Array(level).all(func(corner: int) -> bool: return used.has(corner)), species.id + " level borrows other vertices")
+		model.free()
+
+
 ## Số cạnh lưới bị kéo dài gần gấp đôi ở giữa một động tác: dấu hiệu đỉnh bám nhầm xương.
 static func _torn_edges(model: DragonModel, clip: String) -> int:
 	var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)

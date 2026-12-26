@@ -23,6 +23,7 @@ const AGE_TIP: PackedFloat32Array = [0.58, 0.82, 1.15]
 ## Đo sẵn ở ba tuổi với sừng thường và sừng dài, chừa ít nhất 4 px trên ảnh 200×200.
 ## Loài đã vừa khung mặc định không cần bù. Không đọc lưới từ GPU khi chụp.
 const FACE_FRAME: Dictionary[String, Vector3] = {
+	"DRG_001": Vector3(-0.01, 0.0, 0.0),
 	"DRG_002": Vector3(-0.12, 0.0, 0.0),
 	"DRG_003": Vector3(-0.04, 0.01, 0.0),
 	"DRG_004": Vector3(-0.04, 0.015, 0.91),

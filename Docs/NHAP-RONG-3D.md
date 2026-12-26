@@ -37,7 +37,7 @@ Xà long dựng thẳng, chưa có khung (DRG_018, 019, 020) thì phải uốn t
 | Cỡ | Theo khung mẫu | Tự đổi cỡ cả con để khớp hông cao đúng khung mẫu, có cảnh báo |
 | Xương | Đủ tên của khung mẫu, tối đa 25 | Thiếu xương chính: lỗi. Xương thừa: gộp vào xương cha |
 | `eyes`, `lids`, `horns`, `tip` | Mắt mở, mí nhắm, sừng, chót đuôi, để chớp mắt và để gen kéo dài sừng, đuôi | Thiếu vẫn nhập được, phần đó không hoạt động |
-| Lưới | Tên kết thúc `_LOD0`, `_LOD1`, `_LOD2`; tối đa 4.500 / 1.800 / 450 tam giác | Quá trần: lỗi. Không có LOD1, LOD2: Godot tự giảm lưới |
+| Lưới | Tên kết thúc `_LOD0`, `_LOD1`, `_LOD2`; tối đa 4.500 / 1.800 / 450 tam giác | Quá trần: lỗi. Chỉ Rồng Mộc dùng LOD1, LOD2 trong tệp; loài khác Godot tự giảm lưới từ LOD0 để không lệch ảnh màu |
 | Ảnh | Một ảnh màu và một ảnh ORM chung cho mọi vật liệu, tối đa 1024 × 1024 | Lỗi |
 | Tên vật liệu | Có chữ `Eye` cho mắt; `Hard` cho sừng, móng, tinh thể; còn lại là da | Gen đổi màu nhầm chỗ |
 | Clip | `idle`, `walk`, `eat`, `happy`, `attack`, `hit`, `defeat`; 30 khung/giây; `attack` chạm đòn ở giây 0,5 | Thiếu clip nào thì giữ clip đang có |
@@ -55,7 +55,7 @@ Xuất từ Blender: File → Export → glTF 2.0, định dạng glTF Binary, b
 ## 3. Script nhập làm gì
 
 1. Dựng lại bộ xương chuẩn tại đúng khớp của họa sĩ, để một bộ clip chạy được cho cả năm loài.
-2. Gộp các phần lưới thành một `Body`, đưa LOD1 và LOD2 vào chính lưới đó; Godot tự đổi mức theo cỡ trên màn hình.
+2. Gộp các phần lưới thành một `Body`, đưa LOD1 và LOD2 (tự giảm từ LOD0) vào chính lưới đó; Godot tự đổi mức theo cỡ trên màn hình.
 3. Giữ `StandardMaterial3D` trong cảnh cho hình tiến hóa đọc và ngả màu. Với tệp trong `raw/` và sáu mẫu đại diện, da gốc dùng `dragon_hand_painted.gdshader`, da đổi màu theo gen dùng `dragon_hand_genes.gdshader`. Cả hai dùng chung ánh sáng, độ nhám và bóng kẽ trong `Client/assets/shaders/dragon_paint.gdshaderinc`. Các hình tiến hóa vẫn dùng vật liệu riêng.
 4. Ghi vùng da, bụng, mắt và chỗ trên thân, để hoa văn gen vẽ được lên model mới.
 5. Gắn sáu điểm hiệu ứng: `Skeleton/sk_mouth` bám xương, nút con `sk_mouth/sk_mouth` ở đúng miệng.
@@ -142,6 +142,8 @@ godot --headless --path Client -s res://tools/build_models.gd -- --joints
 
 - **Có chân:** chân gập theo thú bốn chân, khuỷu và cổ chân sau hướng ra sau, gối hướng ra trước. Chim đi trên ngón nên chỗ gập ra sau là cổ chân.
 - **Không chân:** `tools/models/dragon_slither.gd` vẽ đường cong của cả thân rồi đặt từng đốt lên đó. Khi trườn, đốt sau đi đúng vệt của đốt trước. Khi thủ thì cuộn thân và gập cổ chữ S, khi mổ thì duỗi chữ S đó ra. Đi xa hơn năm mét thì bay lượn (`fly`).
+- **Dáng nghỉ:** đứng (`idle`), ngồi (`idle_sit`), nằm ườn (`idle_lazy`), nhấp nhổm (`idle_restless`). Tỷ lệ theo tính cách ở `TemperRules.STANCES`.
+- **Cánh:** `FOLDED` trong `dragon_clips.gd` ghi mức khép của từng clip. Góc khép tính từ các đỉnh bám `wing_*`, nên loài nào có một cánh chưa gắn xương thì cả hai cánh không khép.
 - **Thế thủ** (`guard`) là dáng nghỉ trong trận của cả sáu họ.
 
 Phần sống theo hoàn cảnh nằm ở `scripts/world/dragon_spirit.gd`: đầu nhìn theo vật đáng chú ý, đuôi và cánh đung đưa trễ theo thân, người nghiêng khi rẽ. Phần này chỉ chạy cho mười con gần máy quay nhất (năm con ở chất lượng vừa), và tắt khi chọn chất lượng thấp hoặc giảm chuyển động.

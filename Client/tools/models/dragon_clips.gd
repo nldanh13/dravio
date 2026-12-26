@@ -317,7 +317,7 @@ func _take(clip: String, t: float, part: float) -> void:
 			var late: float = _breath(part * 2.0 - 0.08)
 			var sway: float = sin(TAU * part)
 			_lift = Vector3(0.045 * sway, 0.022 * breath * heavy - 0.014 * absf(sway), 0.0)
-			_turn(_base(), 0, 3.4 * sin(TAU * part + 0.7), 3.0 * sway)
+			_turn(_base(), 0, 3.4 * sway, 3.0 * sway)
 			_neck(-3.4 * late, 0, -1.6 * sway)
 			# Ngoái trái lâu, liếc phải nhanh; chim thì giật cục. Đầu nghiêng như đang tò mò.
 			var quick: float = 0.12 if feathered else 0.38
@@ -326,7 +326,7 @@ func _take(clip: String, t: float, part: float) -> void:
 			if serpent:
 				_turn("spine_02", 2.0 * breath, 0, -1.6 * sway)
 			else:
-				_turn("chest", 4.6 * breath * heavy, -3.4 * sin(TAU * part + 0.7) + (7.0 * left - 5.0 * right) * heavy, -4.6 * sway)
+				_turn("chest", 4.6 * breath * heavy, -3.4 * sway + (7.0 * left - 5.0 * right) * heavy, -4.6 * sway)
 			_neck(-6.0 * right, (13.0 * left - 9.0 * right) * heavy)
 			_turn("head", 3.0 * late + 5.0 * left, (19.0 * left - 15.0 * right) * heavy, 6.0 * left - 10.0 * right + 0.6 * sway)
 			var flick: float = 5.0 if _rig == Specs.Rig.AQUATIC else 13.0 * heavy
