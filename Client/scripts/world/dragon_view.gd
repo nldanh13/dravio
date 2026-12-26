@@ -399,6 +399,22 @@ func look_towards(point: Vector3) -> void:
 	_face(point)
 
 
+## Đang thong thả trên đảo nên nhận lời chơi được, kể cả khi đang đi dạo.
+func is_playful() -> bool:
+	return not held and mood == MoodRules.Mood.FREE and roaming and _model.rest.begins_with("idle")
+
+
+## Người chơi đang chọn trò: đứng lại chờ chừng [param seconds] giây.
+func attend(seconds: float) -> void:
+	if not is_playful():
+		return
+	if _is_walking():
+		_halt()
+		_walk = null
+		_model.play(&"idle")
+	_rest.start(seconds)
+
+
 ## Bị chọc thì vồ lại một cái cho bõ ghét.
 func pay_back(friend: DragonView) -> void:
 	if is_idle() and friend.is_idle() and position.distance_to(friend.position) < POUNCE_FROM and _paths.clear_segment(position, friend.position):

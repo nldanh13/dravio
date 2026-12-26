@@ -38,6 +38,7 @@ var _shades: SoftShades = SoftShades.new(_dragons, _people)
 var _show_stamp: String = ""
 var _near: NearSounds
 var _pranks: DragonPranks
+var _menu: DragonMenu
 var _guest: StoryGuest = StoryGuest.new(_paths, _people)
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
@@ -190,6 +191,9 @@ func _ready() -> void:
 	add_child(_near)
 	_pranks = DragonPranks.new(_camera, _terrain, _paths, _dragons, _edge, _near)
 	_objects.add_child(_pranks)
+	_menu = DragonMenu.new(_camera, _pranks, _card)
+	_hud_host.add_child(_menu)
+	_hud_host.move_child(_menu, _card.get_index())
 	add_child(StillIsland.new(_camera, _objects, _dragons, _people))
 	Router.setup(_screens)
 	Router.register("build", _make_build_screen)
@@ -751,6 +755,7 @@ func _on_target(target: WorldTarget) -> void:
 	if _lit.has(target.id):
 		_send_to(_lit[target.id])
 		return
+	_menu.shut()
 	# Thu hoạch nhanh giữ nguyên thẻ và viền. Khi mở thẻ nhà khác, _show_building đổi viền.
 	if target.kind != WorldTarget.Kind.BUILDING:
 		_select("")
@@ -794,10 +799,13 @@ func _on_target(target: WorldTarget) -> void:
 			_card.show_dragon(target.id)
 			_track_card(target)
 			_dragons[target.id].notice_player()
+			if Session.state.account.tutorial_done:
+				_menu.open(_dragons[target.id])
 
 
 ## Thắp sáng nơi nhận được con rồng đang giao việc, hoặc trả đảo về như cũ.
 func _on_sending_changed() -> void:
+	_menu.shut()
 	_select("")
 	_refresh_buildings()
 	if _lit.is_empty():
@@ -1105,6 +1113,7 @@ func _on_card_closed() -> void:
 		_camera.moved.disconnect(_follow_card)
 		get_viewport().size_changed.disconnect(_follow_card)
 	_card_target = null
+	_menu.shut()
 	_select("")
 	if _painter != null:
 		_painter.queue_free()

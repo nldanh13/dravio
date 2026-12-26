@@ -18,6 +18,8 @@ const HELP_FROM: float = 9.0
 const PANIC: PackedFloat32Array = [2.4, 2.9, 3.3]
 ## Đòn phun chạm con kia lúc này của clip breathe.
 const CONTACT: float = 0.5
+## Lúc trổ tài thì quay lệch khỏi hướng nhìn người chơi chừng này độ.
+const ASIDE: float = 75.0
 const POUR: float = 0.55
 const FROZEN: float = 2.2
 
@@ -126,6 +128,69 @@ func provoke(joker: DragonView) -> void:
 		start(joker, victim)
 
 
+# ── Người chơi bảo chơi ─────────────────────────────────────────────────────
+
+## Các trò con rồng này nhận lời ngay lúc này. Ngủ hay làm việc thì vẫn vuốt ve được.
+func offers(view: DragonView) -> PackedStringArray:
+	var out: PackedStringArray = []
+	if view.held:
+		return out
+	out.append("stroke")
+	if Settings.reduced_motion or not view.is_playful():
+		return out
+	out.append("show_off")
+	if _play == null:
+		if _pick_victim(view, FROM) != null:
+			out.append("tease")
+		out.append("bathe")
+	return out
+
+
+func ask(view: DragonView, trick: String) -> void:
+	if not offers(view).has(trick):
+		return
+	match trick:
+		"stroke":
+			_stroke(view)
+		"show_off":
+			_show_off(view)
+		"tease":
+			var victim: DragonView = _pick_victim(view, FROM)
+			view.attend(DragonView.TURN_TIME)
+			# Không có lối tới gần bạn thì trổ tài tại chỗ.
+			if not _sneak(view, victim):
+				_show_off(view)
+		"bathe":
+			view.take()
+			_begin(null, view)
+			if not _run_to_sea(view, PANIC[view.age()] * 0.8, func() -> void: pass):
+				_stop()
+				_show_off(view)
+
+
+func _stroke(view: DragonView) -> void:
+	_sounds.play_prank("stroke", view)
+	if Settings.reduced_motion:
+		return
+	PrankFx.burst(self, PrankFx.Kind.HEART, view.position + Vector3.UP * view.model().height * 0.7, 1.0, 9, 0.7)
+	if view.is_playful():
+		view.gesture_at(deg_to_rad(DragonView.REST_YAW), &"happy" if _random.randf() < 0.6 else &"stretch")
+
+
+## Quay ngang màn hình, để thẻ nhanh không che, rồi phà một hơi theo hệ của mình.
+func _show_off(view: DragonView) -> void:
+	view.gesture_at(deg_to_rad(DragonView.REST_YAW + ASIDE), &"breathe")
+	var wait: Tween = view.create_tween()
+	wait.tween_interval(CONTACT)
+	wait.tween_callback(func() -> void:
+		if view.held or view.clips().current_animation != "breathe":
+			return
+		var from: Vector3 = mouth(view)
+		var kind: PrankFx.Kind = STREAMS.get(view.model().element(), PrankFx.Kind.WIND)
+		_sounds.play_prank("puff", view)
+		PrankFx.stream(self, kind, from, from + view.basis.z * 1.8 + Vector3.UP * 0.35, POUR))
+
+
 ## Lửa thích đốt rồng mộc; các hệ khác chọn con gần nhất khác hệ mình.
 func _pick_victim(joker: DragonView, reach: float) -> DragonView:
 	var best: DragonView = null
@@ -173,7 +238,8 @@ func start(joker: DragonView, victim: DragonView) -> void:
 	_begin(joker, victim)
 	joker.look_towards(victim.position)
 	var kind: String = joker.model().element()
-	var steps: Tween = _play.steps
+	var steps: Tween = _play.create_tween()
+	_play.steps = steps
 	steps.tween_interval(DragonView.TURN_TIME)
 	steps.tween_callback(joker.model().play.bind(&"breathe"))
 	steps.tween_interval(CONTACT - 0.1)
@@ -188,7 +254,6 @@ func _begin(joker: DragonView, victim: DragonView) -> void:
 	_play.victim = victim
 	_play.on_break = _stop
 	add_child(_play)
-	_play.steps = _play.create_tween()
 
 
 func _pour(from: DragonView, to: DragonView) -> void:
@@ -404,18 +469,24 @@ func _seek_water() -> void:
 			helper.look_towards(victim.position)
 			victim.dash(way, PANIC[victim.age()], _ask_for_water)
 			return
-	var dip: DragonDip = DragonDip.new(victim, _terrain, _paths, _edge)
-	dip.sounded.connect(_sounds.play_prank.bind(victim))
-	dip.landed.connect(provoke.bind(victim))
-	victim.add_child(dip)
+	if not _run_to_sea(victim, PANIC[victim.age()], provoke.bind(victim)):
+		# Bị quây kín giữa nhà cửa: lăn lộn tại chỗ cho tắt.
+		_put_out_here()
+
+
+## Chạy ra biển nhảy xuống. Trả về false khi không có đường ra.
+func _run_to_sea(view: DragonView, pace: float, landed: Callable) -> bool:
+	var dip: DragonDip = DragonDip.new(view, _terrain, _paths, _edge)
+	dip.sounded.connect(_sounds.play_prank.bind(view))
+	dip.landed.connect(landed)
+	view.add_child(dip)
 	var road: PackedVector3Array = dip.way_to_sea()
 	if road.is_empty():
-		# Bị quây kín giữa nhà cửa: lăn lộn tại chỗ cho tắt.
 		dip.name = "Unused"
 		dip.queue_free()
-		_put_out_here()
-		return
-	victim.dash(road, PANIC[victim.age()], _jump_in.bind(dip))
+		return false
+	view.dash(road, pace, _jump_in.bind(dip))
+	return true
 
 
 func _find_helper(victim: DragonView) -> DragonView:

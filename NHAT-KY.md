@@ -22,6 +22,12 @@
 - Trong trận, cả sáu họ đứng thế thủ thay cho dáng nghỉ trên đảo.
 - Chưa đo trên điện thoại thật. Cách dựng lại: [Nhập rồng 3D](Docs/NHAP-RONG-3D.md).
 
+## 26/12/2026 · Bấm vào rồng hiện nút gợi ý chơi cùng
+
+- Chạm một con rồng thì trên đầu nó hiện các nút: Vuốt ve, Trổ tài (phà hơi theo hệ), Trêu bạn (chọc con khác hệ ở gần) và Tắm biển (chạy ra biển bơi rồi vào rũ khô). Thẻ nhanh ở dưới giữ nguyên.
+- Chỉ hiện trò con rồng làm được ngay lúc đó. Rồng đang ngủ, đang làm việc hoặc khi bật Giảm chuyển động thì còn Vuốt ve. Con rồng đứng lại chờ trong lúc bạn chọn.
+- Chỉ để vui, không đổi chỉ số và không gửi gì lên máy chủ. Mã ở `Client/scripts/ui/dragon_menu.gd`, bài kiểm ở `test_dragon_menu.gd`.
+
 ## 26/12/2026 · Rồng chọc phá nhau
 
 - Lúc rảnh, một con rồng hiếu động lén tới gần con khác hệ rồi bày trò. Mỗi lúc chỉ một trò, cách nhau 22 đến 45 giây, và chỉ khi bạn đang nhìn thấy nó.
