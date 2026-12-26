@@ -3,7 +3,7 @@ extends SkeletonModifier3D
 ## Lớp chuyển động sống đặt chồng lên clip (AN03 §4): đầu dõi theo điều nó để ý, đuôi và cánh trễ nhịp theo thân,
 ## người nghiêng vào khúc cua. Tư thế của clip không bị sửa; tắt lớp này thì rồng diễn đúng như clip.
 
-## Nhiều nhất chừng này con gần camera nhất được tính, ở mức đồ họa vừa và cao.
+## Nhiều nhất chừng này con gần camera nhất được tính, ở mức đồ họa cao; mức vừa thì một nửa.
 const CROWD: int = 10
 ## Quá xa camera thì không ai nhận ra nữa.
 const FAR: float = 70.0
@@ -16,7 +16,7 @@ const DOWN: float = 18.0
 const NECK_SHARE: float = 0.4
 ## Clip nào còn chừa chỗ cho đầu nhìn quanh; không có trong bảng thì đầu theo hẳn clip.
 const ATTENTION: Dictionary[StringName, float] = {
-	&"idle": 1.0, &"idle_restless": 0.8, &"idle_lazy": 0.7, &"walk": 0.7, &"walk_young": 0.8, &"walk_tired": 0.3, &"work": 0.25, &"happy": 0.4,
+	&"idle": 1.0, &"idle_restless": 0.8, &"idle_lazy": 0.7, &"idle_sit": 0.9, &"walk": 0.7, &"walk_young": 0.8, &"walk_tired": 0.3, &"work": 0.25, &"happy": 0.4, &"guard": 0.4, &"fly": 0.5,
 }
 ## Clip mà đuôi, cánh đang buông hẳn.
 const LIMP: PackedStringArray = ["sleep", "sleep_left", "sleep_right", "defeat"]
@@ -32,10 +32,19 @@ var pep: float = 1.0
 var _model: Node3D
 var _player: AnimationPlayer
 var _wanted: bool = false
+## Quãng tới camera ở lần xét gần nhất; các con khác so với số này, khỏi đo lại cả đàn.
+var _near: float = INF
 var _neck: PackedInt32Array = []
 var _head: int
+## Eo và ngực, để cả lưng cong vào khúc cua.
+var _back: PackedInt32Array = []
+var _curve: float = 0.0
 var _tail: PackedInt32Array = []
 var _wings: PackedInt32Array = []
+var _tips: PackedInt32Array = []
+## Hai tai (vây má) và mào: trễ theo đầu, vểnh khi có gì đáng nhìn, thỉnh thoảng giật một cái.
+var _ears: PackedInt32Array = []
+var _crest: int = -1
 var _root: int
 var _base: int
 ## Điều đang để ý: một chỗ, hoặc một vật có thể đang đi.
@@ -59,6 +68,17 @@ var _sway: PackedVector2Array = []
 var _sway_speed: PackedVector2Array = []
 var _wing: float = 0.0
 var _wing_speed: float = 0.0
+## Chót cánh chạy theo gốc cánh.
+var _tip_lag: float = 0.0
+var _tip_speed: float = 0.0
+## Tai: (ngẩng, quay) và tốc độ.
+var _ear: Vector2
+var _ear_speed: Vector2
+var _perk: float = 0.0
+## Bên tai đang giật (0, 1), còn bao lâu, và bao lâu nữa mới giật.
+var _flick_side: int = 0
+var _flick: float = 0.0
+var _flick_next: float = 1.5
 
 
 func _init(model: Node3D, skeleton: Skeleton3D, player: AnimationPlayer) -> void:
@@ -72,9 +92,13 @@ func _init(model: Node3D, skeleton: Skeleton3D, player: AnimationPlayer) -> void
 	var coil: bool = _base < 0
 	if coil:
 		_base = skeleton.find_bone("spine_04")
-	for title: String in ["spine_02", "spine_01"] if coil else ["neck_01"]:
+	for title: String in ["spine_02", "spine_01"] if coil else ["neck_01", "neck_02"]:
 		_neck.append(skeleton.find_bone(title))
-	for i: int in range(9, 15) if coil else range(1, 5):
+	for title: String in [] if coil else ["waist", "chest"]:
+		var bone: int = skeleton.find_bone(title)
+		if bone >= 0:
+			_back.append(bone)
+	for i: int in range(9, 15) if coil else range(1, 7):
 		var bone: int = skeleton.find_bone(("spine_%02d" if coil else "tail_%02d") % i)
 		if bone >= 0:
 			_tail.append(bone)
@@ -82,6 +106,15 @@ func _init(model: Node3D, skeleton: Skeleton3D, player: AnimationPlayer) -> void
 		var bone: int = skeleton.find_bone(title)
 		if bone >= 0:
 			_wings.append(bone)
+	for title: String in ["wing_l_tip", "wing_r_tip"]:
+		var bone: int = skeleton.find_bone(title)
+		if bone >= 0:
+			_tips.append(bone)
+	for title: String in ["ear_left", "ear_right"]:
+		var bone: int = skeleton.find_bone(title)
+		if bone >= 0:
+			_ears.append(bone)
+	_crest = skeleton.find_bone("crest")
 	_sway.resize(_tail.size())
 	_sway_speed.resize(_tail.size())
 	_next = randf_range(0.5, 2.5)
@@ -127,19 +160,21 @@ func look_away() -> void:
 
 ## Chỉ những con gần camera nhất và đang trong khung hình mới tốn công tính.
 func _choose() -> void:
-	var on: bool = _wanted and is_inside_tree() and PaceKeeper.level(Settings.quality, PaceKeeper.memory()) != PaceKeeper.LOW
+	var level: String = PaceKeeper.level(Settings.quality, PaceKeeper.memory())
+	var on: bool = _wanted and is_inside_tree() and level != PaceKeeper.LOW
+	_near = _away(get_viewport().get_camera_3d()) if on else INF
 	if on:
-		var camera: Camera3D = get_viewport().get_camera_3d()
-		var away: float = _away(camera)
-		on = away < FAR
+		on = _near < FAR
 		if on:
 			var closer: int = 0
 			for other: DragonSpirit in _all:
-				if other != self and other._wanted and other.get_viewport() == get_viewport() and other._away(camera) < away:
+				if other != self and other._near < _near and other.get_viewport() == get_viewport():
 					closer += 1
-			on = closer < CROWD
+			on = closer < (CROWD if level == PaceKeeper.HIGH else CROWD / 2)
 	if on and not active:
 		_fresh = true
+	elif active and not on and _model is DragonModel:
+		(_model as DragonModel).gaze = Vector2.ZERO
 	active = on
 
 
@@ -162,6 +197,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	_feel(skeleton, step, delta)
 	_look(skeleton, step, ATTENTION.get(clip, 0.0) as float)
 	_drag(skeleton, step, 0.0 if LIMP.has(clip) else 1.0)
+	_listen(skeleton, step, ATTENTION.get(clip, 0.3) as float)
 
 
 ## Đo thân đang xoay, tăng tốc và nhún ra sao so với khung trước.
@@ -173,6 +209,7 @@ func _feel(skeleton: Skeleton3D, step: float, delta: float) -> void:
 		_seen = now
 		_speed = Vector3.ZERO
 		_spin = 0.0
+		_curve = 0.0
 		_lean = Vector2.ZERO
 		_lift = lift
 		return
@@ -192,6 +229,10 @@ func _feel(skeleton: Skeleton3D, step: float, delta: float) -> void:
 	var want: Vector2 = Vector2(clampf(_spin * (0.6 + minf(_speed.z, 2.0)) * 1.6, -6.0, 6.0), clampf(push.z / step * -0.7, -5.0, 5.0))
 	_lean = _lean.lerp(want, 1.0 - exp(-7.0 * step))
 	skeleton.set_bone_pose_rotation(_root, skeleton.get_bone_pose_rotation(_root) * _turn(_lean.y, 0.0, -_lean.x))
+	# Vai rẽ trước, hông theo sau: lưng cong vào phía đang quay.
+	_curve += (clampf(_spin * 6.0, -20.0, 20.0) - _curve) * (1.0 - exp(-9.0 * step))
+	for bone: int in _back:
+		skeleton.set_bone_pose_rotation(bone, _turn(0.0, _curve / _back.size(), 0.0) * skeleton.get_bone_pose_rotation(bone))
 	_pull(step, bounce, push.z / step)
 
 
@@ -208,17 +249,45 @@ func _pull(step: float, bounce: float, thrust: float) -> void:
 		var goal: float = clampf(bounce * -30.0 + absf(_spin) * 3.0, -16.0, 20.0)
 		_wing_speed += ((goal - _wing) * 196.0 - _wing_speed * 2.0 * 0.5 * 14.0) * step
 		_wing += _wing_speed * step
+		# Mềm hơn gốc cánh nên quá đà nhiều hơn.
+		_tip_speed += ((_wing * 1.5 - _tip_lag) * 100.0 - _tip_speed * 2.0 * 0.3 * 10.0) * step
+		_tip_lag += _tip_speed * step
+	# Đầu ngoái sang trái thì chót tai còn ở lại bên phải; thân rơi xuống thì tai hất lên.
+	var ear: Vector2 = Vector2(clampf(bounce * -34.0 - _gaze_speed.y * 0.09 - thrust * 1.2, -26.0, 26.0), clampf(_spin * -8.0 - _gaze_speed.x * 0.09, -24.0, 24.0))
+	_ear_speed += ((ear - _ear) * 324.0 - _ear_speed * 2.0 * 0.32 * 18.0) * step
+	_ear += _ear_speed * step
 
 
 func _drag(skeleton: Skeleton3D, _step: float, share: float) -> void:
 	if share <= 0.0:
 		return
-	var part: float = 1.6 / _tail.size()
+	var part: float = 2.0 / _tail.size()
 	for i: int in _tail.size():
 		var bone: int = _tail[i]
 		skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_pose_rotation(bone) * _turn(-_sway[i].y * part, _sway[i].x * part, 0.0))
 	for i: int in _wings.size():
 		skeleton.set_bone_pose_rotation(_wings[i], skeleton.get_bone_pose_rotation(_wings[i]) * _turn(0.0, 0.0, _wing if i == 0 else -_wing))
+	for i: int in _tips.size():
+		skeleton.set_bone_pose_rotation(_tips[i], skeleton.get_bone_pose_rotation(_tips[i]) * _turn(0.0, 0.0, _tip_lag if i == 0 else -_tip_lag))
+
+
+## Tai vểnh về phía đang nhìn, trễ theo đầu, và giật lẻ từng bên.
+func _listen(skeleton: Skeleton3D, step: float, attention: float) -> void:
+	var keen: float = attention if _until > 0.0 else 0.35 * attention * clampf(_aim.length() / 20.0, 0.0, 1.0)
+	_perk += (keen * 16.0 - _perk) * (1.0 - exp(-10.0 * step))
+	_flick_next -= step * pep
+	if _flick_next <= 0.0:
+		_flick = 1.0
+		_flick_side = randi() % 2
+		# Hay giật hai cái liền nhau.
+		_flick_next = 0.22 if randf() < 0.4 else randf_range(1.8, 6.0)
+	_flick = move_toward(_flick, 0.0, step * 6.0)
+	for i: int in _ears.size():
+		var side: float = 1.0 if i == 0 else -1.0
+		var lift: float = _perk - (28.0 * sin(PI * _flick) if i == _flick_side else 0.0)
+		skeleton.set_bone_pose_rotation(_ears[i], skeleton.get_bone_pose_rotation(_ears[i]) * _turn(_ear.x - lift, _ear.y + side * lift * 0.7, side * lift * 0.5))
+	if _crest >= 0:
+		skeleton.set_bone_pose_rotation(_crest, skeleton.get_bone_pose_rotation(_crest) * _turn(_ear.x - _perk, _ear.y, 0.0))
 
 
 ## Mắt chọn chỗ mới thì đầu bật nhanh tới đó rồi đứng lại nhìn, không trôi đều đều.
@@ -245,9 +314,9 @@ func _look(skeleton: Skeleton3D, step: float, attention: float) -> void:
 	const QUICK: float = 11.0
 	_gaze_speed += ((goal - _gaze) * QUICK * QUICK - _gaze_speed * 2.0 * 0.82 * QUICK) * step
 	_gaze += _gaze_speed * step
-	if _model.has_method(&"set_gaze"):
-		# Mắt tới trước đầu.
-		_model.call(&"set_gaze", Vector2(-(goal.x - _gaze.x) / 18.0, (goal.y - _gaze.y) / 14.0).limit_length(1.0))
+	if _model is DragonModel:
+		# Mắt tới trước đầu, rồi về giữa khi đầu theo kịp. Bên trái của rồng là bên phải của người nhìn.
+		(_model as DragonModel).gaze = Vector2((goal.x - _gaze.x) / 18.0, (goal.y - _gaze.y) / 14.0).limit_length(1.0)
 	for bone: int in _neck:
 		var part: float = NECK_SHARE / _neck.size()
 		skeleton.set_bone_pose_rotation(bone, _turn(_gaze.y * part, _gaze.x * part, 0.0) * skeleton.get_bone_pose_rotation(bone))
