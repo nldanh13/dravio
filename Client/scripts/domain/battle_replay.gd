@@ -3,6 +3,8 @@ extends RefCounted
 ## Đọc nhật ký trận theo nhịp 10 bước mỗi giây: máu, ai đã gục, lượt ra đòn, số nổi, đóng góp. Không tính lại trận.
 
 const TICKS_PER_SECOND: int = 10
+## Cỡ một ô sân, mét. Mỗi đơn vị đứng đúng giữa một ô.
+const CELL: Vector2 = Vector2(1.5, 1.3)
 const DODGE: String = "SKL_036"
 const REFLECT: String = "SKL_005"
 
@@ -136,22 +138,23 @@ func slot_of(unit: int) -> int:
 	return portrait.slot if portrait != null else unit
 
 
-## Chỗ đứng trên sân 12 × 8, gốc ở giữa sân. Đội mình bên trái.
+## Chỗ đứng trên sân, gốc ở giữa ô chính giữa. Đội mình bên trái.
 func place(unit: int) -> Vector2:
 	var enemy: bool = unit >= team_size
 	var count: int = foe_count() if enemy else team_size
 	var slot: int = slot_of(unit)
-	var x: float = 3.85 if slot < 3 else 1.75
-	var y: float = 5.3 - (slot - 3) * 2.6
+	# Cột và hàng tính từ ô giữa sân.
+	var column: int = 2 if slot < 3 else 3
+	var row: int = 1 - (slot - 3) * 2
 	if count == 1:
-		y = 4.0
+		row = 0
 	elif count == 2 and slot < 2:
-		y = 5.45 - slot * 2.9
+		row = 1 - slot * 2
 	elif slot < 3:
-		y = 6.6 - slot * 2.6
+		row = 2 - slot * 2
 		# Hàng trước xếp hình mũi nhọn để ba đơn vị không che nhau.
-		x += 0.7 if slot == 1 else 0.0
-	return Vector2((12.0 - x if enemy else x) - 6.0, y - 4.0)
+		column -= 1 if slot == 1 else 0
+	return Vector2(column if enemy else -column, row) * CELL
 
 
 ## Tổng gây, nhận và hồi của từng rồng, cộng từ nhật ký.

@@ -635,6 +635,9 @@ func test_decorations() -> void:
 	for kind: Catalog.DecorKind in all:
 		var bounds: AABB = DecorModel.mesh(kind.id).get_aabb()
 		check(maxf(bounds.size.x, bounds.size.z) <= kind.size + 0.1 and bounds.position.y > -0.2, kind.id + " stays on its cells")
+		var node: MeshInstance3D = DecorModel.instance(kind.id)
+		check(node.material_override != null or node.mesh.surface_get_material(0) != null, kind.id + " has its colours")
+		node.free()
 
 
 func test_roads() -> void:

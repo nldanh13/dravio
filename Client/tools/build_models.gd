@@ -9,8 +9,9 @@ const ENEMIES: String = "res://assets/models/enemies/"
 ## Model của họa sĩ, nhập bằng tools/import_dragon.gd; không ghi đè.
 const ART: String = "res://art/dragons/"
 const RAW: String = "res://assets/models/raw/"
-## Công trình của họa sĩ, nhập bằng tools/import_buildings.gd.
+## Công trình và kẻ địch của họa sĩ, nhập bằng tools/import_buildings.gd.
 const HOUSES: String = "res://art/buildings/"
+const FOES: String = "res://art/enemies/"
 
 const Builder := preload("models/model_builder.gd")
 const BuildingSculptor := preload("models/building_sculptor.gd")
@@ -66,7 +67,12 @@ func _initialize() -> void:
 			_species.append(id)
 	var table: String = ProjectSettings.globalize_path("res://").path_join("../GameData/GCD-1.0/enemies.json")
 	for row: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string(table)) as Dictionary)["data"]:
-		if wanted.is_empty() or wanted.has(str(row["id"])):
+		var id: String = row["id"]
+		if not wanted.is_empty() and not wanted.has(id):
+			continue
+		if FileAccess.file_exists(FOES + id + ".glb"):
+			print("%s giữ nguyên: đang dùng model của họa sĩ trong %s" % [id, FOES])
+		else:
 			_enemies.append(row)
 	_houses.resize(_buildings.size())
 	_dragons.resize(_species.size())
