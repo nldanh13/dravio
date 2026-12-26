@@ -13,6 +13,8 @@ const FILL: float = 0.92
 const TURN_SECONDS: float = 0.12
 const FLASH_SECONDS: float = 0.16
 const AFTERGLOW_SECONDS: float = 0.9
+## Khựng của người trúng kỹ năng (GAME_FEEL_SPECS §2).
+const HIT_STOP: float = 0.04
 ## Không lóe sáng quá ba lần mỗi giây (D21-Detail §8).
 const FLASH_GAP_MS: int = 350
 
@@ -173,8 +175,9 @@ func muzzle() -> Vector3:
 
 
 ## Lao tới trước [param reach] mét, chạm sau [param seconds] giây rồi về chỗ. [param hold] là khoảng khựng lúc chạm.
+## [param sustain] là thời gian giữ nguyên thế vươn tới sau khi chạm, dùng cho hơi thở: luồng còn phun thì đầu còn hướng về địch.
 ## Thân thu lại khi lấy đà, vươn dài khi lao. Đòn mới nối tiếp từ dáng đang có, không giật về chỗ cũ.
-func strike(seconds: float, reach: float, hold: float = 0.0) -> void:
+func strike(seconds: float, reach: float, hold: float = 0.0, sustain: float = 0.0) -> void:
 	if not _can_move():
 		return
 	_striking = true
@@ -186,6 +189,11 @@ func strike(seconds: float, reach: float, hold: float = 0.0) -> void:
 		_motion.parallel().tween_method(_hop, 0.0, 1.0, seconds * 0.55)
 	if hold > 0.0:
 		_motion.tween_interval(hold)
+	if sustain > 0.0:
+		# Phản lực của luồng phun: thân rung và bị đẩy lùi dần.
+		_motion.tween_callback(_slow.bind(0.06))
+		_motion.tween_method(func(t: float) -> void: _rig.position = Vector3(sin(t * 61.0) * 0.012, 0, reach * (1.0 - 0.35 * t) + sin(t * 47.0) * 0.02), 0.0, 1.0, sustain)
+		_motion.tween_callback(_slow.bind(1.0))
 	_ease(Vector3(0, 0, reach * 0.92), Vector3(1.05, 0.95, 0.96), seconds * 0.15, Tween.EASE_OUT, Tween.TRANS_QUAD)
 	_ease(Vector3.ZERO, Vector3.ONE, seconds * 0.85, Tween.EASE_IN_OUT, Tween.TRANS_SINE)
 	_motion.tween_callback(func() -> void: _striking = false)
@@ -206,7 +214,8 @@ func _model() -> Node3D:
 
 
 ## [param blow] là nguyên tố của đòn vừa trúng; [param soaked] thì ánh của nó còn vương trên thân một lúc.
-func flinch(seconds: float, strength: float = 1.0, blow: FxLibrary.Style = null, soaked: bool = false) -> void:
+## [param press] là thời gian còn bị luồng phun ép: lùi dần và run, hết luồng mới gượng về chỗ.
+func flinch(seconds: float, strength: float = 1.0, blow: FxLibrary.Style = null, soaked: bool = false, press: float = 0.0) -> void:
 	if blow != null:
 		flash(blow.core, blow.color if soaked else Color.TRANSPARENT)
 	else:
@@ -218,8 +227,20 @@ func flinch(seconds: float, strength: float = 1.0, blow: FxLibrary.Style = null,
 		return
 	_play(&"hit", 0.3 / seconds)
 	_motion = create_tween()
-	_ease(Vector3(0, 0, -0.3 * strength), Vector3(1.05, 0.94, 0.95), seconds * 0.3, Tween.EASE_OUT, Tween.TRANS_CUBIC)
-	_ease(Vector3.ZERO, Vector3.ONE, seconds * 0.9, Tween.EASE_OUT, Tween.TRANS_BACK)
+	var back: float = -(0.34 if soaked else 0.3) * strength
+	# Bật ra thật nhanh, khựng một nhịp, rồi về chậm: lúc về mới là lúc thấy đau.
+	_ease(Vector3(0, 0, back), Vector3(1.08, 0.9, 0.92), minf(0.07, seconds * 0.3), Tween.EASE_OUT, Tween.TRANS_CUBIC)
+	if soaked:
+		_motion.tween_callback(_slow.bind(0.05))
+		_motion.tween_method(func(t: float) -> void: _rig.position = Vector3(sin(t * 70.0) * 0.05 * (1.0 - 0.5 * t), 0, back * (1.0 + 0.5 * t)), 0.0, 1.0, maxf(press, HIT_STOP))
+		_motion.tween_callback(_slow.bind(1.0))
+	_ease(Vector3.ZERO, Vector3.ONE, seconds * 1.1, Tween.EASE_IN_OUT, Tween.TRANS_SINE)
+
+
+## Ghìm clip đang diễn còn [param rate] tốc độ; 1 là chạy lại như thường.
+func _slow(rate: float) -> void:
+	if _dragon != null and _dragon.clips().is_playing():
+		_dragon.clips().speed_scale = rate
 
 
 ## Né sang bên.
@@ -341,6 +362,7 @@ func _can_move() -> bool:
 ## Ngắt chuyển động đang chạy mà giữ nguyên chỗ đang đứng, kể cả độ cao khi đang nhảy.
 func _stop() -> void:
 	_motion.kill()
+	_slow(1.0)
 	_striking = false
 	_rig.position.y += _model().position.y
 	_model().position.y = 0.0

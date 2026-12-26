@@ -12,13 +12,12 @@ const GRAIN: Texture2D = preload("res://assets/models/fire_noise.tres")
 ## Đạn bay: bề dài so với bán kính đầu đạn.
 const COMET_LONG: float = 3.0
 ## Hình đứng vẽ trên tấm vuông, các hình đứng khác hẹp hơn một chút.
-const SQUARE: PackedStringArray = ["blast", "shard"]
+const SQUARE: PackedStringArray = ["shard"]
 ## Ảnh khói lửa nhiều khung của từng hình, nướng bằng tools/art/bake_fx.py.
 const BOOKS: Dictionary[String, Texture2D] = {
 	"blast": preload("res://assets/fx/burst.png"),
-	"bloom": preload("res://assets/fx/bloom.png"),
 	"breath": preload("res://assets/fx/jet.png"),
-	"comet": preload("res://assets/fx/trail.png"),
+	"comet": preload("res://assets/fx/jet.png"),
 	"shard": preload("res://assets/fx/crystal.png"),
 	"rocks": preload("res://assets/fx/crag.png"),
 }
@@ -87,16 +86,19 @@ func place(figure: String, foot: Vector3, middle: Vector3, size: float, kind: Fx
 		"standing":
 			# Tấm đứng quay về camera, mép dưới chạm đất, đủ gần camera để nằm trước cả đầu đơn vị.
 			var front: float = 0.7 + (middle.y - foot.y) * 1.5
-			if figure == "blast" and kind.signature != "blast":
-				# Khói bung sau lưng, nhường mặt trước cho hình của nguyên tố.
-				front = 0.0
-				size *= 0.85
 			var broad: float = size if figure in SQUARE else size * 0.85
 			at = Transform3D(facing * Basis.from_scale(Vector3(broad, size, 1)), _toward_eye(foot, front) + facing.y * size * 0.94)
 		_:
 			var tilt: Basis = facing * Basis(Vector3.BACK, _random.randf_range(-0.4, 0.4)) if figure != "shield" else facing
 			at = Transform3D(tilt * Basis.from_scale(Vector3(size, size, 1)), _near(middle))
 	_play(figure, at, kind, seconds, delay)
+
+
+## Cú nổ ngả theo hướng đòn đánh. Tâm nổ trong ảnh nằm ở (36%, 62%), nên tấm phải dời đi cho tâm trùng [param at].
+func blast(at: Vector3, way: Vector3, size: float, kind: FxLibrary.Style, seconds: float, delay: float) -> void:
+	var side: float = -1.0 if way.x < 0.0 else 1.0
+	var middle: Vector3 = _near(at) + facing.x * side * size * 0.28 + facing.y * size * 0.24
+	_play("blast", Transform3D(facing * Basis.from_scale(Vector3(size * side, size, 1)), middle), kind, seconds, delay)
 
 
 ## Luồng quạt trên đất, từ [param from] tới quá [param to].
@@ -114,11 +116,12 @@ func beam(from: Vector3, to: Vector3, kind: FxLibrary.Style, seconds: float, del
 	_play("beam", _between(from, to, 0.45), kind, seconds, delay)
 
 
-## Hơi thở hoặc tiếng gầm loe từ miệng. [param mouth] trả về chỗ miệng ở từng khung, vì đầu còn vươn ra và rụt lại.
-func breathe(figure: String, mouth: Callable, to: Vector3, half: float, kind: FxLibrary.Style, seconds: float, delay: float) -> void:
+## Hơi thở hoặc tiếng gầm loe từ miệng. [param mouth] và [param to] trả về hai đầu luồng ở từng khung, vì đầu rồng còn vươn ra và mục tiêu còn bị đẩy lùi.
+func breathe(figure: String, mouth: Callable, to: Callable, half: float, kind: FxLibrary.Style, seconds: float, delay: float) -> void:
 	var stand: Callable = func() -> Transform3D:
 		var from: Vector3 = mouth.call()
-		return _between(from, to, half)
+		var end: Vector3 = to.call()
+		return _between(from, end, half)
 	_hold(_play(figure, stand.call(), kind, seconds, delay), stand, seconds, delay)
 
 

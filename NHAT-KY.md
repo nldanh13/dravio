@@ -15,10 +15,11 @@
 
 ## 26/12/2026 · Hiệu ứng trận có khối, có ánh sáng
 
-- Cú nổ, luồng lửa, vòng bụi, cụm băng và mỏm đá giờ là khối cuộn có mặt sáng mặt tối: lóe trắng, ngả màu nguyên tố, rồi nguội thành khói tan từng mảng. Trước đây là hình phẳng một màu.
-- Lúc ra chiêu, sân tối nhẹ và ánh màu nguyên tố hắt xuống đất quanh miệng rồng và quanh mục tiêu, nên lửa và sét nổi rõ trên cát sáng.
-- Chín nguyên tố khác nhau cả ở khói: lửa và đất đặc, băng và bóng tối dày, nước và gió là luồng sợi, ánh sáng là cột rọi. Lửa, sét, ánh sáng, bóng tối văng tia kéo vệt. Lốc xoáy có mặt trước và mặt sau.
-- Khói lửa được vẽ sẵn bằng `tools/art/bake_fx.py` nên lúc chơi chỉ là hiện ảnh. Đánh thường không làm tối sân. Tắt hết khi bật Giảm chuyển động.
+- Hơi thở và cú nổ lấy hình từ mô phỏng lửa ba chiều: luồng phun ra khỏi miệng, đập vào từng mục tiêu rồi cuộn quanh nó, nguội dần và rách ra thành khói.
+- Rồng giữ nguyên thế phun tới khi hết luồng. Địch bị ép lùi và run trong lửa, hết luồng mới gượng về chỗ. Trước đây rồng rụt đầu về khi lửa còn đang phun.
+- Mỗi chiêu bớt lớp phụ và tan nhanh gấp đôi. Cú nổ ngả theo hướng đòn đánh.
+- Lúc ra chiêu sân tối nhẹ, ánh màu nguyên tố hắt xuống đất. Đánh thường không làm tối sân. Tắt hết khi bật Giảm chuyển động.
+- Hình được vẽ sẵn bằng `tools/art/bake_fx.py` nên lúc chơi chỉ là hiện ảnh.
 
 ## 26/12/2026 · Hơi thở của rồng
 

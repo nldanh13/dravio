@@ -32,7 +32,15 @@ Test `test_fx.gd` báo ngay nếu gõ sai tên hình, công thức hoặc khóa.
 
 ## Khói lửa nướng sẵn
 
-`blast` (cú nổ), `bloom` (vòng khói sát đất), `breath`, `comet`, `shard`, `rocks` lấy hình từ ảnh nhiều khung trong `assets/fx`, do `tools/art/bake_fx.py` vẽ ra. Ảnh chỉ chứa độ đục, nhiệt và ánh sáng hắt; màu do shader nhuộm nên chín nguyên tố dùng chung một ảnh. Muốn đổi dáng khói thì sửa hàm cùng tên trong tệp đó rồi chạy lại. Hình mới dùng ảnh phải khai trong `FxPool.BOOKS`.
+`breath`, `blast`, `comet` lấy hình từ mô phỏng lửa ba chiều, `shard`, `rocks` từ khối dựng sẵn, đều là ảnh nhiều khung trong `assets/fx` do `tools/art/bake_fx.py` vẽ ra. Ảnh chỉ chứa độ đục, nhiệt và ánh sáng; màu do shader nhuộm nên chín nguyên tố dùng chung. Hình mới dùng ảnh phải khai trong `FxPool.BOOKS`.
+
+Trong ảnh luồng phun, lửa đập vào một vật cản ở 72% bề ngang (`FxDirector.JET_CONTACT`). Sân đặt mỗi mục tiêu một luồng sao cho thân nó nằm đúng chỗ vật cản, nên lửa cuộn quanh người thật.
+
+## Giữ cho chiêu liền mạch
+
+- Một lớp chính, các lớp khác phải nhường. Lửa đã cuộn quanh người thì không thêm cú nổ hay chớp sao.
+- Hết sáng trong một phần tư đầu, sau đó chỉ rách ra và tan. Thấy dài là đã quá dài.
+- Người đánh giữ thế tới khi luồng ngừng (`BattleArena.STREAM`), người trúng bị ép suốt lúc đó rồi mới về chỗ chậm.
 
 `fx_dusk.gd` làm nền sân tối nhẹ lúc ra chiêu và hắt ánh màu nguyên tố xuống đất, gộp trong một lượt vẽ.
 

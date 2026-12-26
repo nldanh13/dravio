@@ -52,6 +52,9 @@ class Recipe extends RefCounted:
 	var charge: Array[Layer] = []
 	var hit: Array[Layer] = []
 
+	func has(draw: String) -> bool:
+		return (charge + hit).any(func(layer: Layer) -> bool: return layer.draw == draw)
+
 static var _instance: FxLibrary
 
 ## Tên hình → cách đặt: ground, standing, floating, line.
@@ -94,6 +97,15 @@ func _init() -> void:
 		recipe.charge = _layers(plans[id]["charge"])
 		recipe.hit = _layers(plans[id]["hit"])
 		recipes[id] = recipe
+
+
+## Chiêu phun từ miệng: người đánh giữ thế và người trúng bị ép suốt lúc luồng còn phun.
+func is_breath(skill_id: String) -> bool:
+	var skill: PveCatalog.Skill = PveCatalog.p1().skill(skill_id)
+	if skill == null:
+		return false
+	var plan: Recipe = recipes.get(_by_skill.get(skill_id, skill.shape))
+	return plan != null and plan.has("breath")
 
 
 func style(id: String) -> Style:

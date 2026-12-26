@@ -23,14 +23,16 @@ void fragment() {
 	float mist = smoothstep(0.0, 0.5, 1.0 - abs(p.y + (torn - 0.5) * 0.5 * back) / max(wide, 0.02)) * step(p.x, 0.0) * smoothstep(1.0, 0.3, back) * smoothstep(0.2, 0.6, torn + 0.3 * (1.0 - back));
 	float body = 0.0;
 	float hot = 0.0;
-	// Luồng cuộn kéo sau đầu đạn, 16 khung lặp vòng. Ảnh rộng gấp đôi cao, đầu luồng ở 82% bề ngang.
-	vec4 wake = book_at(vec2(0.82 + p.x * 0.125, 0.5 - p.y * 0.25), vec2(4.0), mod(t * 22.0 + seed * 16.0, 15.0));
-	wake.r = smoothstep(0.1, 0.55, wake.r) * smoothstep(1.0, 0.55, back);
+	// Đuôi lửa: chính là luồng phun quay ngược, gốc luồng nằm ở đầu đạn.
+	vec4 wake = book_at(vec2((0.35 - p.x) * 0.13, 0.52 + p.y * 0.2), vec2(4.0, 8.0), 9.0 + t * 9.0);
+	wake.r = smoothstep(0.05, 0.5, wake.r) * smoothstep(1.0, 0.6, back) * smoothstep(0.35, 0.0, p.x);
 	mist = max(mist * 0.4, wake.r * smoothstep(-0.1, -0.5, p.x));
 	if (form == 0) {
 		// Cầu lửa, lưỡi lửa liếm ngược về sau.
-		body = wake.r;
-		hot = max(wake.g * wake.r, smoothstep(0.5, 0.1, r));
+		float lick = texture(grain, vec2(atan(p.y, p.x) * 0.32 + seed, r * 0.35 - t * 1.6)).r;
+		float ball = smoothstep(0.62, 0.22, r + (lick - 0.45) * 0.75);
+		body = max(wake.r, ball);
+		hot = max(wake.g * wake.r, ball * 0.95);
 	} else if (form == 1) {
 		// Chiếc lá xoay, hai lá nhỏ bay theo.
 		for (int i = 0; i < 3; i++) {

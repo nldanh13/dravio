@@ -5,6 +5,9 @@ extends RefCounted
 ## Từ chừng này lượt cùng nhịp trở lên thì bỏ lớp phụ để còn đọc được trận.
 const CROWD: int = 4
 const SLOW_FPS: float = 30.0
+## Trong ảnh luồng phun, thân mục tiêu nằm ở phần này của bề ngang.
+const JET_CONTACT: float = 0.72
+const STREAMS: int = 4
 
 ## Máy thử chụp ảnh chậm vẫn cần đủ lớp.
 var always_full: bool = false
@@ -42,9 +45,11 @@ func hit(move: BattleReplay.Move, beat: float, crowd: int) -> void:
 
 ## Trúng thường: lóe sao và văng hạt, dùng cho mọi đòn mất máu.
 ## [param from] là chỗ người đánh, để hạt văng xuôi theo đòn.
-func impact(unit: BattleActor, element: String, strength: float, seconds: float, from: Vector3) -> void:
+## Kỹ năng đã có cú nổ hoặc luồng phun riêng nên [param plain] = false thì thôi lóe sao.
+func impact(unit: BattleActor, element: String, strength: float, seconds: float, from: Vector3, plain: bool = true) -> void:
 	var kind: FxLibrary.Style = FxLibrary.main().style(element)
-	_pool.place("star", unit.ground(), unit.center(), strength, kind, maxf(0.2, seconds * 0.7))
+	if plain:
+		_pool.place("star", unit.ground(), unit.center(), strength, kind, maxf(0.16, seconds * 0.5))
 	if kind.heat >= FxLibrary.HOT:
 		_pool.sparks(unit.center(), (unit.position - from).normalized(), kind, minf(strength, 1.2), maxf(0.35, seconds * 1.3))
 	_pool.splash(unit.center(), (unit.position - from).normalized(), kind, strength, maxf(0.28, seconds * 1.2))
@@ -118,11 +123,17 @@ func _layer(move: BattleReplay.Move, layer: FxLibrary.Layer, kind: FxLibrary.Sty
 		var unit: BattleActor = _actors[units[i]]
 		var late: float = delay + layer.stagger * unit_seconds * i
 		if layer.draw == "signature":
+			# Lửa đã nổ hoặc đang cuộn quanh người thì không nổ thêm lần nữa.
+			if kind.signature == "blast" and (_recipe(move).has("blast") or _recipe(move).has("breath")):
+				continue
 			if _dressed.has(units[i]):
 				continue
 			_dressed[units[i]] = true
 			_after(late + seconds * 0.7, func() -> void: _dressed.erase(units[i]))
-		if layer.draw == "beam":
+		if layer.draw == "blast" or (layer.draw == "signature" and kind.signature == "blast"):
+			var way: Vector3 = unit.position - from.position
+			_pool.blast(unit.center(), way, size * clampf(unit.height / 1.6, 0.85, 1.4), kind, seconds, late)
+		elif layer.draw == "beam":
 			_pool.beam(from.center(), unit.center(), kind, seconds, late)
 		else:
 			# Hình trên người to theo đơn vị, trừ những vòng đã đo tới mục tiêu xa nhất.
@@ -130,9 +141,22 @@ func _layer(move: BattleReplay.Move, layer: FxLibrary.Layer, kind: FxLibrary.Sty
 			_draw(layer, kind, unit.ground(), unit.center(), size * fit, seconds, late)
 
 
-## Luồng từ miệng hướng vào giữa nhóm trúng đòn, vừa đủ rộng để phủ con ngoài cùng rồi tan ngay sau lưng chúng.
+## Hơi thở là một luồng riêng cho từng mục tiêu, cùng gốc ở miệng, nên lửa cuộn quanh đúng thân từng con.
+## Tiếng gầm là một luồng rộng hướng vào giữa cả nhóm.
 func _breathe(move: BattleReplay.Move, figure: String, kind: FxLibrary.Style, seconds: float, delay: float) -> void:
-	var mouth: Vector3 = _actors[move.actor].muzzle()
+	var from: BattleActor = _actors[move.actor]
+	if figure == "breath":
+		for target: int in move.targets.slice(0, STREAMS):
+			var unit: BattleActor = _actors[target]
+			var end: Callable = func() -> Vector3: return from.muzzle().lerp(unit.center(), 1.0 / JET_CONTACT)
+			var long: float = from.muzzle().distance_to(unit.center()) / JET_CONTACT
+			_pool.breathe(figure, from.muzzle, end, clampf(long * 0.25, 1.0, 1.9), kind, seconds, delay)
+		if move.targets.size() == 2 and _actors[move.targets[0]].position.distance_to(_actors[move.targets[1]].position) > 3.0:
+			# Hai mục tiêu xa nhau: thêm một luồng ở giữa cho thành hình quạt, không thành chữ V.
+			var gap: Callable = func() -> Vector3: return from.muzzle().lerp((_actors[move.targets[0]].center() + _actors[move.targets[1]].center()) / 2.0, 1.15)
+			_pool.breathe(figure, from.muzzle, gap, 1.5, kind, seconds, delay)
+		return
+	var mouth: Vector3 = from.muzzle()
 	var middle: Vector3 = Vector3.ZERO
 	for target: int in move.targets:
 		middle += _actors[target].center() / move.targets.size()
@@ -141,7 +165,7 @@ func _breathe(move: BattleReplay.Move, figure: String, kind: FxLibrary.Style, se
 	for target: int in move.targets:
 		var aside: Vector3 = _actors[target].center() - mouth
 		half = maxf(half, (aside - way * aside.dot(way)).length())
-	_pool.breathe(figure, _actors[move.actor].muzzle, middle + way * 1.3, clampf(half * 0.8 + 1.0, 1.0, 2.4), kind, seconds, delay)
+	_pool.breathe(figure, from.muzzle, func() -> Vector3: return middle + way * 1.3, clampf(half * 0.8 + 1.0, 1.0, 2.4), kind, seconds, delay)
 
 
 func _draw(layer: FxLibrary.Layer, kind: FxLibrary.Style, foot: Vector3, middle: Vector3, size: float, seconds: float, delay: float) -> void:
@@ -152,8 +176,10 @@ func _draw(layer: FxLibrary.Layer, kind: FxLibrary.Style, foot: Vector3, middle:
 			_after(delay, func() -> void: _pool.dust(foot, size, kind, seconds))
 		"rise":
 			_after(delay, func() -> void: _pool.rise(foot.lerp(middle, 0.7), kind, seconds))
-		"signature":
+		"signature" when kind.signature != "blast":
 			_pool.place(kind.signature, foot, middle, size, kind, seconds, delay)
+		"blast", "signature":
+			_pool.blast(middle, Vector3.RIGHT, size, kind, seconds, delay)
 		"mark":
 			_pool.place(kind.mark, foot, middle, size, kind, seconds, delay)
 		_:

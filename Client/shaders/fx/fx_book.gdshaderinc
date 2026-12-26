@@ -1,4 +1,4 @@
-// Khói lửa nướng sẵn (tools/art/bake_fx.py): ảnh nhiều khung, R là độ đục, G là nhiệt, B là ánh sáng hắt.
+// Khói lửa nướng sẵn (tools/art/bake_fx.py): ảnh nhiều khung, R là độ đục, G là nhiệt, B là ánh sáng từ trên.
 uniform sampler2D book : filter_linear, repeat_disable;
 uniform vec4 smoke : source_color = vec4(0.5, 0.5, 0.5, 1.0);
 // Phần tự sáng: lửa và sét cháy trắng, hơi nước và bụi chỉ sáng nhẹ.
@@ -12,20 +12,22 @@ vec4 leaf_of(vec2 uv, vec2 grid, float page) {
 	return textureLod(book, at / grid, 0.0);
 }
 
-// Khung thứ [frame]. Không trộn hai khung: khói có mép rõ, trộn sẽ thành bóng ma.
+// Khung thứ [frame], lẻ thì trộn với khung kế cho chuyển động liền.
 vec4 book_at(vec2 uv, vec2 grid, float frame) {
-	return leaf_of(uv, grid, floor(clamp(frame, 0.0, grid.x * grid.y - 1.0)));
+	float last = grid.x * grid.y - 1.0;
+	frame = clamp(frame, 0.0, last);
+	float page = floor(frame);
+	return mix(leaf_of(uv, grid, page), leaf_of(uv, grid, min(page + 1.0, last)), frame - page);
 }
 
-// Từ khói tối, qua màu nguyên tố, tới lõi sáng.
+// Màu theo nhiệt: khói, màu nguyên tố sẫm, màu chính, rồi lõi sáng. Chỉ chỗ nóng nhất mới trắng.
 vec3 burn(float hot, float light) {
-	// Hai bậc sáng tối rõ như tranh vẽ, giữa hai bậc chuyển mềm.
-	float lit = mix(light, smoothstep(0.5, 0.78, light), 0.6);
-	vec3 paint = mix(smoke.rgb * mix(color.rgb, vec3(1.0), 0.35) * 0.8, smoke.rgb * 1.12, lit);
-	float glow = hot * mix(0.45, 0.94, heat);
-	// Thứ nguội (băng, đất, nước) thì khối nổi nhờ mặt hứng sáng, không nhờ tự sáng.
-	vec3 bright = mix(mix(color.rgb * 0.72, mix(smoke.rgb, core.rgb, 0.5), lit * 0.85), color.rgb * (0.78 + 0.45 * lit), smoothstep(0.4, 0.9, heat));
-	paint = mix(paint, bright, smoothstep(0.08, 0.4, glow));
-	paint = mix(paint, core.rgb, smoothstep(0.45, 0.86, glow) * mix(0.8, 1.0, lit));
-	return mix(paint, vec3(1.0), smoothstep(0.88, 1.0, glow) * 0.8);
+	float glow = hot * mix(0.8, 1.0, heat);
+	vec3 paint = mix(smoke.rgb * mix(0.55, 1.1, light), color.rgb * 0.5, smoothstep(0.02, 0.12, glow));
+	paint = mix(paint, color.rgb, smoothstep(0.1, 0.26, glow));
+	paint = mix(paint, mix(color.rgb, core.rgb, 0.45), smoothstep(0.24, 0.42, glow));
+	paint = mix(paint, core.rgb, smoothstep(0.42, 0.7, glow));
+	// Mặt khuất dưới tối hơn, cho luồng có khối.
+	paint *= mix(mix(0.62, 1.08, light), 1.0, smoothstep(0.3, 0.6, glow));
+	return mix(paint, vec3(1.0), smoothstep(0.7, 0.95, glow) * 0.8);
 }
