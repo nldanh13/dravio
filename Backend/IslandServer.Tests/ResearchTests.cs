@@ -249,10 +249,10 @@ internal static class ResearchTests
         string directory = Path.Combine(root, "Hàng chờ");
         IslandSession session = null;
         IslandReply reply = null;
-        void Reopen(bool enabled = true)
+        void Reopen(bool enabled = true, bool survival = false)
         {
             session?.Dispose();
-            session = new IslandSession(directory, () => now, expeditions: false, survival: false, research: enabled);
+            session = new IslandSession(directory, () => now, expeditions: false, survival: survival, research: enabled);
             reply = session.Handle(new IslandRequest());
         }
         void Send(string endpoint, string target, string payload = null, string error = null)
@@ -387,6 +387,18 @@ internal static class ResearchTests
             Send(BuildingPresenter.CancelEndpoint, null, $"job_id={job.Id}&preview_id=1");
             Require(reply.State.Building(job.TargetId) == null && reply.State.Builds.Orders.Count == 0 && Total() == before - full + half,
                 "a cancelled new building leaves nothing waiting");
+
+            // The main hall waits while the island core is tended, then starts by itself even when nobody is there.
+            Reopen(survival: true);
+            s = reply.State;
+            string hall = s.Buildings.Single(b => b.TypeId == BuildingCatalog.Hq).Id;
+            Send("core.tend", null, "dragon_id=");
+            Send(BuildQueue.QueueEndpoint, hall);
+            Require(s.Builds.Orders.Count == 1 && s.BuildJobCount == 0, "the main hall waits for the core");
+            long tended = s.Core.TendEndsAt;
+            now = tended + 100;
+            Reopen(survival: true);
+            Require(reply.State.BuildJobOn(hall)?.StartAt == tended && reply.State.Core.TendEndsAt == 0, "no time lost after the core");
         }
         finally { session?.Dispose(); }
         Console.WriteLine("PASS build queue");
