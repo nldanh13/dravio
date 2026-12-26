@@ -130,6 +130,7 @@ static func _alert_layer(notice: Notice, gains: GainCards) -> SafeArea:
 	alerts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	alerts.add_child(notice)
 	alerts.add_child(gains)
+	notice.share_lane(gains)
 	alerts.add_child(ConceptTip.new())
 	return alerts
 
