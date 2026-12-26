@@ -13,7 +13,8 @@ const AGE_HEAD: PackedFloat32Array = [1.22, 1.1, 1.0]
 const AGE_WING: PackedFloat32Array = [0.42, 0.72, 1.12]
 const AGE_HORN: PackedFloat32Array = [0.5, 0.78, 1.0]
 const STANDARD_TIP: PackedFloat32Array = [0.55, 0.8, 1.0]
-## Chỉ chạy thử trên một đại diện mỗi họ cho tới khi kiểm xong trên máy thật.
+## Bóng riêng dưới chân và sừng, chót đuôi lớn chậm hơn: chỉ chạy thử trên một đại diện mỗi họ
+## cho tới khi kiểm xong trên máy thật.
 const PILOTS: PackedStringArray = ["DRG_001", "DRG_006", "DRG_011", "DRG_016", "DRG_021", "DRG_026"]
 const AGE_CROWN: PackedFloat32Array = [0.42, 0.78, 1.15]
 const AGE_TIP: PackedFloat32Array = [0.58, 0.82, 1.15]
@@ -37,14 +38,14 @@ const FACE_FRAME: Dictionary[String, Vector3] = {
 	"DRG_014": Vector3(-0.05, -0.075, 1.05),
 	"DRG_015": Vector3(-0.04, 0.0, 0.83),
 	"DRG_016": Vector3(0.022, 0.0, 1.14),
-	"DRG_017": Vector3(0.0, 0.17, 0.0),
+	"DRG_017": Vector3(0.0, 0.155, 0.0),
 	"DRG_018": Vector3(-0.02, 0.02, 0.92),
 	"DRG_019": Vector3(-0.035, 0.035, 0.83),
 	"DRG_021": Vector3(0.0, -0.045, 0.0),
 	"DRG_022": Vector3(-0.02, -0.03, 0.0),
 	"DRG_024": Vector3(-0.035, -0.005, 0.0),
 	"DRG_026": Vector3(0.06, -0.03, 0.96),
-	"DRG_027": Vector3(-0.045, 0.03, 0.0),
+	"DRG_027": Vector3(-0.045, 0.005, 0.0),
 	"DRG_028": Vector3(0.045, -0.09, 1.04),
 	"DRG_029": Vector3(0.08, -0.12, 0.86),
 	"DRG_030": Vector3(0.04, 0.0, 0.87),
@@ -54,7 +55,7 @@ const FAMILY_SIZE: PackedFloat32Array = [1.0, 1.1, 1.25, 1.12, 1.02, 1.12]
 
 ## Ba độ tuổi dùng chung khóa chân. Chỉ tính một lần khi nạp Rồng Mộc đầu tiên.
 static var _wood_clips: AnimationLibrary
-static var _pilot_paints: Dictionary[String, WeakRef] = {}
+static var _paints: Dictionary[String, WeakRef] = {}
 
 ## Chiều cao tới đỉnh đầu, tính cả cỡ theo tuổi.
 var height: float
@@ -75,9 +76,15 @@ var rest: StringName = &"idle":
 			_apply_motion()
 ## Nhịp thở lúc đứng yên, theo tính cách.
 var calm: float = 1.0
+## Hướng liếc mắt, mỗi trục từ -1 đến 1: x sang phải của người đứng trước mặt rồng, y lên trên. Đầu vẫn đứng yên.
+var gaze: Vector2 = Vector2.ZERO:
+	set(value):
+		gaze = value.clampf(-1.0, 1.0)
+		_body.set_instance_shader_parameter(&"gaze", gaze)
 ## Đứng im hẳn để chụp ảnh.
 var still: bool = false
 var _player: AnimationPlayer
+var _body: MeshInstance3D
 var _look: ShaderMaterial
 var _contact: MeshInstance3D
 var _fire: TailFire
@@ -100,6 +107,7 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	var head_bone := skeleton.find_bone("head")
 	skeleton.set_bone_pose_scale(head_bone, Vector3.ONE * AGE_HEAD[age])
 	var body: MeshInstance3D = skeleton.get_node("Body")
+	_body = body
 	height = body.mesh.get_aabb().end.y * model.scale.y
 	# AABB là dáng nghỉ. Đầu rồng nhỏ phóng quanh khớp head, chỉ phần từ khớp tới mũi dài thêm.
 	var front := body.mesh.get_aabb().end.z
@@ -115,8 +123,12 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	var paint: ShaderMaterial
 	if form.is_empty() and body.has_meta("hand_painted"):
 		paint = body.get_meta("hand_painted")
-	elif form.is_empty() and PILOTS.has(id):
-		paint = _pilot_paint(id, body.material_override as StandardMaterial3D)
+	elif form.is_empty():
+		paint = _paint(id, body.material_override as StandardMaterial3D)
+	if paint != null:
+		for eye: StringName in [&"eye_left", &"eye_right"]:
+			if body.has_meta(eye):
+				paint.set_shader_parameter(eye, body.get_meta(eye))
 	_look = GeneLook.dress(skeleton, body, id, genes, paint)
 	if _look == null and paint != null:
 		body.material_override = paint
@@ -152,9 +164,9 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 
 
 ## Dùng chung vật liệu theo loài, nhả ảnh khi con cuối cùng rời cảnh.
-static func _pilot_paint(id: String, source: StandardMaterial3D) -> ShaderMaterial:
-	if _pilot_paints.has(id):
-		var existing := _pilot_paints[id].get_ref() as ShaderMaterial
+static func _paint(id: String, source: StandardMaterial3D) -> ShaderMaterial:
+	if _paints.has(id):
+		var existing := _paints[id].get_ref() as ShaderMaterial
 		if existing != null:
 			return existing
 	var paint := ShaderMaterial.new()
@@ -165,7 +177,7 @@ static func _pilot_paint(id: String, source: StandardMaterial3D) -> ShaderMateri
 			paint.set_shader_parameter(&"orm_tex", source.roughness_texture)
 	else:
 		paint.set_shader_parameter(&"vertex_paint", true)
-	_pilot_paints[id] = weakref(paint)
+	_paints[id] = weakref(paint)
 	return paint
 
 
