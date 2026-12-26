@@ -225,7 +225,34 @@ func _check_nearby_labels(island: IslandScene, store: BuildingView) -> void:
 	store.set_label(title)
 	island._fit_labels()
 	_check(wood._label.offset == Vector2.ZERO and store._label.offset == Vector2.ZERO, "Hủy dời nhà chưa trả tên về chỗ cũ")
+	_check_bubble_labels(island, store)
 	get_window().size = original
+
+
+func _check_bubble_labels(island: IslandScene, store: BuildingView) -> void:
+	var camera := island._camera
+	var farm := Session.state.building_of_type(IslandState.FARM)
+	var original := farm.carry_milli
+	farm.carry_milli = farm.buffer_cap * 1000
+	Session.state.work_pauses[store.building_id] = WorkPause.new()
+	island._refresh_buildings()
+	camera.focus_on(store.position, IslandScene.LABEL_DISTANCE)
+	island._start_moving(farm.id, false)
+	# Một vị trí còn chỗ ở dòng trên. Vị trí sau chắn cả hai dòng nhưng còn chỗ bên cạnh.
+	for cell: Vector2i in [Vector2i(28, 23), Vector2i(28, 25)]:
+		_check(BuildRules.can_place(Catalog.p1().building(farm.type_id), cell, Session.state, farm.id), "Ô thử nông trại bị chắn")
+		island._move_ghost(cell)
+		var center := island._bubbles[farm.id]
+		var box := _label_rect(camera, store)
+		var radius := BubbleLayout.diameter(camera.distance()) / 2.0
+		_check(store._label.visible, "Mất tên kho dù vẫn còn chỗ ở %s" % cell)
+		_check(center.distance_to(center.clamp(box.position, box.end)) >= radius, "Bong bóng che tên kho ở %s" % cell)
+		_check(island._bubble_at(center) == island._buildings[farm.id].target, "Mất vùng chạm thu hoạch cạnh kho")
+	island._card.close()
+	_check(store._label.visible and store._label.offset == Vector2.ZERO, "Tên kho vẫn lệch sau khi hủy dời nông trại")
+	Session.state.work_pauses.erase(store.building_id)
+	farm.carry_milli = original
+	island._refresh_buildings()
 
 
 func _check_harvest_after_shaking(island: IslandScene, view: BuildingView) -> void:

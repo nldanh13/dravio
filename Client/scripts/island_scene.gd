@@ -4,6 +4,7 @@ extends Node3D
 ## Không có _process: mọi thay đổi đến từ signal của Session, camera hoặc một Timer.
 
 const LABEL_DISTANCE: float = 64.0
+const LABEL_POSITIONS: Array[Vector2] = [Vector2.ZERO, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]
 ## Bán kính chạm nhỏ nhất quanh một công trình đang sáng, px.
 const TOUCH_REACH: float = 40.0
 ## Để người chơi thấy đảo trước khi hộp chào hiện lên.
@@ -550,21 +551,28 @@ func _fit_labels() -> void:
 	var order := labels.keys()
 	order.sort_custom(func(a: BuildingView, b: BuildingView) -> bool: return labels[a].position.y > labels[b].position.y)
 	var taken: Array[Rect2] = []
-	for view: BuildingView in order:
-		var box := labels[view]
-		var raised := taken.any(box.intersects)
-		if raised:
-			box.position.y -= box.size.y
-			var covered := _hud.covers(box.get_center(), box.size / 2.0) or _card.covers_label(box)
-			if covered or taken.any(box.intersects) or _over_bubble(box):
-				view.set_label_visible(false)
-				continue
-		view.set_label_visible(true, raised)
-		taken.append(box)
-
-
-func _over_bubble(box: Rect2) -> bool:
 	var radius := BubbleLayout.diameter(_camera.distance()) * 0.5
+	for view: BuildingView in order:
+		var base := labels[view]
+		# Dịch ngang tối đa một phần tư chiều rộng để tên vẫn nằm trên mái nhà mình.
+		var step := Vector2(minf(base.size.x * 0.25, base.size.y), base.size.y)
+		var placed := false
+		for direction: Vector2 in LABEL_POSITIONS:
+			var shift := direction * step
+			var box := Rect2(base.position + shift, base.size)
+			if taken.any(box.intersects) or _over_bubble(box, radius):
+				continue
+			if direction != Vector2.ZERO and (_hud.covers(box.get_center(), box.size / 2.0) or _card.covers_label(box)):
+				continue
+			view.set_label_visible(true, shift * unit)
+			taken.append(box)
+			placed = true
+			break
+		if not placed:
+			view.set_label_visible(false)
+
+
+func _over_bubble(box: Rect2, radius: float) -> bool:
 	for id: String in _bubbles:
 		var center := _bubbles[id]
 		if center.distance_squared_to(center.clamp(box.position, box.end)) < radius * radius:

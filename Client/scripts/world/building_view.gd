@@ -134,10 +134,11 @@ func label_anchor() -> Vector3:
 	return position + _label.position
 
 
-func set_label_visible(on: bool, raised: bool = false) -> void:
-	var lift := label_half_size.y * 2.0 / _label.pixel_size if raised else 0.0
-	if not is_equal_approx(_label.offset.y, lift):
-		_label.offset.y = lift
+## Độ lệch đã nhân với kích thước một điểm ảnh của camera, giống như khi xếp bong bóng.
+func set_label_visible(on: bool, shift: Vector2 = Vector2.ZERO) -> void:
+	var offset := Vector2(shift.x, -shift.y) / _label.pixel_size
+	if not _label.offset.is_equal_approx(offset):
+		_label.offset = offset
 	_label.visible = on and not _bubble.visible
 
 
