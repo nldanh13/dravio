@@ -360,6 +360,37 @@ func test_health_bars_leave_the_next_dragons_face_visible() -> void:
 	Settings.reduced_motion = motion
 
 
+func test_element_icons_do_not_cover_another_health_bar() -> void:
+	var motion := Settings.reduced_motion
+	Settings.reduced_motion = true
+	_check_bar_spacing("PVE_008", ["DRG_026", "DRG_027", "DRG_028", "DRG_029", "DRG_030"])
+	_check_bar_spacing("PVE_012", ["DRG_011", "DRG_012", "DRG_013", "DRG_014", "DRG_015"])
+	_check_bar_spacing("PVE_020", ["DRG_026", "DRG_027", "DRG_028", "DRG_029", "DRG_030"])
+	Settings.reduced_motion = motion
+
+
+func _check_bar_spacing(stage: String, team: Array[String]) -> void:
+	var battle := _adult_team(team)
+	battle.stage_id = stage
+	battle.enemy_maxima.resize(PveCatalog.p1().stage(stage).foes.size())
+	battle.enemy_maxima.fill(100)
+	var host := SubViewport.new()
+	var screen := _mount_battle(host, battle)
+	for left: float in [90.0, 0.0]:
+		screen._controls.offset_left = left
+		screen._controls.offset_right = left - 90.0
+		screen._frame()
+		var occupied: Array[Rect2] = []
+		for bar: HealthBar in screen._bars:
+			var sign := bar.get_child(-1) as TextureRect
+			var area := bar.get_global_rect().merge(sign.get_global_rect())
+			check(screen._controls.get_global_rect().grow(0.5).encloses(area), stage + " health inside safe area")
+			for previous: Rect2 in occupied:
+				check(not area.grow(1.0).intersects(previous), stage + " element overlaps a health bar")
+			occupied.append(area)
+	host.free()
+
+
 func _check_adult_team(team: Array[String]) -> void:
 	var battle := _adult_team(team)
 	var host := SubViewport.new()

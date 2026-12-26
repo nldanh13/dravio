@@ -44,7 +44,7 @@ var _landed: int = 0
 var _ending: Tween
 var _overlay: Control
 var _bars: Array[HealthBar] = []
-var _bar_offsets: PackedFloat32Array = []
+var _bar_offsets: PackedVector2Array = []
 var _cards: Array[HealthBar] = []
 var _tags: Dictionary[int, Label] = {}
 var _notes: Array[BattleNote] = []
@@ -258,7 +258,7 @@ func _build() -> void:
 		sign.position = SIGN_OFFSET
 		_overlay.add_child(bar)
 		_bars.append(bar)
-		_bar_offsets.append(0.0)
+		_bar_offsets.append(Vector2.ZERO)
 	_controls = SafeArea.new()
 	UiKit.fill(_controls)
 	_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -394,11 +394,11 @@ func _frame() -> void:
 	_follow()
 
 
-## Chỉ dời ngang khi thanh che mặt đồng đội hàng sau. Giữ độ lệch giữa các lần
+## Dời thanh che mặt đồng đội hoặc đè thanh khác. Giữ độ lệch giữa các lần
 ## đổi khung, để thanh không nhảy qua lại khi rồng lao tới hay hít thở.
 func _place_bars() -> void:
 	var safe := _controls.get_rect()
-	_bar_offsets.fill(0.0)
+	_bar_offsets.fill(Vector2.ZERO)
 	for unit: int in _replay.team_size:
 		var at := _above(unit)
 		var origin := at.x
@@ -419,7 +419,31 @@ func _place_bars() -> void:
 				var cheek := _on_screen(ally.center().lerp(ally.mouth(), 0.5))
 				at.x = minf(at.x, cheek.x - FACE_MARGIN - half)
 		at.x = clampf(at.x, origin - half, origin + left)
-		_bar_offsets[unit] = clampf(at.x, safe.position.x + left, safe.end.x - half) - origin
+		_bar_offsets[unit].x = clampf(at.x, safe.position.x + left, safe.end.x - half) - origin
+	_space_bars(safe.grow_individual(0, -HUD_TOP, 0, -HUD_BOTTOM))
+
+
+## Biểu tượng nhô ra ngoài thanh. Tách theo hướng ngắn nhất, không hạ thanh xuống đầu rồng.
+func _space_bars(safe: Rect2) -> void:
+	var occupied: Array[Rect2] = []
+	for unit: int in _bars.size():
+		var bar_size := _bars[unit].size
+		var corner := _above(unit) - Vector2(bar_size.x * 0.5, 0)
+		var area := Rect2(corner, bar_size).merge(Rect2(corner + SIGN_OFFSET, Vector2.ONE * SIGN_SIZE))
+		for previous: Rect2 in occupied:
+			if not area.intersects(previous):
+				continue
+			var side := area
+			side.position.x = previous.end.x if area.position.x >= previous.position.x else previous.position.x - area.size.x
+			var above := area
+			above.position.y = previous.position.y - area.size.y
+			var nearer := area.position.y - above.position.y < absf(area.position.x - side.position.x)
+			if safe.encloses(above) and (nearer or not safe.encloses(side)):
+				side = above
+			if safe.encloses(side):
+				_bar_offsets[unit] += side.position - area.position
+				area = side
+		occupied.append(area.grow(BAR_GAP))
 
 
 func _above(unit: int) -> Vector2:
@@ -427,7 +451,7 @@ func _above(unit: int) -> Vector2:
 	# Camera nhìn xuống dọc -Z. Đỉnh phía xa của hộp bao có thể cao hơn đầu trên ảnh.
 	var bounds := Transform3D(actor.basis, Vector3.ZERO) * actor.body_bounds
 	var at := _on_screen(actor.ground() + Vector3(0, bounds.end.y, bounds.position.z))
-	at.x += _bar_offsets[unit]
+	at += _bar_offsets[unit]
 	var bottom := maxf(_bars[unit].size.y, SIGN_SIZE + SIGN_OFFSET.y)
 	at.y = maxf(_controls.position.y + HUD_TOP - SIGN_OFFSET.y, at.y - BAR_GAP - bottom)
 	return at
