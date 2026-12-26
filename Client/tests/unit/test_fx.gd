@@ -10,6 +10,7 @@ func test_recipes_name_only_things_that_exist() -> void:
 	for id: String in library.styles:
 		check(library.figures.has(library.styles[id].signature) and library.figures.has(library.styles[id].mark), "signature of " + id)
 	for element: String in Palette.ELEMENTS:
+		equal(FxLibrary.FORMS[library.style(element).form], element, "shape of " + element)
 		check(library.styles.has(element), "style of " + element)
 	for id: String in library.recipes:
 		for layer: FxLibrary.Layer in library.recipes[id].charge + library.recipes[id].hit:
@@ -35,6 +36,25 @@ func test_every_skill_can_be_staged() -> void:
 		arena.land(move, 0.4, 1)
 	check(arena.effects.busy_count() <= FxPool.EMITTERS + FxPool.SHEETS, "the pools never grow")
 	arena.free()
+
+
+## Hình dùng ảnh nướng sẵn mà quên khai ảnh thì chỉ hiện một ô trắng.
+func test_baked_figures_have_their_pictures() -> void:
+	for figure: String in FxLibrary.main().figures:
+		var baked: bool = FxPool.shader(figure).code.contains("fx_book")
+		equal(FxPool.BOOKS.has(figure), baked, "picture of " + figure)
+
+
+func test_the_ground_lights_up_again_after_a_skill() -> void:
+	var dusk: FxDusk = FxDusk.new()
+	Session.add_child(dusk)
+	check(not dusk.visible, "nothing drawn between skills")
+	dusk.fall(0.2, 0.1)
+	dusk._fade.custom_step(0.25)
+	check(dusk.visible, "a skill dims the ground")
+	dusk._fade.custom_step(2.0)
+	check(not dusk.visible, "and then it is bright again")
+	dusk.free()
 
 
 func test_particle_budget() -> void:
@@ -78,3 +98,81 @@ func test_every_fighter_has_one_shade_that_follows_the_feet() -> void:
 	foe._enemy.hide()
 	check(foe.footprint() == Vector2.ZERO, "a vanished foe leaves no shade")
 	arena.free()
+
+
+## Hơi thở và đạn bay phải ra từ miệng của dáng đang diễn, không từ một chỗ ước chừng trước mặt.
+func test_muzzle_follows_the_head_of_every_species() -> void:
+	for species: Catalog.Species in Catalog.p1().species_list:
+		for age: DragonState.Age in [DragonState.Age.BABY, DragonState.Age.ADULT] as Array[DragonState.Age]:
+			var model: DragonModel = DragonModel.new(species.id, age)
+			Session.add_child(model)
+			check(model.muzzle().z > model.head().z and model.muzzle().z <= model.reach + 0.05, "%s breathes ahead of its eyes, not beyond its nose" % species.id)
+			var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)
+			var before: Vector3 = model.muzzle()
+			skeleton.set_bone_pose_rotation(skeleton.find_bone("head"), Quaternion(Vector3.UP, 0.8))
+			check(model.muzzle().distance_to(before) > 0.05, species.id + " turns its breath with its head")
+			model.free()
+
+
+func test_a_hit_gives_the_living_skin_back() -> void:
+	var before: bool = Settings.reduced_motion
+	var quality: String = Settings.quality
+	Settings.reduced_motion = false
+	Settings.quality = "high"
+	var portrait: BattleState.Portrait = BattleState.Portrait.new()
+	portrait.species_id = "DRG_013"
+	portrait.age = DragonState.Age.ADULT
+	var actor: BattleActor = BattleActor.dragon(portrait)
+	Session.add_child(actor)
+	var body: MeshInstance3D = actor._dragon.find_child("Body", true, false)
+	var lava: Material = body.material_overlay
+	check(lava != null, "the volcano dragon glows")
+	actor.kindle(FxLibrary.main().style("fire"), 0.5)
+	check(body.material_overlay != lava, "a skill lights the body")
+	actor.flash(Color.RED)
+	check(body.material_overlay != lava, "a hit during a skill still flashes")
+	actor._glow.custom_step(1.0)
+	check(body.material_overlay == lava, "the lava keeps breathing after the hit")
+	actor.free()
+	Settings.reduced_motion = before
+	Settings.quality = quality
+
+
+func test_dragons_breathe_only_on_their_beats() -> void:
+	for id: String in Palette.ELEMENTS:
+		check(DragonBreath.LOOKS.has(id), "breath of " + id)
+	for heavy: Array in [["DRG_011", true], ["DRG_006", false]] as Array[Array]:
+		var before: bool = Settings.reduced_motion
+		Settings.reduced_motion = false
+		var breath: DragonBreath = DragonBreath.new(2)
+		Session.add_child(breath)
+		var model: DragonModel = DragonModel.new(str(heavy[0]))
+		Session.add_child(model)
+		breath.watch([model])
+		equal(_puffs_during(breath, model, &"idle"), 0, "calm while idle")
+		equal(_puffs_during(breath, model, &"yawn"), 1, "one breath per yawn")
+		equal(_puffs_during(breath, model, &"sleep"), 1, "one breath per sleeping cycle")
+		equal(_puffs_during(breath, model, &"walk"), 2 if heavy[1] else 0, "only heavy feet raise dust")
+		Settings.reduced_motion = true
+		equal(_puffs_during(breath, model, &"yawn"), 0, "nothing with reduced motion")
+		Settings.reduced_motion = before
+		breath.free()
+		model.free()
+
+
+## Số luồng hơi bay ra khi diễn trọn một lượt [param clip].
+func _puffs_during(breath: DragonBreath, model: DragonModel, clip: StringName) -> int:
+	var player: AnimationPlayer = model.clips()
+	player.play(clip, 0.0)
+	player.seek(0.0, true)
+	breath.watch([])
+	breath.watch([model])
+	var from: int = breath._next
+	var count: int = 0
+	for step: int in 19:
+		player.seek(player.current_animation_length * step / 19.0, true)
+		breath._process(0.0)
+		if breath._next != from:
+			count += 1
+			from = breath._next
+	return count
