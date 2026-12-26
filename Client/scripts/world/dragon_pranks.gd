@@ -54,10 +54,10 @@ class Prank extends Node:
 	var steps: Tween
 	var on_break: Callable
 
-	## Có con nào bị người chơi nhấc đi hoặc biến mất thì ngừng trò.
+	## Có con nào bị người chơi nhấc đi, biến mất hoặc được gọi về tổ thì ngừng trò.
 	func _process(_delta: float) -> void:
 		for view: Variant in [joker, victim, helper]:
-			if view != null and (not is_instance_valid(view) or not DragonPranks.is_ours(view as DragonView)):
+			if view != null and (not is_instance_valid(view) or not DragonPranks.is_ours(view as DragonView) or (view as DragonView).is_awaited()):
 				on_break.call()
 				return
 
