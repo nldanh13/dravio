@@ -263,6 +263,8 @@ func _on_lost(code: String) -> void:
 	var own_ghost: bool = code == "SESSION_IN_USE" and state != null
 	var transient: bool = code in TRANSIENT_ERRORS or own_ghost
 	if not transient or now - _lost_at_ms > int(GIVE_UP_SECONDS * 1000.0):
+		# IslandSocket báo đóng trước khi trả lỗi của lệnh. Hủy lần thử do _on_closed đã hẹn.
+		_retry.stop()
 		_set_link(Link.BLOCKED, code)
 		return
 	_set_link(Link.RECONNECTING if state != null else Link.CONNECTING, code)

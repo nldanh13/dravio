@@ -94,6 +94,20 @@ func _late_retry(uid: String) -> void:
 		return
 	_check(Session.state.account.uid == uid and _receipts.size() == 1, "deferred retry restores the same island once")
 
+	# Lệnh đang chờ khi kênh đóng. Lỗi lưu của máy chủ đến sau tín hiệu mất mạng.
+	if not _check(Session.send("leader.create", "", "template=f&name=Mộc Lan"), "second request sent"):
+		return
+	var pending_id: String = Session._write.id
+	Session._socket._fail("SAVE_UNAVAILABLE")
+	if not _check(Session.link == Session.Link.BLOCKED and Session.link_code == "SAVE_UNAVAILABLE"
+		and Session._retry.is_stopped(), "save error cancels the automatic retry"):
+		return
+	Session.retry_now()
+	if not await _online():
+		return
+	_check(Session.state.account.uid == uid and _receipts.size() == 2 and _receipts[1] == pending_id,
+		"manual retry settles the same request once")
+
 	# Trạng thái cần người chơi xử lý không được tự đổi thành một lần thử mới.
 	Session._set_link(Session.Link.BLOCKED, "AUTH_REQUIRED")
 	Session.notification(NOTIFICATION_APPLICATION_PAUSED)
