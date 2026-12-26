@@ -81,6 +81,11 @@ var gaze: Vector2 = Vector2.ZERO:
 	set(value):
 		gaze = value.clampf(-1.0, 1.0)
 		_body.set_instance_shader_parameter(&"gaze", gaze)
+## Hơi trong lồng ngực: 0 là dáng nghỉ, 1 là hít căng.
+var breath: float = 0.0:
+	set(value):
+		breath = clampf(value, -0.5, 1.5)
+		_body.set_instance_shader_parameter(&"breath", breath)
 ## Đứng im hẳn để chụp ảnh.
 var still: bool = false
 var _player: AnimationPlayer

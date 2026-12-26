@@ -7,6 +7,8 @@ uniform vec3 eye_left = vec3(0.0);
 uniform vec3 eye_right = vec3(0.0);
 // Hướng liếc của từng con, mỗi trục từ -1 đến 1: x sang phải của người xem, y lên trên.
 instance uniform vec2 gaze = vec2(0.0);
+// Hơi trong lồng ngực: 0 là dáng nghỉ, 1 là hít căng, âm là hóp lại. CUSTOM0.x là mỗi đỉnh nở ra bao nhiêu mét.
+instance uniform float breath = 0.0;
 uniform vec4 albedo_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 
 group_uniforms HandPainted_Shading;
@@ -51,6 +53,11 @@ vec2 look(vec2 at, vec3 tile) {
 	vec2 from_middle = (at - tile.xy) / max(tile.z, 0.0001);
 	float inside = max(1.0 - dot(from_middle, from_middle), 0.0);
 	return at - vec2(gaze.x * 0.3, -gaze.y * 0.2) * inside * tile.z;
+}
+
+// Da ngực và bụng nở theo hơi thở. Không kéo giãn xương, nên cổ, chân và cánh giữ nguyên cỡ.
+void vertex() {
+	VERTEX += NORMAL * (CUSTOM0.x * breath);
 }
 
 void fragment() {
