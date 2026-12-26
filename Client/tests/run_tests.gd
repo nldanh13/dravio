@@ -40,6 +40,10 @@ func _ready() -> void:
 				_fail("%s.%s made no checks" % [file, title])
 			for message: String in test.failures:
 				_fail("%s.%s: %s" % [file, title, message])
+	# Đợi hàng đợi call_deferred chạy hết trước khi chốt kết quả, kể cả khi
+	# frame đầu tiên còn chưa bắt đầu ở thời điểm _ready.
+	await get_tree().process_frame
+	await get_tree().process_frame
 	if errors.count > 0:
 		_fail("%d engine errors" % errors.count)
 	print("%d tests, %d failures" % [count, _failures])
