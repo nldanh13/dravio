@@ -27,6 +27,7 @@ func test_blender_dragon_keeps_its_shape_and_moves_the_same() -> void:
 		var clips: AnimationLibrary = load(DragonModel.FOLDER + DragonModel.CLIPS[family])
 		var scene: Node3D = _blender(plain, clips, family)
 		var made: Import = Import.new()
+		made.room = 400 # Lưới mẫu lấy từ game nên đã có sẵn khoang miệng.
 		check(made.convert_scene(scene, id, clips), id + ": " + "; ".join(made.errors))
 		var before: AABB = (plain.get_node("Skeleton/Body") as MeshInstance3D).mesh.get_aabb()
 		var body: MeshInstance3D = made.root.get_node("Skeleton/Body")

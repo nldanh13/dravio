@@ -41,6 +41,10 @@ var _back: PackedInt32Array = []
 var _curve: float = 0.0
 var _tail: PackedInt32Array = []
 var _wings: PackedInt32Array = []
+var _tips: PackedInt32Array = []
+## Hai tai (vây má) và mào: trễ theo đầu, vểnh khi có gì đáng nhìn, thỉnh thoảng giật một cái.
+var _ears: PackedInt32Array = []
+var _crest: int = -1
 var _root: int
 var _base: int
 ## Điều đang để ý: một chỗ, hoặc một vật có thể đang đi.
@@ -64,6 +68,17 @@ var _sway: PackedVector2Array = []
 var _sway_speed: PackedVector2Array = []
 var _wing: float = 0.0
 var _wing_speed: float = 0.0
+## Chót cánh chạy theo gốc cánh.
+var _tip_lag: float = 0.0
+var _tip_speed: float = 0.0
+## Tai: (ngẩng, quay) và tốc độ.
+var _ear: Vector2
+var _ear_speed: Vector2
+var _perk: float = 0.0
+## Bên tai đang giật (0, 1), còn bao lâu, và bao lâu nữa mới giật.
+var _flick_side: int = 0
+var _flick: float = 0.0
+var _flick_next: float = 1.5
 
 
 func _init(model: Node3D, skeleton: Skeleton3D, player: AnimationPlayer) -> void:
@@ -91,6 +106,15 @@ func _init(model: Node3D, skeleton: Skeleton3D, player: AnimationPlayer) -> void
 		var bone: int = skeleton.find_bone(title)
 		if bone >= 0:
 			_wings.append(bone)
+	for title: String in ["wing_l_tip", "wing_r_tip"]:
+		var bone: int = skeleton.find_bone(title)
+		if bone >= 0:
+			_tips.append(bone)
+	for title: String in ["ear_left", "ear_right"]:
+		var bone: int = skeleton.find_bone(title)
+		if bone >= 0:
+			_ears.append(bone)
+	_crest = skeleton.find_bone("crest")
 	_sway.resize(_tail.size())
 	_sway_speed.resize(_tail.size())
 	_next = randf_range(0.5, 2.5)
@@ -173,6 +197,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	_feel(skeleton, step, delta)
 	_look(skeleton, step, ATTENTION.get(clip, 0.0) as float)
 	_drag(skeleton, step, 0.0 if LIMP.has(clip) else 1.0)
+	_listen(skeleton, step, ATTENTION.get(clip, 0.3) as float)
 
 
 ## Đo thân đang xoay, tăng tốc và nhún ra sao so với khung trước.
@@ -224,17 +249,45 @@ func _pull(step: float, bounce: float, thrust: float) -> void:
 		var goal: float = clampf(bounce * -30.0 + absf(_spin) * 3.0, -16.0, 20.0)
 		_wing_speed += ((goal - _wing) * 196.0 - _wing_speed * 2.0 * 0.5 * 14.0) * step
 		_wing += _wing_speed * step
+		# Mềm hơn gốc cánh nên quá đà nhiều hơn.
+		_tip_speed += ((_wing * 1.5 - _tip_lag) * 100.0 - _tip_speed * 2.0 * 0.3 * 10.0) * step
+		_tip_lag += _tip_speed * step
+	# Đầu ngoái sang trái thì chót tai còn ở lại bên phải; thân rơi xuống thì tai hất lên.
+	var ear: Vector2 = Vector2(clampf(bounce * -34.0 - _gaze_speed.y * 0.09 - thrust * 1.2, -26.0, 26.0), clampf(_spin * -8.0 - _gaze_speed.x * 0.09, -24.0, 24.0))
+	_ear_speed += ((ear - _ear) * 324.0 - _ear_speed * 2.0 * 0.32 * 18.0) * step
+	_ear += _ear_speed * step
 
 
 func _drag(skeleton: Skeleton3D, _step: float, share: float) -> void:
 	if share <= 0.0:
 		return
-	var part: float = 1.6 / _tail.size()
+	var part: float = 2.0 / _tail.size()
 	for i: int in _tail.size():
 		var bone: int = _tail[i]
 		skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_pose_rotation(bone) * _turn(-_sway[i].y * part, _sway[i].x * part, 0.0))
 	for i: int in _wings.size():
 		skeleton.set_bone_pose_rotation(_wings[i], skeleton.get_bone_pose_rotation(_wings[i]) * _turn(0.0, 0.0, _wing if i == 0 else -_wing))
+	for i: int in _tips.size():
+		skeleton.set_bone_pose_rotation(_tips[i], skeleton.get_bone_pose_rotation(_tips[i]) * _turn(0.0, 0.0, _tip_lag if i == 0 else -_tip_lag))
+
+
+## Tai vểnh về phía đang nhìn, trễ theo đầu, và giật lẻ từng bên.
+func _listen(skeleton: Skeleton3D, step: float, attention: float) -> void:
+	var keen: float = attention if _until > 0.0 else 0.35 * attention * clampf(_aim.length() / 20.0, 0.0, 1.0)
+	_perk += (keen * 16.0 - _perk) * (1.0 - exp(-10.0 * step))
+	_flick_next -= step * pep
+	if _flick_next <= 0.0:
+		_flick = 1.0
+		_flick_side = randi() % 2
+		# Hay giật hai cái liền nhau.
+		_flick_next = 0.22 if randf() < 0.4 else randf_range(1.8, 6.0)
+	_flick = move_toward(_flick, 0.0, step * 6.0)
+	for i: int in _ears.size():
+		var side: float = 1.0 if i == 0 else -1.0
+		var lift: float = _perk - (28.0 * sin(PI * _flick) if i == _flick_side else 0.0)
+		skeleton.set_bone_pose_rotation(_ears[i], skeleton.get_bone_pose_rotation(_ears[i]) * _turn(_ear.x - lift, _ear.y + side * lift * 0.7, side * lift * 0.5))
+	if _crest >= 0:
+		skeleton.set_bone_pose_rotation(_crest, skeleton.get_bone_pose_rotation(_crest) * _turn(_ear.x - _perk, _ear.y, 0.0))
 
 
 ## Mắt chọn chỗ mới thì đầu bật nhanh tới đó rồi đứng lại nhìn, không trôi đều đều.

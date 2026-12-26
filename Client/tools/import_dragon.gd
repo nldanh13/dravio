@@ -40,7 +40,7 @@ func _post_import(scene: Node) -> Object:
 	if not fine:
 		push_error("%s: chưa đổi model trong game" % id)
 		return scene
-	Joints.add(made.root)
+	Joints.add(made.root, id)
 	if folder == RAW:
 		_painted(made.root, scene)
 	var packed: PackedScene = PackedScene.new()

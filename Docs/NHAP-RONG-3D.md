@@ -134,13 +134,15 @@ Chạy lại sau khi đổi clip, lưới, xương hoặc trọng số. Bỏ mã
 godot --headless --path Client -s res://tools/build_models.gd -- --steps DRG_006 DRG_021
 ```
 
-Khớp thêm của game nằm ở `tools/models/dragon_joints.gd`, họa sĩ không phải làm: eo (`waist`), đốt cổ thứ hai (`neck_02`), cổ chân (`*_foot`), ngón chân chim (`*_toes`), đuôi sáu đốt (chim bốn đốt). Khung mẫu vẫn tối đa 25 xương, trong game tối đa 33. Trình nhập tự thêm; với model đã nhập thì chạy lệnh dưới (khoảng sáu giây), chỉ đổi xương và trọng số da, không đổi lưới, rồi chạy `--steps`.
+Khớp thêm của game nằm ở `tools/models/dragon_joints.gd`, họa sĩ không phải làm: eo (`waist`), đốt cổ thứ hai (`neck_02`), cổ chân (`*_foot`), ngón chân chim (`*_toes`), đuôi sáu đốt (chim bốn đốt). Khung mẫu vẫn tối đa 25 xương, trong game tối đa 39. Trình nhập tự thêm; với model đã nhập thì chạy lệnh dưới (khoảng sáu giây), chỉ thêm xương, trọng số da và khoang miệng, rồi chạy `--steps`.
 
 ```sh
 godot --headless --path Client -s res://tools/build_models.gd -- --joints
 ```
 
 - **Có chân:** chân gập theo thú bốn chân, khuỷu và cổ chân sau hướng ra sau, gối hướng ra trước. Chim đi trên ngón nên chỗ gập ra sau là cổ chân.
+- **Mặt:** `tools/models/dragon_face.gd` thêm hàm (`jaw`), hai tai hoặc vây má (`ear_*`), mào (`crest`). Bảng `FACES` đo tay cho từng loài: hướng mặt, bản lề hàm, đường môi, chót tai. Model tạc miệng ngậm thì game rạch theo đường môi và đắp khoang miệng, lưỡi (tối đa khoảng 200 tam giác); đỉnh đắp thêm nhận ra bằng UV.x từ 1 trở lên, từ 2 trở lên là lưỡi. Đổi lưới đầu của loài nào thì đo lại dòng của loài đó.
+- **Chót cánh** (`wing_*_tip`) để cánh gập ở khuỷu và mềm ở đầu mút.
 - **Không chân:** `tools/models/dragon_slither.gd` vẽ đường cong của cả thân rồi đặt từng đốt lên đó. Khi trườn, đốt sau đi đúng vệt của đốt trước. Khi thủ thì cuộn thân và gập cổ chữ S, khi mổ thì duỗi chữ S đó ra. Đi xa hơn năm mét thì bay lượn (`fly`).
 - **Dáng nghỉ:** đứng (`idle`), ngồi (`idle_sit`), nằm ườn (`idle_lazy`), nhấp nhổm (`idle_restless`). Tỷ lệ theo tính cách ở `TemperRules.STANCES`.
 - **Cánh:** `FOLDED` trong `dragon_clips.gd` ghi mức khép của từng clip. Góc khép tính từ các đỉnh bám `wing_*`, nên loài nào có một cánh chưa gắn xương thì cả hai cánh không khép.

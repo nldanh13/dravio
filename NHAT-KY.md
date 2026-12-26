@@ -19,6 +19,13 @@
 - Đùi và vai của 24 loài có chân trước đây dính vào thân nên chỉ cẳng chân động đậy. Nay cả chân đi từ hông (`tools/art/free_legs.py`).
 - Cánh phải DRG_009, cánh và đuôi DRG_021 theo đúng xương của mình (`tools/art/seat_wings.py`). Bàn chân họ chim không còn bị kéo thành mảng khi đi, ngồi. Mí mắt DRG_001 lúc nhắm hết bị đen.
 
+## 26/12/2026 · Rồng há được miệng, vểnh được tai
+
+- Cả 30 loài có hàm mở được, bên trong có khoang miệng và lưỡi. Rồng há miệng khi gầm, phun hơi, cắn, ăn, ngáp, và thở hé khi mệt.
+- Tai, vây má và mào có khớp riêng: vểnh khi nghe ngóng, cụp khi sợ hoặc thủ thế, thỉnh thoảng giật một bên, và rung trễ theo đầu.
+- Cánh gập ở khuỷu như quạt xếp, chót cánh trễ và cong khi vỗ. Đuôi quét rộng hơn, sóng chạy từ gốc ra chót.
+- Chưa đo trên điện thoại thật.
+
 ## 26/12/2026 · Rồng thêm khớp, rồng không chân trườn và bay như rắn
 
 - Thêm khớp eo, cổ, cổ chân và đuôi. Gối, khuỷu gập đúng chiều như thú bốn chân, chim gập cổ chân ra sau. Kiểm thử canh chiều gập này.
@@ -56,6 +63,23 @@
 - Bàn chân đứng yên trên đất khi bước, không còn trượt. Khi ngủ, rồng co chân nằm sát đất. Đầu, đuôi, cánh hết chìm sâu xuống đất.
 - Rồng nhìn theo bạn, theo bạn mình và theo con đầu đàn, đuôi và cánh đung đưa trễ theo thân. Muốn đi hướng ngược lại thì xoay người trước rồi mới bước.
 - Chỉ mười con gần nhất có phần nhìn theo và đung đưa. Tắt khi chọn chất lượng thấp hoặc giảm chuyển động. Cách dựng lại: [Nhập rồng 3D](Docs/NHAP-RONG-3D.md).
+
+## 26/12/2026 · Hiệu ứng trận cùng chất đất sét với rồng
+
+- Hơi thở, cú nổ, đạn bay, cào, quật, gầm, sóng đất đều là mảng màu phẳng, cạnh gọn, viền sẫm mỏng như rồng và sân. Không còn khói mềm viền mờ; hết chiêu thì teo và đứt mảng.
+- Mỗi nguyên tố một dáng: lưỡi lửa, phiến băng, dải nước có bọt trắng, đốm mực, tia sét, tảng đá, dải lá, dải gió, chùm sáng. Tàn lửa, mảnh băng, lá... bay dọc luồng.
+- Luồng hẹp ở miệng, có vòng nén bật ra rồi mới bung, dừng ngay ở ô bị đánh. Luồng, cú nổ, đá và băng nằm sau lưng địch nên luôn thấy dáng địch.
+- Rồng giữ thế phun tới khi hết luồng, địch bị ép lùi và run suốt lúc đó. Đập đất và quét cánh chạy từng nấc từ chân rồng tới từng mục tiêu.
+- Lúc ra chiêu sân tối nhẹ, ánh màu nguyên tố hắt xuống đất. Tắt khi bật Giảm chuyển động.
+
+## 26/12/2026 · Hơi thở của rồng
+
+- Trong trận, chiêu hơi thở phun ra từ đúng miệng rồng và bám theo đầu, thay cho vệt nằm bẹt dưới đất. Lửa và khói cuộn, nước và gió kéo thành sợi. Tiếng gầm, quét cánh và quật đuôi có hình riêng, không còn mượn hình hơi thở.
+- Lúc ra chiêu, ánh nguyên tố chạy từ đuôi dọc thân lên miệng rồi tắt. Trúng đòn thì viền thân lóe theo màu đòn thay cho lớp trắng đục, và rồng núi lửa, rồng sét, rồng vực sâu không còn mất ánh sáng trên da sau cú trúng đầu tiên.
+- Đạn bay của chín nguyên tố có chín hình: cầu lửa, lá xoay, tảng đá, tia sét, khối nước, mũi băng, lưỡi gió, ngôi sao, cầu tối. Hạt bật ra khỏi miệng lúc phóng và rơi lại dọc đường bay.
+- Trúng địch thì hạt văng xuôi theo đòn. Mộc mọc dây leo, Thổ bắn đá, Băng dựng tinh thể, Thủy dựng vành nước; trước đây bốn loại này gần như chung một hình gai. Hình ở rìa sân nằm đúng trên mục tiêu.
+- Tại chỗ địch còn lại vệt cháy, vũng nước, sương giá, rêu cỏ, đất nứt... trong khoảng hai giây, và ánh nguyên tố vương trên thân rồi nhạt dần.
+- Trên đảo và trong hồ sơ, rồng thở ra hơi theo nguyên tố khi ngủ, ngáp, vươn vai và mừng rỡ: đốm lửa, bọt nước, hơi lạnh, lá, tia chớp nhỏ. Rồng lớn bước đi tung chút bụi. Chỉ vài con gần tâm nhìn, tắt khi bật Giảm chuyển động.
 
 ## 26/12/2026 · Bốn chỗ khó hiểu trên điện thoại
 

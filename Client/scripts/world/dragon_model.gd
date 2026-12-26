@@ -90,11 +90,16 @@ var _look: ShaderMaterial
 var _contact: MeshInstance3D
 var _fire: TailFire
 var _living: ShaderMaterial
-var _species: Catalog.Species
 var _spirit: DragonSpirit
 ## Từ mét trong clip ra mét trên đảo hoặc sân đấu.
 var _stride_scale: float
 var _pace_scale: float
+var _breather: Skeleton3D
+var _head_bone: int
+## Từ khớp đầu tới chót mũi ở dáng nghỉ.
+var _snout: Vector3
+var _species: Catalog.Species
+var _age: DragonState.Age
 
 
 func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, form: String = "", genes: Dictionary[String, String] = {}, size: float = 1.0) -> void:
@@ -115,6 +120,10 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	# AABB là dáng nghỉ. Đầu rồng nhỏ phóng quanh khớp head, chỉ phần từ khớp tới mũi dài thêm.
 	var front := body.mesh.get_aabb().end.z
 	var snout := maxf(0.0, front - skeleton.get_bone_global_rest(head_bone).origin.z)
+	_age = age
+	_breather = skeleton
+	_head_bone = head_bone
+	_snout = Vector3(0, 0, snout)
 	reach = (front + snout * (AGE_HEAD[age] - 1.0)) * model.scale.z
 	_living = LivingSkin.dress(body, id, age)
 	EvolvedLook.dress(skeleton, body, Catalog.p1().evolution(form))
@@ -245,6 +254,21 @@ func head() -> Vector3:
 
 func element() -> String:
 	return _species.element if _species != null else ""
+
+
+## Rồng cỡ lớn đã trưởng thành, bước nặng chân.
+func is_heavy() -> bool:
+	return DragonView.footfall(_species, _age) == "stomp"
+
+
+func clips() -> AnimationPlayer:
+	return _player
+
+
+## Miệng theo dáng đang diễn, trong không gian của nút cha: ngay trước mũi, bám xương đầu.
+func muzzle() -> Vector3:
+	var skeleton: Skeleton3D = _breather
+	return transform * ((skeleton.get_parent() as Node3D).transform * (skeleton.get_bone_global_pose(_head_bone) * _snout))
 
 
 ## Khi chụp chân dung, tính cả phần sừng cao thêm do tuổi và gen.

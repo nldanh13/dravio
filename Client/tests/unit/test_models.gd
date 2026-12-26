@@ -1,7 +1,8 @@
 extends TestCase
 
 const BUILDING_TRIANGLES: int = 3000
-const DRAGON_TRIANGLES: int = 4500
+## 4500 của họa sĩ, cộng khoang miệng game đắp thêm (dragon_face.gd).
+const DRAGON_TRIANGLES: int = 4500 + 200
 const DragonImport := preload("res://tools/import_dragon.gd")
 
 
@@ -33,7 +34,7 @@ func test_every_species_has_its_own_moving_model() -> void:
 		var body: MeshInstance3D = skeleton.get_node("Body")
 		var player: AnimationPlayer = model.find_child("Clips", true, false)
 		check(_triangles(body.mesh as ArrayMesh) <= DRAGON_TRIANGLES, "%s has %d triangles" % [id, _triangles(body.mesh as ArrayMesh)])
-		check(skeleton.get_bone_count() <= 33, id + " has too many bones")
+		check(skeleton.get_bone_count() <= 39, id + " has too many bones")
 		for clip: String in ["idle", "walk", "sleep", "work", "eat", "happy", "attack", "hit", "defeat", "guard", "breathe", "alert", "hungry_sniff", "shake_dry", "reveal_roar", "dangle", "swim", "nose_touch", "greet_bow", "parent_greet", "play_pounce", "play_dodge", "shy_turn", "beg_food", "yawn", "stretch", "look_sky", "evolve_pose", "idle_restless", "idle_lazy", "walk_young", "walk_tired", "sleep_left", "sleep_right"]:
 			check(player.has_animation(clip), "%s cannot %s" % [id, clip])
 			for track: int in player.get_animation(clip).get_track_count():
@@ -285,7 +286,9 @@ func test_far_dragons_keep_their_painted_surface() -> void:
 		var levels := _wood_levels(mesh)
 		check(levels.size() > 1, species.id + " has a lighter level")
 		for level: PackedInt32Array in levels:
-			check(Array(level).all(func(corner: int) -> bool: return used.has(corner)), species.id + " level borrows other vertices")
+			# Mép rạch môi và khoang miệng (dragon_face.gd) đắp riêng cho từng mức, UV nội suy từ chính đỉnh của LOD0.
+			var mouth: int = mesh.get_meta(&"mouth_from", 1 << 30)
+			check(Array(level).all(func(corner: int) -> bool: return used.has(corner) or corner >= mouth), species.id + " level borrows other vertices")
 		model.free()
 
 

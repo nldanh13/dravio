@@ -11,11 +11,14 @@ const FOE_TURN: float = 35.0
 ## Thân, tính cả cánh và đuôi, chiếm nhiều nhất chừng này của ô đang đứng.
 const FILL: float = 0.92
 const TURN_SECONDS: float = 0.12
-const FLASH_SECONDS: float = 0.09
+const FLASH_SECONDS: float = 0.16
+const AFTERGLOW_SECONDS: float = 0.9
+## Khựng của người trúng kỹ năng (GAME_FEEL_SPECS §2).
+const HIT_STOP: float = 0.04
 ## Không lóe sáng quá ba lần mỗi giây (D21-Detail §8).
 const FLASH_GAP_MS: int = 350
 
-static var _flash: StandardMaterial3D
+const AURA: Shader = preload("res://shaders/battle_aura.gdshader")
 
 var height: float = 1.0
 ## Hộp bao thân ở dáng nghỉ trong hệ tọa độ của đơn vị, gồm cả đuôi, chân và cánh.
@@ -28,7 +31,12 @@ var _dragon: DragonModel
 var _enemy: EnemyModel
 var _motion: Tween
 var _turn: Tween
-var _skins: Array[Node] = []
+## Các mảnh thân và lớp phủ sẵn có của chúng.
+var _skins: Dictionary[MeshInstance3D, Material] = {}
+var _aura: ShaderMaterial
+var _glow: Tween
+var _nose: float
+var _length: float
 var _flashed_ms: int = -FLASH_GAP_MS
 var _down: bool = false
 var _striking: bool = false
@@ -167,9 +175,15 @@ func mouth() -> Vector3:
 	return ground() + basis.z * height * 0.42 + Vector3(0, height * 0.68, 0)
 
 
+## Miệng ở đúng dáng đang diễn, để hơi thở và đạn bay ra từ đó. [method mouth] là chỗ cố định cho HUD.
+func muzzle() -> Vector3:
+	return transform * _rig.transform * _dragon.muzzle() if _dragon != null else mouth()
+
+
 ## Lao tới trước [param reach] mét, chạm sau [param seconds] giây rồi về chỗ. [param hold] là khoảng khựng lúc chạm.
+## [param sustain] là thời gian giữ nguyên thế vươn tới sau khi chạm, dùng cho hơi thở: luồng còn phun thì đầu còn hướng về địch.
 ## Thân thu lại khi lấy đà, vươn dài khi lao. Đòn mới nối tiếp từ dáng đang có, không giật về chỗ cũ.
-func strike(seconds: float, reach: float, hold: float = 0.0) -> void:
+func strike(seconds: float, reach: float, hold: float = 0.0, sustain: float = 0.0) -> void:
 	if not _can_move():
 		return
 	_striking = true
@@ -182,6 +196,11 @@ func strike(seconds: float, reach: float, hold: float = 0.0) -> void:
 		_motion.parallel().tween_method(_hop, 0.0, 1.0, seconds * 0.55)
 	if hold > 0.0:
 		_motion.tween_interval(hold)
+	if sustain > 0.0:
+		# Phản lực của luồng phun: thân rung và bị đẩy lùi dần.
+		_motion.tween_callback(_slow.bind(0.06))
+		_motion.tween_method(func(t: float) -> void: _rig.position = Vector3(sin(t * 61.0) * 0.012, 0, reach * (1.0 - 0.35 * t) + sin(t * 47.0) * 0.02), 0.0, 1.0, sustain)
+		_motion.tween_callback(_slow.bind(1.0))
 	_ease(Vector3(0, 0, reach * 0.92), Vector3(1.05, 0.95, 0.96), seconds * 0.15, Tween.EASE_OUT, Tween.TRANS_QUAD)
 	_ease(Vector3.ZERO, Vector3.ONE, seconds * 0.85, Tween.EASE_IN_OUT, Tween.TRANS_SINE)
 	_motion.tween_callback(func() -> void: _striking = false)
@@ -201,8 +220,13 @@ func _model() -> Node3D:
 	return _dragon if _dragon != null else _enemy
 
 
-func flinch(seconds: float, strength: float = 1.0) -> void:
-	flash()
+## [param blow] là nguyên tố của đòn vừa trúng; [param soaked] thì ánh của nó còn vương trên thân một lúc.
+## [param press] là thời gian còn bị luồng phun ép: lùi dần và run, hết luồng mới gượng về chỗ.
+func flinch(seconds: float, strength: float = 1.0, blow: FxLibrary.Style = null, soaked: bool = false, press: float = 0.0) -> void:
+	if blow != null:
+		flash(blow.core, blow.color if soaked else Color.TRANSPARENT)
+	else:
+		flash()
 	# Đang ra đòn thì không bị kéo về giữa chừng.
 	if _striking:
 		return
@@ -210,8 +234,20 @@ func flinch(seconds: float, strength: float = 1.0) -> void:
 		return
 	_play(&"hit", 0.3 / seconds)
 	_motion = create_tween()
-	_ease(Vector3(0, 0, -0.3 * strength), Vector3(1.05, 0.94, 0.95), seconds * 0.3, Tween.EASE_OUT, Tween.TRANS_CUBIC)
-	_ease(Vector3.ZERO, Vector3.ONE, seconds * 0.9, Tween.EASE_OUT, Tween.TRANS_BACK)
+	var back: float = -(0.34 if soaked else 0.3) * strength
+	# Bật ra thật nhanh, khựng một nhịp, rồi về chậm: lúc về mới là lúc thấy đau.
+	_ease(Vector3(0, 0, back), Vector3(1.08, 0.9, 0.92), minf(0.07, seconds * 0.3), Tween.EASE_OUT, Tween.TRANS_CUBIC)
+	if soaked:
+		_motion.tween_callback(_slow.bind(0.05))
+		_motion.tween_method(func(t: float) -> void: _rig.position = Vector3(sin(t * 70.0) * 0.05 * (1.0 - 0.5 * t), 0, back * (1.0 + 0.5 * t)), 0.0, 1.0, maxf(press, HIT_STOP))
+		_motion.tween_callback(_slow.bind(1.0))
+	_ease(Vector3.ZERO, Vector3.ONE, seconds * 1.1, Tween.EASE_IN_OUT, Tween.TRANS_SINE)
+
+
+## Ghìm clip đang diễn còn [param rate] tốc độ; 1 là chạy lại như thường.
+func _slow(rate: float) -> void:
+	if _dragon != null and _dragon.clips().is_playing():
+		_dragon.clips().speed_scale = rate
 
 
 ## Né sang bên.
@@ -223,26 +259,71 @@ func dodge(seconds: float) -> void:
 	_ease(Vector3.ZERO, Vector3.ONE, seconds * 0.9, Tween.EASE_IN_OUT, Tween.TRANS_SINE)
 
 
-## Phủ trắng nửa trong suốt trong chốc lát.
-func flash() -> void:
+## Viền thân lóe [param light] trong chốc lát.
+## [param after] là màu còn vương lại rồi nhạt dần, trong suốt thì thôi.
+func flash(light: Color = Color.WHITE, after: Color = Color.TRANSPARENT) -> void:
 	var now: int = Time.get_ticks_msec()
 	if _down or Settings.reduced_motion or now - _flashed_ms < FLASH_GAP_MS:
 		return
 	_flashed_ms = now
-	if _flash == null:
-		_flash = StandardMaterial3D.new()
-		_flash.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_flash.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_flash.albedo_color = Color(1, 1, 1, 0.35)
-	if _skins.is_empty():
-		_skins = _rig.find_children("*", "GeometryInstance3D", true, false)
-	_wear(_flash)
-	create_tween().tween_callback(_wear.bind(null)).set_delay(FLASH_SECONDS)
+	_wear_aura(light, 0.3)
+	_aura.set_shader_parameter(&"front", 100.0)
+	_glow = create_tween()
+	_glow.tween_method(_shine, 0.9, 0.0, FLASH_SECONDS)
+	if after.a > 0.0:
+		_glow.tween_callback(func() -> void: _aura.set_shader_parameter(&"tint", after))
+		_glow.tween_method(_shine, 0.75, 0.0, AFTERGLOW_SECONDS).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+	_glow.tween_callback(_undress)
 
 
-func _wear(material: Material) -> void:
-	for skin: GeometryInstance3D in _skins:
-		skin.material_overlay = material
+## Lấy đà ra chiêu: ánh sáng của [param kind] chạy từ đuôi dọc thân lên miệng trong [param seconds] giây rồi tắt.
+func kindle(kind: FxLibrary.Style, seconds: float) -> void:
+	if _down or Settings.reduced_motion:
+		return
+	_wear_aura(kind.color.lerp(kind.core, 0.35), 0.35)
+	_shine(0.8)
+	_aura.set_shader_parameter(&"trail", _length * 0.6)
+	_glow = create_tween()
+	_glow.tween_method(func(z: float) -> void: _aura.set_shader_parameter(&"front", z), _nose - _length, _nose, seconds).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
+	_glow.tween_method(_shine, 0.8, 0.0, seconds * 0.5)
+	_glow.tween_callback(_undress)
+
+
+func _shine(power: float) -> void:
+	_aura.set_shader_parameter(&"power", power)
+
+
+## Vẽ lớp phủ một lần lúc mở màn để máy dịch shader trước, không khựng ở đòn đầu tiên.
+func warm_up() -> void:
+	_wear_aura(Color.BLACK, 0.0)
+	_shine(0.0)
+	_glow = create_tween()
+	_glow.tween_interval(0.2)
+	_glow.tween_callback(_undress)
+
+
+func _wear_aura(light: Color, even: float) -> void:
+	if _glow != null:
+		_glow.kill()
+	if _aura == null:
+		_aura = ShaderMaterial.new()
+		_aura.shader = AURA
+		for skin: MeshInstance3D in _rig.find_children("*", "MeshInstance3D", true, false):
+			if not skin is TailFire:
+				_skins[skin] = skin.material_overlay
+		var body: MeshInstance3D = _model().find_child("Body", true, false)
+		_nose = body.mesh.get_aabb().end.z
+		_length = body.mesh.get_aabb().size.z
+	_aura.set_shader_parameter(&"tint", light)
+	_aura.set_shader_parameter(&"even", even)
+	for skin: MeshInstance3D in _skins:
+		skin.material_overlay = _aura
+
+
+## Trả lại lớp da sống của dung nham, vân sét, đốm biển sâu.
+func _undress() -> void:
+	for skin: MeshInstance3D in _skins:
+		skin.material_overlay = _skins[skin]
 
 
 ## Mở màn: rồng gầm thách thức, mỗi con lệch nhau [param delay] giây.
@@ -300,6 +381,7 @@ func _can_move() -> bool:
 ## Ngắt chuyển động đang chạy mà giữ nguyên chỗ đang đứng, kể cả độ cao khi đang nhảy.
 func _stop() -> void:
 	_motion.kill()
+	_slow(1.0)
 	_striking = false
 	_rig.position.y += _model().position.y
 	_model().position.y = 0.0

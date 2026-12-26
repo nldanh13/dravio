@@ -2,7 +2,9 @@ extends RefCounted
 ## Thêm khớp cho rồng có chân sau khi nhập model: eo, đốt cổ thứ hai, cổ chân (chim thêm bàn chân) và đuôi nhiều đốt hơn.
 ## Tệp .glb giữ bộ xương gốc của họ; ở đây chỉ tính chỗ khớp mới từ lưới và chia lại trọng số dọc theo từng đoạn, không đổi lưới.
 ## Khớp mới đứng yên thì con rồng y như trước. Họ rắn đã có mười bốn đốt nên không thêm.
+## Hàm, tai và chót cánh thêm ở dragon_face.gd, gọi luôn từ đây.
 
+const Face := preload("dragon_face.gd")
 ## Số đốt đuôi mới, chia đều từ gốc đuôi tới chót.
 const TAIL: int = 6
 const BIRD_TAIL: int = 4
@@ -74,26 +76,26 @@ var _weights: PackedFloat32Array
 var _names: PackedStringArray = []
 
 
-## [param scene] là cảnh DRG_xxx (nút Skeleton/Body). Trả về false khi không có gì để thêm.
-static func add(scene: Node) -> bool:
+## [param scene] là cảnh của loài [param id] (nút Skeleton/Body). Trả về false khi không có gì để thêm.
+static func add(scene: Node, id: String) -> bool:
 	var skeleton: Skeleton3D = scene.get_node("Skeleton")
-	if skeleton.find_bone("waist") >= 0 or skeleton.find_bone("spine_04") >= 0:
-		return false
-	new()._add(skeleton, skeleton.get_node("Body") as MeshInstance3D)
-	return true
+	var bare: bool = skeleton.find_bone("waist") < 0 and skeleton.find_bone("spine_04") < 0
+	if bare:
+		new()._add(skeleton, skeleton.get_node("Body") as MeshInstance3D)
+	return Face.add(scene, id) or bare
 
 
 ## Tên xương của họ sau khi thêm khớp, đúng thứ tự trong cảnh; [param rig] là chuỗi "tên:cha" trong dragon_import.gd.
 static func names_of(rig: String) -> PackedStringArray:
 	var out: PackedStringArray = []
-	for entry: String in _extended(rig):
+	for entry: String in Face.entries(_extended(rig)):
 		out.append(entry.get_slice(":", 0))
 	return out
 
 
 ## Như [method names_of] nhưng còn cả xương cha: "tên:cha tên:cha ...".
 static func rig_of(rig: String) -> String:
-	return " ".join(_extended(rig))
+	return " ".join(Face.entries(_extended(rig)))
 
 
 static func _extended(rig: String) -> PackedStringArray:

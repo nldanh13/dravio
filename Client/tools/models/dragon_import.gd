@@ -55,6 +55,8 @@ var warnings: PackedStringArray = []
 var root: Node3D
 ## Bộ clip của họ sau khi trộn clip trong tệp; null khi tệp không đổi clip nào.
 var library: AnimationLibrary
+## Số tam giác được vượt: khoang miệng do game đắp thêm (dragon_face.gd) không tính vào phần của họa sĩ.
+var room: int = 0
 var triangles: PackedInt32Array = [0, 0, 0]
 
 var _id: String
@@ -305,8 +307,8 @@ func _take_textures(material: BaseMaterial3D, uvs: PackedVector2Array) -> void:
 func _check_shape() -> void:
 	for i: int in 3:
 		triangles[i] = _levels[i].size() / 3
-		if triangles[i] > TRIANGLES[i]:
-			errors.append("LOD%d có %d tam giác, tối đa %d" % [i, triangles[i], TRIANGLES[i]])
+		if triangles[i] > TRIANGLES[i] + room:
+			errors.append("LOD%d có %d tam giác, tối đa %d" % [i, triangles[i], TRIANGLES[i] + room])
 	if triangles[2] > 0 and triangles[1] == 0:
 		errors.append("Có LOD2 mà thiếu LOD1")
 	var low: float = INF
