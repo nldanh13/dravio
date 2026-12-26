@@ -7,7 +7,13 @@ const TRIANGLES: PackedInt32Array = [4500, 1800, 450]
 const TEXTURE_SIZE: int = 1024
 const FPS: float = 30.0
 ## Sai số cho phép của LOD1 và LOD2, tính bằng mét ở cỡ gốc. Godot đổi mức khi sai số ấy nhỏ hơn một điểm ảnh.
-const LOD_ERRORS: PackedFloat32Array = [0.012, 0.045]
+## LOD2 làm nhòe mặt và sừng, nên chỉ được hiện khi con rồng còn rất nhỏ trên màn hình.
+const LOD_ERRORS: PackedFloat32Array = [0.012, 0.12]
+## Hai mức Godot tự rút giữ nguyên chỗ trên ảnh màu, nhiều mặt hơn LOD vẽ sẵn nên cho hiện sớm hơn một chút.
+const MADE_ERRORS: PackedFloat32Array = [0.018, 0.09]
+## Chỉ LOD của Rồng Mộc được dựng tay và kiểm ảnh màu. LOD rút sẵn của loài khác lấy nhầm chỗ trên ảnh,
+## nhìn như tranh bị kéo méo, nên bỏ qua và để Godot rút lại từ LOD0.
+const DRAWN_LEVELS: PackedStringArray = ["DRG_001"]
 const REPRESENTATIVES: PackedStringArray = ["DRG_001", "DRG_006", "DRG_011", "DRG_016", "DRG_021", "DRG_026"]
 const CLIPS: PackedStringArray = ["idle", "walk", "eat", "happy", "attack", "hit", "defeat"]
 const ATTACK_CONTACT: float = 0.5
@@ -178,6 +184,8 @@ func _read_meshes() -> void:
 		for i: int in [1, 2]:
 			if shape.name.to_upper().contains("_LOD%d" % i):
 				level = i
+		if level > 0 and not DRAWN_LEVELS.has(_id):
+			continue
 		var holders: PackedInt32Array = []
 		var moves: Array[Transform3D] = []
 		if shape.skin != null:
@@ -564,7 +572,13 @@ func _mesh() -> ArrayMesh:
 	importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
 	if levels.is_empty():
 		importer.generate_lods(25.0, 60.0, [])
-		warnings.append("Tệp không có _LOD1, _LOD2: Godot tự tạo mức chi tiết")
+		for i: int in mini(importer.get_surface_lod_count(0), MADE_ERRORS.size()):
+			levels[MADE_ERRORS[i]] = importer.get_surface_lod_indices(0, i)
+			triangles[i + 1] = importer.get_surface_lod_indices(0, i).size() / 3
+		importer = ImporterMesh.new()
+		importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
+		if DRAWN_LEVELS.has(_id):
+			warnings.append("Tệp không có _LOD1, _LOD2: Godot tự tạo mức chi tiết")
 	return importer.get_mesh()
 
 
