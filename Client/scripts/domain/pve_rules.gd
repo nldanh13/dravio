@@ -52,6 +52,21 @@ static func blocked_key(dragon: DragonState, now: int) -> String:
 	return ""
 
 
+## Cả đàn còn là rồng non thì báo trước khi vào chuẩn bị, kèm giờ con lớn sớm nhất. Rỗng nếu đã có rồng đủ tuổi.
+static func age_text(state: IslandState) -> String:
+	var soonest: DragonState = null
+	for dragon: DragonState in state.dragons:
+		if dragon.age != DragonState.Age.BABY:
+			return ""
+		if dragon.grows_at > 0 and (soonest == null or dragon.grows_at < soonest.grows_at):
+			soonest = dragon
+	if state.dragons.is_empty():
+		return ""
+	if soonest == null:
+		return I18n.t("ui.godot.pve_age")
+	return I18n.t("ui.godot.pve_age_at", {"name": soonest.display_name(I18n.locale), "t": I18n.clock(soonest.grows_at)})
+
+
 ## 1 mạnh hơn, -1 yếu hơn, 0 ngang.
 static func matchup(dragon: DragonState, enemy: PveCatalog.Enemy) -> int:
 	return signi(roundi((PveCatalog.p1().factor(dragon.element, enemy.element) - 1.0) * 100.0))
