@@ -32,18 +32,27 @@ SIZES = {
     "HeartBlossom": (1.15, 1400, 512),
     "StarLantern": (0.95, 800, 512),
     "BalloonGift": (0.75, 1200, 512),
+    # Vật cảnh hai bên sân đấu, mỗi vùng một món (BattleShore.SIDES).
+    "Arena_forest": (2.5, 1600, 1024),
+    "Arena_shore": (2.4, 1600, 1024),
+    "Arena_cave": (2.5, 1500, 1024),
+    "Arena_ridge": (2.8, 1800, 1024),
+    "Arena_ruins": (2.5, 1700, 1024),
 }
 WRAPPED = {"TetBlossom": 0.012}
 # Trang trí đảo: sáu loại trong mỗi bộ (hoa, cây, đèn, tượng, cờ, đá cảnh). Tượng đứng trên 2 × 2 ô, còn lại một ô.
 DECOR = [(0.95, 900, 512), (1.0, 900, 512), (0.62, 800, 512), (1.9, 1400, 512), (0.62, 700, 512), (0.9, 500, 512)]
-DECOR_SIZES = {"DEC_015": (0.95, 900, 512), "DEC_023": (0.95, 700, 512), "DEC_027": (0.95, 900, 512)}
+DECOR_SIZES = {"DEC_015": (0.95, 900, 512), "DEC_023": (0.95, 700, 512), "DEC_027": (0.8, 1000, 512)}
 EGG = (0.8, 700, 512)
 # Kẻ địch PvE đặt trong art/enemies: chiều cao (m) ngang hình nặn cũ để không đổi khung trận đánh; thân dài thì chặn ở FOE_LONG.
 FOES = {
+    "ENM_001": 1.0, "ENM_002": 1.45, "ENM_003": 1.4, "ENM_005": 1.55, "ENM_006": 1.5, "ENM_009": 1.3, "ENM_013": 1.7, "ENM_016": 1.45,
     "ENM_007": 1.45, "ENM_010": 1.5, "ENM_011": 1.1, "ENM_012": 1.3, "ENM_014": 1.55, "ENM_015": 1.5, "ENM_017": 1.6, "ENM_018": 1.4,
     "ENM_019": 1.75, "ENM_020": 1.6, "ENM_021": 1.35, "ENM_022": 1.75, "ENM_023": 1.6, "ENM_024": 1.7, "ENM_025": 1.75,
 }
 FOE_LONG = 2.3
+# Loài bay lơ lửng: khoảng hở dưới chân (m).
+HOVER = {"ENM_003": 0.2, "ENM_016": 0.12}
 FOE = (3000, 1024)
 # Người trên đảo cao bằng PersonModel.HEIGHT, kể cả mũ. Gắn xương ở bước sau bằng rig_person.py.
 PERSON = (1.75, 2600, 512)
@@ -86,4 +95,6 @@ if __name__ == "__main__":
     kit.paint(body, color, open_air)
     if grounded:
         kit.lay_rim(body)
+    for vertex in body.data.vertices:
+        vertex.co.z += HOVER.get(name, 0.0)
     kit.export(body, target)

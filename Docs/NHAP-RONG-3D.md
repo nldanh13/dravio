@@ -25,6 +25,8 @@ Trong Blender: File → Import → glTF 2.0. Xóa hoặc ẩn thân mẫu, đặ
 
 Xà long dựng với khung `pelvis`, `neck_xx`, `tail_07`…`tail_21` thì đổi khung trước: `python3 tools/art/prepare_serpent.py nguon.glb Client/art/dragons/DRG_016.glb`.
 
+Xà long dựng thẳng, chưa có khung (DRG_018, 019, 020) thì phải uốn theo dáng cuộn của DRG_016 trước khi gắn khung. Công cụ `coil_serpent.py` nằm cùng bộ gắn xương trong thư mục dự án, `models-loop/cong-cu/`.
+
 ## 2. Quy ước của tệp .glb
 
 | Mục | Yêu cầu | Sai thì |
