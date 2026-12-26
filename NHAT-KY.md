@@ -17,7 +17,7 @@
 
 - Sừng, tai và đuôi của 28 loài trước đây gắn nhầm vào ngực, cánh hoặc chân, nên cúi đầu là bị kéo dài. Nay chúng đi theo đúng đầu và đuôi (`tools/art/mend_weights.py`). Tên xương và dáng gốc giữ nguyên.
 - Mắt của 29 loài vẽ lại sắc nét, mỗi loài một màu và một kiểu con ngươi. Rồng biết liếc: đặt `DragonModel.gaze`. DRG_016 và DRG_017 nay có mí mắt.
-- Vảy, sừng và chân có bóng ở kẽ, sáng ở gờ (`tools/art/deepen_skin.py`). Cả 30 loài dùng chung cách tô màu vẽ tay, trước đây chỉ sáu loài.
+- Vảy, sừng và chân có bóng ở kẽ, sáng ở gờ (`tools/art/deepen_skin.py`). Cả 30 loài dùng chung cách tô màu vẽ tay, trước đây chỉ sáu loài (Duy Anh duyệt mở trước khi thử trên điện thoại).
 
 ## 26/12/2026 · Bỏ tên cũ khỏi mã nguồn
 
