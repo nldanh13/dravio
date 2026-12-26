@@ -209,12 +209,9 @@ func test_known_look_genes_show_on_every_species() -> void:
 		var skin: ShaderMaterial = (bones.get_node("Body") as MeshInstance3D).material_override as ShaderMaterial
 		var original: MeshInstance3D = plain.find_child("Body", true, false)
 		check(skin != null, species.id + " skin")
-		if original.has_meta("hand_painted") or DragonModel.PILOTS.has(species.id):
-			check(skin != null and skin.shader == GeneLook.HAND_PAINTED, species.id + " genes use painted colours")
-			if original.has_meta("hand_painted"):
-				equal(original.material_override, original.get_meta("hand_painted"), species.id + " keeps its paint")
-		else:
-			check(original.material_override is StandardMaterial3D, species.id + " stays plain")
+		check(skin != null and skin.shader == GeneLook.HAND_PAINTED, species.id + " genes use painted colours")
+		if original.has_meta("hand_painted"):
+			equal(original.material_override, original.get_meta("hand_painted"), species.id + " keeps its paint")
 		equal(dressed.height, plain.height, "size stays")
 		plain.free()
 		dressed.free()
@@ -253,8 +250,77 @@ func test_only_different_looks_change_the_dragon() -> void:
 	horned.free()
 
 
-func test_eye_colour_keeps_the_painted_surface_of_each_pilot() -> void:
-	for id: String in DragonModel.PILOTS:
+## Mỗi loài có hai con mắt riêng trong ảnh màu, chớp được và liếc được. Sừng và đuôi không bám vào ngực, cánh hay chân.
+func test_every_species_has_living_eyes_and_clean_joints() -> void:
+	for species: Catalog.Species in Catalog.p1().species_list:
+		var model := DragonModel.new(species.id)
+		var body: MeshInstance3D = model.find_child("Body", true, false)
+		var paint := body.material_override as ShaderMaterial
+		for eye: StringName in [&"eye_left", &"eye_right"]:
+			if species.id == "DRG_001" and eye == &"eye_right":
+				continue # Hai mắt Rồng Mộc dùng chung một ô.
+			var tile: Vector3 = paint.get_shader_parameter(eye) if paint.get_shader_parameter(eye) != null else Vector3.ZERO
+			check(tile.z > 0.02 and tile.z < 0.06, "%s %s tile: %s" % [species.id, eye, tile])
+		model.gaze = Vector2(3, -0.5)
+		equal(model.gaze, Vector2(1, -0.5), "gaze stays within the eye")
+		equal(body.get_instance_shader_parameter(&"gaze"), Vector2(1, -0.5), species.id + " gaze reaches the shader")
+		check(_torn_edges(model, "eat") + _torn_edges(model, "sleep") < 60, "%s: %d + %d edges torn while eating and asleep" % [species.id, _torn_edges(model, "eat"), _torn_edges(model, "sleep")])
+		model.free()
+
+
+## LOD dùng lại đỉnh của LOD0 thì giữ đúng chỗ trên ảnh màu. LOD có đỉnh riêng từng lấy nhầm chỗ,
+## nên nhìn từ xa rồng như tranh bị kéo méo. Chỉ LOD dựng tay của Rồng Mộc được có đỉnh riêng.
+func test_far_dragons_keep_their_painted_surface() -> void:
+	for species: Catalog.Species in Catalog.p1().species_list:
+		if species.id == "DRG_001":
+			continue
+		var model := DragonModel.new(species.id)
+		var mesh: Mesh = (model.find_child("Body", true, false) as MeshInstance3D).mesh
+		var used: Dictionary[int, bool] = {}
+		for corner: int in mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array:
+			used[corner] = true
+		var levels := _wood_levels(mesh)
+		check(levels.size() > 1, species.id + " has a lighter level")
+		for level: PackedInt32Array in levels:
+			check(Array(level).all(func(corner: int) -> bool: return used.has(corner)), species.id + " level borrows other vertices")
+		model.free()
+
+
+## Số cạnh lưới bị kéo dài gần gấp đôi ở giữa một động tác: dấu hiệu đỉnh bám nhầm xương.
+static func _torn_edges(model: DragonModel, clip: String) -> int:
+	var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)
+	var body: MeshInstance3D = skeleton.get_node("Body")
+	model._player.play(clip, 0.0)
+	model._player.seek(model.duration(clip) * 0.4, true)
+	var arrays := body.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var corners: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var transforms: Array[Transform3D] = []
+	for bind: int in body.skin.get_bind_count():
+		transforms.append(skeleton.get_bone_global_pose(body.skin.get_bind_bone(bind)) * body.skin.get_bind_pose(bind))
+	var posed := PackedVector3Array()
+	for i: int in vertices.size():
+		var point := Vector3.ZERO
+		for j: int in range(i * 4, i * 4 + 4):
+			if weights[j] > 0:
+				point += transforms[bones[j]] * vertices[i] * weights[j]
+		posed.append(point)
+	var torn := 0
+	for i: int in corners.size():
+		var a := corners[i]
+		var b := corners[i + 1 if i % 3 < 2 else i - 2]
+		var before := vertices[a].distance_to(vertices[b])
+		var after := posed[a].distance_to(posed[b])
+		if after - before > 0.05 and after > before * 1.8:
+			torn += 1
+	return torn
+
+
+func test_eye_colour_keeps_the_painted_surface_of_each_species() -> void:
+	for species: Catalog.Species in Catalog.p1().species_list:
+		var id := species.id
 		var scene := (load(DragonModel.FOLDER + id + ".scn") as PackedScene).instantiate()
 		var source := (scene.get_node("Skeleton/Body") as MeshInstance3D).material_override as StandardMaterial3D
 		var plain := DragonModel.new(id)
