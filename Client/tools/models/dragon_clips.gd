@@ -20,13 +20,17 @@ const FAMILY: PackedStringArray = ["QWL", "QWG", "HQD", "SRP", "FBP", "AQD"]
 const WRITTEN: PackedStringArray = ["nose_touch", "greet_bow", "parent_greet", "play_pounce", "play_dodge", "shy_turn", "beg_food", "yawn", "stretch", "look_sky", "evolve_pose", "idle_restless", "idle_lazy", "alert", "hungry_sniff", "shake_dry", "reveal_roar"]
 ## Clip cộng được trộn sẵn vào clip nền: tên mới -> (nền, phần cộng). Nằm tựa bên phải là soi gương của bên trái.
 static var MIXED: Dictionary[String, PackedStringArray] = {"walk_young": ["walk", "follow_parent"], "walk_tired": ["walk", "exhausted_walk"], "sleep_left": ["sleep", "sleep_lean"], "sleep_right": ["sleep", "sleep_lean"]}
-## Xương bộ rồng này không có thì phần thân gần nhất làm thay; hàm và bàn chân thì bỏ.
+## Xương bộ rồng này không có thì phần thân gần nhất làm thay; bàn chân thì bỏ.
 const STAND_INS: Dictionary[String, String] = {"spine_02": "chest", "spine_01": "chest"}
 ## Đuôi trong clip viết sẵn chỉ ghi ở đốt đầu: mỗi đốt sau làm lại động tác ấy trễ chừng này giây và nhẹ dần.
 const TAIL_LAG: float = 0.07
 const TAIL_FADE: float = 0.8
 ## Xương chỉ để kéo giãn theo gen, không chuyển động.
-const STILL: PackedStringArray = ["root", "horns", "tip", "eyes", "lids"]
+const STILL: PackedStringArray = ["root", "horns", "tip", "eyes", "lids", "face"]
+## Tai, mào và chót cánh nhẹ nên tới sau thân chừng này giây.
+const LIMP: float = 0.075
+## Bảng có sẵn há hàm theo miệng mẫu. Miệng rồng ở đây rộng nên chỉ cần bấy nhiêu phần.
+const JAW_SHARE: float = 0.7
 ## Mắt nhắm: cặp mắt ép dẹt lùi vào trong đầu, vệt mi cong hiện ra. Mắt mở thì ngược lại.
 const SHUT: Vector3 = Vector3(0.9, 0.05, 0.75)
 const NO_LIDS: Vector3 = Vector3(0.05, 0.05, 0.05)
@@ -78,9 +82,11 @@ func _animation(clip: String, base: Vector3) -> Animation:
 		animation.scale_track_insert_key(lids, key.x, Vector3.ONE.lerp(NO_LIDS, key.y))
 	for step: int in steps + 1:
 		var t: float = length * step / steps
-		_pose.clear()
-		_lift = Vector3.ZERO
+		_pose_at(clip, fposmod(t - LIMP, length) if LOOPS.has(clip) else maxf(t - LIMP, 0.0), length)
+		var before: Dictionary[String, Vector3] = _pose.duplicate()
 		_pose_at(clip, t, length)
+		_mood(clip, t, t / length)
+		_dangle(before, 1.0 if LOOPS.has(clip) else 1.0 - smoothstep(0.85, 1.0, t / length))
 		_spread()
 		for title: String in tracks:
 			var turn: Vector3 = _pose.get(title, Vector3.ZERO)
@@ -120,6 +126,8 @@ func _length(clip: String) -> float:
 
 
 func _pose_at(clip: String, t: float, length: float) -> void:
+	_pose.clear()
+	_lift = Vector3.ZERO
 	if WRITTEN.has(clip):
 		_read(clip, t / length)
 	elif MIXED.has(clip):
@@ -153,6 +161,8 @@ func _read(clip: String, part: float) -> void:
 		# Trong tệp: X ngẩng, Y nghiêng, Z quay trái.
 		if title.begins_with("tail_"):
 			value *= _tail_part()
+		elif title == "jaw":
+			value *= JAW_SHARE
 		_turn(title, value if axis == 0 else 0.0, value if axis == 2 else 0.0, value if axis == 1 else 0.0)
 		if track["bone"] == "tail_01":
 			_trail(clip, track["keys"], part, axis, title)
@@ -247,7 +257,7 @@ func _whip(t: float, lag: float, swing: Callable) -> void:
 	var part: float = _tail_part()
 	for i: int in range(1, _tail_count() + 1):
 		var at: Vector2 = swing.call(t - i * lag * part) * part
-		_turn("tail_%02d" % i, at.x, at.y * (0.75 + 0.12 * i * part))
+		_turn("tail_%02d" % i, at.x * (0.7 + 0.16 * i * part), at.y * (0.55 + 0.26 * i * part))
 
 
 func _wave_tail(phase: float, amount: float, vertical: float = 0.0) -> void:
@@ -265,8 +275,135 @@ func _wave_tail(phase: float, amount: float, vertical: float = 0.0) -> void:
 func _flap(up: float) -> void:
 	for side: float in [1.0, -1.0]:
 		var tag: String = "l" if side > 0 else "r"
+		_turn("wing_%s_tip" % tag, 0, 0, side * up * 0.5)
 		_turn("wing_%s_upper" % tag, 0, 0, side * up)
 		_turn("wing_%s_%s" % [tag, "fore" if _rig == Specs.Rig.WINGED else "lower"], 0, 0, side * up * 0.6)
+
+
+## Mở miệng [param open] độ.
+func _gape(open: float) -> void:
+	_turn("jaw", -open)
+
+
+## Tai vểnh tới trước (dương) hay cụp ra sau (âm), và một bên giật riêng. Mào chim dựng theo; vây má thì xòe, khép.
+func _ears(perk: float, left: float = 0.0, right: float = 0.0) -> void:
+	var share: float = 0.75 if _rig == Specs.Rig.AQUATIC else 1.0
+	for side: float in [1.0, -1.0]:
+		var at: float = (perk + (left if side > 0.0 else right)) * share
+		_turn("ear_left" if side > 0.0 else "ear_right", -at, side * at * 0.7, side * at * 0.6)
+	_turn("crest", -perk * 0.8)
+
+
+## Miệng và tai của từng clip. Clip viết sẵn có hàm riêng trong bảng thì ở đây chỉ thêm tai.
+func _mood(clip: String, t: float, part: float) -> void:
+	var breath: float = _breath(part * 2.0)
+	match clip:
+		"idle":
+			# Hé miệng theo hơi thở, kêu khẽ lúc ngoái đầu; hai tai giật lệch nhau, vểnh về phía đang nhìn.
+			var call: float = _key(t, [Vector2(1.5, 0), Vector2(1.62, 1), Vector2(1.78, 0.35), Vector2(1.9, 0.9), Vector2(2.15, 0)])
+			var look: float = _key(t, [Vector2(0.95, 0), Vector2(1.2, 1), Vector2(2.3, 0.8), Vector2(2.7, 0), Vector2(3.55, 0), Vector2(3.8, 0.8), Vector2(4.5, 0.7), Vector2(4.9, 0)])
+			_gape(1.5 + 3.5 * breath + 13.0 * call)
+			_ears(-5.0 * breath + 17.0 * look, _twitch(t, 0.5) + _twitch(t, 5.0) + _twitch(t, 5.2), _twitch(t, 3.0) + _twitch(t, 3.2))
+		"idle_sit":
+			# Ngồi thở há miệng một lúc rồi ngậm lại nghe ngóng.
+			var pant: float = _key(t, [Vector2(0.4, 0), Vector2(0.8, 1), Vector2(3.0, 1), Vector2(3.4, 0), Vector2(6.8, 0)])
+			var listen: float = _key(t, [Vector2(4.8, 0), Vector2(5.1, 1), Vector2(6.3, 0.9), Vector2(6.8, 0)])
+			_gape(1.5 + 2.0 * breath + pant * (11.0 + 5.0 * sin(TAU * 3.0 * t)))
+			_ears(-7.0 * pant + 24.0 * listen, _twitch(t, 2.0) + _twitch(t, 5.7), _twitch(t, 3.6) + _twitch(t, 3.8))
+		"walk", "walk_young", "walk_tired":
+			var bounce: float = sin(TAU * part * 2.0)
+			if clip == "walk_tired":
+				_gape(9.0 + 5.0 * bounce)
+				_ears(-24.0 + 4.0 * bounce)
+			else:
+				_gape((6.0 if clip == "walk_young" else 3.0) + 2.5 * bounce)
+				_ears((8.0 if clip == "walk_young" else 0.0) + 8.0 * bounce)
+		"eat":
+			# Há to trước khi cắn, nhai bốn nhịp mỗi giây, ngẩng lên thì nuốt.
+			var bite: float = _key(t, [Vector2(0.06, 0), Vector2(0.24, 1), Vector2(0.36, 0.2), Vector2(1.2, 0), Vector2(1.36, 0.45), Vector2(1.5, 0)])
+			var chew: float = _key(t, [Vector2(0.34, 0), Vector2(0.44, 1), Vector2(1.55, 0.8), Vector2(1.7, 0)])
+			_gape(24.0 * bite + chew * (8.0 - 8.0 * cos(TAU * 4.0 * t)))
+			_ears(-10.0 * chew, 7.0 * chew * sin(TAU * 4.0 * t), 7.0 * chew * sin(TAU * 4.0 * t + 1.2))
+		"happy":
+			var joy: float = _key(t, [Vector2(0, 0), Vector2(0.3, 1), Vector2(1.2, 1), Vector2(1.5, 0)])
+			_gape(joy * (17.0 + 6.0 * sin(TAU * t * 2.2)))
+			_ears(20.0 * joy, 9.0 * joy * sin(TAU * t * 3.2), 9.0 * joy * sin(TAU * t * 3.2 + PI))
+		"attack":
+			# Cụp tai, nhe răng lúc lấy đà, há hết cỡ ngay trước cú đớp rồi sập hàm.
+			_gape(_key(t, [Vector2(0, 0), Vector2(0.2, 9), Vector2(0.37, 14), Vector2(0.45, 31), Vector2(0.5, 28), Vector2(0.56, 3), Vector2(0.7, 8), Vector2(1.0, 0)]))
+			_ears(_key(t, [Vector2(0, 0), Vector2(0.22, -28), Vector2(0.7, -26), Vector2(1.0, 0)]))
+		"hit":
+			_gape(_key(t, [Vector2(0, 0), Vector2(0.07, 19), Vector2(0.3, 0)]))
+			_ears(_key(t, [Vector2(0, 0), Vector2(0.06, -30), Vector2(0.2, -16), Vector2(0.3, 0)]))
+		"defeat":
+			_gape(_key(t, [Vector2(0, 0), Vector2(0.15, 18), Vector2(0.4, 8), Vector2(0.86, 13), Vector2(1.2, 7)]))
+			_ears(_key(t, [Vector2(0, 0), Vector2(0.2, -20), Vector2(0.9, -36), Vector2(1.2, -30)]))
+		"sleep", "sleep_left", "sleep_right":
+			var slow: float = 0.5 - 0.5 * cos(TAU * part)
+			_gape(1.0 + 4.0 * slow)
+			_ears(-22.0 - 3.0 * slow, _twitch(t, 2.4) + _twitch(t, 2.6), _twitch(t, 1.0))
+		"breathe":
+			_gape(_key(t, [Vector2(0, 0), Vector2(0.3, 5), Vector2(0.38, 2), Vector2(0.5, 31), Vector2(0.95, 28), Vector2(1.08, 6), Vector2(1.2, 0)]) + 1.5 * sin(TAU * 11.0 * t) * _key(t, [Vector2(0.48, 0), Vector2(0.56, 1), Vector2(0.9, 1), Vector2(0.98, 0)]))
+			_ears(_key(t, [Vector2(0, 0), Vector2(0.3, 12), Vector2(0.5, -30), Vector2(0.95, -28), Vector2(1.2, 0)]))
+		"guard":
+			_gape(8.0 + 4.0 * breath)
+			_ears(-22.0 + 4.0 * breath)
+		"dangle":
+			_gape(12.0 + 7.0 * sin(TAU * part * 2.0))
+			_ears(-6.0 + 14.0 * sin(TAU * part - 0.7))
+		"swim":
+			_gape(4.0 + 3.0 * sin(TAU * part * 2.0))
+			_ears(-12.0 + 5.0 * sin(TAU * part * 2.0))
+		"work":
+			_gape(3.0 + 6.0 * maxf(sin(TAU * part * 2.0 - 0.9), 0.0))
+			_ears(-8.0 + 9.0 * sin(TAU * part * 2.0))
+		"fly":
+			_gape(3.0 + 2.0 * sin(TAU * part))
+			_ears(-18.0 + 5.0 * sin(TAU * part * 2.0))
+		"yawn":
+			_ears(-26.0 * _key(part, [Vector2(0.15, 0), Vector2(0.4, 1), Vector2(0.65, 1), Vector2(0.85, 0)]))
+		"reveal_roar":
+			_ears(_key(part, [Vector2(0, 0), Vector2(0.3, 16), Vector2(0.48, -32), Vector2(0.7, -28), Vector2(1, 0)]))
+		"alert", "look_sky", "hungry_sniff":
+			_ears(26.0 * _key(part, [Vector2(0, 0), Vector2(0.18, 1), Vector2(0.8, 0.9), Vector2(1, 0)]))
+			if clip != "alert":
+				_gape(5.0 * _key(part, [Vector2(0.2, 0), Vector2(0.4, 1), Vector2(0.6, 0.4), Vector2(0.9, 0)]))
+		"shy_turn", "play_dodge":
+			_ears(-26.0 * _key(part, [Vector2(0, 0), Vector2(0.25, 1), Vector2(0.75, 1), Vector2(1, 0)]))
+		"shake_dry":
+			# Rũ nước: tai và môi đập sang hai bên theo đầu.
+			var shake: float = _key(part, [Vector2(0.08, 0), Vector2(0.25, 1), Vector2(0.75, 1), Vector2(0.92, 0)])
+			_gape(7.0 * shake * (1.0 + sin(TAU * t * 7.0)))
+			_ears(0.0, 26.0 * shake * sin(TAU * t * 7.0), -26.0 * shake * sin(TAU * t * 7.0))
+		"play_pounce", "beg_food", "greet_bow", "parent_greet", "evolve_pose":
+			var bright: float = _key(part, [Vector2(0, 0), Vector2(0.25, 1), Vector2(0.75, 1), Vector2(1, 0)])
+			_ears(18.0 * bright, 8.0 * bright * sin(TAU * t * 2.0), 8.0 * bright * sin(TAU * t * 2.0 + 2.0))
+			if clip != "beg_food":
+				_gape(10.0 * bright)
+		_:
+			# Còn lại là các dáng thư thả: nose_touch, stretch, idle_restless, idle_lazy.
+			_gape(6.0 * sin(PI * part) * (0.5 + 0.5 * sin(TAU * part * 2.0)))
+			_ears(-12.0 * sin(PI * part), _twitch(part, 0.3), _twitch(part, 0.6))
+
+
+## Một cái giật tai ở giây [param at].
+static func _twitch(t: float, at: float) -> float:
+	return -30.0 * _key(t, [Vector2(at, 0), Vector2(at + 0.05, 1), Vector2(at + 0.17, 0)])
+
+
+## Tai, mào và chót cánh còn ở lại chỗ cũ khi thân đã đi, rồi mới theo tới.
+func _dangle(before: Dictionary[String, Vector3], share: float) -> void:
+	var head: Vector3 = Vector3.ZERO
+	for title: String in ["spine_01", "spine_02", "chest", "neck_01", "head"]:
+		head += (before.get(title, Vector3.ZERO) as Vector3) - (_pose.get(title, Vector3.ZERO) as Vector3)
+	head = (head * 1.1 * share).clampf(-26.0, 26.0)
+	for title: String in ["ear_left", "ear_right", "crest"]:
+		_turn(title, head.x, head.y, head.z)
+	for tag: String in ["l", "r"]:
+		var late: float = 0.0
+		for title: String in ["wing_%s_upper" % tag, "wing_%s_fore" % tag, "wing_%s_lower" % tag]:
+			late += (before.get(title, Vector3.ZERO) as Vector3).z - (_pose.get(title, Vector3.ZERO) as Vector3).z
+		_turn("wing_%s_tip" % tag, 0, 0, clampf(late * 1.3 * share, -32.0, 32.0))
 
 
 ## Cánh khép bao nhiêu ở giây [param t]: 0 là giang như lúc dựng hình, 1 là gọn hẳn. dragon_feet.gd tính góc cho từng loài.
@@ -330,10 +467,12 @@ func _take(clip: String, t: float, part: float) -> void:
 			_neck(-6.0 * right, (13.0 * left - 9.0 * right) * heavy)
 			_turn("head", 3.0 * late + 5.0 * left, (19.0 * left - 15.0 * right) * heavy, 6.0 * left - 10.0 * right + 0.6 * sway)
 			var flick: float = 5.0 if _rig == Specs.Rig.AQUATIC else 13.0 * heavy
+			# Hải long đuôi dài, quét rộng quá là chạm thẻ máu trong trận.
+			var wide: float = 0.72 if _rig == Specs.Rig.AQUATIC else heavy
 			_whip(t, 0.16, func(at: float) -> Vector2:
 				var beat: float = fposmod(at, 6.0)
 				var snap: float = _key(beat, [Vector2(4.7, 0), Vector2(4.85, -0.35), Vector2(5.02, 1), Vector2(5.25, -0.4), Vector2(5.55, 0)])
-				return Vector2(2.6 * sin(TAU * at / 3.0), 13.0 * heavy * sin(TAU * at / 6.0) + 4.0 * heavy * sin(TAU * at / 2.0) + flick * snap))
+				return Vector2(5.5 * sin(TAU * at / 3.0) + 3.0 * snap, 16.0 * wide * sin(TAU * at / 6.0) + 6.0 * wide * sin(TAU * at / 2.0) + flick * snap))
 			# Cánh phập phồng theo hơi thở, thỉnh thoảng rũ lại cho gọn.
 			var settle: float = _key(t, [Vector2(2.75, 0), Vector2(2.9, 1), Vector2(3.05, 0.2), Vector2(3.18, 0.8), Vector2(3.5, 0)])
 			_flap(4.0 * late + (5.0 if feathered else 9.0) * settle)
@@ -529,7 +668,7 @@ func _take(clip: String, t: float, part: float) -> void:
 			_turn("spine_02" if serpent else "chest", 4.0 * breath * heavy, 8.0 * gaze * heavy)
 			_neck(-2.5 * breath, 14.0 * gaze * heavy, 3.0 * tilt)
 			_turn("head", 2.0 * breath - 3.0 * absf(gaze) + 4.0 * tilt, 20.0 * gaze * heavy, 4.0 * gaze - 16.0 * tilt * heavy)
-			_whip(t, 0.2, func(at: float) -> Vector2: return Vector2(0, 20.0 * heavy * sin(TAU * at / 3.5)))
+			_whip(t, 0.2, func(at: float) -> Vector2: return Vector2(5.0 * sin(TAU * at / 1.75), 22.0 * heavy * sin(TAU * at / 3.5)))
 			_flap(3.0 * breath)
 		"dangle":
 			# Bị nhấc bổng: chân quẫy so le, đuôi rủ và quất, cổ rướn, ngó xuống đất rồi ngó lên.

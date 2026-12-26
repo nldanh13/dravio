@@ -40,6 +40,10 @@ const SQUATTED: Vector2 = Vector2(0.02, 0.16)
 const SEATED: Dictionary[String, float] = {"pelvis": 1.0, "waist": -0.12, "chest": -0.12, "neck_01": -0.22, "neck_02": -0.22, "head": -0.32}
 const SPRAWLED: PackedVector2Array = [Vector2(0.14, 0.34), Vector2(0.14, -0.30)]
 
+## Lúc khép cánh, cẳng và chót cánh gập về mép sau chừng này độ.
+const FLEX_ELBOW: float = 24.0
+const FLEX_TIP: float = 30.0
+
 class Leg:
 	var title: String
 	var upper: int
@@ -211,16 +215,29 @@ func _fold_wings(clip: String, made: Animation) -> void:
 		var bone: int = _skeleton.find_bone("wing_l_upper" if side > 0.0 else "wing_r_upper")
 		if bone < 0 or Clips.folded(clip, 0.0) <= 0.0 or _shut.values().has(Quaternion.IDENTITY):
 			continue
-		_touched[bone] = true
-		var track: int = made.find_track(_path(bone), Animation.TYPE_ROTATION_3D)
-		var turns: Array[Quaternion] = []
-		for frame: int in frames + 1:
-			var t: float = made.length * frame / frames
-			turns.append(made.rotation_track_interpolate(track, t) * Quaternion.IDENTITY.slerp(_shut[bone], Clips.folded(clip, t)))
-		for key: int in range(made.track_get_key_count(track) - 1, -1, -1):
-			made.track_remove_key(track, key)
-		for frame: int in frames + 1:
-			made.rotation_track_insert_key(track, made.length * frame / frames, turns[frame])
+		for joint: int in [bone] + _flex.keys():
+			if not _in_wing(joint, bone):
+				continue
+			_touched[joint] = true
+			var folded: Quaternion = _shut[bone] if joint == bone else _flex[joint]
+			var track: int = made.find_track(_path(joint), Animation.TYPE_ROTATION_3D)
+			var turns: Array[Quaternion] = []
+			for frame: int in frames + 1:
+				var t: float = made.length * frame / frames
+				turns.append(made.rotation_track_interpolate(track, t) * Quaternion.IDENTITY.slerp(folded, Clips.folded(clip, t)))
+			for key: int in range(made.track_get_key_count(track) - 1, -1, -1):
+				made.track_remove_key(track, key)
+			for frame: int in frames + 1:
+				made.rotation_track_insert_key(track, made.length * frame / frames, turns[frame])
+
+
+## Xương [param bone] nằm trong cánh có gốc là [param wing].
+func _in_wing(bone: int, wing: int) -> bool:
+	while bone >= 0:
+		if bone == wing:
+			return true
+		bone = _skeleton.get_bone_parent(bone)
+	return false
 
 
 func _shut_wing(bone: int, side: float) -> Quaternion:
@@ -228,7 +245,7 @@ func _shut_wing(bone: int, side: float) -> Quaternion:
 	var mine: PackedVector3Array = []
 	var far: float = 0.0
 	for i: int in _points.size():
-		if _owners[i] == bone or _skeleton.get_bone_parent(_owners[i]) == bone:
+		if _in_wing(_owners[i], bone):
 			mine.append(_points[i] - root)
 			far = maxf(far, mine[-1].length())
 	if mine.is_empty():
@@ -241,6 +258,12 @@ func _shut_wing(bone: int, side: float) -> Quaternion:
 	var trail: Vector3 = Vector3.ZERO
 	for point: Vector3 in mine:
 		trail += point - span * point.dot(span)
+	# Cẳng và chót cánh gập thêm về phía mép sau, như quạt xếp, để cánh khép không còn là một tấm phẳng.
+	var hinge: Vector3 = span.cross(trail).normalized()
+	for title: String in ["fore", "lower", "tip"]:
+		var joint: int = _skeleton.find_bone("wing_%s_%s" % ["l" if side > 0.0 else "r", title])
+		if joint >= 0:
+			_flex[joint] = Quaternion(hinge, deg_to_rad(FLEX_TIP if title == "tip" else FLEX_ELBOW))
 	return _aim(span, trail, Vector3(side * 0.24, 0.06, -1.0), Vector3(side * 0.5, -1.0, 0.0))
 
 
@@ -479,6 +502,8 @@ func _lay_down(clip: String, made: Animation, hips: int) -> void:
 
 ## Góc khép của mỗi cánh.
 var _closed: bool = false
+## Độ gập thêm của cẳng và chót cánh lúc khép, theo xương.
+var _flex: Dictionary[int, Quaternion] = {}
 var _shut: Dictionary[int, Quaternion] = {}
 ## Vai lùi lại chừng này mét khi ngồi, chân trước theo vai.
 var _drawn: float = 0.0

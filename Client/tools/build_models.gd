@@ -108,7 +108,7 @@ func _save_joints(id: String) -> void:
 	var path: String = DRAGONS + id + ".scn"
 	var before: PackedScene = load(path)
 	var scene: Node = before.instantiate(PackedScene.GEN_EDIT_STATE_MAIN)
-	if DragonJoints.add(scene):
+	if DragonJoints.add(scene, id):
 		var packed: PackedScene = PackedScene.new()
 		packed.pack(scene)
 		ImportDragon._keep_node_ids(packed, before)
@@ -182,7 +182,7 @@ func _scene(made: DragonSculptor, id: String) -> PackedScene:
 	root_node.add_child(player)
 	player.owner = root_node
 	var packed: PackedScene = PackedScene.new()
-	DragonJoints.add(root_node)
+	DragonJoints.add(root_node, id)
 	packed.pack(root_node)
 	root_node.free()
 	return packed
