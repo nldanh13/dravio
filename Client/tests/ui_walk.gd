@@ -388,11 +388,13 @@ func _new_species() -> void:
 	receipt.new_dragon.rarity = "Mythic"
 	receipt.codex_first = true
 	Session.receipt_received.emit(receipt)
-	await _wait(1.05)
+	await _wait(1.8)
 	await _shot("reveal_crack")
-	await _wait(0.8)
+	await _wait(1.0)
 	await _shot("reveal_shadow")
 	await _wait(2.0)
+	await _shot("reveal_name")
+	await _wait(2.5)
 	await _shot("reveal_end")
 	if Router.current() != "reveal":
 		_fail("A hatchling did not get its moment")

@@ -39,6 +39,8 @@ Lớp phủ toàn màn, nền tối 65% chặn mọi chạm xuống dưới. Ch�
 | 1,8–2,5 | Chân dung nhường sang trái, thẻ thông tin rồi hàng nút hiện | Vết nứt của Epic trở lên mang màu độ hiếm |
 | Kết quả | Tên loài, độ hiếm (chữ), chip nguyên tố có biểu tượng, "Mới trong Sách rồng" nếu lần đầu, nơi rồng vào (Đàn hoạt động / Khu bảo tồn), họ; rồng lai thêm cha mẹ và tối đa 3 gen đã lộ | Không hiện chỉ số ẩn. Đích lấy từ biên nhận, không tự suy |
 
+**Loài lần đầu có (chủ dự án yêu cầu 2026-12-26).** Thay bảng trên bằng cảnh ra mắt khoảng 6 giây theo [AN12 §8.2](../../07-Animation/AN12-Life-Social-Clips.md), chạm để tua bất cứ lúc nào. Trời, hạt và cảnh sau lưng rồng theo chín nguyên tố; mốc giây nằm ở `Debut`. 0–2,3: hạt bị hút vào trứng, trứng lắc ba nhịp · 2,3: vỏ vỡ, bóng đen hiện ra · 3,05: lên màu từ chân · 3,7: rồng cất tiếng, tên loài và số loài đã có hiện lớn · 5,3: nhường chỗ cho thẻ. Loài đã có vẫn dùng bản 2,5 giây.
+
 Giảm chuyển động: bỏ trứng, lắc và chớp sáng, vào thẳng kết quả và chỉ mờ dần 0,15 giây.
 
 Nút: **Về đảo** (phụ) · **Xem rồng** (chính, mở hồ sơ rồng vừa nở, kể cả rồng ở Khu bảo tồn). Lai tiếp, tab Gen và Nuôi rồng đi từ màn Ấp trứng hoặc hồ sơ.
@@ -54,7 +56,7 @@ Nút: **Về đảo** (phụ) · **Xem rồng** (chính, mở hồ sơ rồng v�
 ## 8. Chấp nhận
 1. Ấp trứng từ Việc cần làm ≤ 3 chạm.
 2. Active đầy vẫn ấp và nhận bảo tồn; chỉ owned + pending hatch reservations đầy mới khóa Ấp, không khóa claim đã reserve. Trứng không mất, không gợi ý thả.
-3. Hoạt cảnh nở bỏ qua được và không quá 3 giây.
+3. Hoạt cảnh nở bỏ qua được và không quá 3 giây; riêng loài lần đầu có thì không quá 6 giây.
 
 
 ROSTER_V1: preview hiển thị đích dự kiến, server quyết định active/preserved khi claim; nếu cap giảm vẫn honor reservation. [Đặc tả](../../01-Gameplay/D05-Dragon-Roster-Preservation.md).

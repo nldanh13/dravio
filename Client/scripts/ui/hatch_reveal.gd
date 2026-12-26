@@ -1,7 +1,8 @@
 class_name HatchReveal
 extends Control
 ## Khoảnh khắc trứng nở toàn màn: trứng lắc hai nhịp, sáng một lần, rồng con 3D hiện ra, rồi hai nút. Khoảng 2,5 giây, chạm để tua.
-## Loài gặp lần đầu thì hiện bóng đen trước, màu thật dâng từ chân lên rồi rồng cất tiếng (AN12 §8.2).
+## Loài gặp lần đầu thì có cảnh ra mắt riêng khoảng sáu giây trên sân khấu [Debut]: hạt nguyên tố tụ vào trứng, vỏ vỡ tung,
+## rồng hiện bóng đen, màu thật dâng từ chân lên rồi rồng cất tiếng và tên loài hiện ra (AN12 §8.2).
 ## Bật Giảm chuyển động thì vào thẳng cảnh cuối.
 
 ## Rồng đứng bên trái, lời báo bên phải: cỡ chữ to nhất vẫn không đẩy nút khỏi màn.
@@ -15,6 +16,14 @@ const CLOSER: float = 1.08
 const LINGER: float = 1.3
 ## Cạnh khung rồng 3D; rộng hơn sân khấu để cánh và đuôi không bị cắt.
 const DRAGON: float = 560.0
+## Lúc ra mắt thì rồng đứng to hơn, giữa cảnh của nguyên tố.
+const STAR: float = 720.0
+
+## Tên loài lúc ra mắt.
+const NAME_SIZE: int = 68
+const SHAKE: float = 14.0
+## Sân khấu ra mắt nhích lên để tên loài không đè chân rồng.
+const LIFT: float = -30.0
 
 var _receipt: CommandReceipt
 ## Trong hướng dẫn: không thẻ, không nút, ngắm rồng một lát rồi tự về đảo.
@@ -35,6 +44,10 @@ var _skip: Label
 ## 0 là bậc thường, 1 Sử thi, 2 Huyền thoại, 3 Thần thoại: bậc càng cao thì lúc nở càng lớn (EMOTIONAL_REWARD_V1 §5).
 var _tier: int = 0
 var _ring: Panel
+## Chỉ có khi loài này lần đầu về đảo.
+var _debut: Debut
+var _banner: VBoxContainer
+var _burst: bool = false
 
 
 func _init(receipt: CommandReceipt, brief: bool = false) -> void:
@@ -49,6 +62,9 @@ func _ready() -> void:
 	UiKit.fill(scrim)
 	scrim.gui_input.connect(_on_tap)
 	add_child(scrim)
+	if _receipt.codex_first:
+		_debut = Debut.new(_receipt.new_dragon.species_id, _receipt.new_dragon.element, RarityGlow.LIGHT.get(_receipt.new_dragon.rarity, Color.TRANSPARENT))
+		add_child(_debut)
 	var row: HBoxContainer = UiKit.row(GAP)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	UiKit.fill(row)
@@ -75,18 +91,20 @@ func _ready() -> void:
 	_egg = UiKit.egg(dragon.species_id, 300)
 	_center(_egg, 300)
 	_egg.pivot_offset = Vector2(150, 275)
-	_crack = _make_crack(light if _tier >= 1 else Palette.TEXT)
+	_crack = _make_crack(light if _tier >= 1 else _debut.rim() if _debut != null else Palette.TEXT)
 	_egg.add_child(_crack)
 	_portrait = DragonDiorama.new(dragon, "", 5.0)
 	_portrait.accessibility_name = dragon.display_name(I18n.locale)
-	_portrait.size = Vector2.ONE * DRAGON
+	var side: float = STAR if _debut != null else DRAGON
+	_portrait.size = Vector2.ONE * side
 	# Xà long cuộn đuôi lúc nghỉ nhưng duỗi ngang khi nhảy mừng.
 	if Catalog.p1().species(dragon.species_id).family == DragonView.SERPENT:
 		_portrait.fit_rotation()
 	_portrait.pivot_offset = _portrait.size / 2
-	_center(_portrait, DRAGON)
-	if _receipt.codex_first:
-		_portrait.veil(light)
+	_center(_portrait, side)
+	if _debut != null:
+		_portrait.veil(_debut.rim())
+		_glow.hide()
 	_info = _make_info(dragon)
 	_info.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(_info)
@@ -98,10 +116,31 @@ func _ready() -> void:
 	_skip = UiKit.label(I18n.t("ui.reveal.skip"), "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER)
 	add_child(_skip)
 	_skip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 24)
+	if _debut != null:
+		_banner = _make_banner(dragon)
+		add_child(_banner)
+		_banner.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 62)
+		_banner.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	if Settings.reduced_motion:
 		_settle()
+	elif _debut != null:
+		_play_debut()
 	else:
 		_play()
+
+
+func _process(_delta: float) -> void:
+	# Sân khấu trượt sang trái nhường chỗ cho thẻ thì trời và cảnh đi theo; lúc rung thì không.
+	if _debut != null:
+		var spot: Control = _stage.get_parent()
+		var middle: Vector2 = spot.global_position - global_position + Vector2(_stage.position.x, LIFT) + Vector2.ONE * STAGE / 2
+		if not middle.is_equal_approx(_debut.heart):
+			_debut.heart = middle
+
+
+## Màn này che kín đảo, nên đảo phía sau nghỉ để dành sức máy cho cảnh ra mắt.
+func covers_island() -> bool:
+	return _receipt.codex_first
 
 
 func _make_info(dragon: DragonState) -> VBoxContainer:
@@ -176,7 +215,8 @@ static func birth_lines(dragon: DragonState, state: IslandState) -> PackedString
 	return out
 
 
-func _play() -> void:
+## Trứng và rồng sẵn ở chỗ bắt đầu, lời báo còn ẩn.
+func _hush() -> void:
 	_crack.modulate.a = 0.0
 	_portrait.modulate.a = 0.0
 	_portrait.scale = Vector2.ONE * 0.6
@@ -188,6 +228,10 @@ func _play() -> void:
 	# Trứng nở ngay giữa màn, xong mới nhường chỗ bên phải cho lời báo.
 	if not _brief:
 		_stage.position.x = (_info.get_combined_minimum_size().x + GAP) / 2
+
+
+func _play() -> void:
+	_hush()
 	_tween = create_tween()
 	if _ring != null:
 		_ring.modulate.a = 0.0
@@ -207,13 +251,85 @@ func _play() -> void:
 		_tween.parallel().tween_property(_ring, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		_tween.parallel().tween_property(_ring, "modulate:a", 1.0, 0.2)
 		_tween.parallel().tween_property(_stage, "scale", Vector2.ONE * CLOSER, 0.5).set_trans(Tween.TRANS_SINE)
-	if _receipt.codex_first:
-		_tween.tween_property(_portrait.material, "shader_parameter/risen", 1.0, 0.5).set_delay(0.35)
 	_tween.tween_callback(_greet)
 	_tween.tween_property(_stage, "position:x", 0.0, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_tween.parallel().tween_property(_info, "modulate:a", 1.0, 0.35)
 	_tween.parallel().tween_property(_glow, "modulate:a", 0.7, 0.35)
 	_tween.finished.connect(_settle)
+
+
+## Cảnh ra mắt của loài mới. Các mốc giây nằm ở [Debut].
+func _play_debut() -> void:
+	_hush()
+	_shake(0.0)
+	_debut.modulate.a = 0.0
+	_banner.modulate.a = 0.0
+	if _ring != null:
+		_ring.modulate.a = 0.0
+	_tween = create_tween().set_parallel()
+	_tween.tween_property(_debut, "clock", Debut.CALM, Debut.CALM)
+	_tween.tween_property(_debut, "modulate:a", 1.0, 0.35)
+	# Ba nhịp lắc, nhịp sau mạnh và gấp hơn nhịp trước, vết nứt sáng dần.
+	for beat: Vector3 in [Vector3(0.45, 7.0, 0.35), Vector3(1.1, 11.0, 0.7), Vector3(1.65, 16.0, 1.0)] as Array[Vector3]:
+		_tween.tween_callback(Juice.buzz.bind(12)).set_delay(beat.x)
+		_tween.tween_property(_crack, "modulate:a", beat.z, 0.1).set_delay(beat.x)
+		var at: float = beat.x
+		for part: float in [1.0, -0.8, 0.5, 0.0]:
+			_tween.tween_property(_egg, "rotation_degrees", beat.y * part, 0.09).set_trans(Tween.TRANS_SINE).set_delay(at)
+			at += 0.09
+	# Nín thở một nhịp rồi vỡ.
+	_tween.tween_property(_egg, "scale", Vector2(1.12, 0.86), 0.24).set_trans(Tween.TRANS_SINE).set_delay(Debut.BURST - 0.26)
+	_tween.tween_callback(_break_shell).set_delay(Debut.BURST)
+	_tween.tween_property(_portrait, "modulate:a", 1.0, 0.1).set_delay(Debut.BURST)
+	_tween.tween_property(_portrait, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(Debut.BURST)
+	_tween.tween_method(_shake, 1.0, 0.0, 0.4).set_delay(Debut.BURST)
+	if _ring != null:
+		_ring.scale = Vector2.ONE * 0.4
+		_tween.tween_property(_ring, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).set_delay(Debut.ROAR)
+		_tween.tween_property(_ring, "modulate:a", 1.0, 0.2).set_delay(Debut.ROAR)
+	_tween.tween_property(_portrait.material, "shader_parameter/risen", 1.0, 0.55).set_delay(Debut.COLOUR)
+	_tween.tween_callback(_greet).set_delay(Debut.ROAR)
+	_tween.tween_method(_shake, 0.6, 0.0, 0.35).set_delay(Debut.ROAR)
+	_tween.tween_property(_stage, "scale", Vector2.ONE * CLOSER, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(Debut.ROAR)
+	_tween.tween_property(_banner, "modulate:a", 1.0, 0.12).set_delay(Debut.ROAR + 0.1)
+	_banner.offset_transform_enabled = true
+	_banner.offset_transform_visual_only = true
+	_banner.offset_transform_pivot_ratio = Vector2.ONE * 0.5
+	_banner.offset_transform_scale = Vector2.ONE * 1.7
+	_tween.tween_property(_banner, "offset_transform_scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(Debut.ROAR + 0.1)
+	if not _brief:
+		_tween.tween_property(_banner, "modulate:a", 0.0, 0.2).set_delay(Debut.ADMIRED)
+		_tween.tween_property(_stage, "position:x", 0.0, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).set_delay(Debut.ADMIRED)
+		_tween.tween_property(_stage, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_SINE).set_delay(Debut.ADMIRED)
+		_tween.tween_property(_info, "modulate:a", 1.0, 0.35).set_delay(Debut.ADMIRED + 0.15)
+	_tween.finished.connect(_settle)
+
+
+## Vỏ vỡ: tiếng, rung, trứng nhường chỗ cho rồng. Một lần thôi, kể cả khi tua.
+func _break_shell() -> void:
+	if _burst:
+		return
+	_burst = true
+	_egg.hide()
+	AudioManager.play(AudioManager.Cue.HATCH_RARE)
+
+
+func _shake(power: float) -> void:
+	_stage.position.y = LIFT + sin(power * 40.0) * SHAKE * power
+	_stage.rotation_degrees = sin(power * 31.0) * 1.2 * power
+
+
+## Tên loài và số loài đã có trong sách.
+func _make_banner(dragon: DragonState) -> VBoxContainer:
+	var banner: VBoxContainer = UiKit.column(0)
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var species: Catalog.Species = Catalog.p1().species(dragon.species_id)
+	banner.add_child(UiKit.sized(UiKit.label(I18n.name_of(species.name), "WoodLabel", HORIZONTAL_ALIGNMENT_CENTER), NAME_SIZE))
+	var note: String = I18n.t("ui.reveal.new_codex")
+	if Session.state != null:
+		note += " · %d/%d" % [CodexRules.opened_count(Session.state), Catalog.p1().species_list.size()]
+	banner.add_child(UiKit.sized(UiKit.label(note, "SceneLabel", HORIZONTAL_ALIGNMENT_CENTER), 26))
+	return banner
 
 
 func _knock(pause: float, degrees: float) -> void:
@@ -252,6 +368,15 @@ func _settle() -> void:
 	_portrait.modulate.a = 1.0
 	_portrait.scale = Vector2.ONE
 	_portrait.unveil()
+	if _debut != null:
+		_break_shell()
+		_shake(0.0)
+		_stage.scale = Vector2.ONE * (CLOSER if _brief else 1.0)
+		_debut.modulate.a = 1.0
+		_debut.clock = maxf(_debut.clock, Debut.CALM)
+		_banner.modulate.a = 1.0
+		_banner.offset_transform_scale = Vector2.ONE
+		_banner.visible = _brief
 	_greet()
 	_info.modulate.a = 1.0
 	_info.process_mode = Node.PROCESS_MODE_INHERIT
@@ -259,7 +384,8 @@ func _settle() -> void:
 	if _ring != null:
 		_ring.scale = Vector2.ONE
 		_ring.modulate.a = 1.0
-	AudioManager.play(AudioManager.Cue.HATCH_RARE if _tier >= 2 else AudioManager.Cue.HATCH)
+	if _debut == null:
+		AudioManager.play(AudioManager.Cue.HATCH_RARE if _tier >= 2 else AudioManager.Cue.HATCH)
 	if _brief:
 		create_tween().tween_callback(Router.clear).set_delay(LINGER)
 
