@@ -567,16 +567,23 @@ func test_new_look_keeps_the_same_trip_and_growth_stops_the_feet() -> void:
 	for frame: int in 30:
 		trip.custom_step(1.0 / 60.0)
 		view.clips().advance(1.0 / 60.0)
+	var cadence := view.clips().get_playing_speed()
+	# Cùng vận tốc trên đảo, bước chân ngắn cần phát clip nhanh hơn.
+	var adjusted := cadence * 1.1
+	view.model().play(&"walk", adjusted)
 	var phase := view.clips().current_animation_position
 	var old_rig: Skeleton3D = view.model().find_child("Skeleton", true, false)
 	dragon.known_genes["base_color"] = "palette_b"
 	view.refresh(dragon, MoodRules.Mood.FREE)
 	equal(_clip(view), "walk", "keep walking after revealing a colour")
 	check(is_equal_approx(view.clips().current_animation_position, phase), "same foot on the ground")
-	check(is_equal_approx(view.clips().get_playing_speed(), 0.8), "keep the pace of the group")
+	check(is_equal_approx(view.clips().get_playing_speed(), adjusted), "keep the adjusted stride after a colour change")
 	var rig: Skeleton3D = view.model().find_child("Skeleton", true, false)
 	for bone: int in rig.get_bone_count():
 		check(old_rig.get_bone_pose_rotation(bone).angle_to(rig.get_bone_pose_rotation(bone)) < 0.002, rig.get_bone_name(bone))
+	view.clips().advance(0.1)
+	var expected := fposmod(phase + adjusted * 0.1, view.clips().current_animation_length)
+	check(is_equal_approx(view.clips().current_animation_position, expected), "same stride on the next frames")
 	dragon.age = DragonState.Age.JUVENILE
 	view.refresh(dragon, MoodRules.Mood.FREE)
 	equal(_clip(view), "happy", "celebrate growing up")
@@ -587,7 +594,7 @@ func test_new_look_keeps_the_same_trip_and_growth_stops_the_feet() -> void:
 	view._next()
 	check(view._walk == trip and trip.is_running(), "resume the original trip")
 	equal(_clip(view), "walk", "no sliding after the celebration")
-	check(is_equal_approx(view.clips().get_playing_speed(), 0.8), "same pace after growth")
+	check(is_equal_approx(view.clips().get_playing_speed(), cadence), "use the normal stride for this trip after growth")
 	trip.custom_step(8.0)
 	equal(view.position, goal, "reach the same destination")
 	equal(arrivals.size(), 1, "arrive exactly once")
@@ -636,10 +643,15 @@ func test_growth_while_waiting_for_a_parent_finishes_before_the_first_step() -> 
 	check(trip.is_running(), "resume the same route")
 	trip.custom_step(0.5)
 	equal(_clip(child), "walk_young", "use the family gait after the jump")
-	check(is_equal_approx(child.clips().get_playing_speed(), 0.8), "keep the family pace")
+	check(is_equal_approx(child.position.distance_to(child.home), 0.4), "the child covers half a second at the family pace")
+	var cadence := child.clips().get_playing_speed()
 	trip.custom_step(5.0)
 	equal(child.position, goal, "reach the original destination")
 	equal(arrivals.size(), 1, "arrive only once")
+	child._go(PackedVector3Array([child.home]), 0.8, child._arrive)
+	child._gait = &"walk_young"
+	child._walk.custom_step(0.1)
+	check(is_equal_approx(child.clips().get_playing_speed(), cadence), "same cadence with or without waiting")
 	child.free()
 	Settings.reduced_motion = before
 

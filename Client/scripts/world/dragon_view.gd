@@ -120,6 +120,8 @@ func refresh(state: DragonState, p_mood: MoodRules.Mood, job: String = "", post:
 		# Con đi sau có thể còn chờ bố mẹ bước trước. Chỉ nối bước đã bắt đầu.
 		var stepping := _is_walking() and _clips.current_animation == _gait
 		var phase := _clips.current_animation_position if stepping else 0.0
+		# Nhịp chân đã tính theo cỡ rồng, có thể khác vận tốc trên đường.
+		var cadence := _clips.get_playing_speed() if stepping else 0.0
 		_model.queue_free()
 		_target.queue_free()
 		_dress(state)
@@ -137,7 +139,7 @@ func refresh(state: DragonState, p_mood: MoodRules.Mood, job: String = "", post:
 				_rest.start(_clips.current_animation_length)
 			else:
 				# Bỏ dáng đứng mặc định của hình mới để không trộn vào bước chân cũ.
-				_clips.play(_gait, 0.0, _pace)
+				_clips.play(_gait, 0.0, cadence)
 				_clips.seek(phase, true)
 	if p_mood == mood and job == _job and post == _post:
 		return
@@ -386,7 +388,7 @@ func _next() -> void:
 	if _is_walking() and not Settings.reduced_motion:
 		if not _walk.is_running():
 			_walk.play()
-			_step_out()
+			_step_out(_pace)
 		return
 	var free: bool = mood == MoodRules.Mood.FREE and roaming and not Settings.reduced_motion
 	# Chỉ hoãn việc đi dạo tự do. Lệnh giao việc vẫn có hiệu lực ngay.
@@ -735,7 +737,8 @@ func _go(way: PackedVector3Array, pace: float, then: Callable, delay: float = 0.
 	_gait = &"walk_tired" if _tired else &"walk"
 	_pace = pace
 	_walk = create_tween()
-	_walk.tween_callback(_step_out.bind(delay > 0.0)).set_delay(delay)
+	var start := _step_after_delay if delay > 0.0 else _step_out.bind(pace)
+	_walk.tween_callback(start).set_delay(delay)
 	var from: Vector3 = position
 	var yaw: float = rotation.y
 	for stop: Vector3 in way:
@@ -751,14 +754,18 @@ func _go(way: PackedVector3Array, pace: float, then: Callable, delay: float = 0.
 	_walk.tween_callback(_finish.bind(then))
 
 
-## Gọi qua đây vì model có thể đã thay lúc rồng lớn lên.
-func _step_out(after_delay: bool = false) -> void:
+func _step_after_delay() -> void:
 	# Đến lượt theo đàn khi vẫn đang mừng lớn lên. Chỉ chờ phần cử chỉ còn lại.
-	if after_delay and _model._is_acting():
+	if _model._is_acting():
 		_walk.pause()
 		_rest.start(maxf(0.05, _clips.current_animation_length - _clips.current_animation_position))
 		return
-	_model.play(_gait, _pace)
+	_step_out(_pace)
+
+
+## Gọi qua đây vì model có thể đã thay lúc rồng lớn lên.
+func _step_out(pace: float) -> void:
+	_model.play(_gait, pace)
 
 
 func _finish(then: Callable) -> void:
