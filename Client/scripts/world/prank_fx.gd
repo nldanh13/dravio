@@ -86,7 +86,7 @@ static func _heart() -> QuadMesh:
 static func ride(parent: Node, kind: Kind, from: Vector3, to: Vector3, seconds: float) -> PrankFx:
 	var way: Vector3 = to - from
 	var life: float = 0.45
-	var fx: PrankFx = PrankFx.new(kind, 8, life, 0.6)
+	var fx: PrankFx = PrankFx.new(kind, 8, life, 0.9)
 	parent.add_child(fx)
 	fx.position = from
 	fx.direction = way.normalized()
@@ -108,7 +108,9 @@ static func ride(parent: Node, kind: Kind, from: Vector3, to: Vector3, seconds: 
 static func burst(parent: Node, kind: Kind, at: Vector3, radius: float, many: int = 16, force: float = 1.6) -> PrankFx:
 	var fx: PrankFx = PrankFx.new(kind, many, 0.9, clampf(radius * 1.3, 0.6, 1.4))
 	parent.add_child(fx)
-	fx.position = at
+	# Nhích về phía máy quay để thân rồng to không nuốt mất cụm hạt.
+	var camera: Camera3D = fx.get_viewport().get_camera_3d()
+	fx.position = at + (camera.global_basis.z * radius * 1.6 if camera != null else Vector3.ZERO)
 	fx.explosiveness = 0.9
 	fx.direction = Vector3.UP
 	fx.spread = 100.0

@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Hiệu ứng chọc phá trên đảo cùng một chất với trong trận
+
+- Rồng phun nhau trên đảo giờ dùng đúng luồng hơi trong trận: hẹp ở miệng, dừng ở con bị trúng, mỗi hệ một dáng. Chỉnh màu trong `EFFECTS.bat` thì trên đảo đổi theo.
+- Khói, hơi nước, bụi và hơi thở là cục đất sét gọn cạnh có mặt sáng mặt tối, mòn dần rồi hết, không còn đám mờ (`Client/shaders/fx/puff.gdshader`).
+- Mã: `Client/scripts/world/prank_stream.gd`, `prank_fx.gd`. Chưa thử trên điện thoại thật.
+
 ## 26/12/2026 · Phòng thử hiệu ứng
 
 - Bấm đúp `EFFECTS.bat` để mở: chọn rồng, chọn chiêu, kéo thanh chỉnh màu, cỡ, độ bung, tốc độ, viền và thấy ngay, bấm Lưu là vào game. Xem chậm được tới 0,1×.

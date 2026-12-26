@@ -8,6 +8,9 @@ const CONTACT: float = 0.72
 ## Hình đứt đuôi ở phần cuối, nên sống lâu hơn thời gian phun một chút.
 const FADE: float = 0.35
 
+## Hai con đứng sát nhau nên luồng ngắn: vẽ dày hơn trong trận một chút cho dễ thấy.
+const THICK: float = 0.3
+
 var _view: DragonView
 var _to: Vector3
 var _age: float = 0.0
@@ -62,4 +65,4 @@ func _process(delta: float) -> void:
 	var ahead: Vector3 = way / long
 	var toward: Vector3 = (get_parent() as Node3D).global_basis.inverse() * camera.global_basis.z
 	var up: Vector3 = toward.cross(ahead).normalized()
-	transform = Transform3D(Basis(ahead, up, ahead.cross(up)) * Basis.from_scale(Vector3(long / 2.0, long * 0.25, 1)), from + way / 2.0)
+	transform = Transform3D(Basis(ahead, up, ahead.cross(up)) * Basis.from_scale(Vector3(long / 2.0, long * THICK, 1)), from + way / 2.0)

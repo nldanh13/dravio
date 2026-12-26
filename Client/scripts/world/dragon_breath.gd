@@ -27,15 +27,15 @@ class Look extends RefCounted:
 static var LOOKS: Dictionary[String, Look] = {
 	"fire": Look.new(FxLibrary.Bit.DOT, Color("ff9a3c"), 0.11, 0.7),
 	"wood": Look.new(FxLibrary.Bit.LEAF, Color("8fcb5a"), 0.24, -0.25),
-	"earth": Look.new(FxLibrary.Bit.PUFF, Color("d9bd93", 0.7), 0.68, 0.1),
+	"earth": Look.new(FxLibrary.Bit.PUFF, Color("d9bd93", 0.7), 0.5, 0.1),
 	"lightning": Look.new(FxLibrary.Bit.SHARD, Color("ffe978"), 0.21, 0.15),
 	"water": Look.new(FxLibrary.Bit.BUBBLE, Color("c4efff"), 0.26, 0.5),
-	"ice": Look.new(FxLibrary.Bit.PUFF, Color("eefaff", 0.85), 0.71, 0.2),
-	"wind": Look.new(FxLibrary.Bit.PUFF, Color("d5f5e4", 0.7), 0.68, 0.3),
+	"ice": Look.new(FxLibrary.Bit.PUFF, Color("eefaff", 0.85), 0.52, 0.2),
+	"wind": Look.new(FxLibrary.Bit.PUFF, Color("d5f5e4", 0.7), 0.5, 0.3),
 	"light": Look.new(FxLibrary.Bit.DOT, Color("fff0a8"), 0.13, 0.4),
-	"dark": Look.new(FxLibrary.Bit.PUFF, Color("8d72c4", 0.6), 0.65, 0.35),
+	"dark": Look.new(FxLibrary.Bit.PUFF, Color("8d72c4", 0.6), 0.48, 0.35),
 }
-static var DUST: Look = Look.new(FxLibrary.Bit.PUFF, Color("e3cfa4", 0.75), 0.71, 0.15)
+static var DUST: Look = Look.new(FxLibrary.Bit.PUFF, Color("e3cfa4", 0.75), 0.52, 0.15)
 
 ## Những con đang được theo dõi.
 var near: Array[DragonModel] = []

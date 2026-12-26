@@ -69,4 +69,4 @@ Rồng, quái và sân là khối vẽ tay sắc nét, nên hiệu ứng cũng v
 
 `shaders/battle_aura.gdshader` phủ lên thân trong chốc lát: `BattleActor.kindle` cho ánh nguyên tố chạy từ đuôi lên miệng lúc ra chiêu, `flash` làm lóe viền theo màu đòn vừa trúng. Xong thì trả lại lớp phủ sẵn có (dung nham, vân sét, đốm biển sâu).
 
-Trên đảo, hơi thở lúc ngủ, ngáp, mừng nằm ở `world/dragon_breath.gd`.
+Trên đảo, hơi thở lúc ngủ, ngáp, mừng nằm ở `world/dragon_breath.gd`. Luồng phun lúc rồng chọc phá nhau (`world/prank_stream.gd`) dùng chung hình `breath` và màu, núm trong `battle_fx.json`, nên chỉnh một chỗ là đổi cả hai.

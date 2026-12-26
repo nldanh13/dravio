@@ -192,3 +192,18 @@ func test_dropping_a_dragon_next_to_another_starts_a_prank() -> void:
 	check(not scene.pranks.is_busy(), "reduced motion: no pranks")
 	scene.host.free()
 	Settings.reduced_motion = before
+
+
+## Luồng trên đảo dùng chung hình và màu với hơi thở trong trận, dừng ở chỗ trúng rồi tự dọn.
+func test_the_stream_reaches_the_target_and_cleans_up() -> void:
+	var scene := Scene.new()
+	var joker := scene.add("DRG_006", Vector3.ZERO)
+	var to := joker.position + Vector3(2.5, 0.6, 0)
+	var stream := PrankStream.pour(scene.pranks, joker, to, 0.5)
+	var paint: ShaderMaterial = stream.material_override
+	equal(paint.get_shader_parameter(&"color"), FxLibrary.main().style("fire").color, "same colour as in battle")
+	var hit := stream.transform * Vector3(PrankStream.CONTACT * 2.0 - 1.0, 0, 0)
+	check(hit.distance_to(to) < 0.01, "the hit point sits on the target")
+	stream._process(0.5 + PrankStream.FADE)
+	check(stream.is_queued_for_deletion(), "gone after the breath")
+	scene.host.queue_free()
