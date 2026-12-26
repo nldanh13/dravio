@@ -33,7 +33,7 @@ static func open_for(stage_id: String) -> void:
 
 
 func _init() -> void:
-	super("")
+	super("ui.pve.title")
 
 
 func _ready() -> void:
