@@ -108,6 +108,11 @@
       "license": "Tự làm",
       "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
     },
+    "Client/assets/audio/near/puff.ogg": {
+      "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
+      "license": "Tự làm",
+      "receipt": "Mã nguồn trong repo, không dùng mẫu thu hay thư viện âm"
+    },
     "Client/assets/audio/near/shake.ogg": {
       "source": "Wings to Light, tổng hợp bằng Client/tools/build-audio.mjs",
       "license": "Tự làm",

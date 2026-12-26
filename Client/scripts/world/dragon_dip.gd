@@ -6,8 +6,10 @@ extends Node
 
 ## Tiếng cần phát: tên trong [constant NearSounds.NAMES].
 signal sounded(sound: String)
+## Người chơi vừa thả rồng xuống cỏ.
+signal landed
 
-enum Phase { HELD, FALL, UNDER, RISE, SWIM, RUN, SHAKE, HOME }
+enum Phase { WAIT, LEAP, HELD, FALL, UNDER, RISE, SWIM, RUN, SHAKE, HOME }
 
 const TITLE: NodePath = ^"Dip"
 const WATER: float = -IslandTerrain.WATER_DEPTH
@@ -40,7 +42,12 @@ const DRY_SAND: float = 0.9
 ## Khi rũ nước, quay gần về phía camera cho thấy mặt.
 const SHOW_YAW: float = -27.0
 
-var phase: Phase = Phase.HELD
+## Bị cháy nên tự nhảy xuống: nhún cao chừng này, trong chừng này giây, ra cách mép nước chừng này.
+const LEAP_HIGH: float = 0.9
+const LEAP_TIME: float = 0.6
+const LEAP_FAR: float = 2.4
+
+var phase: Phase = Phase.WAIT
 var _view: DragonView
 var _terrain: IslandTerrain
 var _paths: IslandPaths
@@ -58,6 +65,7 @@ var _wet: float = 0.0
 ## Chỗ rơi xuống và hai chặng lên bờ: bãi cát khô, rồi một ô trống trong đảo.
 var _landing: Vector3
 var _in_sea: bool = false
+var _from: Vector3
 var _sand: Vector3
 var _home: Vector3
 
@@ -95,6 +103,42 @@ func lift(camera: IslandCamera) -> void:
 	_enter(Phase.HELD)
 	_view.model().play(&"dangle")
 	_show_contact(false)
+
+
+## Đường chạy từ chỗ đang đứng ra tới bãi cát gần nhất để nhảy xuống biển; rỗng khi không có lối.
+func way_to_sea() -> PackedVector3Array:
+	var angle: float = _angle(_view.position)
+	_landing = _terrain.at_ring(angle, IslandTerrain.waterline_radius() + LEAP_FAR)
+	_find_way_ashore(_clear_of_boats(_landing))
+	var turn: float = _angle(_sand)
+	_landing = _clear_of_boats(_terrain.at_ring(turn, IslandTerrain.waterline_radius() + LEAP_FAR))
+	_in_sea = true
+	var way: PackedVector3Array = _paths.route(_view.position, _home)
+	if way.is_empty():
+		return way
+	for radius: float in [IslandTerrain.HALF, IslandTerrain.HALF + DRY_SAND] as Array[float]:
+		var spot: Vector3 = _terrain.at_ring(turn, radius)
+		way.append(Vector3(spot.x, _terrain.height_at(spot), spot.z))
+	return way
+
+
+## Từ mép cát lao xuống nước.
+func leap() -> void:
+	_from = _view.position
+	_show_contact(false)
+	_view.model().play(&"dangle", 1.6)
+	_enter(Phase.LEAP)
+
+
+func _jump() -> void:
+	var part: float = minf(_clock / LEAP_TIME, 1.0)
+	var at: Vector3 = _from.lerp(Vector3(_landing.x, WATER + 0.02, _landing.z), part)
+	_view.position = at + Vector3.UP * LEAP_HIGH * sin(part * PI)
+	_view.floor_y = _terrain.height_at(_view.position) if not is_sea(_view.position) else WATER
+	_view.rotation.y = lerp_angle(_view.rotation.y, atan2(_landing.x - _from.x, _landing.z - _from.z), 0.2)
+	if part >= 1.0:
+		_enter(Phase.FALL)
+		_speed = 4.0
 
 
 func _on_pulled(ground: Vector3) -> void:
@@ -220,6 +264,7 @@ func _enter(next: Phase) -> void:
 func _process(delta: float) -> void:
 	_clock += delta
 	match phase:
+		Phase.LEAP: _jump()
 		Phase.HELD: _hang(delta)
 		Phase.FALL: _fall(delta)
 		Phase.UNDER: _sink()
@@ -300,6 +345,7 @@ func _fall(delta: float) -> void:
 	if _on_grass(_landing):
 		_view.model().play(&"idle")
 		_done()
+		landed.emit()
 	else:
 		# Rơi trên bãi cát: không ướt nên chạy thẳng vào.
 		_wet = 0.0

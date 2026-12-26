@@ -417,6 +417,7 @@ const NEAR = {
   hammer: [0.4, sfx(0.3, add => { add(0, 0.16, drum(520, 240, 0.035), { gain: 0.9 }); add(0, 0.12, marimba(760), { gain: 0.45 }); add(0, 0.03, hiss(1500, 6000, t => strike(t, 0.008)), { gain: 0.8 }); }, 0.62)],
   splash: [0.5, sfx(0.95, add => { add(0, 0.2, drum(170, 60, 0.07), { gain: 0.8 }); add(0, 0.5, hiss(500, 5200, t => strike(t, 0.13)), { gain: 1 }); add(0.1, 0.7, hiss(1400, 6500, t => strike(t, 0.2)), { gain: 0.4, send: 0.2 }); for (const [at, f] of [[0.3, 420], [0.4, 610], [0.52, 500], [0.62, 760]]) add(at, 0.08, glide(f, f * 1.6, 0.08, { bright: 0.1 }), { gain: 0.35 }); }, 0.6)],
   shake: [0.3, sfx(1.1, add => { for (let i = 0; i < 9; i++) add(i * 0.095, 0.1, soft(0.1, 700, 3600), { gain: 0.5 + 0.5 * Math.sin(Math.PI * (i + 1) / 10) }); for (const [at, f] of [[0.35, 900], [0.55, 1150], [0.8, 980]]) add(at, 0.05, glide(f, f * 1.4, 0.05, { bright: 0.1 }), { gain: 0.2 }); }, 0.5)],
+  puff: [0.34, sfx(0.8, add => { add(0, 0.7, soft(0.7, 350, 2400), { gain: 0.9 }); add(0.05, 0.4, hiss(200, 900, t => strike(t, 0.16)), { gain: 0.6 }); }, 0.6)],
   stroke: [0.24, sfx(0.4, add => add(0, 0.34, soft(0.34, 1200, 4800)), 0.5)],
 };
 

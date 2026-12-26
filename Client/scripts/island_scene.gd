@@ -37,6 +37,7 @@ var _shades: SoftShades = SoftShades.new(_dragons, _people)
 ## Lựa chọn và trần của [HerdShow] lúc dựng đàn gần nhất.
 var _show_stamp: String = ""
 var _near: NearSounds
+var _pranks: DragonPranks
 var _guest: StoryGuest = StoryGuest.new(_paths, _people)
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
@@ -187,6 +188,8 @@ func _ready() -> void:
 	add_child(_needs)
 	_near = NearSounds.new(_camera, _dragons, _people)
 	add_child(_near)
+	_pranks = DragonPranks.new(_camera, _terrain, _paths, _dragons, _edge, _near)
+	_objects.add_child(_pranks)
 	add_child(StillIsland.new(_camera, _objects, _dragons, _people))
 	Router.setup(_screens)
 	Router.register("build", _make_build_screen)
@@ -867,6 +870,7 @@ func _lift_dragon(id: String) -> bool:
 	if dip == null:
 		dip = DragonDip.new(view, _terrain, _paths, _edge)
 		dip.sounded.connect(_near.play_dip.bind(view))
+		dip.landed.connect(_pranks.provoke.bind(view))
 		view.add_child(dip)
 	dip.lift(_camera)
 	return true

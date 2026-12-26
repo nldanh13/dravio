@@ -384,6 +384,29 @@ func take() -> void:
 	_model.rest = &"idle"
 
 
+## Con đang bị giữ chạy một mạch theo [param way], dùng khi hoảng hốt. Bị nhấc lên giữa chừng thì [param then] không được gọi.
+func dash(way: PackedVector3Array, pace: float, then: Callable) -> void:
+	# Cử chỉ còn dở sẽ làm bước đầu tiên phải chờ.
+	_model.play(&"idle")
+	_go(way, pace, then)
+	_gait = &"walk"
+
+
+func look_towards(point: Vector3) -> void:
+	_face(point)
+
+
+## Bị chọc thì vồ lại một cái cho bõ ghét.
+func pay_back(friend: DragonView) -> void:
+	if is_idle() and friend.is_idle() and position.distance_to(friend.position) < POUNCE_FROM and _paths.clear_segment(position, friend.position):
+		_pounce(friend)
+
+
+## Con hiếu động hay bày trò, con điềm tĩnh thì không.
+func is_naughty() -> bool:
+	return _activity > 0
+
+
 ## Đã về lại đất liền: làm tiếp việc của mình, đi từ chỗ đang đứng.
 func free_again() -> void:
 	held = false
@@ -879,7 +902,7 @@ func _finish(then: Callable) -> void:
 	_model.play(&"idle")
 	# Người bạn đang tìm tới có thể đã rời đảo giữa đường.
 	for bound: Variant in then.get_bound_arguments():
-		if not is_instance_valid(bound):
+		if typeof(bound) == TYPE_OBJECT and not is_instance_valid(bound):
 			_wait()
 			return
 	then.call()

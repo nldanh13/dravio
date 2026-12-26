@@ -82,6 +82,7 @@ var _look: ShaderMaterial
 var _contact: MeshInstance3D
 var _fire: TailFire
 var _living: ShaderMaterial
+var _species: Catalog.Species
 var _spirit: DragonSpirit
 ## Từ mét trong clip ra mét trên đảo hoặc sân đấu.
 var _stride_scale: float
@@ -96,6 +97,7 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	_stride_scale = model.scale.z
 	_pace_scale = size
 	add_child(model)
+	_species = Catalog.p1().species(species_id)
 	var skeleton: Skeleton3D = model.get_node("Skeleton")
 	var head_bone := skeleton.find_bone("head")
 	skeleton.set_bone_pose_scale(head_bone, Vector3.ONE * AGE_HEAD[age])
@@ -212,6 +214,10 @@ static func _grow(skeleton: Skeleton3D, title: String, share: float) -> void:
 func head() -> Vector3:
 	var skeleton: Skeleton3D = find_child("Skeleton", true, false)
 	return transform * ((skeleton.get_parent() as Node3D).transform * skeleton.get_bone_global_rest(skeleton.find_bone("eyes")).origin)
+
+
+func element() -> String:
+	return _species.element if _species != null else ""
 
 
 ## Khi chụp chân dung, tính cả phần sừng cao thêm do tuổi và gen.
