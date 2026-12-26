@@ -209,12 +209,9 @@ func test_known_look_genes_show_on_every_species() -> void:
 		var skin: ShaderMaterial = (bones.get_node("Body") as MeshInstance3D).material_override as ShaderMaterial
 		var original: MeshInstance3D = plain.find_child("Body", true, false)
 		check(skin != null, species.id + " skin")
-		if original.has_meta("hand_painted") or DragonModel.PILOTS.has(species.id):
-			check(skin != null and skin.shader == GeneLook.HAND_PAINTED, species.id + " genes use painted colours")
-			if original.has_meta("hand_painted"):
-				equal(original.material_override, original.get_meta("hand_painted"), species.id + " keeps its paint")
-		else:
-			check(original.material_override is StandardMaterial3D, species.id + " stays plain")
+		check(skin != null and skin.shader == GeneLook.HAND_PAINTED, species.id + " genes use painted colours")
+		if original.has_meta("hand_painted"):
+			equal(original.material_override, original.get_meta("hand_painted"), species.id + " keeps its paint")
 		equal(dressed.height, plain.height, "size stays")
 		plain.free()
 		dressed.free()
@@ -258,12 +255,11 @@ func test_every_species_has_living_eyes_and_clean_joints() -> void:
 	for species: Catalog.Species in Catalog.p1().species_list:
 		var model := DragonModel.new(species.id)
 		var body: MeshInstance3D = model.find_child("Body", true, false)
+		var paint := body.material_override as ShaderMaterial
 		for eye: StringName in [&"eye_left", &"eye_right"]:
 			if species.id == "DRG_001" and eye == &"eye_right":
 				continue # Hai mắt Rồng Mộc dùng chung một ô.
-			var tile: Vector3 = body.get_meta(eye, Vector3.ZERO)
-			if DragonModel.PILOTS.has(species.id):
-				equal((body.material_override as ShaderMaterial).get_shader_parameter(eye), tile, species.id + " shader knows the eye")
+			var tile: Vector3 = paint.get_shader_parameter(eye) if paint.get_shader_parameter(eye) != null else Vector3.ZERO
 			check(tile.z > 0.02 and tile.z < 0.06, "%s %s tile: %s" % [species.id, eye, tile])
 		model.gaze = Vector2(3, -0.5)
 		equal(model.gaze, Vector2(1, -0.5), "gaze stays within the eye")
@@ -304,8 +300,9 @@ static func _torn_edges(model: DragonModel, clip: String) -> int:
 	return torn
 
 
-func test_eye_colour_keeps_the_painted_surface_of_each_pilot() -> void:
-	for id: String in DragonModel.PILOTS:
+func test_eye_colour_keeps_the_painted_surface_of_each_species() -> void:
+	for species: Catalog.Species in Catalog.p1().species_list:
+		var id := species.id
 		var scene := (load(DragonModel.FOLDER + id + ".scn") as PackedScene).instantiate()
 		var source := (scene.get_node("Skeleton/Body") as MeshInstance3D).material_override as StandardMaterial3D
 		var plain := DragonModel.new(id)

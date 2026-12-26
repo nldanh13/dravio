@@ -13,7 +13,8 @@ const AGE_HEAD: PackedFloat32Array = [1.22, 1.1, 1.0]
 const AGE_WING: PackedFloat32Array = [0.42, 0.72, 1.12]
 const AGE_HORN: PackedFloat32Array = [0.5, 0.78, 1.0]
 const STANDARD_TIP: PackedFloat32Array = [0.55, 0.8, 1.0]
-## Chỉ chạy thử trên một đại diện mỗi họ cho tới khi kiểm xong trên máy thật.
+## Bóng riêng dưới chân và sừng, chót đuôi lớn chậm hơn: chỉ chạy thử trên một đại diện mỗi họ
+## cho tới khi kiểm xong trên máy thật.
 const PILOTS: PackedStringArray = ["DRG_001", "DRG_006", "DRG_011", "DRG_016", "DRG_021", "DRG_026"]
 const AGE_CROWN: PackedFloat32Array = [0.42, 0.78, 1.15]
 const AGE_TIP: PackedFloat32Array = [0.58, 0.82, 1.15]
@@ -54,7 +55,7 @@ const FAMILY_SIZE: PackedFloat32Array = [1.0, 1.1, 1.25, 1.12, 1.02, 1.12]
 
 ## Ba độ tuổi dùng chung khóa chân. Chỉ tính một lần khi nạp Rồng Mộc đầu tiên.
 static var _wood_clips: AnimationLibrary
-static var _pilot_paints: Dictionary[String, WeakRef] = {}
+static var _paints: Dictionary[String, WeakRef] = {}
 
 ## Chiều cao tới đỉnh đầu, tính cả cỡ theo tuổi.
 var height: float
@@ -76,7 +77,6 @@ var rest: StringName = &"idle":
 ## Nhịp thở lúc đứng yên, theo tính cách.
 var calm: float = 1.0
 ## Hướng liếc mắt, mỗi trục từ -1 đến 1: x sang phải của người đứng trước mặt rồng, y lên trên. Đầu vẫn đứng yên.
-## Chỉ thấy ở loài dùng cách tô vẽ tay (PILOTS).
 var gaze: Vector2 = Vector2.ZERO:
 	set(value):
 		gaze = value.clampf(-1.0, 1.0)
@@ -112,8 +112,8 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 	var paint: ShaderMaterial
 	if form.is_empty() and body.has_meta("hand_painted"):
 		paint = body.get_meta("hand_painted")
-	elif form.is_empty() and PILOTS.has(id):
-		paint = _pilot_paint(id, body.material_override as StandardMaterial3D)
+	elif form.is_empty():
+		paint = _paint(id, body.material_override as StandardMaterial3D)
 	if paint != null:
 		for eye: StringName in [&"eye_left", &"eye_right"]:
 			if body.has_meta(eye):
@@ -153,9 +153,9 @@ func _init(species_id: String, age: DragonState.Age = DragonState.Age.ADULT, for
 
 
 ## Dùng chung vật liệu theo loài, nhả ảnh khi con cuối cùng rời cảnh.
-static func _pilot_paint(id: String, source: StandardMaterial3D) -> ShaderMaterial:
-	if _pilot_paints.has(id):
-		var existing := _pilot_paints[id].get_ref() as ShaderMaterial
+static func _paint(id: String, source: StandardMaterial3D) -> ShaderMaterial:
+	if _paints.has(id):
+		var existing := _paints[id].get_ref() as ShaderMaterial
 		if existing != null:
 			return existing
 	var paint := ShaderMaterial.new()
@@ -166,7 +166,7 @@ static func _pilot_paint(id: String, source: StandardMaterial3D) -> ShaderMateri
 			paint.set_shader_parameter(&"orm_tex", source.roughness_texture)
 	else:
 		paint.set_shader_parameter(&"vertex_paint", true)
-	_pilot_paints[id] = weakref(paint)
+	_paints[id] = weakref(paint)
 	return paint
 
 
