@@ -121,6 +121,16 @@ func test_glowing_skins_breathe_except_on_low_quality() -> void:
 	other.free()
 
 
+## Mí phải thu hẳn vào đầu khi mở mắt, nếu không sẽ chòi ra ở sống mũi.
+func test_lids_hide_while_awake_and_cover_the_eyes_asleep() -> void:
+	for name: String in DragonModel.CLIPS:
+		var book: AnimationLibrary = load(DragonModel.FOLDER + name)
+		for clip: String in ["idle", "sleep"]:
+			var made: Animation = book.get_animation(clip)
+			var size: Vector3 = made.scale_track_interpolate(made.find_track("Skeleton:lids", Animation.TYPE_SCALE_3D), 0.0)
+			check(size.x < 0.1 if clip == "idle" else size.x > 0.99, "%s %s" % [name, clip])
+
+
 func test_only_different_looks_change_the_dragon() -> void:
 	equal(GeneLook.key({"base_color": "palette_a", "horn": "standard", "horn:2": "variant", "hp": "7", "atk~": "2-6"}), "", "nothing to draw")
 	check(GeneLook.key({"base_color": "palette_b"}) != GeneLook.key({"base_color": "palette_a+palette_b"}), "both colours are another look")
