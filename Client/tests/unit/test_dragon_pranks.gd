@@ -216,3 +216,27 @@ func test_a_call_to_the_nest_ends_the_prank() -> void:
 	check(not victim.is_awaited(), "the call is answered once")
 	scene.host.free()
 	Settings.reduced_motion = before
+
+
+func test_a_dragon_leaving_the_island_ends_the_prank() -> void:
+	var before := Settings.reduced_motion
+	Settings.reduced_motion = false
+	for by_step: bool in [true, false]:
+		var scene := Scene.new()
+		var joker := scene.add("DRG_015", Vector3.ZERO)
+		var victim := scene.add("DRG_001", Vector3(2.6, 0, 0))
+		scene.pranks.start(joker, victim)
+		for i: int in 600:
+			if scene.pranks._play.ice != null:
+				break
+			scene.pranks._play.steps.custom_step(STEP)
+		check(scene.pranks._play.ice != null, "the victim is frozen")
+		scene.herd.erase(victim.dragon_id)
+		victim.free()
+		if by_step:
+			scene.pranks._play.steps.custom_step(60.0)
+		else:
+			scene.pranks._play._process(STEP)
+		check(not scene.pranks.is_busy() and not joker.held, "the joker goes back to its life")
+		scene.host.free()
+	Settings.reduced_motion = before

@@ -55,11 +55,18 @@ class Prank extends Node:
 	var on_break: Callable
 
 	## Có con nào bị người chơi nhấc đi, biến mất hoặc được gọi về tổ thì ngừng trò.
-	func _process(_delta: float) -> void:
+	func is_broken() -> bool:
 		for view: Variant in [joker, victim, helper]:
-			if view != null and (not is_instance_valid(view) or not DragonPranks.is_ours(view as DragonView) or (view as DragonView).is_awaited()):
-				on_break.call()
-				return
+			# Vai để trống là NIL. Rồng đã rời đảo vẫn là OBJECT, dù so với null thì ra bằng.
+			if typeof(view) != TYPE_OBJECT:
+				continue
+			if not is_instance_valid(view) or not DragonPranks.is_ours(view as DragonView) or (view as DragonView).is_awaited():
+				return true
+		return false
+
+	func _process(_delta: float) -> void:
+		if is_broken():
+			on_break.call()
 
 
 func _init(camera: IslandCamera, terrain: IslandTerrain, paths: IslandPaths, herd: Dictionary[String, DragonView], edge: LandEdge, sounds: NearSounds) -> void:
@@ -299,11 +306,11 @@ func start(joker: DragonView, victim: DragonView) -> void:
 	var steps: Tween = _play.create_tween()
 	_play.steps = steps
 	steps.tween_interval(DragonView.TURN_TIME)
-	steps.tween_callback(joker.model().play.bind(&"breathe"))
+	steps.tween_callback(_step.bind(joker.model().play.bind(&"breathe")))
 	steps.tween_interval(CONTACT - 0.1)
-	steps.tween_callback(_pour.bind(joker, victim))
+	steps.tween_callback(_step.bind(_pour.bind(joker, victim)))
 	steps.tween_interval(0.25)
-	steps.tween_callback(_react.bind(kind))
+	steps.tween_callback(_step.bind(_react.bind(kind)))
 
 
 func _begin(joker: DragonView, victim: DragonView) -> void:
@@ -335,7 +342,15 @@ func _then(seconds: float, step: Callable) -> void:
 		_play.steps.kill()
 	_play.steps = _play.create_tween()
 	_play.steps.tween_interval(seconds)
-	_play.steps.tween_callback(step)
+	_play.steps.tween_callback(_step.bind(step))
+
+
+## Rồng có thể vừa rời đảo ngay trong khung hình này, nên xem lại trước mỗi bước.
+func _step(step: Callable) -> void:
+	if _play.is_broken():
+		_stop()
+	else:
+		step.call()
 
 
 # ── Mỗi hệ một kiểu ─────────────────────────────────────────────────────────

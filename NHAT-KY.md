@@ -47,6 +47,7 @@
 - Bị vướng nhà cửa thì ném gần hơn, bị quây kín thì không hiện nút. Nhấc rồng lên giữa chừng thì bóng biến mất. Chỉ để vui, không gửi gì lên máy chủ.
 - Mã ở `Client/scripts/world/play_ball.gd` và `dragon_pranks.gd`, bài kiểm ở `test_dragon_menu.gd`.
 - Sửa lỗi: rồng đang bị chọc mà tới lúc lai trứng thì không về tổ gặp bạn. Giờ trò chọc dừng lại, rồng đi về tổ ngay; con đang trên đường về tổ thì không bị rủ chơi.
+- Sửa lỗi: một con rồng rời đảo giữa lúc đang bị chọc thì trò dừng hẳn, không còn báo lỗi script.
 
 ## 26/12/2026 · Rồng chọc phá nhau
 
