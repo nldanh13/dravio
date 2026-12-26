@@ -8,12 +8,12 @@
 //   DRAVIO_ANDROID_STAGING_ORIGINS          tùy chọn, địa chỉ https của máy chủ, phân cách bằng dấu phẩy
 //   GODOT_ANDROID_KEYSTORE_RELEASE_PATH, _USER, _PASSWORD
 //                                           khóa ký; bắt buộc với --aab. APK thiếu khóa thì dùng khóa thử trên máy này.
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { checkPackage } from './check-android-apk.mjs';
 import { clientRoot } from './local-server.mjs';
+import { TRIAL_PASSWORD, TRIAL_USER, trialKeystore } from './trial-key.mjs';
 
 const aab = process.argv.includes('--aab');
 const env = { ...process.env };
@@ -22,13 +22,7 @@ for (const name of ['ANDROID_HOME', 'JAVA_HOME']) if (!env[name] || !existsSync(
 const KEY = 'GODOT_ANDROID_KEYSTORE_RELEASE_';
 if (!env[KEY + 'PATH']) {
   if (aab) throw Error(`Gói Google Play cần khóa ký thật: đặt ${KEY}PATH, ${KEY}USER và ${KEY}PASSWORD`);
-  const keystore = join(homedir(), '.android', 'dravio-trial.keystore');
-  if (!existsSync(keystore)) {
-    mkdirSync(join(homedir(), '.android'), { recursive: true });
-    execFileSync(join(env.JAVA_HOME, 'bin/keytool'), ['-genkeypair', '-keystore', keystore, '-storepass', 'dravio-trial', '-alias', 'trial',
-      '-keyalg', 'RSA', '-keysize', '2048', '-validity', '10000', '-dname', 'CN=Dravio trial'], { stdio: 'inherit' });
-  }
-  Object.assign(env, { [KEY + 'PATH']: keystore, [KEY + 'USER']: 'trial', [KEY + 'PASSWORD']: 'dravio-trial' });
+  Object.assign(env, { [KEY + 'PATH']: trialKeystore(), [KEY + 'USER']: TRIAL_USER, [KEY + 'PASSWORD']: TRIAL_PASSWORD });
 }
 
 const origins = (env.DRAVIO_ANDROID_STAGING_ORIGINS ?? '').split(',').map(origin => origin.trim()).filter(Boolean);

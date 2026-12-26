@@ -1,6 +1,7 @@
 name: Bản Android
 # Xuất APK để cài thử, thử đường xuất AAB, rồi mở game trên máy ảo Android với máy chủ thật.
-# Khóa ký ở đây sinh tạm cho từng lượt, không phải khóa phát hành. Máy ảo không thay cho thử trên điện thoại.
+# Lượt chạy tay trên main ký bằng khóa thử cố định (secret DRAVIO_TRIAL_KEYSTORE) để cài đè được và giữ dữ liệu trong máy.
+# Lượt của PR sinh khóa tạm và không nhận secret. Không lượt nào dùng khóa phát hành. Máy ảo không thay cho thử trên điện thoại.
 on:
   pull_request:
     paths:
@@ -55,6 +56,20 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platform-tools' 'platforms;android-36' 'build-tools;36.1.0' > /dev/null
       - name: Nhập tài nguyên
         run: godot --headless --path Client --import
+      - name: Lấy khóa thử cố định
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        env:
+          TRIAL_KEYSTORE: ${{ secrets.DRAVIO_TRIAL_KEYSTORE }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TRIAL_KEYSTORE" ]; then
+            echo '::warning::Chưa có secret DRAVIO_TRIAL_KEYSTORE nên APK ký bằng khóa tạm. Phải gỡ bản cũ trước khi cài.'
+            exit 0
+          fi
+          mkdir -p "$HOME/.android"
+          keystore="$HOME/.android/dravio-trial.keystore"
+          (umask 077 && printf '%s' "$TRIAL_KEYSTORE" | base64 -di > "$keystore")
+          keytool -list -keystore "$keystore" -storepass dravio-trial -alias trial > /dev/null || { echo '::error::Secret DRAVIO_TRIAL_KEYSTORE không phải khóa thử hợp lệ. Chạy lại trial-key.mjs --copy rồi dán lại.'; exit 1; }
       - name: Xuất và kiểm APK arm64
         run: node Client/tools/build-android.mjs
       - uses: actions/upload-artifact@v4

@@ -25,7 +25,16 @@ Khi dùng `--shots`, công cụ đánh dấu đầu lượt thử bằng thẻ `
 
 ## Khóa ký
 
-`build-android.mjs` tự tạo khóa thử ở `~/.android/dravio-trial.keystore` cho APK. APK từ máy khác hoặc từ GitHub Actions có khóa khác nên phải gỡ bản cũ trước khi cài. Bản gửi Google Play cần khóa riêng qua `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER`, `_PASSWORD`; không đưa khóa hay mật khẩu vào repo.
+`build-android.mjs` tự tạo khóa thử ở `~/.android/dravio-trial.keystore` cho APK. APK ký bằng khóa khác thì phải gỡ bản cũ trước khi cài.
+
+Muốn APK từ GitHub Actions cài đè được và giữ đảo thử, làm một lần:
+
+1. Chạy `node Client/tools/trial-key.mjs --copy` trên máy tính. Lệnh tạo khóa nếu chưa có và chép vào bộ nhớ tạm, không in ra màn hình.
+2. Trên GitHub, mở **Settings → Secrets and variables → Actions → New repository secret**, đặt tên `DRAVIO_TRIAL_KEYSTORE` rồi dán vào ô giá trị.
+
+Từ đó mỗi lượt **Bản Android** chạy tay trên `main` dùng khóa này. APK của PR vẫn ký bằng khóa tạm. Giữ lại tệp `dravio-trial.keystore`: mất tệp thì vẫn dựng tiếp được trên GitHub, nhưng APK dựng ở máy tính sẽ khác khóa.
+
+Khóa thử không dùng để phát hành. Bản gửi Google Play cần khóa riêng qua `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER`, `_PASSWORD`; không đưa khóa hay mật khẩu vào repo.
 
 Đặt `DRAVIO_ANDROID_STAGING_ORIGINS` khi xuất để APK mang sẵn địa chỉ https của máy chủ. Tăng `version/code` trong `Client/export_presets.cfg` mỗi lần gửi Google Play.
 
