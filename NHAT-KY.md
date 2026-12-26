@@ -13,6 +13,40 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Hiệu ứng rồng nhẹ nhàng, nhẹ máy
+
+- Vân sét DRG_008, dung nham DRG_013 và đốm sáng DRG_030 sáng lên rồi dịu xuống chậm. Con non sáng yếu, trưởng thành rõ hơn. Mức đồ họa thấp thì bỏ lớp này.
+- Lửa đuôi DRG_006 nhỏ và dịu, viền mềm, một tấm phẳng với một ảnh nhiễu nhỏ dùng chung.
+- Bật Giảm chuyển động thì tất cả đứng yên.
+
+## 26/12/2026 · Rồng lớn dần rõ hơn, rồng lửa có lửa cháy thật ở đuôi
+
+- Cánh, sừng và vật ở chót đuôi (nấm, tia sét, vây, chùy) nhỏ lúc còn non rồi to dần theo ba tuổi, đủ 30 loài. Tính vào xương nên không thêm model nào.
+- Khối lửa dính liền đuôi của DRG_006 đã được cắt khỏi model (`tools/art/cut_flame.py`), thay bằng lửa động: con non chưa có, con đang lớn có lửa nhỏ, trưởng thành lửa to hơn. Bật Giảm chuyển động thì lửa đứng yên.
+
+## 26/12/2026 · Hàng chờ xây không mất giờ, báo khi nào bắt đầu
+
+- Sửa ở máy chủ: xếp hàng nâng Nhà chính trong lúc chăm sóc Lõi Đảo rồi thoát game thì thợ đứng không cho tới khi mở lại. Giờ việc bắt đầu đúng lúc chăm sóc xong, kể cả lúc vắng mặt.
+- Màn Hàng chờ xây ghi mỗi việc còn khoảng bao lâu nữa có thợ nhận, tính theo thợ đang bận, mở đất, chăm Lõi Đảo và thứ tự các cấp. Việc chờ một công trình đang tạm dừng thì ghi rõ như vậy.
+- Cùng màn: tên dài không còn mất số cấp ở cuối, nút không bị kéo cao khi chữ to.
+- `BuildRules.queue_starts` theo đúng cách chia việc của `BuildQueue.Advance`: sửa bên này thì sửa cả bên kia.
+
+## 26/12/2026 · Học viện không còn co nhỏ khi chữ to
+
+- Ở chữ 130%, dòng giải thích thời gian nhanh hơn nhờ đâu đẩy cả màn Học viện thu còn 82%. Nay dòng đó nằm trong phần chi tiết cuộn được, cạnh nút chỉ còn thời gian.
+
+## 26/12/2026 · Màn xếp đội PvE không còn co nhỏ khi có câu báo lỗi dài
+
+- Ở chữ từ 115%, câu báo lỗi chen giữa hàng nút xuống tới bảy tám dòng nên cả cửa sổ bị thu, có lúc còn 76%, và không nở lại. Nay câu đó đứng riêng một hàng phía trên.
+
+## 26/12/2026 · Giao diện gọn hơn, bản đồ có biển và bờ cát
+
+- Hồ sơ rồng: cảnh rồng cao hết cột trái, bên phải một thẻ chỉ còn thanh XP, ba nhu cầu, bốn chỉ số và ba kỹ năng bằng ký hiệu và số. Tên chỉ số, chí mạng, kháng và nguồn chỉ số hiện khi chạm. Rồng chưa lớn thì có hàng ba tuổi kèm giờ còn lại. Con số đáng lo mới nói thành lời.
+- Bản đồ PvE thành quần đảo: mỗi vùng cảnh một đảo với mốc riêng sau ải trùm, cầu gỗ nối các đảo. Bản đồ thám hiểm dùng cùng loại biển.
+- `shaders/isles.gdshader` vẽ nước sâu, nước nông, bọt sóng, cát ướt và cát khô theo khoảng cách tới đường đi. `IsleChart` dựng một lần thành ảnh nên không tốn GPU mỗi khung hình.
+- Trận: một nút đổi tốc độ thay ba nút, dấu nguyên tố ở đầu thanh máu. Bỏ câu mục tiêu lặp ở màn xếp đội, dòng thành thạo ở kết quả, chữ "Thợ" và "Độ no" cạnh ký hiệu.
+- Đảo 3D ở màn chính không đổi, phần đó thuộc PR 392. Chỉ đổi cách trình bày: không đổi luật chơi, API hay GameData.
+
 ## 26/12/2026 · Rồng đổi được nhánh tiến hóa và mở thêm lượt, tắt sẵn trên máy chủ thật
 
 - Rồng đã tiến hóa đổi được sang nhánh kia cùng bậc: nửa giá tài nguyên của bậc đó, 12 giờ, dùng 1 lượt, 7 ngày sau mới đổi lại được. Bậc ba không lấy Vảy cổ vì một món không chia đôi được. Chỉ số tính lại theo nhánh mới; cấp, EXP, kỹ năng và trần cấp giữ nguyên.
@@ -20,11 +54,43 @@
 - Đổi nhánh không xếp hàng chờ, không tính vào thành tựu tiến hóa. Hình chưa từng có vẫn được quà lần đầu, đổi qua đổi lại thì không.
 - Cờ `DRAVIO_EVOLUTION_BRANCH`. Bản lưu lên 44 khi có rồng đã mở lượt hoặc đổi nhánh.
 
+## 26/12/2026 · Rồng và người trên đảo không còn che nhà
+
+- Trên đảo, rồng còn 62% cỡ cũ và người còn khoảng 54%, nên thấp hơn hoặc ngang mái nhà. Trong trận, chân dung và các màn khác rồng giữ nguyên cỡ.
+- Đá nhỏ lại một chút. Đảo mở ra ở góc nhìn xa hơn khoảng 12%; ai đã tự thu phóng thì game vẫn giữ mức cũ.
+- Giàn giáo quanh Nhà chính được làm lại với nhiều chi tiết hơn, thanh gỗ không còn rách thành mảnh nhọn.
+
+## 26/12/2026 · Thêm 10 loài rồng dùng model của chủ dự án
+
+- 10 loài (013, 014, 015, 023, 024, 025, 027, 028, 029, 030) trước chỉ có model thô chưa có xương. Nay đã giảm lưới, gắn xương và dùng trong game với đủ động tác của họ. Tổng cộng 26 trên 30 loài dùng model của chủ dự án.
+- Còn 018, 019, 020 và 022 giữ hình tự dựng vì mới có ảnh mẫu.
+
+## 26/12/2026 · Rồng, công trình và bến thuyền dùng model của chủ dự án
+
+- 16 loài rồng (001 đến 012, 016, 017, 021, 026) dùng model có sẵn của chủ dự án thay cho hình tự dựng, giữ đủ động tác của họ. 14 loài còn lại chưa có model nhẹ nên giữ hình cũ.
+- Nhà thợ xây, Tháp canh, Tháp hộ vệ, Trạm hỗ trợ, Bến viễn chinh và Chợ có hình riêng, sẵn cho lúc mở khóa. Trước đây sáu công trình này mượn hình nhà kho.
+- Quanh đảo có bến thuyền, thuyền buồm, hàng rào đèn, rương và rừng sồi, thông. Nông trại, xưởng gỗ, mỏ đá và mỏ vàng bày hàng ở góc sân khi có thể thu hoạch.
+- Rồng họ Xà long có khung riêng được đổi khung bằng `tools/art/prepare_serpent.py`.
+
+## 26/12/2026 · 25 kẻ địch có hình riêng
+
+- Mọi kẻ địch và trùm PvE được nặn lại theo ảnh mẫu của chủ dự án: bọ, cua, nhện, sói, dơi, chim, người đá, linh hồn, rắn và thằn lằn. Trùm đội vương miện. Trước đây chúng là vài khối ghép thô. Chỉ số không đổi.
+- Trong trận, kẻ địch hơi quay về phía người xem nên thấy rõ mặt.
+- Cây đổ là cây sồi nằm thật, có gốc rễ. Trụ đá và cổng đá trang trí có bệ dưới chân. Miệng của người trên đảo nhỏ và nhạt hơn, không còn như bị lem.
+
 ## 26/12/2026 · Bốn màn không còn vỡ bố cục khi chữ to hoặc tên dài
 
 - Ở chữ 150%, dòng dự báo ngoại hình của con đẩy cửa sổ Lai rộng quá màn nên cả màn bị thu còn 79%. Nay dòng đó tự xuống hàng.
 - Ở chữ từ 130%, tên hình tiến hóa trong Sách rồng bị bẻ đôi giữa từ. Nay ảnh nhỏ lại để nhường chỗ cho tên.
 - Tên màn dài trong trận PvE tự rút gọn thay vì đẩy nút Bỏ qua ra mép màn. Tên nghiên cứu trong các ô của Học viện luôn xuống hàng thay vì bị cắt cụt.
+
+## 26/12/2026 · Giao diện đẹp và có chiều sâu hơn
+
+- Mọi cửa sổ có khung gỗ vân thật, thẻ sáng nổi trên nền giấy có cành lá chìm. Trước đây khung, thẻ và nút gần như cùng một màu be phẳng.
+- Nút có ánh sáng, chân nổi và bóng đổ; nút vàng chính đậm hơn hẳn các nút khác. Thanh chỉ số có rãnh và chuyển sắc.
+- Thanh tiêu đề của từng màn có huy hiệu tròn riêng. Sau lưng rồng trong hồ sơ là trời, mây và đồi ngả theo nguyên tố.
+- Màn khởi động có phong cảnh trời và đảo bay thay cho nền trơn.
+- Chế độ tương phản cao vẫn dùng nền phẳng có viền sẫm như trước.
 
 ## 26/12/2026 · Giàn giáo, trứng và cây đá có hình 3D thật
 

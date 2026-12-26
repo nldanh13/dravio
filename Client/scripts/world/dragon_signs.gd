@@ -6,7 +6,7 @@ extends RefCounted
 const MOST: int = 12
 ## So với bong bóng thu hoạch.
 const SHARE: float = 0.62
-const ABOVE: float = 1.0
+const ABOVE: float = 0.8
 
 var _dragons: Dictionary[String, DragonView]
 var _signs: Dictionary[String, Sprite3D] = {}

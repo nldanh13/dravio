@@ -50,7 +50,6 @@ func refresh(state: IslandState) -> void:
 	if tree.x >= 0:
 		_tree = MeshInstance3D.new()
 		_tree.mesh = ObstacleView.mesh("OBS_002")
-		_tree.material_override = DecorModel.paint()
 		_tree.position = middle(tree)
 		add_child(_tree)
 

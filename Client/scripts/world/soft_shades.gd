@@ -7,7 +7,7 @@ extends MultiMeshInstance3D
 const FEW: int = 10
 ## Cao hơn mặt đường một chút để không bị đường che.
 const LIFT: float = 0.13
-const PERSON: Vector2 = Vector2(1.0, 0.8)
+const PERSON: Vector2 = Vector2(0.55, 0.45)
 
 var _dragons: Dictionary[String, DragonView]
 var _people: IslandPeople

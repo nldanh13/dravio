@@ -2,7 +2,10 @@ class_name DragonStage
 extends PanelContainer
 ## Rồng 3D trên bục trong hồ sơ, đúng loài và đúng tuổi. Kéo ngang để xoay, chạm để rồng mừng, đang đói thì đòi ăn.
 
-const HEIGHT: float = 300.0
+## Thấp nhất; còn chỗ thì khung cao hết cột.
+const HEIGHT: float = 260.0
+## Lùi máy để rồng còn khoảng trời quanh mình.
+const DISTANCE: float = 4.4
 const TURN: float = 0.5
 ## Ngón tay đi quá chừng này thì là kéo, không phải chạm.
 const TAP_SLOP: float = 12.0
@@ -24,8 +27,9 @@ func _init(dragon: DragonState, form: String) -> void:
 	_look = GeneLook.key(dragon.known_genes)
 	var glow: Color = Palette.ELEMENTS.get(dragon.element, Palette.PLANK)
 	var back: StyleBoxFlat = StyleBoxFlat.new()
-	back.bg_color = Palette.PANEL.lerp(glow, 0.3)
-	back.border_color = Palette.RARITY[dragon.rarity]
+	back.bg_color = Palette.WOOD_DARK
+	# Bậc Phổ thông màu xám nên dùng khung gỗ cho ấm.
+	back.border_color = Palette.WOOD if dragon.rarity == "Common" else Palette.RARITY[dragon.rarity]
 	back.set_border_width_all(4)
 	back.border_width_bottom = 8
 	back.set_corner_radius_all(24)
@@ -34,8 +38,11 @@ func _init(dragon: DragonState, form: String) -> void:
 	add_theme_stylebox_override("panel", back)
 	custom_minimum_size.y = HEIGHT
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	accessibility_name = dragon.display_name(I18n.locale)
-	var scene: DragonDiorama = DragonDiorama.new(dragon, form)
+	add_child(Vista.behind(dragon.element, 20))
+	var scene: DragonDiorama = DragonDiorama.new(dragon, form, DISTANCE)
+	scene.keep_whole(0.82)
 	add_child(scene)
 	_model = scene.model
 	var reach: float = scene.reach

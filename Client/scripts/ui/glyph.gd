@@ -127,6 +127,23 @@ func _draw() -> void:
 				var x: float = 38 - i * 7 + (4 if i % 2 == 0 else -4)
 				_shape([x, y, 50, y, 50, y + 15, x - 5, y + 15], tint)
 				_shape([54, y, 100 - x, y, 105 - x, y + 15, 54, y + 15], tint.lightened(0.18))
+		"more":
+			for x: float in [22.0, 50.0, 78.0] as Array[float]:
+				_disc(x, 50, 10, tint)
+		"helix":
+			for i: int in 5:
+				var y: float = 14 + i * 18
+				var x: float = 26 * cos(i * 1.15)
+				_line([50 - x, y, 50 + x, y], light.darkened(0.12), 6)
+			for side: float in [-1.0, 1.0] as Array[float]:
+				var strand: PackedVector2Array = []
+				for i: int in 25:
+					strand.append(Vector2(50 + side * 28 * cos((i - 4) * 0.2555), 6 + i * 3.6) * _unit)
+				draw_polyline(strand, dark if side < 0 else tint, 10 * _unit, true)
+		"fast":
+			for x: float in [14.0, 46.0] as Array[float]:
+				_shape([x, 18, x + 14, 18, x + 42, 50, x + 14, 82, x, 82, x + 24, 50], dark)
+				_shape([x + 9, 25, x + 12, 25, x + 34, 50, x + 12, 75, x + 9, 75, x + 30, 50], light)
 		"plus":
 			_line([50, 22, 50, 78], tint, 10)
 			_line([22, 50, 78, 50], tint, 10)

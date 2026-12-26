@@ -14,6 +14,13 @@ func test_every_building_has_a_model_within_budget() -> void:
 		check(maxf(box.size.x, box.size.z) <= def.footprint + 0.35, "%s spills out of its plot: %s" % [def.id, box.size])
 
 
+func test_scenery_and_goods_have_models() -> void:
+	for piece: Array in ShoreLife.PIECES + ShoreLife.FOREST:
+		check(ResourceLoader.exists(ShoreLife.FOLDER + (piece[0] as String) + ".res"), str(piece[0]))
+	for type: String in BuildingView.GOODS:
+		check(ResourceLoader.exists(BuildingView.PROPS + (BuildingView.GOODS[type][0] as String) + ".res"), type)
+
+
 func test_every_species_has_its_own_moving_model() -> void:
 	for i: int in range(1, 31):
 		var id: String = "DRG_%03d" % i
@@ -38,6 +45,29 @@ func test_dragons_grow_with_age() -> void:
 	check(baby.height < adult.height, "Adults must be taller than babies")
 	baby.free()
 	adult.free()
+
+
+## Con non cánh nhỏ, sừng ngắn, chưa có lửa; lớn lên thì từng thứ to dần.
+func test_wings_horns_and_tail_fire_grow_with_age() -> void:
+	for id: String in ["DRG_006", "DRG_007", "DRG_008", "DRG_021"]:
+		var last: Dictionary[String, float] = {"wing_l_upper": 0.0, "wing_r_upper": 0.0, "horns": 0.0}
+		var fire: float = 0.0
+		for age: int in 3:
+			var model: DragonModel = DragonModel.new(id, age as DragonState.Age)
+			var skeleton: Skeleton3D = model.find_child("Skeleton", true, false)
+			for bone: String in last:
+				var size: float = skeleton.get_bone_pose_scale(skeleton.find_bone(bone)).x
+				check(size > last[bone], "%s %s at age %d" % [id, bone, age])
+				last[bone] = size
+			var flame: TailFire = model.find_child("TailFire", true, false)
+			if TailFire.SPECIES.has(id):
+				equal(flame != null, age > 0, "%s fire at age %d" % [id, age])
+				if flame != null:
+					check(flame.scale.y > fire, "%s fire grows" % id)
+					fire = flame.scale.y
+			else:
+				check(flame == null, id + " has no fire")
+			model.free()
 
 
 ## Hình tạm của hai bậc đầu: rồng nào cũng có đủ hai nhánh, đủ xương để gắn, thân không đổi cỡ.
@@ -75,6 +105,20 @@ func test_known_look_genes_show_on_every_species() -> void:
 		equal(dressed.height, plain.height, "size stays")
 		plain.free()
 		dressed.free()
+
+
+func test_glowing_skins_breathe_except_on_low_quality() -> void:
+	var quality: String = Settings.quality
+	for id: String in LivingSkin.LOOKS:
+		for level: String in [PaceKeeper.MEDIUM, PaceKeeper.LOW]:
+			Settings.quality = level
+			var model: DragonModel = DragonModel.new(id)
+			equal((model.find_child("Body", true, false) as MeshInstance3D).material_overlay != null, level != PaceKeeper.LOW, "%s on %s" % [id, level])
+			model.free()
+	Settings.quality = quality
+	var other: DragonModel = DragonModel.new("DRG_001")
+	check((other.find_child("Body", true, false) as MeshInstance3D).material_overlay == null, "Other skins cost nothing more")
+	other.free()
 
 
 func test_only_different_looks_change_the_dragon() -> void:
