@@ -43,6 +43,40 @@ func test_dragon_tap_area_on_phone() -> void:
 	host.free()
 
 
+## Màn 4:3 có khung logic 1280 × 960. Tia trượt thân rồng chưa chắc đã chạm đất trống.
+func test_ground_search_avoids_the_touch_margin_when_double_tapping() -> void:
+	var host := SubViewport.new()
+	host.own_world_3d = true
+	host.size = Vector2i(1280, 960)
+	Session.add_child(host)
+	var camera := IslandCamera.new()
+	host.add_child(camera)
+	var baby := WorldTarget.new(WorldTarget.Kind.DRAGON, "baby", Vector3.ONE * 0.2)
+	baby.position = camera.ground_at(Vector2(160, 300))
+	host.add_child(baby)
+	var edge := Vector2(200, 300)
+	check(camera._target_at(edge) == baby, "a short tap at the edge is not bare ground")
+	check(_tap(camera, edge) == baby, "a short tap selects the baby")
+	var held: Array[WorldTarget] = []
+	camera.hold = func(target: WorldTarget) -> bool:
+		held.append(target)
+		return false
+	camera._start = edge
+	camera._on_held()
+	check(held.is_empty(), "the touch margin must not extend a long press")
+	camera._forget_taps()
+	var ground := Vector2(240, 300)
+	check(camera._target_at(ground) == null, "the next point is bare ground")
+	var spot := edge if camera._target_at(edge) == null else ground
+	var before := camera.distance()
+	_tap(camera, spot)
+	_tap(camera, spot)
+	if camera._glide != null:
+		camera._glide.custom_step(1.0)
+	check(camera.distance() < before, "two ground taps zoom in")
+	host.free()
+
+
 func test_nearest_dragon_and_repeated_taps() -> void:
 	var host := SubViewport.new()
 	host.own_world_3d = true

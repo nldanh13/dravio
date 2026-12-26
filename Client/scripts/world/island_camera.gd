@@ -282,7 +282,10 @@ func _coast() -> void:
 
 
 func _on_held() -> void:
-	var target: WorldTarget = _target_at(_start)
+	# Nhấn giữ cần trúng biểu tượng hoặc vật thật. Vùng chạm rộng chỉ dành cho cú chạm ngắn.
+	var target := _icon_at(_start, [])
+	if target == null:
+		target = _ray_target(_start, [])
 	if target == null or not hold.is_valid():
 		return
 	_lifting = true
@@ -397,10 +400,10 @@ func _tap(screen: Vector2) -> void:
 	_tapped_at = screen
 	if since >= SAME_SPOT_MS:
 		_passed.clear()
-	var target: WorldTarget = _tap_target(screen)
+	var target: WorldTarget = _target_at(screen, _passed)
 	if target == null and not _passed.is_empty():
 		_passed.clear()
-		target = _tap_target(screen)
+		target = _target_at(screen, _passed)
 	if target != null:
 		_passed.append(target.get_rid())
 		_tapped_ground = false
@@ -426,14 +429,15 @@ func _can_pick(target: WorldTarget) -> bool:
 	return (target.collision_layer & WorldTarget.LAYER) != 0
 
 
-## Khi tia chạm hụt mới tìm rồng gần nhất. Nhà, bong bóng và mọi vật chạm trúng vẫn nhận trước.
-func _tap_target(screen: Vector2) -> WorldTarget:
+## Dò đất trống và xử lý cú chạm ngắn dùng cùng vùng chọn, kể cả phần quanh rồng nhỏ.
+## Chỉ truyền [param passed] khi đang lần lượt chọn các vật cùng chỗ.
+func _target_at(screen: Vector2, passed: Array[RID] = []) -> WorldTarget:
 	# Hai dấu cạnh nhau có thể gần hơn ngưỡng chạm lặp. Đổi dấu thì bắt đầu lại từ dấu mới.
-	var icon := _icon_at(screen, _passed)
+	var icon := _icon_at(screen, passed)
 	if icon != null:
-		_passed.clear()
+		passed.clear()
 		return icon
-	var hit := _ray_target(screen, _passed)
+	var hit := _ray_target(screen, passed)
 	if hit != null or _overview:
 		return hit
 	# UX10 §7. Đường kính 48 dp trên khung điện thoại cao 360 dp.
@@ -441,7 +445,7 @@ func _tap_target(screen: Vector2) -> WorldTarget:
 	var best: float = radius * radius
 	for shape: CollisionShape3D in get_tree().get_nodes_in_group(WorldTarget.DRAGON_SHAPES):
 		var dragon := shape.get_parent() as WorldTarget
-		if shape.disabled or not shape.visible or not _can_pick(dragon) or _passed.has(dragon.get_rid()):
+		if shape.disabled or not shape.visible or not _can_pick(dragon) or passed.has(dragon.get_rid()):
 			continue
 		var point := shape.global_position
 		if not is_position_in_frustum(point):
@@ -456,12 +460,6 @@ func _tap_target(screen: Vector2) -> WorldTarget:
 func _icon_at(screen: Vector2, passed: Array[RID]) -> WorldTarget:
 	var icon: WorldTarget = floating.call(screen) if floating.is_valid() else null
 	return icon if icon != null and _can_pick(icon) and not passed.has(icon.get_rid()) else null
-
-
-## Vật dưới ngón tay, bỏ qua những vật trong [param passed]. Biểu tượng nổi đứng trước.
-func _target_at(screen: Vector2, passed: Array[RID] = []) -> WorldTarget:
-	var icon := _icon_at(screen, passed)
-	return icon if icon != null else _ray_target(screen, passed)
 
 
 func _ray_target(screen: Vector2, passed: Array[RID]) -> WorldTarget:

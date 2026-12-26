@@ -13,6 +13,12 @@
 
 **Giới hạn hiện tại.** Đảo cá nhân P1, Học viện, thám hiểm quần đảo và bão đảo (P2). APK Android chỉ mới chạy trong CI, chưa thử trên điện thoại thật. Chưa triển khai dịch vụ Internet. Hồ sơ đảo do máy chủ lưu nên bản lưu v4 vẫn cần máy chủ mới để mở.
 
+## 26/12/2026 · Trang trí, đồ ngày lễ và 15 quái dùng model của Duy Anh
+
+- 24 món trang trí của bốn bộ Mộc, Sông, Núi, Gió thay cho hình dựng từ khối. Ảnh trong cửa hàng chụp từ chính model nên đổi theo. Bộ Sương (DEC_025 đến DEC_030) chưa có model, vẫn dùng hình dựng tạm.
+- Sáu món ngày lễ ở góc Nhà chính và cây đổ hoang trên đảo.
+- 15 kẻ địch PvE: ENM_007, 010, 011, 012, 014, 015, 017 đến 025. Mười loài còn lại vẫn là hình nặn.
+
 ## 26/12/2026 · Rồng chớp mắt đúng chỗ, đúng màu da
 
 - Mí mắt của 23 loài được đặt lại sát da, trùng con mắt đã vẽ và lấy màu da quanh mắt (`tools/art/fit_lids.py`). Trước đó lúc nhắm mắt hiện hai lỗ đen, có loài chỉ khép một bên.
@@ -28,6 +34,15 @@
 
 - Cánh, sừng và vật ở chót đuôi (nấm, tia sét, vây, chùy) nhỏ lúc còn non rồi to dần theo ba tuổi, đủ 30 loài. Tính vào xương nên không thêm model nào.
 - Khối lửa dính liền đuôi của DRG_006 đã được cắt khỏi model (`tools/art/cut_flame.py`), thay bằng lửa động: con non chưa có, con đang lớn có lửa nhỏ, trưởng thành lửa to hơn. Bật Giảm chuyển động thì lửa đứng yên.
+
+## 26/12/2026 · Bản đồ PvE là bức tranh quần đảo, sân đấu là bãi biển
+
+- Bản đồ ải dùng chính bức tranh quần đảo của chủ dự án (`map.pve.jpg`). Hai mươi ải nằm đúng trên hai mươi bệ đá trong tranh, năm trùm ở năm sân lớn. Tranh to hơn cửa sổ thì kéo để xem.
+- Thẻ của ải đang chọn nổi ở phía đối diện ải đó. Mũi tên trên thẻ, hoặc một chạm ra biển, cất thẻ đi để xem cả bản đồ.
+- Sân đấu 3D là bãi biển: sóng và bọt phía sau, ô cát viền nét đứt, đá lát phủ rêu, cọ, hàng rào, san hô. Năm vùng khác nhau ở màu cát và vật hai bên. Cả khung cảnh chỉ tốn hai lượt vẽ.
+- Mỗi con đứng đúng giữa một ô (`BattleReplay.CELL`), ô đó viền xanh cho đội mình, viền đỏ cho địch.
+- Rồng trong trận nhỏ đi khoảng một phần tư, quái nhỏ đi một chút, camera lùi ra. Chỉ đổi hình, không đổi chỉ số hay kết quả trận.
+- Đổi tranh thì sửa tọa độ các bệ ở `StageMap.SPOTS`.
 
 ## 26/12/2026 · Hàng chờ xây không mất giờ, báo khi nào bắt đầu
 
