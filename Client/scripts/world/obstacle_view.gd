@@ -10,7 +10,7 @@ const SIGN: String = "sign"
 ## Loại có model của họa sĩ: tên trong assets/models/props và cỡ so với model.
 const PICTURED: Dictionary[String, Array] = {
 	"OBS_001": ["FlowerBush", 1.0],
-	"OBS_002": ["FallenTree", 0.6],
+	"OBS_002": ["FallenTree", 0.53],
 	"OBS_003": ["OakTree", 0.95],
 	"OBS_004": ["MossyRock", 0.8],
 	"OBS_005": ["MossyRock", 1.2],
