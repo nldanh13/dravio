@@ -167,6 +167,7 @@ func _check_building_labels() -> void:
 	_check(store._label.visible, "Tên kho đã ngắn lại vẫn bị ẩn")
 	_check_done_mark(island, store)
 	await _check_card_pan(island, store, island._dragons[state.dragons[0].id].target())
+	await _check_walking_dragon(island, island._dragons[state.dragons[0].id])
 	await _check_card_labels(island, hall, island._dragons[state.dragons[0].id].target())
 	# Chữ 3D nằm trên đảo nhưng cả dòng phải lọt trong vùng an toàn của HUD.
 	anchor = hall.label_anchor()
@@ -295,6 +296,37 @@ func _check_card_pan(island: IslandScene, store: BuildingView, dragon: WorldTarg
 	await get_tree().process_frame
 	_check(card.visible and camera.placing, "Kéo sang nơi khác lại hủy dời kho")
 	card.close()
+
+
+func _check_walking_dragon(island: IslandScene, dragon: DragonView) -> void:
+	var camera := island._camera
+	var card := island._card
+	var start := dragon.position
+	camera.focus_on(dragon.global_position, IslandCamera.NEAR_DISTANCE)
+	island._on_target(dragon.target())
+	await get_tree().process_frame
+	var saved := camera.view()
+	var left := Vector2(0.0, camera.get_viewport().get_visible_rect().size.y * 0.5)
+	var edge := camera.ground_at(left)
+	dragon.position = edge - camera.basis.x * 0.1
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(card.visible, "Đóng thẻ khi rồng mới đi qua một phần mép màn")
+	dragon.position = edge - camera.basis.x * 3.0
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(not card.visible and island._hud._nav.visible, "Rồng đã đi khuất nhưng thẻ vẫn che thanh điều hướng")
+	_check(camera.view() == saved, "Máy quay tự di chuyển theo rồng")
+	card.close()
+	dragon.position = start
+	island._on_target(dragon.target())
+	card.show_sending(dragon.dragon_id)
+	dragon.position = edge - camera.basis.x * 3.0
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(card.visible and card.sending == dragon.dragon_id, "Rồng đi xa làm mất lựa chọn nơi giao việc")
+	card.close()
+	dragon.position = start
 
 
 func _check_done_mark(island: IslandScene, store: BuildingView) -> void:

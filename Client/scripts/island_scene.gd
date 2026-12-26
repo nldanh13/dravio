@@ -38,7 +38,19 @@ var _show_stamp: String = ""
 var _guest: StoryGuest = StoryGuest.new(_paths, _people)
 var _hud: Hud = Hud.new()
 var _card: BottomCard = BottomCard.new()
-var _card_target: WorldTarget
+var _card_motion: CardMotion
+var _card_target: WorldTarget:
+	set(value):
+		if value == _card_target:
+			return
+		if is_instance_valid(_card_motion):
+			_card_motion.queue_free()
+		_card_motion = null
+		_card_target = value
+		if value != null and value.kind == WorldTarget.Kind.DRAGON:
+			_card_motion = CardMotion.new()
+			_card_motion.moved.connect(_follow_card, CONNECT_DEFERRED)
+			value.add_child(_card_motion, false, Node.INTERNAL_MODE_BACK)
 var _card_seen: bool = false
 var _tutorial: TutorialPanel = TutorialPanel.new()
 var _notice: Notice = Notice.new()
@@ -75,6 +87,18 @@ var _last_visit: VisitLog
 var _previous: IslandState
 ## Công trình vừa vơi hàng ở bản đảo mới nhất, chờ biên nhận xác nhận là do thu hoạch.
 var _drained: PackedStringArray = []
+
+
+## Rồng có thể tự đi khỏi màn khi camera đứng yên. Chỉ theo dõi con đang mở thẻ.
+class CardMotion extends Node3D:
+	signal moved
+
+	func _init() -> void:
+		set_notify_transform(true)
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_TRANSFORM_CHANGED:
+			moved.emit()
 
 
 ## Vật đang chọn chỗ.
